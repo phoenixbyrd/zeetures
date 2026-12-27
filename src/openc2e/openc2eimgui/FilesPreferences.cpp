@@ -319,11 +319,11 @@ void openAsk(bool backups, const fs::path& chosen, bool special) {
 	if (s_job.problem.empty() && !DataFolder::checkTarget(s_job.from, s_job.target, err))
 		s_job.problem = err;
 	if (s_job.problem.empty() && DataFolder::holdsUnfinishedCopy(s_job.target))
-		s_job.problem = fmt::format("{} holds a copy that did not finish (Zeetures closed part way through a move). Delete that folder, or choose another.", u8(s_job.target));
+		s_job.problem = fmt::format("{} holds a copy that did not finish (Creatures 2 closed part way through a move). Delete that folder, or choose another.", u8(s_job.target));
 	// (backups of their own inside Zeetures' folder would be left behind,
 	// pointed at, when that folder moves)
 	if (s_job.problem.empty() && backups && !special && !DataFolder::checkTarget(DataFolder::base(), s_job.target, err))
-		s_job.problem = fmt::format("{} is in Zeetures' own folder. Choose a folder outside it, or keep the backups in the folder above.", u8(s_job.target));
+		s_job.problem = fmt::format("{} is in Creatures 2' own folder. Choose a folder outside it, or keep the backups in the folder above.", u8(s_job.target));
 	setStage(STAGE_ASK);
 	fmt::print("* Files: asked to move {} from {} to {}{}\n", backups ? "the world backups" : "everything", u8(s_job.from), u8(s_job.target),
 		s_job.problem.empty() ? "" : " (" + s_job.problem + ")");
@@ -487,7 +487,7 @@ void drawAsk() {
 		ImGui::TextDisabled("%s copied there and checked, file by file; then the old copies are removed.",
 			sz.have ? (DataFolder::sizeText(sz.total) + " is").c_str() : "Everything is");
 	if (!b)
-		ImGui::TextDisabled("Only Zeetures' own things are moved. Zeetures saves the world first and opens it again from the new place.");
+		ImGui::TextDisabled("Only Creatures 2' own things are moved. Creatures 2 saves the world first and opens it again from the new place.");
 	ImGui::TextDisabled("If anything goes wrong, nothing is removed and the old folder stays in use.");
 	ImGui::Spacing();
 	// (backups may go into a folder with other things in it; files of the
@@ -496,12 +496,12 @@ void drawAsk() {
 	if (pressed("Move everything there", "move", canMove))
 		startMove();
 	if (!canMove && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip("That folder holds Zeetures' things already: use it as it is, or choose an empty folder.");
+		ImGuiUtils::SetTooltip("That folder holds Creatures 2' things already: use it as it is, or choose an empty folder.");
 	ImGui::SameLine();
 	if (pressed("Use it as it is", "asis", s_job.holds))
 		useAsItIs();
 	if (!s_job.holds && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip(b ? "That folder is empty: there are no backups there to use." : "There are no Zeetures things in that folder to use.");
+		ImGuiUtils::SetTooltip(b ? "That folder is empty: there are no backups there to use." : "There are no Creatures 2 things in that folder to use.");
 	ImGui::SameLine();
 	if (pressed("Cancel", "cancel"))
 		setStage(STAGE_NONE);
@@ -509,7 +509,7 @@ void drawAsk() {
 	if (b)
 		ImGui::TextDisabled("Use it as it is: the folder already holds world backups; nothing is copied and the old folder is left alone.");
 	else
-		ImGui::TextDisabled("Use it as it is: the folder already holds Zeetures' things (another computer's, a copy on a USB stick); nothing is copied and the old folder is left alone.");
+		ImGui::TextDisabled("Use it as it is: the folder already holds Creatures 2' things (another computer's, a copy on a USB stick); nothing is copied and the old folder is left alone.");
 	ImGui::PopTextWrapPos();
 }
 
@@ -517,7 +517,7 @@ void drawRunning() {
 	auto w = s_job.worker;
 	const int stage = w->progress.stage;
 	const double total = (double)w->progress.total, done = (double)w->progress.done;
-	ImGui::Text("%s to  %s", s_job.backups ? "Moving world backups" : "Moving Zeetures' things", u8(s_job.target).c_str());
+	ImGui::Text("%s to  %s", s_job.backups ? "Moving world backups" : "Moving Creatures 2' things", u8(s_job.target).c_str());
 	ImGui::Spacing();
 	const float frac = total > 0 ? (float)std::min(1.0, done / total) : (stage >= 1 ? 1.0f : 0.0f);
 	ImGui::ProgressBar(frac, ImVec2(ImGui::GetFontSize() * 30, 0));
@@ -561,7 +561,7 @@ void PollFilesPreferences() {
 		if (!chooserAnswer(what, folder, chooserFailed))
 			continue;
 		if (chooserFailed)
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", fmt::format("This computer has no folder chooser Zeetures can use ({}).", SDL_GetError()).c_str(), ImGuiUtils::DialogParent());
+			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Creatures 2", fmt::format("This computer has no folder chooser Creatures 2 can use ({}).", SDL_GetError()).c_str(), ImGuiUtils::DialogParent());
 		else if (!folder.empty())
 			openAsk(what == ASK_BACKUPS, folder, false);
 	}
@@ -575,7 +575,7 @@ void PollFilesPreferences() {
 	if (s_job.stage == STAGE_RUNNING && s_job.worker && s_job.worker->finished) {
 		finishMove(); // (a data move ends by starting Zeetures again)
 	}
-	static const char* const titles[] = {"", "Move Zeetures' things?###filesmove", "Moving###filesmove-run", "The move did not finish###filesmove-failed", "Moved###filesmove-done"};
+	static const char* const titles[] = {"", "Move Creatures 2' things?###filesmove", "Moving###filesmove-run", "The move did not finish###filesmove-failed", "Moved###filesmove-done"};
 	const char* title = titles[s_job.stage];
 	if (s_job.backups && s_job.stage == STAGE_ASK)
 		title = "Move world backups?###filesmove";
@@ -598,7 +598,7 @@ void PollFilesPreferences() {
 			ImGui::PushTextWrapPos(ImGui::GetFontSize() * 34);
 			ImGui::TextColored(kWarn, "%s", s_job.error.c_str());
 			ImGui::Spacing();
-			ImGui::TextWrapped("Nothing was removed: Zeetures still keeps %s in %s.", s_job.backups ? "world backups" : "everything",
+			ImGui::TextWrapped("Nothing was removed: Creatures 2 still keeps %s in %s.", s_job.backups ? "world backups" : "everything",
 				s_job.backups ? u8(s_job.from).c_str() : u8(DataFolder::base()).c_str());
 			ImGui::PopTextWrapPos();
 			if (pressed("OK", "ok"))
@@ -629,7 +629,7 @@ void DrawFilesPreferences() {
 	}
 	const float field = ImGui::GetFontSize() * 24;
 
-	ImGui::SeparatorText("Where Zeetures keeps your things");
+	ImGui::SeparatorText("Where Creatures 2 keeps your things");
 	ImGui::TextDisabled("Worlds, backups, eggs, imported breeds and objects, pictures, preferences.");
 	std::string shown = u8(base);
 	ImGui::SetNextItemWidth(field);
@@ -642,8 +642,8 @@ void DrawFilesPreferences() {
 		chooseFolder(ASK_DATA, base.parent_path());
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip(w == Where::PORTABLE ? "Zeetures is portable: it keeps everything in zeetures-data, beside the program.\nTake that folder away (with Zeetures closed) to keep things elsewhere."
-							   : w == Where::USUAL_THIS_TIME ? "Start Zeetures with your own folder there to change this."
+		ImGuiUtils::SetTooltip(w == Where::PORTABLE ? "Creatures 2 is portable: it keeps everything in zeetures-data, beside the program.\nTake that folder away (with Creatures 2 closed) to keep things elsewhere."
+							   : w == Where::USUAL_THIS_TIME ? "Start Creatures 2 with your own folder there to change this."
 															 : "Choose another folder for everything: it is copied there and checked, then the old copies are removed.");
 	ImGui::SameLine();
 	if (ImGui::Button("Open folder"))
@@ -666,7 +666,7 @@ void DrawFilesPreferences() {
 		ImGui::TextDisabled("Portable: kept beside the program, so it travels with it.");
 	} else if (w == Where::USUAL_THIS_TIME) {
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + field * 1.6f);
-		ImGui::TextColored(kWarn, "Your own folder, %s, could not be found when Zeetures started, so the usual place is used this time.", u8(DataFolder::missingFolder()).c_str());
+		ImGui::TextColored(kWarn, "Your own folder, %s, could not be found when Creatures 2 started, so the usual place is used this time.", u8(DataFolder::missingFolder()).c_str());
 		ImGui::PopTextWrapPos();
 	}
 	// the size, added up away from the game (again after half a minute)
@@ -732,7 +732,7 @@ std::string keepThingsIn(const fs::path& target, Where w) {
 			return err;
 		DataFolder::switchBase(target, w);
 		DataFolder::moveLogTo(target);
-		fmt::print("* Zeetures folder: {} (chosen at the first start, used as it is)\n", u8(target));
+		fmt::print("* Creatures 2 folder: {} (chosen at the first start, used as it is)\n", u8(target));
 		std::fflush(stdout);
 		return "";
 	}
@@ -743,7 +743,7 @@ std::string keepThingsIn(const fs::path& target, Where w) {
 	DataFolder::Made made;
 	if (!DataFolder::copyAndCheck(plan, progress, made, err)) {
 		if (w == Where::PORTABLE)
-			err = fmt::format("Zeetures can't keep things beside the program, in {}: {}", u8(target.parent_path()), err);
+			err = fmt::format("Creatures 2 can't keep things beside the program, in {}: {}", u8(target.parent_path()), err);
 		return err;
 	}
 	if (w == Where::CHOSEN && !DataFolder::writePointer(DataFolder::pointerFile(), target, err)) {
@@ -767,7 +767,7 @@ std::string keepThingsIn(const fs::path& target, Where w) {
 			fs::remove_all(p, ec);
 		fs::remove(from, ec);
 	}
-	fmt::print("* Zeetures folder: {} ({} at the first start)\n", u8(target), w == Where::PORTABLE ? "portable, chosen" : "chosen");
+	fmt::print("* Creatures 2 folder: {} ({} at the first start)\n", u8(target), w == Where::PORTABLE ? "portable, chosen" : "chosen");
 	std::fflush(stdout);
 	return "";
 }
@@ -799,7 +799,7 @@ bool RunWelcome() {
 		Where w = Where::CHOSEN;
 		if (choice == KEEP_PORTABLE) {
 			if (portable.empty()) {
-				error = "Zeetures can't tell where the program is on this computer.";
+				error = "Creatures 2 can't tell where the program is on this computer.";
 				return false;
 			}
 			target = portable;
@@ -841,8 +841,8 @@ bool RunWelcome() {
 		ImGui::SetNextFrameWantCaptureMouse(true); // (there is no hand yet)
 		ImGui::SetNextWindowPos(ImGuiUtils::GameWindowPos() + ImVec2(io.DisplaySize.x / 2, io.DisplaySize.y / 2), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 		ImGuiUtils::KeepInGameWindow();
-		ImGui::Begin("Welcome to Zeetures", nullptr, ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize);
-		ImGui::TextUnformatted("Where should Zeetures keep your worlds and files?");
+		ImGui::Begin("Welcome to Creatures 2", nullptr, ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize);
+		ImGui::TextUnformatted("Where should Creatures 2 keep your worlds and files?");
 		ImGui::Spacing();
 		ImGui::RadioButton("The usual place:", &choice, KEEP_USUAL);
 		ImGui::SameLine();

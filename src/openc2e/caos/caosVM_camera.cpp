@@ -27,6 +27,8 @@
 #include "World.h"
 #include "caosVM.h"
 #include "common/throw_ifnot.h"
+#include "sdlbackend/ZLog.h"
+#include "ExodusSaveFormat.h" // TrckLogDedupe (android21)
 
 Camera* caosVM::getCamera() {
 	Camera* c = camera.lock().get();
@@ -337,6 +339,20 @@ void c_TRCK(caosVM* vm) {
 	VM_PARAM_INTEGER(xpercent)
 	VM_PARAM_AGENT(agent)
 
+#ifdef __ANDROID__
+	// Camera tracking set/cleared by scripts, in the diagnostic log
+	// (android19): proves whether DS re-TRCKs after unselect/pan.
+	// Deduped (android21): a creature-cam script TRCKs the same
+	// agent every tick -- 4426 identical lines in one log.
+	static exodussave::TrckLogDedupe dedupe;
+	if (agent) {
+		if (dedupe.shouldLog(agent->family, agent->genus, agent->species, style))
+			zlog::logf("CAOS TRCK: camera tracking agent %d %d %d (style %d)",
+				(int)agent->family, (int)agent->genus, agent->species, style);
+	} else if (dedupe.shouldLog(-1, -1, -1, style)) {
+		zlog::logf("CAOS TRCK: camera tracking cleared by script (style %d)", style);
+	}
+#endif
 	vm->getCamera()->trackAgent(agent, xpercent, ypercent, (trackstyle)style, (cameratransition)transition);
 }
 

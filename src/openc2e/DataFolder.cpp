@@ -470,7 +470,7 @@ bool copyAndCheck(const Plan& plan, Progress& pr, Made& made, std::string& err) 
 		if (!f)
 			return fail(fmt::format("Couldn't write in {}.", utf8(plan.to)));
 		made.files.push_back(unfinished);
-		const std::string text = "A copy of Zeetures' things that is not finished yet (or was cut short). Zeetures does not use a folder with this file in it.\n";
+		const std::string text = "A copy of Creatures 2's things that is not finished yet (or was cut short). Creatures 2 does not use a folder with this file in it.\n";
 		bool ok = std::fwrite(text.data(), 1, text.size(), f) == text.size();
 		ok = std::fclose(f) == 0 && ok;
 		if (!ok)

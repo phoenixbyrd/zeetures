@@ -140,7 +140,10 @@ void MainCamera::moveTo(int _x, int _y, panstyle pan) {
 
 void MainCamera::addFloated(AgentRef a) {
 	assert(a);
-	floated.push_back(a);
+	// Idempotent (android21): a duplicate entry moved the agent by
+	// twice the camera delta -- interface boxes wandering the screen.
+	if (std::find(floated.begin(), floated.end(), a) == floated.end())
+		floated.push_back(a);
 }
 
 void MainCamera::delFloated(AgentRef a) {
@@ -167,6 +170,9 @@ void Camera::checkBounds() {
 	if (!m)
 		return;
 
+	// Wraparound metarooms loop (Albia): c2-android10 clamped the
+	// view at the ends on Android, James asked for the loop back
+	// in c2-android18 ("didn't realize that was a feature").
 	if (m->wraparound()) {
 		// handle wrapping around, if necessary
 		if (x < (int)m->x()) {

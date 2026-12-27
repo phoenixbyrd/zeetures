@@ -20,6 +20,9 @@ class SpritePart : public AnimatablePart {
 	unsigned int getBase() { return base; }
 	unsigned int getCurrentSprite() { return spriteno; }
 	unsigned int getFirstImg() { return firstimg; }
+	unsigned int getImageCount();
+	unsigned int getFrameDelay() { return framedelay; }
+	void setFrameDelay(unsigned int d) { framedelay = d; }
 	unsigned int getWidth();
 	unsigned int getHeight();
 	void setFrameNo(unsigned int f);

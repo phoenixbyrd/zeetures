@@ -93,6 +93,12 @@ class c2eOrgan {
 	float getEnergyCost() { return energycost; }
 	float getInjuryToApply() { return injurytoapply; }
 	float getInitialLifeforce() { return lifeforce; }
+	// world saving (Exodus Tier A): put back the lifeforce state
+	void restoreLifeforce(float lf, float shortlf, float longlf) {
+		lifeforce = lf;
+		shorttermlifeforce = shortlf;
+		longtermlifeforce = longlf;
+	}
 	float getShortTermLifeforce() { return shorttermlifeforce; }
 	float getLongTermLifeforce() { return longtermlifeforce; }
 	float getATPDamageCoefficient() { return atpdamagecoefficient; }

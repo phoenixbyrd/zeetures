@@ -8,6 +8,10 @@ namespace Openc2eImgui {
 
 int GetC2ToolBarHeight();
 void DrawC2Toolbar();
+// Android menu overlay button, top-right, always visible (c2-android9)
+void DrawC2MenuOverlay();
+// Android joystick pad + Prev/Next creature bar (c2-android12)
+void DrawC2TouchControls();
 // File > Save World (also Ctrl+S): saves the world now and says how it went
 void SaveWorldNow();
 // how the interface moves the view to a place or creature: a glide with

@@ -18,6 +18,7 @@
  */
 
 #include "caosVM.h"
+#include "sdlbackend/ZLog.h"
 #include "Engine.h"
 
 #include "Agent.h"
@@ -380,11 +381,32 @@ inline void caosVM::runOp() {
 		g_runningVM = outer;
 	} catch (caosException& e) {
 		e.trace(currentscript, op.traceindex);
+#ifdef __ANDROID__
+		// A quit script that errors before its QUIT op: stop() below
+		// erases currentscript, so the Agent::kill rescue can never
+		// see it. Honour the quit here (Exodus gate still warns).
+		if (engine.version >= 3 && scr && (scr->containsCommand("QUIT", cip) || scr->containsCommand("LOAD", cip))) {
+			zlog::logf("script error before QUIT/LOAD in %d %d %d %d (%s) at op %d: %s -- quit rescued",
+				scr->fmly, scr->gnus, scr->spcs, scr->scrp,
+				scr->filename.string().c_str(), cip, e.what());
+			world.saving.completeAtTick();
+			world.quitting = true;
+		}
+#endif
 		stop();
 		throw;
 	} catch (Exception& e) {
 		caosException c(fmt::format("{}: {}", demangle(typeid(e).name()), +e.what()));
 		c.trace(currentscript, op.traceindex);
+#ifdef __ANDROID__
+		if (engine.version >= 3 && scr && (scr->containsCommand("QUIT", cip) || scr->containsCommand("LOAD", cip))) {
+			zlog::logf("script error before QUIT/LOAD in %d %d %d %d (%s) at op %d: %s -- quit rescued",
+				scr->fmly, scr->gnus, scr->spcs, scr->scrp,
+				scr->filename.string().c_str(), cip, c.what());
+			world.saving.completeAtTick();
+			world.quitting = true;
+		}
+#endif
 		stop();
 		throw c;
 	}

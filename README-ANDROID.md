@@ -1,0 +1,273 @@
+# Creatures 2 for Android
+
+A separate app installing alongside the Zeetures Exodus build:
+the Zeetures engine (DotairZee/zeetures, creature-mind fork of
+openc2e) running **Creatures 2 as it was intended** — homeostat
+creature mind, in-window kits, world saving/autosave, zoom +/-
+buttons 25–100% — built for Android with the touch scheme and engine fixes
+from the Exodus port (touch translator, long-hold grab, double tap,
+CAOS null semantics, script-error logging, floated-UI anchoring,
+moniker/born registration, CFG quoting/repair, silent save-on-quit).
+
+- Package `com.james.creatures2`, label **Creatures 2**, portrait
+  Albian-themed Play screen, game fullscreen landscape.
+- Own keystore `android/creatures2.keystore` (load-bearing: updates
+  must sign with it). APK `~/workspace/your_files/creatures2/creatures2.apk`.
+- Data in `/sdcard/Creatures2/` (separate from `/sdcard/Zeetures`):
+  game in `Creatures2/` (Eden.sfc, Images), worlds in
+  `Creatures2/My Worlds`, log `Download/creatures2.log`.
+- Import: GOG Albian Years Windows .exe (Inno Setup, own pure-Java
+  extractor) or Linux .sh (MojoSetup), unpacked never run; C1+C2
+  installers extract the C2 part; Exodus installers are refused
+  plainly (they belong in the Zeetures app). Manual folder copy works.
+- Touch: swipe moves cursor, tap left, double tap double-click,
+  long hold grab/carry (lift drops), two-finger tap right
+  (pick up/drop), joystick pad pan/travel, zoom +/- overlay. Hand always
+  drawn; File > Exit in the menu (c2-android6: menu popups are
+  height-clamped to the screen with compact rows so Exit is
+  reachable on a phone render; the c2-android5 Exit button was
+  removed at James's correction; keyboard icon removed --
+  Android raises its keyboard by itself for text fields) or
+  Back saves and
+  exits to the Play screen (game runs in its own process). Top
+  menu collapses behind a Menu tab (c2-android2). Double tap is
+  delivered to ImGui as a double click on the click frame
+  (c2-android3: detection worked, ImGui's trickled event queue
+  lost it; touch now feeds io directly). c2-android4: delivery
+  is constrained to the same window, near the tap, within
+  700ms -- a world double tap no longer leaks into a later
+  interface click. World double tap (no original C2 world
+  double-click exists): creature = select + camera follow,
+  object/egg = activate. Native crash handler logs signal +
+  fault address to Download/creatures2.log.
+- Breed-pack download / update checks disabled (no system curl).
+- No game data in the APK. Nothing published; Drive not mirrored.
+
+Build: `./build.sh` (CMake/NDK native + aapt2/javac/d8/zipalign/
+apksigner, release, arm64-v8a, minSdk 28 targetSdk 34).
+
+Forked 2026-12-26 from `~/workspace/zeetures-android-port/` at
+android21; the Exodus project is untouched.
+
+## c2-android7: Android-centric audit
+- File > Exit fixed for real: menu popup carries NoNavFocus and
+  touch routing tested the composite NoInputs flag, so Exit taps
+  routed to the world. Routing now tests NoMouseInputs alone and
+  every popup (menu/combo/dialog) routes to ImGui, topmost first;
+  tooltips never swallow taps.
+- Back button Android semantics: closes popup/menu, then keyboard,
+  then topmost kit; only then saves and exits.
+- Long-press inside a kit/menu = right click (context actions);
+  scroll drags never fire it. Two-finger tap = right click in world.
+- Touch-sized shell: finger-sized menu rows (~22pt, File menu still
+  fits 384pt height), larger frame padding/scrollbars/grabs,
+  TouchExtraPadding hit boxes, rounded corners, resize from any
+  edge/corner, every floating window clamped on-screen.
+- Play screen respects system insets; footer documents gestures;
+  quiet text actions are 48dp targets. Log share intent already
+  present; storage /sdcard/Creatures2 + Download/creatures2.log.
+
+## c2-android8: vertical world scrollbar + Breeder's Kit bars
+- Breeder's Kit bars verified implemented: fill = chemical/255,
+  green >70%, amber >40%, else red (needs inverted). A 0 row is
+  an empty track because the chemical is 0 (baby hormones not
+  yet produced), not a missing feature; chemicals read live
+  from the creature's biochemistry.
+- Vertical world scrollbar didn't work like the horizontal:
+  16pt wide at the screen edge (~3mm), its window forced 32pt
+  wide half off-screen by ImGui's minimum window size, arrows
+  frame-height sized and clipped, bottom arrow under the
+  horizontal bar's window, and holding the thumb still fired
+  the long-press right click cancelling the drag. Now 28pt
+  finger-sized bars both ways, windows exactly bar-thick and
+  fully on-screen, BAR-square arrow buttons, no long-press on
+  scroll bars, interactions logged to Download/creatures2.log.
+
+## c2-android9: no scroll bars, menu overlay
+- World scroll bars removed entirely (James): no vertical/horizontal
+  bars, no dead edge touch zones, viewport offsets gone; camera pan
+  is two-finger drag / Places / follow. Scroll-bar code guarded out
+  of the Android binary; Preferences/MainMenu toggles hidden.
+- Menu button moved to a top-right overlay that stays out in both
+  states: "^ Menu" while open (tap hides), "v Menu" while closed
+  (tap opens). Collapsed world is full height. Old top-left tab and
+  in-bar Hide button gone.
+
+## c2-android10: camera stops at world ends
+- Horizontal camera no longer loops: Albia is a wraparound
+  metaroom and checkBounds wrapped the view past either side.
+  On Android it clamps to [roomX, roomX+width-viewWidth] at any
+  zoom (sdlbackend/CameraClamp.h), covering two-finger pan,
+  Places, follow, keys and CAOS (all funnel through moveTo).
+  Simulation wrap untouched: creatures crossing the seam keep
+  working, the camera stops at the edge and they leave the view.
+  Clamped view draws no wrapped duplicate beyond the ends.
+  Vertical top/bottom clamp unchanged.
+
+## c2-android11: menu overlay stays in front
+- Quitting with the menu open and relaunching left the "^ Menu"
+  overlay behind the toolbar (saved ImGui focus/display order):
+  dim under the toolbar, taps on it routed to MainMenuBar
+  (James's log 2026-12-27). Overlay now forced to display front
+  every frame and rendered fully opaque; startup log line records
+  collapsed state, rect and alpha.
+
+## c2-android12: joystick pad + Prev/Next creature
+- Translucent joystick pad bottom-left (James: "Instead of two
+  finger pan, let's add translucent left joystick pad to pan and
+  travel the map"): analog deflection with deadzone, travel about
+  one view per second at full tilt (same feel every zoom, capped),
+  release recentres/stops, camera clamp at Albia's ends respected,
+  deliberate pan breaks follow. Hidden while a kit/popup covers
+  its corner; pad touch never moves the Hand or clicks the world;
+  holding it still is not a long-press right click.
+- Two-finger drag no longer pans (pinch zoom and two-finger tap
+  right-click unchanged).
+- "< name >" bar bottom-right: Prev/Next cycle living creatures
+  (all genera, wrap, dead/exported skipped), select + go to +
+  follow; name shows given name/genus and position (2/3), tapping
+  it re-centres on the selected creature. Selections logged.
+  Toolbar Next and Creatures menu selection unchanged.
+
+## c2-android13: zoom +/- overlay, no pinch
+- Hardwired power/exit icon button right of the Menu button
+  (drawn power symbol; tap saves + exits to Play screen, same
+  path as File > Exit, which remains in the menu), with "+"
+  then "-" translucent finger-sized overlay buttons stacked
+  under the power button (James: "Under menu add a + and
+  then a - button for zoomin and get rid of pinch to zoom, zoom
+  increments of 25% to 100% only"): levels exactly 25/50/75/100%,
+  dimmed at the limits, always out/front like the menu overlay.
+  Toolbar Zoom combo and View > Zoom In limited to the same
+  range on Android; setZoom clamps 25-100% (saved higher zooms
+  clamp on load); anchoring is view centre / followed creature,
+  camera end-clamp holds.
+- Pinch removed entirely: translator emits no pinch event, engine
+  pinch handler and interface UiPinch gated off on Android.
+  Two-finger tap right-click unchanged.
+
+## c2-android14: full-width banner, no title bar
+- Play/setup screen: James's Creatures 2 banner art (419x196)
+  fills the entire top edge-to-edge, aspect preserved, directly
+  under the status bar; cream hero card removed, tagline small
+  below the banner, "Creatures 2" app/title bar removed
+  (NoActionBar theme on SetupActivity). Status/nav insets still
+  respected; status card, Play, Install, log, footer below.
+
+## c2-android16: fullscreen kits, creature list
+
+Kit windows (all C2 kits, Hatchery, Agent Injector, Breed Builder,
+Preferences, Help, World Picker) open fullscreen top-level: title
+bar and a finger-sized X at the very top, overlays/joystick/nav hide
+while a kit is open so nothing covers the X, content scrolls both
+ways (touch drag). Back or X closes the topmost kit. Long-hold the
+creature name in the selector for a scrollable fullscreen list of
+living creatures (name, genus, life stage); tap to select, go to
+and follow.
+
+## c2-android15: smaller square overlay buttons, hamburger menu
+- Power and zoom +/- buttons smaller and square (44x44, was
+  64x44 rectangles), right-aligned stack: power top, + under it,
+  - under +. Menu button is now a hamburger (three drawn lines
+  with a small up/down state chevron, amber while menu open),
+  same 44x44 square left of the power button. All always
+  front/opaque; routing rects updated; hamburger taps logged.
+- Creature nav follow (James, same build): tapping the name in
+  the selector goes to the creature and follows it continuously
+  (centre-follow; Prev/Next too); tapping anywhere in the world
+  unfollows (camera stays put, click still happens; double-tap
+  a creature re-follows; joystick pan already unfollowed).
+  Follow/unfollow logged.
+
+## c2-android17: no minimize button, usable kit scrolling
+
+Kit title bars have X only (minimize-to-chip removed on Android).
+Kit scrollbars are finger-sized (28pt, was 16); holding the thumb
+no longer becomes a long-press right click. Dragging kit content
+scrolls it 1:1 (vertical drags; horizontal drags keep sliders and
+the Hatchery egg strip unless nothing interactive is under the
+finger); scrollbar thumb drag and track tap still work natively.
+Scroll interactions log to Download/creatures2.log.
+Play screen (same build): dark teal/purple theme matching the
+banner, concise footer (tap to expand touch help). When the game
+is installed there is no install prompt in the main UI; reinstall,
+fresh start and the diagnostic log live in a quiet
+"Repair / reinstall" overflow. Saved worlds are listed as cards
+(name, creature/egg count, saved date) from <data>/Worlds --
+Continue loads the newest, tapping a card loads that world
+(--world=<name>), New world opens the in-game chooser.
+
+## c2-android18: fullscreen kit routing, simpler Play screen
+
+Fullscreen C2 kits ("Breeder's Kit###kit_breeders", Breed Builder)
+were classified unnamed because their titles contain "##", so the
+whole-display refusal routed their touches (scrollbar included) to
+the world. Routing now reads the visible title before the ###id
+suffix; 28pt scrollbars and content drag-scroll unchanged.
+Play screen: nothing between banner and Play/Continue when
+installed (world cards and repair overflow below the button);
+instructions at the bottom in a translucent black box, one per line.
+Horizontal loop scrolling restored (James, same build): Albia
+wraparound camera loops the seam again; c2-android10 clamp reverted.
+
+## c2-android19: popups above fullscreen kits
+
+Fullscreen kits claimed display-front every frame, burying any
+combo/menu/modal popup opened inside them (Mind Kit creature
+selector dim behind the kit, unselectable). Kit and overlay
+front-claims now skip while any popup is open; the popup keeps
+the front until closed (Back closes it first), then the kit
+reclaims it. Host ImGui sim reproduced the burial unguarded and
+passes guarded.
+
+## c2-android20: Creatures 2 only in the UI
+
+James: "Only creatures 2 stuff." All user-facing text/branding is
+Creatures 2: install screen and installer errors no longer mention
+the other game/app (refusal reworded "That installer isn't
+Creatures 2..."), native kit/toolbar/about strings say Creatures 2
+(94 display literals), "Zeetures weather" is "Live weather", Help >
+Creatures 2 on GitHub points at phoenixbyrd/creatures2-android.
+Internal names stay invisible: file formats (.zeetures breed files,
+preferences header), zeetures-art assets, log lines, comments.
+About retains factual upstream credits (openC2e developers, fork
+author) under the Creatures 2 name.
+
+## c2-android21: Brain Viewer in the Tools menu
+
+James asked how to see brain/neuron stuff; Brain Viewer existed
+only in the engine's own Tools menu, which C2 mode doesn't show.
+It is now in the C2 Tools dropdown after Mind Kit, opening the
+existing Brain Viewer fullscreen kit for the selected creature.
+Creature Grapher remains engine-menu only (not added).
+
+## c2-android22: Brain Viewer pinch/pan + original tabs, hidden features
+- Brain Viewer fits whole brain on open, pinch zoom around pinch centre +
+  midpoint pan, one-finger drag pans, Fit/+/- buttons, tap neuron info.
+  Original tabs: Activity (firing neurons, class 0 red / class 1 blue
+  dendrites), Layout (lobes/grid), Decisions (decision lobe centred).
+  Display options Class 0/Class 1/Grid checkboxes; Fire Neurons + Strength
+  slider fires tapped neuron at that % (C2 brain).
+- Hidden-feature audit: Creature Grapher added to Tools (responsive plot/
+  lists); View gains Show Map, Fast Speed, Autokill; Creatures gains
+  Create a Random Egg / Create a Debug Norn (engine Debug menu items C2
+  mode hid). Breed Builder already reachable via Breeder's Kit.
+- Kit pinch in translator (second finger on interface); world pinch
+  still does nothing (zoom +/- overlay).
+
+## c2-android23: power button asks before save & exit
+An accidental corner tap on the power overlay saved and exited;
+James chose confirm. Power tap now opens a modal "Save and exit?"
+dialog (finger-sized Save & exit / Cancel; Back cancels, game
+untouched). File > Exit unchanged -- confirm is power-overlay only.
+Eye icon right of the bottom creature selector toggles Creature's
+Eye View (what the selected creature is looking at); window clamped
+on-screen, follows selection changes, tap eye or X closes.
+
+## c2-android24: Eye View small box above joystick
+James: "Make eye view show like this when clicking eye button,
+small box above joystick". Eye View is now a compact fixed box
+(176pt wide) anchored just above the bottom-left joystick,
+clear of the creature selector and top-right overlays; title
+(creature name) + picture + caption, X closes, eye button
+toggles, follows selection changes. No drag/resize on Android.

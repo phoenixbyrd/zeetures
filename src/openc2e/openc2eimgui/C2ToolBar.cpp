@@ -3,6 +3,9 @@
 #include "creatures/Collective.h"
 #include "creatures/Experiments.h"
 #include "C2ToolBar.h"
+#include "sdlbackend/ZLog.h"
+#include "sdlbackend/MenuGeometry.h"
+#include "sdlbackend/TouchControls.h" // joystick + creature nav (c2-android12)
 #include "C1Layer.h"
 #include "HandMovable.h"
 
@@ -14,6 +17,9 @@
 #include <mutex>
 #include <fstream>
 
+#include "BrainViewer.h"
+#include "CreatureGrapher.h"
+#include "MainMenu.h"
 #include "C2KitsInternal.h"
 #include "historyManager.h"
 #include "HelpWindow.h"
@@ -58,7 +64,10 @@
 #include "MusicManager.h"
 #include "SoundManager.h"
 #include "C2StatusBar.h"
+#ifndef __ANDROID__
 #include "C2ScrollBars.h"
+#endif
+#include "sdlbackend/TouchTranslator.h" // menu overlay geometry (c2-android9)
 #include "creatures/CreatureAgent.h"
 #include "creatures/Creature.h"
 #include "creatures/oldCreature.h"
@@ -92,6 +101,9 @@ using namespace ImGuiUtils;
 namespace Openc2eImgui {
 
 static int s_last_c2toolbar_height = 0;
+// Android (c2-android2): the whole top menu/toolbar collapses behind a
+// small tab so more of the world is visible; remembered in settings.
+static bool s_toolbar_collapsed = false;
 
 // View > Toolbars, as in Creatures 2
 static bool s_show_standard = true;
@@ -306,9 +318,9 @@ static void GoToFavoritePlace(int i) {
 	engine.camera->moveToGlobal(f.x, f.y, UiPanStyle());
 }
 
-// Selects the next living creature after the current selection and centers
-// the camera on it.
-static void SelectNextCreature() {
+// Living creatures in world order (Norns, Grendels, Ettins; dead and
+// exported are not in world.agents / not alive, so they never cycle).
+static std::vector<std::shared_ptr<Agent>> LivingCreatures() {
 	std::vector<std::shared_ptr<Agent>> creatures;
 	for (auto& a : world.agents) {
 		if (!a)
@@ -317,19 +329,32 @@ static void SelectNextCreature() {
 		if (ca && ca->getCreature() && ca->getCreature()->isAlive())
 			creatures.push_back(a);
 	}
-	if (creatures.empty())
-		return;
-	size_t next = 0;
+	return creatures;
+}
+
+static int SelectedCreatureIndex(const std::vector<std::shared_ptr<Agent>>& creatures) {
 	std::shared_ptr<Agent> current = world.selectedcreature.lock();
-	for (size_t i = 0; i < creatures.size(); i++) {
+	for (size_t i = 0; i < creatures.size(); i++)
 		if (creatures[i] == current)
-			next = (i + 1) % creatures.size();
-	}
-	std::shared_ptr<Agent> c = creatures[next];
-	world.selectCreature(c);
+			return (int)i;
+	return -1;
+}
+
+static void CentreCameraOn(Agent* c) {
 	int cx = (int)(c->x + c->getWidth() / 2.0f) - (int)engine.camera->getWidth() / 2;
 	int cy = (int)(c->y + c->getHeight() / 2.0f) - (int)engine.camera->getHeight() / 2;
 	engine.camera->moveToGlobal(cx, cy, UiPanStyle());
+}
+
+// Selects the next living creature after the current selection and centers
+// the camera on it (toolbar Next / shortcut; behaviour unchanged).
+static void SelectNextCreature() {
+	auto creatures = LivingCreatures();
+	int next = creatureCycleIndex(SelectedCreatureIndex(creatures), (int)creatures.size(), +1);
+	if (next < 0)
+		return;
+	world.selectCreature(creatures[next]);
+	CentreCameraOn(creatures[next].get());
 }
 
 static const char* GenusName(int genus) {
@@ -458,9 +483,9 @@ static void DrawCitations() {
 // the openc2e this fork started from (an unreleased development build)
 #define OPENC2E_UPSTREAM_BASE "commit dfcd46f2, 7 October 2026 (825 commits after its v0.2 release)"
 #define OPENC2E_WEB "https://openc2e.github.io/"
-// this fork's name and home (owner, 2026-11-15: "let's call the game Zeetures")
-#define FORK_NAME "Zeetures"
-#define FORK_WEB "https://github.com/DotairZee/zeetures"
+// this fork's name and home (owner, 2026-11-15: "let's call the game Creatures 2")
+#define FORK_NAME "Creatures 2"
+#define FORK_WEB "https://github.com/phoenixbyrd/creatures2-android"
 static bool s_open_about = false;
 static bool s_prefs_open = false;
 static void DrawPreferences();
@@ -516,7 +541,7 @@ void prefsLoadChosen(void*, const char* const* files, int) {
 	s_prefsLoadFrom.push_back(*files);
 }
 
-const SDL_DialogFileFilter kPrefsFilters[] = {{"Zeetures preferences (txt)", "txt"}, {"All files", "*"}};
+const SDL_DialogFileFilter kPrefsFilters[] = {{"Creatures 2 preferences (txt)", "txt"}, {"All files", "*"}};
 
 void AskSavePreferencesFile() {
 	std::error_code ec;
@@ -545,7 +570,7 @@ void PreferenceFilesTick() {
 				s_prefsLoadAsk = f;
 				s_prefsFileNote.clear();
 			} else
-				s_prefsFileNote = fmt::format("{} isn't a Zeetures preferences file.", std::filesystem::path(f).filename().string());
+				s_prefsFileNote = fmt::format("{} isn't a Creatures 2 preferences file.", std::filesystem::path(f).filename().string());
 		}
 		s_prefsLoadFrom.clear();
 	}
@@ -577,6 +602,25 @@ void PreferenceFilesTick() {
 
 // Items that openc2e can't do yet are shown grayed out, as C2 itself does.
 static void DrawC2MenuBar() {
+#ifdef __ANDROID__
+	// c2-android6: compact menu rows + popup height clamp so every
+	// menu item (File > Exit last of all) is reachable on a phone
+	// render; ImGui scrolls the popup if it still overflows.
+	// (c2-android5 added an Exit button instead -- James asked for
+	// the menu option itself to work, so the button is gone.)
+	ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
+		ImVec2(ImGui::GetStyle().FramePadding.x, kMenuFramePadY));
+	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
+		ImVec2(ImGui::GetStyle().ItemSpacing.x, kMenuItemSpacingY));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(6, 4));
+	auto menuConstraints = [] {
+		float top = ImGui::GetCursorScreenPos().y + ImGui::GetFrameHeight();
+		ImGui::SetNextWindowSizeConstraints(ImVec2(0, 0),
+			ImVec2(FLT_MAX, menuPopupMaxHeight(ImGui::GetIO().DisplaySize.y, top)));
+	};
+#else
+	auto menuConstraints = [] {};
+#endif
 	ShortcutsInWindows();
 	PreferenceFilesTick();
 	static bool s_open_new_world = false;
@@ -592,7 +636,17 @@ static void DrawC2MenuBar() {
 static std::string s_set_aside_error;
 static bool s_set_aside_was_paused = false;
 
+	menuConstraints();
 	if (ImGui::BeginMenu("File")) {
+#ifdef __ANDROID__
+		ImGui::SetWindowFontScale(kMenuFontScale);
+#endif
+#ifdef __ANDROID__
+		// log once when the menu appears (its first frame: the
+		// popup window is newly active)
+		if (ImGui::IsWindowAppearing())
+			zlog::logf("File menu opened");
+#endif
 		// (developer aid: OPENC2E_WATCH_MENU says, once, whether the open
 		// menu is drawn in the game window or in an OS window of its own)
 		// (on its fifth frame open: its size is known from the first)
@@ -665,16 +719,28 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::MenuItem("Preferences..."))
 			s_prefs_open = true;
 		ImGui::Separator();
-		if (ImGui::MenuItem("Exit"))
+		if (ImGui::MenuItem("Exit")) {
+#ifdef __ANDROID__
+			zlog::logf("File > Exit tapped: saving world and exiting to Play screen");
+#endif
 			engine.done = true; // (as the window's close button: paused too)
+		}
 		ImGui::EndMenu();
 	}
+	menuConstraints();
 	if (ImGui::BeginMenu("View")) {
+#ifdef __ANDROID__
+		ImGui::SetWindowFontScale(kMenuFontScale);
+#endif
 		if (ImGui::MenuItem("Creature's View", nullptr, IsEyeViewOpen(), (bool)world.selectedcreature))
 			SetEyeViewOpen(!IsEyeViewOpen());
 		ImGui::Separator();
 		// not in C2's menu; openc2e addition (owner, 2026-11-09)
+		#ifdef __ANDROID__
+		if (ImGui::MenuItem("Zoom In", "", false, engine.zoom < 1.0f))
+#else
 		if (ImGui::MenuItem("Zoom In", "Ctrl+Wheel", false, engine.zoom < 3.0f))
+#endif
 			engine.zoomStep(1);
 		if (ImGui::MenuItem("Zoom Out", "Ctrl+Wheel", false, engine.zoom > 0.25f))
 			engine.zoomStep(-1);
@@ -715,11 +781,23 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
 		ImGui::Separator();
+		// engine Control/Debug items C2 mode hid (c2-android22 audit)
+		if (ImGui::MenuItem("Show Map", nullptr, world.showrooms))
+			world.showrooms = !world.showrooms;
+		if (ImGui::MenuItem("Fast Speed", nullptr, engine.fastticks))
+			engine.fastticks = !engine.fastticks;
+		if (ImGui::MenuItem("Autokill", nullptr, world.autokill))
+			world.autokill = !world.autokill;
+		ImGui::Separator();
 		if (ImGui::MenuItem("Full Screen", ShortcutText("fullscreen").c_str(), get_backend()->isFullscreen()))
 			get_backend()->setFullscreen(!get_backend()->isFullscreen());
 		ImGui::EndMenu();
 	}
+	menuConstraints();
 	if (ImGui::BeginMenu("Camera")) {
+#ifdef __ANDROID__
+		ImGui::SetWindowFontScale(kMenuFontScale);
+#endif
 		bool tracking = world.selectedcreature && engine.camera->trackedAgent() == world.selectedcreature;
 		if (ImGui::MenuItem("Track Norn", nullptr, tracking, (bool)world.selectedcreature)) {
 			if (tracking)
@@ -761,7 +839,11 @@ static bool s_set_aside_was_paused = false;
 		}
 		ImGui::EndMenu();
 	}
+	menuConstraints();
 	if (ImGui::BeginMenu("Tools")) {
+#ifdef __ANDROID__
+		ImGui::SetWindowFontScale(kMenuFontScale);
+#endif
 		// in the toolbar's order, with its groups (owner, 2026-11-12)
 		if (ImGui::MenuItem("Hatchery", nullptr, false, IsHatcheryEnabled()))
 			SetHatcheryOpen(true);
@@ -778,6 +860,10 @@ static bool s_set_aside_was_paused = false;
 			OpenC2Kit("science");
 		if (ImGui::MenuItem("Mind Kit", nullptr, false, IsC2KitAvailable("mind")))
 			OpenC2Kit("mind");
+		if (ImGui::MenuItem("Brain Viewer"))
+			SetBrainViewerOpen(true);
+		if (ImGui::MenuItem("Creature Grapher"))
+			SetCreatureGrapherOpen(true);
 		if (ImGui::MenuItem("Observation Kit", nullptr, false, IsC2KitAvailable("observation")))
 			OpenC2Kit("observation");
 		ImGui::Separator();
@@ -815,7 +901,11 @@ static bool s_set_aside_was_paused = false;
 			if (const char* shot = devenv("OPENC2E_TEST_MENU_SHOT"))
 				get_backend()->requestScreenshot(shot);
 	}
+	menuConstraints();
 	if (ImGui::BeginMenu("Creatures")) {
+#ifdef __ANDROID__
+		ImGui::SetWindowFontScale(kMenuFontScale);
+#endif
 		int n = 0;
 		std::shared_ptr<Agent> current = world.selectedcreature.lock();
 		for (auto& a : world.agents) {
@@ -842,13 +932,22 @@ static bool s_set_aside_was_paused = false;
 		}
 		if (n == 0)
 			ImGui::MenuItem("None Available", nullptr, false, false);
+		ImGui::Separator();
+		if (ImGui::MenuItem("Create a Random Egg"))
+			NewRandomEgg();
+		if (ImGui::MenuItem("Create a Debug Norn"))
+			NewDebugNorn();
 		// (the life stage chooser is in the Owner's Kit, Registration;
 		// owner, 2026-11-12)
 		ImGui::EndMenu();
 	}
 	// Help: what the toolbar's Help and Web buttons do, in words, and About
 	// (C2's items we cannot offer are left out; owner, 2026-11-12)
+	menuConstraints();
 	if (ImGui::BeginMenu("Help")) {
+#ifdef __ANDROID__
+		ImGui::SetWindowFontScale(kMenuFontScale);
+#endif
 		if (ImGui::MenuItem("Help Topics", "F1"))
 			SetHelpOpen(true);
 		if (ImGui::MenuItem("Tip of the Day"))
@@ -1125,9 +1224,9 @@ static bool s_set_aside_was_paused = false;
 			ImGui::Spacing();
 			ImGui::TextWrapped("Their breed's files may be missing or damaged: a breed pack removed, perhaps. The rest of the world is here.");
 		} else {
-			ImGui::TextWrapped("Zeetures could not read the saved game of \"%s.\"", engine.currentworld.c_str());
+			ImGui::TextWrapped("Creatures 2 could not read the saved game of \"%s.\"", engine.currentworld.c_str());
 			ImGui::Spacing();
-			ImGui::TextWrapped("It may be damaged, or have been saved by a newer version of Zeetures. The world has started again from its original map.");
+			ImGui::TextWrapped("It may be damaged, or have been saved by a newer version of Creatures 2. The world has started again from its original map.");
 		}
 		ImGui::Spacing();
 		if (!aside.kept.empty()) {
@@ -1146,7 +1245,7 @@ static bool s_set_aside_was_paused = false;
 			}
 		}
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip(aside.missing > 0 ? "Closes Zeetures without saving, so that you can\nput the breed's files back and try again." : "Closes Zeetures without saving and puts the saved game back,\nso that another version can open it.");
+			ImGuiUtils::SetTooltip(aside.missing > 0 ? "Closes Creatures 2 without saving, so that you can\nput the breed's files back and try again." : "Closes Creatures 2 without saving and puts the saved game back,\nso that another version can open it.");
 		ImGui::SameLine();
 		if (ImGui::Button("Open World Folder"))
 		{
@@ -1255,6 +1354,9 @@ static bool s_set_aside_was_paused = false;
 		}
 		ImGui::EndPopup();
 	}
+#ifdef __ANDROID__
+	ImGui::PopStyleVar(3);
+#endif
 }
 
 // The View, Camera and Sound menus' switches are kept between runs in the
@@ -1508,6 +1610,7 @@ static void DrawToolbarBands(const std::array<std::function<void()>, BAND_COUNT>
 
 static void LoadViewSettings() {
 	ParseBandLayout(readPlayerSetting("toolbar-layout"));
+	s_toolbar_collapsed = readFlag("toolbar-collapsed", s_toolbar_collapsed);
 	s_show_standard = readFlag("toolbar-standard", s_show_standard);
 	s_show_pointer = readFlag("toolbar-pointer", s_show_pointer);
 	s_show_applets = readFlag("toolbar-applets", s_show_applets);
@@ -1517,7 +1620,9 @@ static void LoadViewSettings() {
 	s_object_tips = readFlag("object-tooltips", s_object_tips);
 	s_smooth_scrolling = readFlag("smooth-scrolling", s_smooth_scrolling);
 	SetC2StatusBarShown(readFlag("status-bar", IsC2StatusBarShown()));
+#ifndef __ANDROID__
 	SetC2ScrollBarsShown(readFlag("scroll-bars", AreC2ScrollBarsShown()));
+#endif
 	bool music = readFlag("ambient-music", !engine.musicmanager->isMuted());
 	engine.musicmanager->setMuted(!music);
 	engine.musicmanager->setMIDIMuted(!music);
@@ -1547,6 +1652,16 @@ void DrawC2Toolbar() {
 	}();
 	(void)s_view_aid;
 	ImGuiIO& io = ImGui::GetIO();
+#ifdef __ANDROID__
+	if (s_toolbar_collapsed) {
+		// collapsed: no toolbar at all; the menu overlay button
+		// (DrawC2MenuOverlay, top-right, always out) floats over
+		// the world and the viewport offset top is 0, so the
+		// world gets the full height (c2-android9).
+		s_last_c2toolbar_height = collapsedToolbarHeight();
+		return;
+	}
+#endif
 	// developer aid: OPENC2E_TEST_TOOLBAR_DRAG="band,x,y" drags that band's
 	// grip to (x, y) in the window with the mouse, a few seconds in, and
 	// prints the layout after (headless tests of moving toolbars)
@@ -1787,7 +1902,7 @@ void DrawC2Toolbar() {
 			ImGuiUtils::SetTooltip("Help: how to play, what this version adds, and every kit (F1)");
 		// (Zeetures's own page; openC2e's stays in the Help menu and About;
 		// owner, 2026-12-05: "make it so the Web button in the toolbar goes to
-		// the Zeetures GitHub page")
+		// the Creatures 2 GitHub page")
 		if (ToolButton(icon_web, true, "Web"))
 			SDL_OpenURL(FORK_WEB);
 		if (ImGui::IsItemHovered())
@@ -2033,7 +2148,11 @@ void DrawC2Toolbar() {
 		// Ctrl+wheel and the View menu)
 		ImGui::Text("Zoom:");
 		ImGui::SetNextItemWidth(70);
+		#ifdef __ANDROID__
+		static const float s_zooms[] = {0.25f, 0.5f, 0.75f, 1.0f}; // c2-android13
+#else
 		static const float s_zooms[] = {0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f};
+#endif
 		std::string zoomLabel = fmt::format("{:.0f}%", engine.zoom * 100);
 		ToolbarListRows();
 		if (ImGui::BeginCombo("##Zoom", zoomLabel.c_str())) {
@@ -2082,6 +2201,493 @@ void DrawC2Toolbar() {
 	DrawObjectToolTip();
 }
 
+
+// Android menu overlay (c2-android9, James: "move menu button to
+// top right as an overlay that stays out with an up/down arrow
+// indicating open/closed"). Drawn last each frame so it stays out
+// over toolbar, world and kits; finger-sized; up arrow while the
+// menu is open (tap collapses), down arrow while closed (opens).
+#ifdef __ANDROID__
+static bool s_powerConfirmAsk = false;
+static bool s_powerConfirmShown = false;
+#endif
+void DrawC2MenuOverlay() {
+#ifdef __ANDROID__
+	// Fullscreen kit open (c2-android16): overlays hide so the
+	// kit's X top-right is never covered; Back/X closes the kit.
+	if (ImGuiUtils::FullscreenKitOpen())
+		return;
+	ImGuiIO& io = ImGui::GetIO();
+	IconRect r = menuOverlayRect(io.DisplaySize.x);
+	ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
+	ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
+	// c2-android11: quitting with the menu open and relaunching left
+	// the overlay behind the toolbar (saved focus/display order), so
+	// it rendered dim under the toolbar and taps on it routed to
+	// MainMenuBar. Force it to the display front every frame and
+	// render fully opaque, whatever the saved window order/alpha.
+	ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0f);
+	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.08f, 0.10f, 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+	if (ImGui::Begin("##menuoverlay", nullptr,
+			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+				ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+				ImGuiWindowFlags_NoBringToFrontOnFocus)) {
+		// c2-android19: never claim the front over an open popup
+		// (combo/menu/modal) -- it buried popups behind overlays/kits.
+		if (!ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup))
+			ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+		static bool s_overlay_logged = false;
+		if (!s_overlay_logged) {
+			s_overlay_logged = true;
+			zlog::logf("menu overlay: collapsed=%d rect %.0f,%.0f %.0fx%.0f alpha=1 display-front",
+				s_toolbar_collapsed ? 1 : 0, r.x, r.y, r.w, r.h);
+		}
+		// c2-android15: hamburger button (James: "turn menu button
+		// into hamburger menu too") -- three drawn lines, small
+		// chevron under them showing open (^) / closed (v), button
+		// highlighted while the menu is open.
+		ImVec2 pos = ImGui::GetCursorScreenPos();
+		if (ImGui::Button("##hamburger", ImVec2(r.w - 8, r.h - 8))) {
+			s_toolbar_collapsed = !s_toolbar_collapsed;
+			writeFlag("toolbar-collapsed", s_toolbar_collapsed);
+			zlog::logf("menu overlay: hamburger tapped, collapsed=%d",
+				s_toolbar_collapsed ? 1 : 0);
+		}
+		{
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			const float bw = r.w - 8, bh = r.h - 8;
+			const ImU32 lineCol = s_toolbar_collapsed
+				? IM_COL32(255, 255, 255, 255) : IM_COL32(255, 214, 120, 255);
+			for (int i = 0; i < 3; i++) {
+				float ly = pos.y + 8 + i * 6;
+				dl->AddLine(ImVec2(pos.x + 9, ly), ImVec2(pos.x + bw - 9, ly), lineCol, 2.5f);
+			}
+			// state chevron: up while open, down while closed
+			float cx = pos.x + bw / 2, cy = pos.y + bh - 7;
+			if (s_toolbar_collapsed) {
+				dl->AddLine(ImVec2(cx - 5, cy - 3), ImVec2(cx, cy + 2), lineCol, 2.0f);
+				dl->AddLine(ImVec2(cx, cy + 2), ImVec2(cx + 5, cy - 3), lineCol, 2.0f);
+			} else {
+				dl->AddLine(ImVec2(cx - 5, cy + 2), ImVec2(cx, cy - 3), lineCol, 2.0f);
+				dl->AddLine(ImVec2(cx, cy - 3), ImVec2(cx + 5, cy + 2), lineCol, 2.0f);
+			}
+		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip(s_toolbar_collapsed ? "Open the top menu" : "Hide the top menu");
+	}
+	ImGui::End();
+	ImGui::PopStyleVar(2);
+	ImGui::PopStyleColor(5);
+	// Power overlay (c2-android13, James: "Hardwire an exit/power
+	// button icon that saves and exits the game to the right of
+	// menu button, zoom buttons will go under that"): drawn power
+	// symbol, always out/front; tap = File > Exit path (engine.done,
+	// save-on-quit to Play screen). File > Exit remains in the menu.
+	{
+		TouchRect pw = powerOverlayRect(io.DisplaySize.x);
+		ImGui::SetNextWindowPos(ImVec2(pw.x, pw.y), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(pw.w, pw.h), ImGuiCond_Always);
+		ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0f);
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.08f, 0.10f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.45f, 0.12f, 0.12f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.58f, 0.16f, 0.16f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.36f, 0.09f, 0.09f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+		if (ImGui::Begin("##poweroverlay", nullptr,
+				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoBringToFrontOnFocus)) {
+			// c2-android19: never claim the front over an open popup
+		// (combo/menu/modal) -- it buried popups behind overlays/kits.
+		if (!ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup))
+			ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+			ImVec2 pos = ImGui::GetCursorScreenPos();
+			if (ImGui::Button("##power", ImVec2(pw.w - 8, pw.h - 8))) {
+				// c2-android23: accidental corner tap exited the
+				// game (James chose confirm). Power tap now asks;
+				// only the dialog's Save & exit quits.
+				zlog::logf("power overlay tapped: asking to confirm save & exit");
+				s_powerConfirmAsk = true;
+			}
+			// drawn power symbol: broken circle + stem
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			ImVec2 c(pos.x + (pw.w - 8) / 2, pos.y + (pw.h - 8) / 2 + 2);
+			dl->PathArcTo(c, 8.0f, -0.6f, 3.74f, 24);
+			dl->PathStroke(IM_COL32(255, 255, 255, 255), 0, 2.5f);
+			dl->AddLine(ImVec2(c.x, c.y - 11), ImVec2(c.x, c.y - 2), IM_COL32(255, 255, 255, 255), 2.5f);
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Save and exit (asks first)");
+		}
+		ImGui::End();
+		ImGui::PopStyleVar(2);
+		ImGui::PopStyleColor(5);
+	}
+	// Zoom +/- overlay (c2-android13, James: "Under menu add a +
+	// and then a - button for zoomin and get rid of pinch to zoom,
+	// zoom increments of 25% to 100% only"): stacked under the menu
+	// button, always out like it, translucent, finger-sized; dimmed
+	// at the 25% / 100% limits. setZoom anchors on the view centre
+	// (or the followed creature) and the camera clamp holds.
+	{
+		TouchRect zp = zoomPlusRect(io.DisplaySize.x);
+		TouchRect zm = zoomMinusRect(io.DisplaySize.x);
+		ImGui::SetNextWindowPos(ImVec2(zp.x, zp.y), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(zp.w, zm.y + zm.h - zp.y), ImGuiCond_Always);
+		ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0f);
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.08f, 0.10f, 0.72f));
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.85f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.9f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.9f));
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4, 4));
+		if (ImGui::Begin("##zoomoverlay", nullptr,
+				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoBringToFrontOnFocus)) {
+			// c2-android19: never claim the front over an open popup
+		// (combo/menu/modal) -- it buried popups behind overlays/kits.
+		if (!ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup))
+			ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+			ImGui::BeginDisabled(engine.zoom >= 1.0f - 0.001f);
+			if (ImGui::Button("+", ImVec2(zp.w - 8, zp.h - 8))) {
+				engine.setZoom(zoomStepLevel(engine.zoom, 1));
+				zlog::logf("zoom overlay: + to %.0f%%", engine.zoom * 100);
+			}
+			ImGui::EndDisabled();
+			ImGui::BeginDisabled(engine.zoom <= 0.25f + 0.001f);
+			if (ImGui::Button("-", ImVec2(zm.w - 8, zm.h - 8))) {
+				engine.setZoom(zoomStepLevel(engine.zoom, -1));
+				zlog::logf("zoom overlay: - to %.0f%%", engine.zoom * 100);
+			}
+			ImGui::EndDisabled();
+		}
+		ImGui::End();
+		ImGui::PopStyleVar(3);
+		ImGui::PopStyleColor(5);
+	}
+	// Power confirm dialog (c2-android23): modal, finger-sized
+	// buttons; Cancel / Escape / Android Back (SDLBackend closes
+	// the popup first) returns to the game untouched. File > Exit
+	// is unchanged -- confirm applies to the power overlay only.
+	if (s_powerConfirmAsk && !ImGui::IsPopupOpen("Save and exit?##powerconfirm")) {
+		if (s_powerConfirmShown) {
+			// popup was open and Back/Escape closed it
+			s_powerConfirmAsk = false;
+			s_powerConfirmShown = false;
+			zlog::logf("power confirm: cancelled (Back), staying in game");
+		} else {
+			ImGui::OpenPopup("Save and exit?##powerconfirm");
+		}
+	}
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (ImGui::BeginPopupModal("Save and exit?##powerconfirm", nullptr,
+			ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings)) {
+		s_powerConfirmShown = true;
+		ImGui::TextUnformatted("Save the world and exit to the Play screen?");
+		ImGui::Spacing();
+		if (ImGui::Button("Save & exit", ImVec2(190, 56))) {
+			s_powerConfirmAsk = false;
+			s_powerConfirmShown = false;
+			ImGui::CloseCurrentPopup();
+			zlog::logf("power confirm: confirmed, saving world and exiting to Play screen");
+			engine.done = true; // same path as File > Exit
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Cancel", ImVec2(150, 56)) || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+			s_powerConfirmAsk = false;
+			s_powerConfirmShown = false;
+			ImGui::CloseCurrentPopup();
+			zlog::logf("power confirm: cancelled, staying in game");
+		}
+		ImGui::EndPopup();
+	}
+#endif
+}
+
+
+
+// Android touch controls (c2-android12, James 2026-12-27): "Instead
+// of two finger pan, let's add translucent left joystick pad to pan
+// and travel the map, also can we have a better way to select and
+// goto next norn". Translucent so the world shows through; drawn
+// before the kits, and hidden while a kit/popup covers its corner
+// so it never steals a kit tap. Joystick touch is interface touch
+// (routing names ##joystick), so it never moves the Hand or clicks
+// the world; two-finger tap right-click unchanged; pinch does nothing (zoom +/- overlay, c2-android13).
+#ifdef __ANDROID__
+static bool TouchControlCovered(const TouchRect& r) {
+	for (ImGuiWindow* w : GImGui->Windows) {
+		if (!w->WasActive || w->Hidden || !w->Name)
+			continue;
+		if (w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Tooltip))
+			continue;
+		const std::string name = w->Name;
+		if (name == "##joystick" || name == "##creaturenav" || name == "##menuoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" ||
+			name == "MainMenuBar" || name == "Statusbar")
+			continue;
+		if (w->Pos.x < r.x + r.w && w->Pos.x + w->Size.x > r.x &&
+			w->Pos.y < r.y + r.h && w->Pos.y + w->Size.y > r.y)
+			return true;
+	}
+	return false;
+}
+
+// Prev/Next: select the neighbouring living creature (all genera),
+// go to it and follow it. Tapping the name re-centres on the
+// selected creature and follows it.
+static void CycleCreatureOverlay(int dir) {
+	auto creatures = LivingCreatures();
+	int idx = creatureCycleIndex(SelectedCreatureIndex(creatures), (int)creatures.size(), dir);
+	if (idx < 0) {
+		zlog::logf("creature nav: no living creatures to select");
+		return;
+	}
+	std::shared_ptr<Agent> c = creatures[idx];
+	world.selectCreature(c);
+	// c2-android15: follow continuously (centre), not edge-lazy
+	Camera::setFollowStyle(followcenter);
+	engine.camera->trackAgent(AgentRef(c), 0, 0, flexible, none);
+	CentreCameraOn(c.get());
+	std::string given = KitGivenName(c.get());
+	zlog::logf("creature nav: %s selected %s (%s) %d/%d, camera goto + follow",
+		dir < 0 ? "prev" : "next", given.empty() ? "(unnamed)" : given.c_str(),
+		GenusName(c->genus), idx + 1, (int)creatures.size());
+}
+
+static void GotoSelectedCreature() {
+	std::shared_ptr<Agent> c = world.selectedcreature.lock();
+	if (!c)
+		return;
+	// c2-android15 (James: "when you tap the norn name it brings
+	// you to the norn but can we also follow the norn too"):
+	// centre-follow continuously until a world tap unfollows.
+	Camera::setFollowStyle(followcenter);
+	engine.camera->trackAgent(AgentRef(c), 0, 0, flexible, none);
+	CentreCameraOn(c.get());
+	std::string given = KitGivenName(c.get());
+	zlog::logf("creature nav: goto selected %s (%s), camera follow (centre)",
+		given.empty() ? "(unnamed)" : given.c_str(), GenusName(c->genus));
+}
+
+static bool s_creatureListOpen = false;
+static bool s_creatureListLongHeld = false;
+
+static void SelectCreatureFromList(std::shared_ptr<Agent> c, int idx, int total) {
+	world.selectCreature(c);
+	Camera::setFollowStyle(followcenter);
+	engine.camera->trackAgent(AgentRef(c), 0, 0, flexible, none);
+	CentreCameraOn(c.get());
+	std::string given = KitGivenName(c.get());
+	zlog::logf("creature nav: list selected %s (%s) %d/%d, camera goto + follow",
+		given.empty() ? "(unnamed)" : given.c_str(), GenusName(c->genus), idx + 1, total);
+}
+
+// Long-hold the name button (c2-android16, James): scrollable
+// fullscreen list of living creatures, tap to select+goto+follow.
+static void DrawCreatureList() {
+	if (!s_creatureListOpen)
+		return;
+	if (ImGuiUtils::BeginWindow("Choose a creature", &s_creatureListOpen)) {
+		auto creatures = LivingCreatures();
+		int sel = SelectedCreatureIndex(creatures);
+		static const char* stageNames[7] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
+		if (creatures.empty())
+			ImGui::TextUnformatted("No living creatures.");
+		for (int i = 0; i < (int)creatures.size(); i++) {
+			std::shared_ptr<Agent> c = creatures[i];
+			std::string given = KitGivenName(c.get());
+			CreatureAgent* ca = dynamic_cast<CreatureAgent*>(c.get());
+			int st = (ca && ca->getCreature()) ? (int)ca->getCreature()->getStage() : -1;
+			std::string row = fmt::format("{}  -  {}, {}{}", given.empty() ? "(unnamed)" : given,
+				GenusName(c->genus), (st >= 0 && st < 7) ? stageNames[st] : "?", i == sel ? "  (selected)" : "");
+			if (ImGui::Selectable(row.c_str(), i == sel, 0, ImVec2(0, 44))) {
+				SelectCreatureFromList(c, i, (int)creatures.size());
+				s_creatureListOpen = false;
+			}
+		}
+	}
+	ImGui::End();
+}
+#endif
+
+void DrawC2TouchControls() {
+#ifdef __ANDROID__
+	if (s_creatureListOpen) {
+		DrawCreatureList();
+		return;
+	}
+	if (ImGuiUtils::FullscreenKitOpen())
+		return; // fullscreen kit covers the world (c2-android16)
+	ImGuiIO& io = ImGui::GetIO();
+	const float statusH = (float)GetC2StatusBarHeight();
+
+	// --- joystick pad, bottom-left ---
+	{
+		TouchRect r = joystickRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
+		if (!TouchControlCovered(r)) {
+			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
+			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0, 0, 0, 0));
+			if (ImGui::Begin("##joystick", nullptr,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+						ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoBackground)) {
+				ImGui::InvisibleButton("##joypad", ImVec2(r.w, r.h));
+				const bool active = ImGui::IsItemActive();
+				const ImVec2 centre(r.x + r.w / 2, r.y + r.h / 2);
+				const float radius = r.w / 2 - 4;
+				JoyVec defl{0, 0};
+				float knobDx = 0, knobDy = 0;
+				static float remx = 0, remy = 0; // fractional travel kept
+				static bool brokeFollow = false;
+				if (active) {
+					float dx = io.MousePos.x - centre.x, dy = io.MousePos.y - centre.y;
+					defl = joystickDeflection(dx, dy, radius);
+					float mag = std::hypot(dx, dy);
+					float travel = radius * 0.58f;
+					if (mag > travel) {
+						dx *= travel / mag;
+						dy *= travel / mag;
+					}
+					knobDx = dx;
+					knobDy = dy;
+					if (defl.x != 0 || defl.y != 0) {
+						// a deliberate pan means "let me look
+						// elsewhere": stop following, like the
+						// old two-finger pan did
+						if (!brokeFollow && engine.camera->trackedAgent()) {
+							engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+							zlog::logf("joystick pan: camera follow broken");
+						}
+						brokeFollow = true;
+						JoyVec delta = joystickPanDelta(defl,
+							(float)engine.camera->getWidth(), (float)engine.camera->getHeight(),
+							io.DeltaTime);
+						remx += delta.x;
+						remy += delta.y;
+						int ix = (int)std::trunc(remx), iy = (int)std::trunc(remy);
+						remx -= ix;
+						remy -= iy;
+						if (ix != 0 || iy != 0)
+							// moveTo clamps at Albia's ends
+							// (c2-android10), so travel stops there
+							engine.camera->moveTo((int)engine.camera->getX() + ix,
+								(int)engine.camera->getY() + iy, jump);
+					}
+				} else {
+					remx = remy = 0;
+					brokeFollow = false;
+				}
+				ImDrawList* dl = ImGui::GetWindowDrawList();
+				dl->AddCircleFilled(centre, radius, IM_COL32(16, 36, 34, 88), 48);
+				dl->AddCircle(centre, radius, IM_COL32(255, 255, 255, 120), 48, 2.0f);
+				dl->AddCircle(centre, radius * 0.58f, IM_COL32(255, 255, 255, 42), 48, 1.0f);
+				const ImVec2 knob(centre.x + knobDx, centre.y + knobDy);
+				dl->AddCircleFilled(knob, 26.0f,
+					active ? IM_COL32(110, 220, 196, 170) : IM_COL32(110, 220, 196, 120), 40);
+				dl->AddCircle(knob, 26.0f, IM_COL32(255, 255, 255, 170), 40, 2.0f);
+			}
+			ImGui::End();
+			ImGui::PopStyleColor();
+			ImGui::PopStyleVar();
+		}
+	}
+
+	// --- Prev / name / Next creature bar, bottom-right ---
+	{
+		TouchRect r = creatureNavRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
+		if (!TouchControlCovered(r)) {
+			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
+			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
+			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
+			if (ImGui::Begin("##creaturenav", nullptr,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+						ImGuiWindowFlags_NoBringToFrontOnFocus)) {
+				auto creatures = LivingCreatures();
+				int idx = SelectedCreatureIndex(creatures);
+				std::string label;
+				if (creatures.empty())
+					label = "No creature";
+				else if (idx < 0)
+					label = fmt::format("{} creatures", creatures.size());
+				else {
+					std::string given = KitGivenName(creatures[idx].get());
+					label = fmt::format("{} {}/{}",
+						given.empty() ? GenusName(creatures[idx]->genus) : given,
+						idx + 1, creatures.size());
+				}
+				if (ImGui::Button("<", ImVec2(44, 40)))
+					CycleCreatureOverlay(-1);
+				ImGui::SameLine(0, 4);
+				bool nameTapped = ImGui::Button(label.c_str(), ImVec2(96, 40));
+				if (ImGui::IsItemActive() && io.MouseDownDuration[0] > 0.5f && !s_creatureListLongHeld) {
+					s_creatureListLongHeld = true;
+					s_creatureListOpen = true;
+					zlog::logf("creature nav: long hold, opening creature list");
+				}
+				if (!io.MouseDown[0])
+					s_creatureListLongHeld = false;
+				if (nameTapped && !s_creatureListOpen)
+					GotoSelectedCreature();
+				ImGui::SameLine(0, 4);
+				if (ImGui::Button(">", ImVec2(44, 40)))
+					CycleCreatureOverlay(+1);
+				// Eye button (c2-android23, James: "add an eye icon
+				// to the right of the creature selector at the
+				// bottom that opens what the creature is looking
+				// at window"): toggles Creature's Eye View for the
+				// selected creature; follows selection changes.
+				ImGui::SameLine(0, 4);
+				{
+					bool eyeOpen = IsEyeViewOpen();
+					ImVec2 epos = ImGui::GetCursorScreenPos();
+					if (eyeOpen)
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.62f, 0.15f, 0.85f));
+					ImGui::BeginDisabled(!world.selectedcreature && !eyeOpen);
+					if (ImGui::Button("##eyeviewtoggle", ImVec2(44, 40))) {
+						SetEyeViewOpen(!eyeOpen);
+						zlog::logf("creature nav: eye view %s", eyeOpen ? "closed" : "opened");
+					}
+					ImGui::EndDisabled();
+					if (eyeOpen)
+						ImGui::PopStyleColor();
+					// drawn eye: almond outline + iris + pupil
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					ImVec2 c(epos.x + 22, epos.y + 20);
+					const ImU32 col = IM_COL32(255, 255, 255, 235);
+					dl->PathClear();
+					dl->PathLineTo(ImVec2(c.x - 15, c.y));
+					dl->PathBezierCubicCurveTo(ImVec2(c.x - 7, c.y - 11), ImVec2(c.x + 7, c.y - 11), ImVec2(c.x + 15, c.y));
+					dl->PathBezierCubicCurveTo(ImVec2(c.x + 7, c.y + 11), ImVec2(c.x - 7, c.y + 11), ImVec2(c.x - 15, c.y));
+					dl->PathStroke(col, ImDrawFlags_Closed, 2.0f);
+					dl->AddCircle(c, 6.5f, col, 24, 2.0f);
+					dl->AddCircleFilled(c, 2.8f, col, 16);
+					if (ImGui::IsItemHovered())
+						ImGuiUtils::SetTooltip(eyeOpen ? "Close Creature's Eye View" : "Creature's Eye View: what it is looking at");
+				}
+			}
+			ImGui::End();
+			ImGui::PopStyleColor(5);
+			ImGui::PopStyleVar(2);
+		}
+	}
+#endif
+}
 
 // Preferences (owner, 2026-11-23): the settings from the menus and kits in
 // one window. Kept in the menus too: the toolbars, bubbles, Full Screen,
@@ -2729,7 +3335,7 @@ static void DrawPreferences() {
 	}
 	wasWords = words;
 	ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | (words ? 0 : ImGuiWindowFlags_AlwaysAutoResize);
-	if (!ImGui::Begin("Preferences", &s_prefs_open, flags)) {
+	if (!ImGuiUtils::BeginWindow("Preferences", &s_prefs_open, flags)) {
 		ImGui::End();
 		return;
 	}
@@ -2771,7 +3377,7 @@ static void DrawPreferences() {
 			// default, a tick box to have it off)
 			{
 				bool newWeather = Weather::on();
-				if (ImGui::Checkbox("Zeetures weather", &newWeather))
+				if (ImGui::Checkbox("Live weather", &newWeather))
 					Weather::setOn(newWeather);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Weather that changes with the seasons: clear skies, showers, thunderstorms, torrential rain, fog, snow,\na heatwave, or a wind storm, with its own clouds, rain, and lightning. Unticked, Creatures 2's own clouds,\nrain, and storms come back. See Help > Time, seasons, and weather.");
@@ -3382,11 +3988,13 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("The view moves with every step, so the creature is always in the middle of it.");
 			}
+#ifndef __ANDROID__
 			bool scrollbars = AreC2ScrollBarsShown();
 			if (ImGui::Checkbox("Scroll bars", &scrollbars)) {
 				SetC2ScrollBarsShown(scrollbars);
 				writeFlag("scroll-bars", scrollbars);
 			}
+#endif
 			PrefCheck("Tooltips for objects", s_object_tips, "object-tooltips", "Name what the hand rests on: a creature, or the kind of object");
 			bool full = get_backend()->isFullscreen();
 			if (ImGui::Checkbox("Full screen (F12)", &full))
@@ -3404,10 +4012,10 @@ static void DrawPreferences() {
 				if (own) {
 					ImGui::Indent();
 					if (!get_backend()->uiWindowsActive())
-						ImGui::TextDisabled("Kits leave the game window once Zeetures is started again.");
+						ImGui::TextDisabled("Kits leave the game window once Creatures 2 is started again.");
 					static bool remember = readFlag("kit-windows-remember", true);
 					PrefCheck("Remember where kit windows were", remember, "kit-windows-remember",
-						"Kits left outside the game window open there again when Zeetures starts;\n"
+						"Kits left outside the game window open there again when Creatures 2 starts;\n"
 						"unticked, they open in the game window.\n"
 						"A kit on a monitor that is no longer connected always comes back into the game window.");
 					ImGui::Unindent();
@@ -3428,7 +4036,7 @@ static void DrawPreferences() {
 			ImGui::SeparatorText("Tips");
 			{
 				bool on = TipsAtLaunch();
-				if (ImGui::Checkbox("Show a tip when Zeetures starts", &on))
+				if (ImGui::Checkbox("Show a tip when Creatures 2 starts", &on))
 					SetTipsAtLaunch(on);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("A tip about something to try, a few seconds after a world opens.\nHelp > Tip of the Day shows one any time. For every world on this computer.");
@@ -3612,7 +4220,7 @@ static void DrawPreferences() {
 		if (ImGui::Button("Save to a file..."))
 			AskSavePreferencesFile();
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Saves current preferences and keys to a .txt file\nfor loading into any Zeetures world.");
+			ImGuiUtils::SetTooltip("Saves current preferences and keys to a .txt file\nfor loading into any Creatures 2 world.");
 		ImGui::SameLine();
 		if (ImGui::Button("Load from a file..."))
 			AskLoadPreferencesFile();

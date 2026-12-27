@@ -503,7 +503,11 @@ static void start_hang_watch() {
 
 static void print_frames(bool demangle) {
 	void* callstack[128];
+#ifdef __ANDROID__
+	int num_frames = 0; // bionic's backtrace is API 33+; the log still gets the report
+#else
 	int num_frames = backtrace(callstack, 128);
+#endif
 	for (int i = 0; i < num_frames; i++) {
 		Dl_info info;
 		memset(&info, 0, sizeof(info));

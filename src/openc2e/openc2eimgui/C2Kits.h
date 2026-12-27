@@ -36,6 +36,9 @@ void OpenC2Kit(const char* id);
 void ToggleC2Kit(const char* id); // the toolbar's: closes a kit open and showing
 // closes every kit (the trailer director)
 void CloseC2Kits();
+// Android Back button: close the topmost open kit (z-order); returns
+// its title, or empty when no kit is open (c2-android7)
+std::string CloseTopmostC2Kit();
 // opens a kit at one of its pages ("Registration", "Reproductive")
 void OpenC2KitAt(const char* id, const char* page);
 // (developer aid, the director's "kitpos": the kit's window to X, Y on

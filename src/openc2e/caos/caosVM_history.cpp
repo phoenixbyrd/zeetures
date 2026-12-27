@@ -25,6 +25,7 @@
 #include "Engine.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Creature.h"
+#include "ExodusSaveFormat.h" // nextMoniker/prevMoniker (android20)
 
 #include <algorithm>
 #include <cctype>
@@ -43,9 +44,9 @@ void v_HIST_CAGE(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(-1); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setInt(-1); return; }
 	vm->result.setInt(m.events[event].stage);
 }
 
@@ -71,8 +72,7 @@ void v_HIST_COUN(caosVM* vm) {
 void v_HIST_CROS(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
-	vm->result.setInt(world.history->getMoniker(moniker).no_crossover_points);
+	vm->result.setInt(world.history->hasMoniker(moniker) ? (int)world.history->getMoniker(moniker).no_crossover_points : 0);
 }
 
 /**
@@ -95,7 +95,8 @@ void c_HIST_EVNT(caosVM* vm) {
 		return;
 	}
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker))
+		return; // unknown moniker: no event, no dead script (android21)
 	monikerData& m = world.history->getMoniker(moniker);
 	m.addEvent(type, relatedmoniker1, relatedmoniker2);
 
@@ -111,7 +112,7 @@ void v_HIST_FIND(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(-1); return; }
 	monikerData& m = world.history->getMoniker(moniker);
 
 	for (int i = from + 1; i >= 0 && (unsigned int)i < m.events.size(); i++) {
@@ -133,7 +134,7 @@ void v_HIST_FINR(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(-1); return; }
 	monikerData& m = world.history->getMoniker(moniker);
 
 	if (from == -1)
@@ -157,9 +158,9 @@ void v_HIST_FOTO(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setString(""); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setString(""); return; }
 
 	vm->result.setString(m.events[event].photo);
 }
@@ -173,7 +174,7 @@ void c_HIST_FOTO(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) return;
 	monikerData& m = world.history->getMoniker(moniker);
 	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
 
@@ -188,7 +189,7 @@ void c_HIST_FOTO(caosVM* vm) {
 void v_HIST_GEND(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(-1); return; }
 	monikerData& m = world.history->getMoniker(moniker);
 
 	vm->result.setInt(m.gender);
@@ -201,7 +202,7 @@ void v_HIST_GEND(caosVM* vm) {
 void v_HIST_GNUS(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(0); return; }
 	monikerData& m = world.history->getMoniker(moniker);
 
 	vm->result.setInt(m.genus);
@@ -215,9 +216,9 @@ void v_HIST_MON1(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setString(""); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setString(""); return; }
 
 	vm->result.setString(m.events[event].monikers[0]);
 }
@@ -230,9 +231,9 @@ void v_HIST_MON2(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setString(""); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setString(""); return; }
 
 	vm->result.setString(m.events[event].monikers[1]);
 }
@@ -244,7 +245,7 @@ void v_HIST_MON2(caosVM* vm) {
 void v_HIST_MUTE(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(0); return; }
 	monikerData& m = world.history->getMoniker(moniker);
 
 	vm->result.setInt(m.no_point_mutations);
@@ -259,7 +260,7 @@ void v_HIST_MUTE(caosVM* vm) {
 void v_HIST_NAME(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setString(""); return; }
 	monikerData& m = world.history->getMoniker(moniker);
 
 	vm->result.setString(m.name);
@@ -273,7 +274,7 @@ void c_HIST_NAME(caosVM* vm) {
 	VM_PARAM_STRING(name)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) return;
 	monikerData& m = world.history->getMoniker(moniker);
 
 	m.name = name;
@@ -287,31 +288,45 @@ void v_HIST_NETU(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setString(""); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setString(""); return; }
 
 	vm->result.setString(m.events[event].networkid);
 }
 
 /**
  HIST NEXT (string) moniker (string)
- %status stub
+ %status maybe
+
+ The next moniker in the history after the given one ("" gives the
+ first), or "" when there is none. The DS creature window walks
+ the creature list with this; as a stub returning "" it listed
+ nobody (android20).
 */
 void v_HIST_NEXT(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	vm->result.setString(""); // TODO
+	std::vector<std::string> monikers;
+	for (auto& [mon, m] : world.history->all())
+		monikers.push_back(mon);
+	vm->result.setString(exodussave::nextMoniker(monikers, moniker));
 }
 
 /**
  HIST PREV (string) moniker (string)
- %status stub
+ %status maybe
+
+ The previous moniker in the history before the given one (""
+ gives the last), or "" when there is none.
 */
 void v_HIST_PREV(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	vm->result.setString(""); // TODO
+	std::vector<std::string> monikers;
+	for (auto& [mon, m] : world.history->all())
+		monikers.push_back(mon);
+	vm->result.setString(exodussave::prevMoniker(monikers, moniker));
 }
 
 /**
@@ -322,9 +337,9 @@ void v_HIST_RTIM(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(-1); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setInt(-1); return; }
 
 	vm->result.setInt(m.events[event].timestamp);
 }
@@ -337,9 +352,9 @@ void v_HIST_TAGE(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(-1); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setInt(-1); return; }
 
 	vm->result.setInt(m.events[event].tage);
 }
@@ -380,9 +395,9 @@ void v_HIST_TYPE(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(-1); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setInt(-1); return; }
 
 	vm->result.setInt(m.events[event].eventno);
 }
@@ -396,9 +411,9 @@ void c_HIST_UTXT(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setString(""); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setString(""); return; }
 
 	m.events[event].usertext = value;
 }
@@ -411,9 +426,9 @@ void v_HIST_UTXT(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setString(""); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setString(""); return; }
 
 	vm->result.setString(m.events[event].usertext);
 }
@@ -425,7 +440,7 @@ void v_HIST_UTXT(caosVM* vm) {
 void v_HIST_VARI(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(-1); return; }
 	monikerData& m = world.history->getMoniker(moniker);
 
 	vm->result.setInt(m.variant);
@@ -438,7 +453,7 @@ void v_HIST_VARI(caosVM* vm) {
 void c_HIST_WIPE(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	(void)moniker; // unknown moniker: no-op, not a dead script (android21)
 	// TODO
 }
 
@@ -450,9 +465,9 @@ void v_HIST_WNAM(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setString(""); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setString(""); return; }
 
 	vm->result.setString(m.events[event].worldname); // TODO
 }
@@ -465,9 +480,9 @@ void v_HIST_WTIK(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(-1); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setInt(-1); return; }
 
 	vm->result.setInt(m.events[event].worldtick);
 }
@@ -480,9 +495,9 @@ void v_HIST_WUID(caosVM* vm) {
 	VM_PARAM_INTEGER(event)
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setString(""); return; }
 	monikerData& m = world.history->getMoniker(moniker);
-	THROW_IFNOT(event >= 0 && (unsigned int)event < m.events.size());
+	if (event < 0 || (unsigned int)event >= m.events.size()) { vm->result.setString(""); return; }
 
 	vm->result.setString(m.events[event].worldmoniker);
 }
@@ -494,7 +509,7 @@ void v_HIST_WUID(caosVM* vm) {
 void v_HIST_WVET(caosVM* vm) {
 	VM_PARAM_STRING(moniker)
 
-	THROW_IFNOT(world.history->hasMoniker(moniker));
+	if (!world.history->hasMoniker(moniker)) { vm->result.setInt(0); return; }
 	monikerData& m = world.history->getMoniker(moniker);
 
 	if (m.warpveteran)

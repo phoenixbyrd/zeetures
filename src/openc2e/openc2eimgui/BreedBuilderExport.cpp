@@ -2,7 +2,7 @@
 // checklist of what is still to do.
 //
 // The zip (a Zeetures package: owner, 2026-12-23, "once you have created a
-// breed in Zeetures, it is always a Zeetures breed") holds what the
+// breed in Creatures 2, it is always a Creatures 2 breed") holds what the
 // Hatchery's Breeds tab imports: the pictures (.s16) and body data (.att) of
 // every part, age, and sex, the genome (.gen), breed.zeetures
 // (BreedTraits.h), the egg's picture and the sounds it names, and a readme.
@@ -113,7 +113,7 @@ std::string Readme() {
 	std::transform(title.begin(), title.end(), title.begin(), ::toupper);
 	std::string s = title + "  " + t.version + "\n";
 	const std::string kind = Lower(SpeciesWord(s_proj.species));
-	s += fmt::format("{} {} breed for Zeetures{}, made with the Breed Builder.\n\n", kind == "ettin" ? "An" : "A", kind, t.author.empty() ? "" : " by " + t.author);
+	s += fmt::format("{} {} breed for Creatures 2{}, made with the Breed Builder.\n\n", kind == "ettin" ? "An" : "A", kind, t.author.empty() ? "" : " by " + t.author);
 	if (!t.about.empty())
 		s += Wrapped(t.about, 72, "") + "\n";
 	if (!t.care.empty())
@@ -124,9 +124,9 @@ std::string Readme() {
 			s += Wrapped(o, 72, "  ");
 		s += "\n";
 	}
-	s += "Installing\n" + Wrapped("They need Zeetures. In the game: the Hatchery, Breeds, Import, then this zip. Their eggs then appear in the Hatchery. They do not work in the original Creatures 2.", 72, "  ") + "\n";
+	s += "Installing\n" + Wrapped("They need Creatures 2. In the game: the Hatchery, Breeds, Import, then this zip. Their eggs then appear in the Hatchery. They do not work in the original Creatures 2.", 72, "  ") + "\n";
 	if (std::any_of(std::begin(LIST), std::end(LIST), [](int i) { return PartOf(i, false).from >= 0 || PartOf(i, true).from >= 0; }))
-		s += "Their pictures\n" + Wrapped("Some of their parts are those of the game's own breeds. None of the game's pictures are in this zip: Zeetures takes them from your own copy of Creatures 2.", 72, "  ") + "\n";
+		s += "Their pictures\n" + Wrapped("Some of their parts are those of the game's own breeds. None of the game's pictures are in this zip: Creatures 2 takes them from your own copy of Creatures 2.", 72, "  ") + "\n";
 	if (!t.credits.empty())
 		s += "Credits\n" + Wrapped(t.credits, 72, "  ") + "\n";
 	s += "Sharing\n" + Wrapped(std::string(BreedTraits::sharingChoices()[t.sharing]) + ".", 72, "  ");
@@ -259,7 +259,7 @@ bool ExportZip(const fs::path& to, std::string& msg) {
 	own(t.egg.picture);
 	for (auto& [k, name] : t.voice.sounds)
 		own(name);
-	const std::string traits = "# A breed made in Zeetures: what they have beside their pictures and genome\n" + BreedTraits::write(t), readme = Readme();
+	const std::string traits = "# A breed made in Creatures 2: what they have beside their pictures and genome\n" + BreedTraits::write(t), readme = Readme();
 	files.push_back({"breed.zeetures", Bytes(traits.begin(), traits.end())});
 	if (TakenParts()) {
 		const std::string mix = MixText(slot);
@@ -321,7 +321,7 @@ void ExportWindow() {
 	}
 	ImGui::PushTextWrapPos(0);
 
-	ImGui::TextWrapped("One zip, for Zeetures. Whoever has it imports it in the Hatchery's Breeds tab, and it finds a free slot there by itself. If they have an earlier version, this one takes its place, so give it a new version number each time.");
+	ImGui::TextWrapped("One zip, for Creatures 2. Whoever has it imports it in the Hatchery's Breeds tab, and it finds a free slot there by itself. If they have an earlier version, this one takes its place, so give it a new version number each time.");
 	ImGui::Spacing();
 	const BreedTraits::Traits& t = s_proj.traits;
 	if (ImGui::BeginTable("what", 2, ImGuiTableFlags_RowBg)) {

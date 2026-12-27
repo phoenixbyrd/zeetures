@@ -1135,8 +1135,12 @@ void c_MESG_WRT(caosVM* vm) {
 
 	// C2: the delay (ticks) holds the message back, the script sending it
 	// carrying on (add-ons pace themselves with it: Borg Doozer, the
-	// Inseminator, BunchaStuff; it was sent at once). TODO: c2e
-	if (delay > 0 && engine.version == 2) {
+	// Inseminator, BunchaStuff; it was sent at once). C3/DS too
+	// (android11): c2e delays there as well, and sending at once meant
+	// a script that messages itself with a delay and then kills its
+	// dialog (Docking Station's quit shape) had the message queued to
+	// an agent that was dying by the time it was processed.
+	if (delay > 0 && engine.version >= 2) {
 		world.queueDelayedMessage((unsigned int)delay, AgentRef(agent), vm->owner, calculateScriptId(message_id), value1, value2);
 		return;
 	}

@@ -1,5 +1,7 @@
 #include "C2EyeView.h"
+#include "C2StatusBar.h" // GetC2StatusBarHeight (Android eye box anchor)
 #include "common/devenv.h"
+#include "sdlbackend/TouchControls.h" // eyeViewRect (c2-android24)
 
 #include "Agent.h"
 #include "C2KitsInternal.h"
@@ -909,10 +911,26 @@ void DrawEyeView() {
 		ImGui::SetNextWindowSize(ImVec2(s_eye_view_resize + padW, s_eye_view_resize * 3 / 4 + padH));
 		s_eye_view_resize = 0;
 	}
+#ifdef __ANDROID__
+	// c2-android24 (James: "Make eye view show like this when
+	// clicking eye button, small box above joystick"): compact
+	// fixed box anchored just above the bottom-left joystick,
+	// clear of the creature selector and top-right overlays.
+	// Re-anchored every frame so a saved desktop position/size
+	// can never strand it large in a corner again.
+	{
+		ImVec2 disp = ImGui::GetIO().DisplaySize;
+		TouchRect r = eyeViewRect(disp.x, disp.y, (float)GetC2StatusBarHeight());
+		savedW = r.w - padW;
+		ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
+	}
+#else
 	ImGui::SetNextWindowSizeConstraints(ImVec2(120 + padW, 90 + padH), ImVec2(960 + padW, 720 + padH), [](ImGuiSizeCallbackData* d) {
 		float w = std::clamp(d->DesiredSize.x - 16, 120.0f, 960.0f);
 		d->DesiredSize = ImVec2(w + 16, std::round(w * 3 / 4) + 62);
 	});
+#endif
 	// the title can carry the creature's name, so the window is known by
 	// "###Creature's View"; where it was under its old name is kept
 	static bool moved_settings = false;
@@ -943,7 +961,27 @@ void DrawEyeView() {
 		float room = (was ? was->Size.x : savedW + padW) - 2 * (ImGui::GetFontSize() + st.FramePadding.x) - 2 * st.FramePadding.x - st.ItemInnerSpacing.x;
 		title = (ImGui::CalcTextSize(full.c_str()).x <= room ? full : name) + "###Creature's View";
 	}
-	if (ImGui::Begin(title.c_str(), &s_eye_view_open, ImGuiWindowFlags_NoScrollbar)) {
+#ifdef __ANDROID__
+	// fixed small box above the joystick: no drag/resize on a
+	// phone, X in the title bar closes (eye button toggles too)
+	const ImGuiWindowFlags eyeFlags = ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoMove |
+		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
+#else
+	const ImGuiWindowFlags eyeFlags = ImGuiWindowFlags_NoScrollbar;
+#endif
+	if (ImGui::Begin(title.c_str(), &s_eye_view_open, eyeFlags)) {
+#ifdef __ANDROID__
+		// keep the whole window (X included) on the phone display
+		{
+			ImGuiWindow* win = ImGui::GetCurrentWindow();
+			ImVec2 disp = ImGui::GetIO().DisplaySize;
+			ImVec2 p = win->Pos;
+			p.x = std::clamp(p.x, 0.0f, std::max(0.0f, disp.x - win->Size.x));
+			p.y = std::clamp(p.y, 0.0f, std::max(0.0f, disp.y - win->Size.y));
+			if (p.x != win->Pos.x || p.y != win->Pos.y)
+				ImGui::SetWindowPos(p);
+		}
+#endif
 		void* tex = s_target->getNativeTexture();
 		float w = std::floor(std::max(120.0f, ImGui::GetContentRegionAvail().x)); // (whole pixels: the screen is one pixel)
 		ImVec2 size(w, std::round(w * 3 / 4));
@@ -953,10 +991,13 @@ void DrawEyeView() {
 			ImGui::Dummy(size);
 			drawThroughEye((ImTextureID)(uintptr_t)tex, o, size, c, cr);
 		}
+#ifndef __ANDROID__
+		// (Android box is fixed-size; don't clobber the saved width)
 		if (std::fabs(w - savedW) >= 1 && !ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
 			savedW = w;
 			writePlayerSetting("eye-view-width", std::to_string((int)w));
 		}
+#endif
 		if (cr && cr->isAsleep())
 			ImGui::TextUnformatted("Asleep");
 		else if (focus)

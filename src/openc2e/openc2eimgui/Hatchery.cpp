@@ -1673,7 +1673,7 @@ void DrawHatchery() {
 	}
 	if (s_hatchery_open && !s_hatchery_minimized)
 		ImGuiUtils::KeepRightEdge("Hatchery");
-	if (s_hatchery_open && !s_hatchery_minimized && ImGui::Begin("Hatchery", &s_hatchery_open,
+	if (s_hatchery_open && !s_hatchery_minimized && ImGuiUtils::BeginWindow("Hatchery", &s_hatchery_open,
 								   ImGuiWindowFlags_NoScrollbar |
 								   ImGuiWindowFlags_NoScrollWithMouse |
 								   ImGuiWindowFlags_NoCollapse |

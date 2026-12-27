@@ -18,6 +18,11 @@
  */
 
 #include "PointerAgent.h"
+#include "caosScript.h"
+#include "sdlbackend/ZLog.h"
+#ifdef __ANDROID__
+#include "sdlbackend/TouchTranslator.h"
+#endif
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "common/devenv.h"
@@ -513,6 +518,25 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 			// (C1/C2: which stops following, as the wheel does)
 			if (engine.version <= 2 && (event.xrel != 0 || event.yrel != 0))
 				engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+#ifdef __ANDROID__
+			// Exodus two-finger pan breaks camera tracking too
+			// (android19): DS scripts TRCK the selected creature and
+			// Camera::tick() snapped every pan back onto it, even
+			// after unselect. A deliberate pan means "let me look
+			// elsewhere"; re-selecting resumes follow as scripts
+			// intend. Logged once, when tracking actually breaks.
+			if (panBreaksCameraTracking(engine.version,
+					(bool)engine.camera->trackedAgent(),
+					event.xrel != 0 || event.yrel != 0)) {
+				AgentRef tracked = engine.camera->trackedAgent();
+				zlog::logf("camera tracking broken by pan (was classifier %d %d %d, camera %u,%u)",
+					tracked ? (int)tracked->family : 0,
+					tracked ? (int)tracked->genus : 0,
+					tracked ? tracked->species : 0,
+					engine.camera->getX(), engine.camera->getY());
+				engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+			}
+#endif
 			engine.camera->moveTo(engine.camera->getX() - (int)std::lround(event.xrel / engine.zoom), engine.camera->getY() - (int)std::lround(event.yrel / engine.zoom), jump);
 		}
 	} else if (!handle_events) {
@@ -536,6 +560,19 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 		}
 		// do our custom handling
 		if (event.button == buttonleft) {
+#ifdef __ANDROID__
+			// c2-android15 (James: "tap anywhere else unfollows
+			// the norn"): a world tap stops camera follow (camera
+			// stays put); the click itself still happens below.
+			// Double tap on a creature re-follows (clicks>=2 path).
+			if (engine.version < 3 && event.clicks < 2 && engine.camera->trackedAgent()) {
+				AgentRef tracked = engine.camera->trackedAgent();
+				zlog::logf("world tap at %d,%d: unfollowing creature %d %d %d, camera stays", x, y,
+					tracked ? (int)tracked->family : 0, tracked ? (int)tracked->genus : 0,
+					tracked ? tracked->species : 0);
+				engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+			}
+#endif
 			// the cryo cabinet, once the Cryolab is unlocked: shuts and
 			// freezes, or opens the Cryolab (Experiments.h)
 			if (engine.version == 2 && !carrying && Experiments::handClick((float)x, (float)y))
@@ -548,6 +585,29 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 			if (engine.version < 3 && !(a && dynamic_cast<CreatureAgent*>(a->getParent())))
 				if (Agent* c = world.creatureAt(x, y))
 					world.selectCreature(AgentRef(c).lock());
+#ifdef __ANDROID__
+			// World double tap (c2-android4): original C2 has no
+			// world double-click script/event (double-click lives
+			// in the kits), so this is the professional-port
+			// equivalent James expects: double-tap a creature =
+			// select it and follow it with the camera (the
+			// toolbar Follow action); double-tap an object/egg =
+			// activate, which the click script below already
+			// does, logged so the log proves it fired.
+			if (event.clicks >= 2 && engine.version < 3) {
+				Agent* dc = (a && dynamic_cast<CreatureAgent*>(a->getParent()))
+					? a->getParent() : world.creatureAt(x, y);
+				if (dc) {
+					world.selectCreature(AgentRef(dc).lock());
+					engine.camera->trackAgent(AgentRef(dc), 0, 0, flexible, none);
+					zlog::logf("world double tap at %d,%d: creature %d %d %d selected + camera follow", x, y, (int)dc->family, (int)dc->genus, dc->species);
+				} else if (a) {
+					zlog::logf("world double tap at %d,%d: object %d %d %d activate", x, y, (int)a->getParent()->family, (int)a->getParent()->genus, a->getParent()->species);
+				} else {
+					zlog::logf("world double tap at %d,%d: background (no action)", x, y);
+				}
+			}
+#endif
 			if (a) {
 				Agent* parent = a->getParent();
 
@@ -638,12 +698,38 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 						// (a creature only being selected: none, so the hand
 						// presses, below)
 						int scriptid = onlySelects ? -1 : a->handleClick(x - a->x - parent->x, y - a->y - parent->y);
+#ifdef __ANDROID__
+						// every hand click, so a tap on the DS quit
+						// dialog's green tick leaves a trace: what was
+						// under the hand, which script it maps to, and
+						// whether anything could drop it
+						zlog::logf("hand left-click at %d,%d on agent %d %d %d part %u -> script %d (clicks=%d, script exists=%d, agent paused=%d, world paused=%d)",
+							x, y, (int)parent->family, (int)parent->genus, parent->species,
+							a->id, scriptid, event.clicks,
+							scriptid != -1 && parent->findScript(scriptid) ? 1 : 0,
+							(int)parent->paused, (int)world.paused);
+#endif
 						if (scriptid != -1) {
 							// fire the script
 							// _p1_ is id of part for button clicks, according to Edynn code
 							// TODO: should _p1_ always be set? :)
 							if (!parent->paused)
 								parent->queueScript(scriptid, world.hand(), (int)a->id);
+#ifdef __ANDROID__
+							else if (engine.version >= 3) {
+								// A click on a paused agent queues nothing.
+								// If that click was a quit confirmation
+								// (script contains QUIT), honour it through
+								// the Exodus warning gate instead of
+								// dropping it silently.
+								auto s = parent->findScript(scriptid);
+								if (s && (s->containsCommand("QUIT") || s->containsCommand("LOAD"))) {
+									zlog::logf("click script %d on paused agent contains QUIT/LOAD: rescued to gate", scriptid);
+									world.saving.completeAtTick();
+									world.quitting = true;
+								}
+							}
+#endif
 
 							// annoyingly queueScript doesn't reliably tell us if it did anything useful.
 							// TODO: work out the mess which is queueScript's return values etc
@@ -681,6 +767,17 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 					holdingWire = 0;
 					queueScript(113, 0);
 				} else {
+#ifdef __ANDROID__
+					// Tap on empty ground unselects (android18):
+					// DS selection is script-driven and nothing
+					// cleared it. Script 116 still fires below;
+					// selectCreature(nullptr) notifies scripts
+					// (120, selected creature changed).
+					if (unselectOnBackgroundTap(engine.version, (bool)world.selectedcreature)) {
+						zlog::logf("hand left-click on background at %d,%d: unselecting selected creature", x, y);
+						world.selectCreature(std::shared_ptr<Agent>());
+					}
+#endif
 					queueScript(116, 0); // Pointer Clicked Background
 				}
 			}

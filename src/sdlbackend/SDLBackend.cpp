@@ -18,6 +18,8 @@
  */
 
 #include "SDLBackend.h"
+#include "TouchTranslator.h"
+#include "ZLog.h"
 #include "SDLViewports.h"
 #include "common/devenv.h"
 
@@ -31,12 +33,19 @@
 #include "common/NumericCast.h"
 #include "common/backend/Keycodes.h"
 #include "common/creaturesImage.h"
+#include "openc2e/Engine.h"
+#include "openc2e/ExodusSave.h" // Android quit icon/dialog (android9)
 #include "openc2e/PathResolver.h"
+#include "openc2e/PointerAgent.h" // hand carrying, for long-hold grab (android17)
+#include "openc2e/openc2eimgui/C2Kits.h"
+#include "openc2e/openc2eimgui/ImGuiUtils.h" // Android Back closes topmost kit (c2-android7)
+#include "openc2e/World.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
 
 #include <array>
 #include <cassert>
+#include <deque>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -44,6 +53,7 @@
 #include <imgui_internal.h>
 #include <map>
 #include <memory>
+#include <vector>
 
 static void uploadImGuiFontTexture();
 
@@ -88,6 +98,29 @@ static void ImGuiInit(SDL_Window* window, SDL_Renderer* renderer) {
 #endif
 
 	io.Fonts->Flags |= ImFontAtlasFlags_NoBakedLines;
+#ifdef __ANDROID__
+	// Android-centric shell (c2-android7): touch-sized targets,
+	// forgiving hit boxes, rounded Material-ish corners. The game
+	// identity (Albia, kits, menu names) is unchanged; only the
+	// interaction geometry is phone-first.
+	{
+		ImGuiStyle& st = ImGui::GetStyle();
+		st.TouchExtraPadding = ImVec2(4, 4);
+		st.FramePadding = ImVec2(6, 4);
+		st.ItemSpacing = ImVec2(8, 5);
+		st.WindowPadding = ImVec2(10, 8);
+		st.ScrollbarSize = 28; // finger-sized (c2-android17: 16 was ~3mm at the screen edge, James's taps landed left of it)
+		st.GrabMinSize = 16;
+		st.WindowRounding = 10;
+		st.ChildRounding = 8;
+		st.FrameRounding = 6;
+		st.PopupRounding = 8;
+		st.ScrollbarRounding = 8;
+		st.GrabRounding = 6;
+		st.TabRounding = 6;
+		io.ConfigWindowsResizeFromEdges = true; // drag any edge/corner by touch
+	}
+#endif
 
 	// the default font first (Fonts[0], used everywhere), then a bold sans
 	// at a few exact sizes for the Hatchery's shelf labels, headings and card
@@ -286,13 +319,36 @@ void SDLBackend::init(const std::string& name, int32_t width, int32_t height) {
 		fmt::print("* Kits in their own windows: running through XWayland\n");
 	}
 #endif
+#ifdef __ANDROID__
+	// touch is translated by hand (pollEvent), not synthesized into mouse
+	// clicks; the on-screen keyboard stays down until a text box
+	// asks for it (Android raises it by itself), though text input
+	// itself stays on for
+	// a physical keyboard and for speaking to the creatures
+	SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+	SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
+	// touch warps the SDL mouse to the finger (pollEvent); two warps to
+	// the window centre with the cursor hidden would otherwise switch
+	// SDL into warp-emulation relative mouse mode and break the hand
+	SDL_SetHint(SDL_HINT_MOUSE_EMULATE_WARP_WITH_RELATIVE, "0");
+	SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0");
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
+	// the back button comes to us as a key (pollEvent turns it into a
+	// quit request through the same gate as every other quit), instead
+	// of Android finishing the activity with no warning (android9)
+	SDL_SetHint("SDL_ANDROID_TRAP_BACK_BUTTON", "1");
+#endif
 	if (!SDL_Init(SDL_INIT_VIDEO)) {
 		throw Exception(std::string("SDL error during initialization: ") + SDL_GetError());
 	}
 
 	window = SDL_CreateWindow(name.c_str(),
 		width, height,
-		SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN);
+		SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN
+#ifdef __ANDROID__
+			| SDL_WINDOW_FULLSCREEN
+#endif
+	);
 	if (!window) {
 		throw Exception(std::string("SDL error creating window: ") + SDL_GetError());
 	}
@@ -417,9 +473,12 @@ static bool ImGuiConsumeEvent(const SDL_Event& event, SDL_Window* gameWindow) {
 
 	if (io.WantCaptureMouse && (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP || event.type == SDL_EVENT_MOUSE_WHEEL ||
 								   event.type == SDL_EVENT_PINCH_BEGIN || event.type == SDL_EVENT_PINCH_UPDATE || event.type == SDL_EVENT_PINCH_END)) {
-		// a pinch over the interface is the interface's (UiPinch.h)
+		// a pinch over the interface is the interface's (UiPinch.h);
+		// on Android pinch does nothing at all (c2-android13)
+#ifndef __ANDROID__
 		if (event.type == SDL_EVENT_PINCH_UPDATE)
 			UiPinch::Add(event.pinch.scale);
+#endif
 		return true;
 	}
 	if (io.WantCaptureKeyboard && (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP || event.type == SDL_EVENT_TEXT_INPUT)) {
@@ -429,13 +488,361 @@ static bool ImGuiConsumeEvent(const SDL_Event& event, SDL_Window* gameWindow) {
 	return false;
 }
 
+#ifdef __ANDROID__
+// Android touch (port): SDL's touch-to-mouse synthesis is off (init), and
+// finger events are translated by TouchTranslator instead, so the hand's
+// clicks mean what a finger means and land with a mouse's timing. A touch
+// that starts on the interface (a kit, the toolbar, a menu: any ImGui
+// window under the finger) is the interface's: it is fed to ImGui as a
+// mouse press and never reaches the world. Touch has no hover, so the
+// interface test is the windows' own rectangles, not WantCaptureMouse
+// (which still holds last frame's pointer place).
+namespace {
+TouchTranslator g_touch;
+SDL_Window* g_touch_window = nullptr;
+DoubleTapDelivery g_double_tap; // c2-android3: see TouchTranslator.h
+std::string g_touch_window_name; // interface window last routed to
+std::string g_touch_window_rect; // its rect, for the tap log
+
+// the interface under this point? (see above; child windows ride on
+// their parent's rectangle, and no-input windows are decoration.
+// WasActive, not Active: Active is reset in NewFrame and touch is
+// polled before any Begin that frame, so it is false for every window
+// at touch time -- routing on it sent kit touches to
+// the world. See TouchTranslator.h.)
+bool touchOverInterface(float x, float y) {
+	ImGuiContext* g = ImGui::GetCurrentContext();
+	if (!g)
+		return false;
+	std::vector<TouchWindowRect> rects;
+	for (ImGuiWindow* w : g->Windows)
+		// NoMouseInputs alone, NOT the composite NoInputs: menu
+		// popups carry NoNavFocus (part of NoInputs) and testing
+		// the composite routed File > Exit taps to the world
+		// (c2-android7)
+		rects.push_back({w->Pos.x, w->Pos.y, w->Size.x, w->Size.y, w->WasActive, w->Hidden,
+			(bool)(w->Flags & ImGuiWindowFlags_NoMouseInputs), (bool)(w->Flags & ImGuiWindowFlags_ChildWindow),
+			w->Viewport == ImGui::GetMainViewport(), w->Name ? w->Name : "",
+			(bool)(w->Flags & ImGuiWindowFlags_Popup), (bool)(w->Flags & ImGuiWindowFlags_Tooltip)});
+	int which = -1;
+	const ImVec2 display = ImGui::GetIO().DisplaySize;
+	const bool over = touchOverAnyWindow(rects, x, y, display.x, display.y, &which);
+	g_touch_window_name = over && which >= 0 ? g->Windows[which]->Name : "";
+	if (over && which >= 0) {
+		char buf[96];
+		snprintf(buf, sizeof(buf), "%.0f,%.0f %.0fx%.0f", rects[which].x,
+			rects[which].y, rects[which].w, rects[which].h);
+		g_touch_window_rect = buf;
+	} else
+		g_touch_window_rect.clear();
+	return over;
+}
+
+// Feed ImGui a synthetic mouse event at this place (render
+// coordinates, the space ImGui is laid out in). Directly through
+// io, not as a fake SDL event (c2-android3): the SDL backend path
+// set MouseButtonsDown for a button the system mouse never held,
+// so its global-state check queued a release of its own, and
+// ImGui's input trickling (a touchscreen button after a pos event
+// waits a frame) spread one tap over ~5 frames -- on a busy frame
+// rate the second tap's click landed outside ImGui's double-click
+// window and kits never saw a double click, though the translator
+// detected every double tap (James's log: 27 detections, no
+// action). Position is set outright (motion coalesces to the
+// latest finger place, as a finger has no hover trail to replay);
+// only button changes queue, one frame each.
+float g_touch_down_x = 0, g_touch_down_y = 0; // finger-down place (scrollbar/long-press checks)
+
+// Is this point on the named window's scrollbar (right or bottom
+// strip)? Those keep ImGui's native thumb/track handling and must
+// not become a content scroll-drag or a long-press right click
+// (a still hold on the thumb sent left-up and cancelled the drag).
+bool touchOnScrollbar(float x, float y) {
+	ImGuiContext* g = ImGui::GetCurrentContext();
+	if (!g)
+		return false;
+	ImGuiWindow* w = g->HoveredWindow;
+	if (!w || w->Hidden)
+		return false;
+	const float sb = ImGui::GetStyle().ScrollbarSize + 4; // forgiving
+	return (w->ScrollMax.y > 0 && x >= w->Pos.x + w->Size.x - sb && y >= w->Pos.y && y <= w->Pos.y + w->Size.y) ||
+		(w->ScrollMax.x > 0 && y >= w->Pos.y + w->Size.y - sb && x >= w->Pos.x && x <= w->Pos.x + w->Size.x);
+}
+
+void touchToImGui(int what, float x, float y, float xrel, float yrel, int /*clicks*/) {
+	if (!ImGui::GetCurrentContext())
+		return;
+	ImGuiIO& io = ImGui::GetIO();
+	io.AddMouseSourceEvent(ImGuiMouseSource_TouchScreen);
+	io.MousePos = ImVec2(x, y);
+	if (what == 1 || what == 2)
+		io.AddMouseButtonEvent(ImGuiMouseButton_Left, what == 1);
+	else if (what == 3 || what == 4) // long-press context (c2-android7)
+		io.AddMouseButtonEvent(ImGuiMouseButton_Right, what == 3);
+	else if (what == 5) {
+		// Touch-drag content scroll (c2-android17): finger delta
+		// moves the hovered window's scroll (or its parent's, for
+		// child windows with nothing to scroll) 1:1, clamped.
+		ImGuiContext* g = ImGui::GetCurrentContext();
+		for (ImGuiWindow* w = g->HoveredWindow; w; w = w->ParentWindow) {
+			if (w->ScrollMax.y <= 0 && w->ScrollMax.x <= 0)
+				continue;
+			const float ny = std::clamp(w->Scroll.y - yrel, 0.0f, w->ScrollMax.y);
+			const float nx = std::clamp(w->Scroll.x - xrel, 0.0f, w->ScrollMax.x);
+			if (ny != w->Scroll.y || nx != w->Scroll.x) {
+				ImGui::SetScrollY(w, ny);
+				ImGui::SetScrollX(w, nx);
+				static int scrolllog = 0;
+				if (scrolllog < 40) {
+					scrolllog++;
+					zlog::logf("kit touch-scroll %s to %.0f,%.0f (max %.0f,%.0f)",
+						w->Name, nx, ny, w->ScrollMax.x, w->ScrollMax.y);
+				}
+			}
+			break;
+		}
+	}
+}
+
+// After ImGui::NewFrame: if the translator detected a double tap,
+// mark this frame's left click as the double click it is, whatever
+// ImGui's own timing made of the queued events (c2-android3).
+void touchApplyDoubleTap() {
+	if (!g_double_tap.pending || !ImGui::GetCurrentContext())
+		return;
+	ImGuiIO& io = ImGui::GetIO();
+	ImGuiWindow* hov = ImGui::GetCurrentContext()->HoveredWindow;
+	const std::string win = hov ? hov->Name : "";
+	const float ax = g_double_tap.x, ay = g_double_tap.y;
+	const std::string awin = g_double_tap.window;
+	const int r = g_double_tap.apply(io.MouseClicked[ImGuiMouseButton_Left],
+		SDL_GetTicks(), io.MousePos.x, io.MousePos.y, win);
+	if (r == 1) {
+		io.MouseClickedCount[ImGuiMouseButton_Left] = 2;
+		io.MouseDoubleClicked[ImGuiMouseButton_Left] = true;
+		zlog::logf("double tap -> ImGui double click at %.0f,%.0f (window %s)",
+			io.MousePos.x, io.MousePos.y, win.c_str());
+	} else if (r == -1) {
+		zlog::logf("double tap at %.0f,%.0f (window %s) expired undelivered",
+			ax, ay, awin.c_str());
+	} else if (r == -2) {
+		zlog::logf("double tap at %.0f,%.0f (window %s) not delivered to unrelated click at %.0f,%.0f (window %s)",
+			ax, ay, awin.c_str(), io.MousePos.x, io.MousePos.y, win.c_str());
+	}
+}
+
+// Every floating window fits the phone screen (c2-android7):
+// kits already clamp themselves, but dialogs and one-off windows
+// drawn with plain Begin could sit partly off-screen with their
+// close button unreachable. Clamp position/size of every active
+// non-child, non-popup window into the display; bars that span
+// the screen by design are left alone. Only acts when a window
+// actually exceeds the bounds, so dragging/resizing is untouched.
+void androidClampWindows() {
+	ImGuiContext* g = ImGui::GetCurrentContext();
+	if (!g)
+		return;
+	const ImVec2 disp = ImGui::GetIO().DisplaySize;
+	if (disp.x <= 0 || disp.y <= 0)
+		return;
+	for (ImGuiWindow* w : g->Windows) {
+		if (!w->WasActive || w->Hidden || !w->Name)
+			continue;
+		if (w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Popup |
+				ImGuiWindowFlags_Tooltip | ImGuiWindowFlags_NoMove))
+			continue;
+		const std::string name = w->Name;
+		if (name == "MainMenuBar" || name == "Statusbar" ||
+			name.rfind("##", 0) == 0 || name.find("##Default") != std::string::npos)
+			continue;
+		ImVec2 size(std::min(w->Size.x, disp.x - 8), std::min(w->Size.y, disp.y - 8));
+		ImVec2 pos(w->Pos.x, w->Pos.y);
+		pos.x = std::clamp(pos.x, 4.0f, std::max(4.0f, disp.x - size.x - 4));
+		pos.y = std::clamp(pos.y, 4.0f, std::max(4.0f, disp.y - size.y - 4));
+		if (size.x != w->Size.x || size.y != w->Size.y)
+			ImGui::SetWindowSize(w, size, ImGuiCond_Always);
+		if (pos.x != w->Pos.x || pos.y != w->Pos.y)
+			ImGui::SetWindowPos(w, pos, ImGuiCond_Always);
+	}
+}
+
+void touchInit() {
+	androidClampWindows();
+	// ImGui's double-click defaults (0.30s, 6px) are mouse-sized: a
+	// finger double tap in kits (Hatchery egg, Agent Injector) could
+	// never land inside them (c2-android2). Match the translator,
+	// re-asserted every poll so nothing can quietly put them back.
+	if (ImGui::GetCurrentContext()) {
+		ImGuiIO& io = ImGui::GetIO();
+		io.MouseDoubleClickTime = TouchTranslator::kDoubleTapMs / 1000.0f;
+		io.MouseDoubleClickMaxDist = TouchTranslator::kDoubleTapDist;
+	}
+	static bool done = false;
+	if (done)
+		return;
+	done = true;
+	g_touch.overInterface = touchOverInterface;
+	g_touch.toImGui = touchToImGui;
+	// kit pinch (c2-android22): Brain Viewer / relationship map
+	g_touch.onUiPinch = [](float ratio, float dx, float dy, float cx, float cy) {
+		UiPinch::AddGesture(ratio, dx, dy, cx, cy);
+	};
+	// Overlay controls (c2-android12): holding the joystick still
+	// at a deflection, or resting on Prev/Next, must not become a
+	// long-press right click -- that sent left-up and cancelled
+	// the joystick drag (same class as the scroll bars, android8).
+	g_touch.uiLongPressAllowed = [] {
+		return g_touch_window_name != "Brain Viewer" &&
+			g_touch_window_name != "##joystick" &&
+			g_touch_window_name != "##creaturenav" &&
+			g_touch_window_name != "##menuoverlay" &&
+			// holding the scrollbar thumb still is a drag taking
+			// shape, not a context click (c2-android17)
+			!touchOnScrollbar(g_touch_down_x, g_touch_down_y);
+	};
+	// Touch-drag scrolls kit content (c2-android17). Vertical-
+	// dominant drags scroll (creature lists, kit pages); horizontal
+	// drags keep their item (sliders, Hatchery egg strip) unless
+	// nothing interactive is under the finger. Scrollbar strip,
+	// overlays, menus/popups and text editing never scroll-drag.
+	g_touch.uiScrollAllowed = [](float sx, float sy, float dx, float dy) {
+		// Brain Viewer canvas pans by finger, never scrolls (c2-android22)
+		if (g_touch_window_name == "Brain Viewer")
+			return false;
+		if (g_touch_window_name.rfind("##", 0) == 0 ||
+			g_touch_window_name == "MainMenuBar" || g_touch_window_name == "Statusbar")
+			return false;
+		if (touchOnScrollbar(sx, sy))
+			return false;
+		ImGuiContext* g = ImGui::GetCurrentContext();
+		if (!g || !g->HoveredWindow || (g->HoveredWindow->Flags & ImGuiWindowFlags_Popup))
+			return false;
+		if (ImGui::GetIO().WantTextInput && g->ActiveId != 0)
+			return false;
+		if (std::fabs(dy) >= std::fabs(dx))
+			return true;
+		return g->HoveredId == 0 && g->ActiveId == 0;
+	};
+	// long-hold grab (android17) must know whether the Hand already
+	// carries something, and whether its pickup actually took
+	g_touch.handCarrying = [] {
+		return world.hand() && (Agent*)world.hand()->carrying != nullptr;
+	};
+	g_touch.onDoubleTap = [](float x, float y) {
+		// Only interface double taps arm ImGui delivery. A world
+		// double tap is the Hand's clicks=2 press (PointerAgent:
+		// creature select+follow, object activate) and must never
+		// leak into a later interface click.
+		if (!g_touch_window_name.empty())
+			g_double_tap.arm(x, y, SDL_GetTicks(), g_touch_window_name);
+		zlog::logf("double tap detected at %.0f,%.0f (double click, window %s)",
+			x, y, g_touch_window_name.empty() ? "(world)" : g_touch_window_name.c_str());
+	};
+}
+
+// Finger events arrive normalized (0..1). They are NOT put through
+// SDL_ConvertEventToRenderCoordinates: that divides by the renderer's
+// current view scale, whose value depends on what was drawn last, and
+// the hand/clicks then land somewhere other than the finger (pan, which
+// only used deltas, still worked). Instead the render coordinates are
+// computed directly from the main render target's size -- the exact
+// space the engine draws the world in and expects mouse events in.
+// The SDL mouse is also warped to the finger, so SDL's own mouse state
+// (which ImGui polls every frame for hover/capture, and which decides
+// whether the hand is drawn) agrees with where the finger is; the
+// translator's BackendEvents alone never updated it.
+void touchHandle(const SDL_Event& event, SDL_Window* window, int yoffset, int renderw, int renderh) {
+	touchInit();
+	g_touch_window = window;
+	g_touch.window_id = window ? SDL_GetWindowID(window) : 0;
+	g_touch.yoffset = yoffset;
+	using Finger = TouchTranslator::Finger;
+	const Finger type = event.type == SDL_EVENT_FINGER_DOWN ? Finger::down
+		: event.type == SDL_EVENT_FINGER_MOTION ? Finger::motion
+		: event.type == SDL_EVENT_FINGER_CANCELED ? Finger::canceled
+		: Finger::up;
+	const float x = event.tfinger.x * renderw;
+	const float y = event.tfinger.y * renderh;
+	if (type == Finger::down) {
+		g_touch_down_x = x;
+		g_touch_down_y = y;
+	}
+	g_touch.handle(type, (int64_t)event.tfinger.fingerID, x, y, SDL_GetTicks());
+	if (type == Finger::down) {
+		// every tap, capped: where it landed, interface or world
+		static int taplog = 0;
+		if (taplog < 200) {
+			taplog++;
+			zlog::logf("tap down at %.0f,%.0f (window %s rect %s)", x, y,
+				g_touch_window_name.empty() ? "(world)" : g_touch_window_name.c_str(),
+				g_touch_window_rect.empty() ? "-" : g_touch_window_rect.c_str());
+		}
+	}
+	if (window && type != Finger::up && type != Finger::canceled) {
+		int windoww = 0, windowh = 0;
+		SDL_GetWindowSize(window, &windoww, &windowh);
+		SDL_WarpMouseInWindow(window, event.tfinger.x * windoww, event.tfinger.y * windowh);
+	}
+}
+
+void touchTick() {
+	touchInit();
+	g_touch.tick(SDL_GetTicks());
+}
+} // namespace
+#endif // __ANDROID__
+
 bool SDLBackend::pollEvent(BackendEvent& e) {
+#ifdef __ANDROID__
+	touchTick();
+	if (!g_touch.queue.empty()) {
+		e = g_touch.queue.front();
+		g_touch.queue.pop_front();
+		return true;
+	}
+#endif
 	SDL_Event event;
 retry:
-	if (!SDL_PollEvent(&event))
+	if (!SDL_PollEvent(&event)) {
+#ifdef __ANDROID__
+		touchTick();
+		if (!g_touch.queue.empty()) {
+			e = g_touch.queue.front();
+			g_touch.queue.pop_front();
+			return true;
+		}
+#endif
 		return false;
+	}
 
 	{
+#ifdef __ANDROID__
+		// finger events first, in their raw normalized form: the
+		// translator gets render coordinates computed from the render
+		// target's size (touchHandle), not SDL's conversion (see there)
+		if (event.type == SDL_EVENT_FINGER_DOWN || event.type == SDL_EVENT_FINGER_UP ||
+			event.type == SDL_EVENT_FINGER_MOTION || event.type == SDL_EVENT_FINGER_CANCELED) {
+			const int renderw = mainrendertarget->getWidth() + mainrendertarget->viewport_offset_right;
+			const int renderh = mainrendertarget->getHeight() + mainrendertarget->viewport_offset_top +
+				mainrendertarget->viewport_offset_bottom;
+			touchHandle(event, window, mainrendertarget->viewport_offset_top, renderw, renderh);
+			if (!g_touch.queue.empty()) {
+				e = g_touch.queue.front();
+				g_touch.queue.pop_front();
+				return true;
+			}
+			goto retry;
+		}
+		// the warp to the finger echoes back as a mouse-motion event
+		// (which == 0, SDL_GLOBAL_MOUSE_ID; a real mouse is 1). Nobody
+		// gets it: the translator already moved the hand and fed ImGui
+		// the finger's place in render coordinates, and this echo's
+		// window coordinates, put through the render-scale conversion,
+		// could overwrite ImGui's MousePos with a scale-dependent
+		// place (android7; android6 fed it to ImGui)
+		if (event.type == SDL_EVENT_MOUSE_MOTION && event.motion.which == 0)
+			goto retry;
+#endif
 		// (with kits in their own windows, ImGui works in the window system's
 		// own coordinates, and the game in the game window's render ones)
 		const bool viewports = ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable;
@@ -507,6 +914,7 @@ retry:
 			}
 			e.x = event.button.x;
 			e.y = event.button.y - mainrendertarget->viewport_offset_top;
+			e.clicks = event.button.clicks; // double click count (android17)
 			break;
 
 		case SDL_EVENT_PINCH_UPDATE:
@@ -553,6 +961,43 @@ retry:
 
 		case SDL_EVENT_KEY_DOWN: {
 			e.window_id = event.key.windowID;
+#ifdef __ANDROID__
+			// Back button (trapped in init), Android semantics
+			// (c2-android7): close popup/keyboard/topmost kit
+			// first; only with nothing open does Back save+exit
+			// through the same gate as every other quit.
+			if (event.key.scancode == SDL_SCANCODE_AC_BACK) {
+				ImGuiContext* g = ImGui::GetCurrentContext();
+				const bool popup = g && g->OpenPopupStack.Size > 0;
+				const bool text = g && ImGui::GetIO().WantTextInput;
+				// kit check is destructive, so only ask when the
+				// cheaper layers are closed
+				BackAction act = androidBackAction(popup, text, false);
+				if (act == BackAction::quit && engine.version == 2) {
+					std::string kit = Openc2eImgui::CloseTopmostC2Kit();
+					if (kit.empty())
+						kit = ImGuiUtils::CloseTopmostFullscreenKit();
+					if (!kit.empty()) {
+						zlog::logf("Android back button: closed kit %s", kit.c_str());
+						goto retry;
+					}
+				}
+				switch (act) {
+					case BackAction::closePopup:
+						ImGui::ClosePopupToLevel(0, true);
+						zlog::logf("Android back button: closed popup/menu");
+						goto retry;
+					case BackAction::dismissKeyboard:
+						ImGui::ClearActiveID();
+						zlog::logf("Android back button: dismissed keyboard");
+						goto retry;
+					default:
+						zlog::logf("Android back button: quit request (gate decides)");
+						e.type = eventquit;
+						return true;
+				}
+			}
+#endif
 			int key = translateScancode(event.key.scancode);
 			if (key != -1) {
 				e.type = eventrawkeydown;
@@ -999,6 +1444,7 @@ static bool should_quit = false;
 bool sdl_event_watcher(void* userdata, SDL_Event* event) {
 	(void)userdata;
 	if (event->type == SDL_EVENT_QUIT) {
+		zlog::logf("SDL_EVENT_QUIT (system quit): routed through gate");
 		should_quit = true;
 	}
 	return true;
@@ -1069,12 +1515,90 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 		ImGui_ImplSDLRenderer3_NewFrame();
 		ImGui_ImplSDL3_NewFrame();
 		ImGui::NewFrame();
+#ifdef __ANDROID__
+		touchApplyDoubleTap(); // c2-android3: detected double tap = ImGui double click
+#endif
 		ImGui_ImplSDL3_Openc2eKeepOnOneDisplay(); // (macOS only)
 
 		bool result = update_callback();
+#ifdef __ANDROID__
+		// A system quit (SDL_EVENT_QUIT: back/recents/system) goes
+		// through the same gate as every quit, not straight out of
+		// the loop: routing it into engine.done lets Engine::tick
+		// hold an Exodus quit and the warning below be drawn.
+		// (Before android10 this broke here, before the dialog
+		// draw, so the exit in James's recording at ~5s showed no
+		// warning at all.)
+		if (routeSystemQuit(should_quit, engine.done))
+			result = true; // keep looping: the gate decides next tick
+		if (!result) {
+			break;
+		}
+#else
 		if (should_quit || !result) {
 			break;
 		}
+#endif
+
+#ifdef __ANDROID__
+		// the on-screen keyboard (c2-android5: no keyboard icon --
+		// Android raises its keyboard by itself while a text box
+		// has the typing, James confirmed). Text input stays
+		// active either way; the hint decides whether it shows.
+		{
+			static bool keysShown = false;
+			ImGuiIO& io = ImGui::GetIO();
+			const bool show = io.WantTextInput;
+			if (show != keysShown) {
+				keysShown = show;
+				SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, show ? "1" : "0");
+				SDL_StopTextInput(window);
+				SDL_StartTextInput(window);
+			}
+		}
+		// Exodus quit confirmation (android8 gate, android9 dialog):
+		// drawn here, after the frame and the icons, as a plain window
+		// -- not a modal popup inside drawWorld, whose appearance
+		// depended on the world-draw path. The world waits while this
+		// is up (Engine::tick), frames and touches keep flowing.
+		if (engine.quitGate.dialogVisible()) {
+			ImGuiIO& io = ImGui::GetIO();
+			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f),
+				ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+			ImGui::SetNextWindowFocus();
+			if (ImGui::Begin("Quit##exodus", nullptr,
+					ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+						ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings)) {
+				ImGui::Text("Couldn't save your world:");
+				ImGui::TextWrapped("%s", engine.quitGate.saveError.c_str());
+				ImGui::Text("Quitting now loses everything since");
+				ImGui::Text("the last successful save.");
+				ImGui::Spacing();
+				if (ImGui::Button("Retry save", ImVec2(180, 64))) {
+					std::string err;
+					if (ExodusSave::saveNow(err, "quit-retry")) {
+						zlog::logf("Exodus save-failure dialog: retry saved, exiting");
+						engine.quitGate.confirm();
+						engine.done = true;
+					} else {
+						zlog::logf("Exodus save-failure dialog: retry failed (%s)", err.c_str());
+						engine.quitGate.holdForSaveFailure(err);
+					}
+				}
+				ImGui::SameLine();
+				if (ImGui::Button("Stay", ImVec2(180, 64))) {
+					zlog::logf("Exodus save-failure dialog: Stay tapped");
+					engine.quitGate.stay();
+				}
+				if (ImGui::Button("Quit anyway", ImVec2(180, 64))) {
+					zlog::logf("Exodus save-failure dialog: Quit anyway tapped (world not saved)");
+					engine.quitGate.confirm();
+					engine.done = true;
+				}
+			}
+			ImGui::End();
+		}
+#endif
 
 		ImGui::Render();
 		if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) {

@@ -1,0 +1,737 @@
+#pragma once
+
+// Android touch translation (port): finger events become the mouse events
+// the engine already understands, with a real mouse's timing. James's
+// scheme (2026-12-26, replacing android4's one-finger-drag pan):
+//
+//   one-finger touch/drag  move the cursor (the Hand follows the finger;
+//                          dragging never pans the camera and never
+//                          clicks: a press already sent is cancelled
+//                          first, then the hand just moves)
+//   long hold              grab/pickup: finger roughly still for
+//                          kGrabMs picks up what is under the Hand
+//                          (the engine's pickup is a right-button
+//                          press: PointerAgent sends script 4, and a
+//                          second right press drops, script 5; left
+//                          press is activate/tickle and button-up is
+//                          ignored by the Hand). Dragging then carries
+//                          it with the Hand, lifting drops it.
+//   double tap             double click: two quick taps near the same
+//                          spot. The engine has no double-click event
+//                          or IMSK flag (checked: BackendEvent,
+//                          PointerAgent, IMSK flags end at mouse
+//                          wheel), so as on a desktop it is two left
+//                          clicks in quick succession, the second
+//                          press marked clicks=2; scripts and raw
+//                          mouse down/up see the timing. No tap delay
+//                          is added waiting for a second tap.
+//   tap                    left click (down after a short press delay,
+//                          up on lift; a very quick tap clicks on lift.
+//                          The press must exist across world ticks:
+//                          Docking Station's interface is script driven
+//                          raw mouse down/up, so down+up in one event
+//                          batch can be missed)
+//   two-finger tap         right click at the midpoint (pick up / drop),
+//                          same press timing: the right press lands
+//                          while both fingers are still down and lifts
+//                          when a finger lifts; a very quick two-finger
+//                          tap clicks on lift
+//   two-finger drag        nothing (c2-android12: James replaced
+//                          two-finger pan with the translucent left
+//                          joystick pad, TouchControls.h); movement
+//                          past the slop still distinguishes it from
+//                          a two-finger tap, and a right press
+//                          already sent is cancelled first
+//   pinch                  in the world: nothing (c2-android13:
+//                          zoom is the +/- overlay buttons,
+//                          25-100%). On a kit canvas (c2-android22,
+//                          Brain Viewer): pinch zoom + midpoint
+//                          pan, fed to the interface as what=6.
+//
+// Holding still past kGrabMs is the grab above; a swipe that moves
+// past the slop before then is only a cursor move, never a grab. A touch that starts on the
+// interface is the interface's (the caller decides, and feeds ImGui);
+// it never reaches the world. This header is the whole state machine,
+// free of SDL so host tests can drive it (tests/TouchTranslatorTest.cpp
+// in the Android port).
+
+#include "common/backend/BackendEvent.h"
+
+#include <cmath>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <string>
+#include <vector>
+
+// One ImGui window as the touch router sees it (SDLBackend fills these
+// in). wasActive, not active: ImGui resets every window's Active flag in
+// NewFrame, and touch events are polled during the engine tick, before
+// any window's Begin that frame -- so Active is false for every window
+// at touch time, and routing on it sent every touch to the world,
+// including touches on the keyboard icon and the kits (android7).
+struct TouchWindowRect {
+	float x, y, w, h;
+	bool wasActive, hidden, noInputs, child, mainViewport;
+	std::string name; // window title (c2-android4 routing)
+	bool popup = false; // menu/combo/dialog popup (c2-android7)
+	bool tooltip = false; // hover decoration, never a touch target
+};
+
+// Is the interface under this point? Child windows ride on their
+// parent's rectangle, no-input windows are decoration, and a window
+// covering (nearly) the whole display is not a kit the finger meant:
+// it must not swallow every world touch.
+inline bool touchOverAnyWindow(const std::vector<TouchWindowRect>& windows, float x, float y,
+	float displayw, float displayh, int* which = nullptr) {
+	// Topmost first (ImGui keeps windows in z-order, last on top):
+	// a kit over the toolbar must win the tap.
+	for (size_t ii = windows.size(); ii-- > 0;) {
+		const TouchWindowRect& w = windows[ii];
+		// Popups (menus, combos, dialogs) always route: they are
+		// the topmost thing on screen and exist to be tapped.
+		// James's File > Exit taps routed to the world because
+		// the menu popup carries NoNavFocus and the caller tested
+		// the composite NoInputs flag (any bit) instead of
+		// NoMouseInputs alone (c2-android7, host-reproduced:
+		// ##Menu_00 flags include NoNavFocus, no NoMouseInputs).
+		// Tooltips never route (hover decoration; a tap that
+		// raises one must still reach what is under it).
+		if (!w.wasActive || w.hidden || w.tooltip || !w.mainViewport)
+			continue;
+		if (!w.popup && (w.noInputs || w.child))
+			continue;
+		// A window covering (nearly) the whole display must not
+		// swallow every world touch -- UNLESS it is a named kit
+		// window. The Hatchery auto-resizes to fill most of a
+		// phone screen, and refusing it by size routed James's
+		// Hatchery double taps to the world (c2-android4).
+		// Unnamed/background windows (##..., Debug##Default) keep
+		// the size refusal.
+		// Visible title before any ###id suffix: C2 kits are
+		// "Breeder's Kit###kit_breeders", Breed Builder likewise;
+		// requiring no "##" anywhere classified every fullscreen
+		// kit unnamed and refused it, routing scrollbar taps to
+		// the world (c2-android18, James's log x797-812).
+		const size_t idpos = w.name.find("###");
+		const std::string title = w.name.substr(0, idpos);
+		const bool named = !title.empty() && title.rfind("##", 0) != 0;
+		if (!named && !w.popup && displayw > 0 && displayh > 0 &&
+			w.w >= displayw * 0.98f && w.h >= displayh * 0.98f)
+			continue;
+		if (x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.h) {
+			if (which)
+				*which = (int)ii;
+			return true;
+		}
+	}
+	return false;
+}
+
+struct TouchTranslator {
+	enum class Finger { down, motion, up, canceled };
+	enum class Mode { idle, pending, pressed, grabbing, dragging, twofinger, ui, uipinch, ignore };
+
+	// caller-provided: is the interface under this point? feed ImGui a
+	// synthetic mouse event (0 motion, 1 button down, 2 button up)
+	std::function<bool(float, float)> overInterface;
+	// caller-provided: is the Hand already carrying something? A grab
+	// must not start then (its right press would drop the carried
+	// thing), and a grab that picked up nothing must not end with a
+	// right press that picks up whatever the drag ended over.
+	std::function<bool()> handCarrying;
+	// caller-provided: may a still hold on the interface become a
+	// long-press right click? Unset means allowed.
+	std::function<bool()> uiLongPressAllowed;
+	// caller-provided: may a drag starting at this interface point
+	// become a touch-scroll of the kit content (c2-android17)?
+	// Args: start x/y, total dx/dy so far. Unset means no.
+	std::function<bool(float, float, float, float)> uiScrollAllowed;
+	// what: 0 motion, 1 left down, 2 left up, 3 right down,
+	// 4 right up, 5 touch-scroll delta (xrel/yrel = finger delta),
+	// 6 kit pinch (x/y = midpoint, xrel = scale ratio since last
+	// motion, yrel = midpoint dy; midpoint dx rides in clicks'
+	// place as a float via pinchDx below -- see imguiPinch)
+	std::function<void(int, float, float, float, float, int)> toImGui;
+	std::function<void(float, float)> onDoubleTap;
+	// kit pinch: scale ratio, midpoint pan dx/dy, midpoint x/y
+	std::function<void(float, float, float, float, float)> onUiPinch; // logging (c2-android2) // what,x,y,xrel,yrel,clicks
+
+	std::deque<BackendEvent> queue;
+	Mode mode = Mode::idle;
+	uint32_t window_id = 0;
+	int yoffset = 0;
+
+	static constexpr float kSlop = 18; // render points before a touch is a drag
+	static constexpr uint64_t kPressMs = 70; // press lands while finger is down
+	static constexpr uint64_t kTwoFingerTapMs = 400;
+	static constexpr uint64_t kGrabMs = 400; // still this long: grab/pickup
+	static constexpr uint64_t kDoubleTapMs = 600; // second tap down within this of the first
+	static constexpr float kDoubleTapDist = 56; // ...and this near it: double click
+	static constexpr float kPinchTapRatio = 0.15f; // spread change that makes it a pinch, not a tap
+	static constexpr uint64_t kUiLongPressMs = 500; // still hold on the interface: right click (context)
+
+	void tick(uint64_t now) {
+		if (mode == Mode::ui && !uiRightSent && !uiScrolling && now - starttime >= kUiLongPressMs &&
+			std::hypot(lastx - startx, lasty - starty) <= kSlop &&
+			(!uiLongPressAllowed || uiLongPressAllowed())) {
+			// Android long-press = context/right click inside kits
+			// and menus (right-click-only kit actions stay
+			// reachable by touch; a drag past the slop is a scroll
+			// instead and never fires this)
+			uiRightSent = true;
+			imgui(2, lastx, lasty); // left up first
+			imgui(3, lastx, lasty); // right down
+			imgui(4, lastx, lasty); // right up
+		}
+		if (mode == Mode::pending && now - starttime >= kPressMs) {
+			mode = Mode::pressed;
+			move(lastx, lasty); // hand at the finger before the press lands
+			press(buttonleft, lastx, lasty, thisDouble ? 2 : 1);
+		}
+		if (mode == Mode::pressed && !grabchecked && now - starttime >= kGrabMs &&
+			std::hypot(lastx - startx, lasty - starty) <= kSlop) {
+			// long hold, roughly still: grab what is under the Hand.
+			// Pickup is a right-button press in this engine (see the
+			// header comment); the left press that already landed is
+			// released first. Already carrying: no grab (the right
+			// press would drop it) -- dragging still moves the Hand
+			// and what it carries, two-finger tap still drops.
+			grabchecked = true;
+			if (!(handCarrying && handCarrying())) {
+				mode = Mode::grabbing;
+				grabtime = now;
+				release(buttonleft, lastx, lasty);
+				move(lastx, lasty);
+				press(buttonright, lastx, lasty); // pickup (script 4)
+			}
+		} else if (mode == Mode::twofinger && !rightpressed && !twofingermoved &&
+			now - pinchtime >= kPressMs && stillTap()) {
+			// a two-finger tap taking shape: the right press lands now,
+			// held until a finger lifts (or a drag/pinch cancels it)
+			rightpressed = true;
+			move(midx, midy);
+			press(buttonright, midx, midy);
+		}
+	}
+
+	void handle(Finger type, int64_t id, float x, float y, uint64_t now) {
+		switch (type) {
+			case Finger::down:
+				if (mode == Mode::idle) {
+					finger = id;
+					startx = lastx = x;
+					starty = lasty = y;
+					starttime = now;
+					grabchecked = false;
+					thisDouble = lastTapValid && now - lastTapTime <= kDoubleTapMs &&
+						std::hypot(x - lastTapX, y - lastTapY) <= kDoubleTapDist;
+					const bool over = overInterface && overInterface(x, y);
+					if (thisDouble && onDoubleTap)
+						onDoubleTap(x, y); // after routing, so the log names the window
+					if (over) {
+						mode = Mode::ui;
+						uiRightSent = false;
+						uiScrolling = false;
+						uiScrollDecided = false;
+						imgui(0, x, y);
+						imgui(1, x, y, 0, 0, thisDouble ? 2 : 1);
+					} else {
+						mode = Mode::pending;
+						imgui(0, x, y);
+						move(x, y); // the hand goes to the finger
+					}
+				} else if (mode == Mode::ui && id != finger) {
+					// second finger on a kit: pinch zoom/pan the
+					// canvas (c2-android22 Brain Viewer). Cancel
+					// the click/scroll the first finger started.
+					lastTapValid = false;
+					if (!uiRightSent && !uiScrolling)
+						imgui(2, lastx, lasty);
+					uiScrolling = false;
+					mode = Mode::uipinch;
+					finger2 = id;
+					x1 = lastx; y1 = lasty; x2 = x; y2 = y;
+					pinchdist = pinchdist0 = std::hypot(x2 - x1, y2 - y1);
+					midx = midx0 = (x1 + x2) / 2;
+					midy = midy0 = (y1 + y2) / 2;
+					pinchtime = now;
+				} else if ((mode == Mode::pending || mode == Mode::pressed || mode == Mode::grabbing || mode == Mode::dragging) && id != finger) {
+					// a second finger: two-finger tap (right click) or
+					// pinch (does nothing, c2-android13); plain two-finger
+					// drag no longer pans (joystick does, c2-android12)
+					lastTapValid = false; // two fingers: not a double tap
+					if (mode == Mode::pressed)
+						release(buttonleft, lastx, lasty);
+					else if (mode == Mode::grabbing)
+						endGrab(lastx, lasty, now); // drop, then two-finger gesture
+					mode = Mode::twofinger;
+					finger2 = id;
+					x1 = lastx;
+					y1 = lasty;
+					x2 = x;
+					y2 = y;
+					pinchdist = pinchdist0 = std::hypot(x2 - x1, y2 - y1);
+					midx = midx0 = (x1 + x2) / 2;
+					midy = midy0 = (y1 + y2) / 2;
+					pinchtime = now;
+					rightpressed = false;
+					twofingermoved = false;
+					move(midx, midy);
+				}
+				break;
+			case Finger::motion:
+				if (mode == Mode::ui && id == finger) {
+					// Touch-drag scrolls kit content (c2-android17):
+					// ImGui only scrolls via scrollbar/wheel, and the
+					// scrollbar alone was unusable by finger. Past
+					// the slop, if the caller allows it for this
+					// start point/direction, the click is cancelled
+					// (left up) and finger deltas scroll instead.
+					if (!uiScrollDecided && !uiRightSent &&
+						std::hypot(x - startx, y - starty) > kSlop) {
+						uiScrollDecided = true;
+						if (uiScrollAllowed && uiScrollAllowed(startx, starty, x - startx, y - starty)) {
+							uiScrolling = true;
+							imgui(2, lastx, lasty); // cancel the click
+							imgui(5, x, y, x - startx, y - starty);
+						}
+					} else if (uiScrolling) {
+						imgui(5, x, y, x - lastx, y - lasty);
+					}
+					imgui(0, x, y, x - lastx, y - lasty);
+					lastx = x;
+					lasty = y;
+				} else if ((mode == Mode::pending || mode == Mode::pressed || mode == Mode::grabbing || mode == Mode::dragging) && id == finger) {
+					const float dx = x - lastx, dy = y - lasty;
+					lastx = x;
+					lasty = y;
+					imgui(0, x, y, dx, dy);
+					if ((mode == Mode::pending || mode == Mode::pressed) && std::hypot(x - startx, y - starty) > kSlop) {
+						if (mode == Mode::pressed)
+							release(buttonleft, x, y); // the press was a cursor drag after all
+						mode = Mode::dragging;
+					}
+					// the hand follows the finger; while grabbing the
+					// motion carries the right-button state and the
+					// carried thing follows the Hand (PointerAgent
+					// tick); a plain drag has no button and no pan
+					move(x, y, mode == Mode::pressed ? buttonleft :
+						mode == Mode::grabbing ? buttonright : 0);
+				} else if (mode == Mode::uipinch && (id == finger || id == finger2)) {
+					if (id == finger) { x1 = x; y1 = y; } else { x2 = x; y2 = y; }
+					const float dist = std::hypot(x2 - x1, y2 - y1);
+					const float nmidx = (x1 + x2) / 2, nmidy = (y1 + y2) / 2;
+					const float ratio = pinchdist > 1 ? dist / pinchdist : 1.0f;
+					if (onUiPinch)
+						onUiPinch(ratio, nmidx - midx, nmidy - midy, nmidx, nmidy);
+					pinchdist = dist; midx = nmidx; midy = nmidy;
+					lastx = midx; lasty = midy;
+					imgui(0, midx, midy);
+				} else if (mode == Mode::twofinger && (id == finger || id == finger2)) {
+					if (id == finger) {
+						x1 = x;
+						y1 = y;
+					} else {
+						x2 = x;
+						y2 = y;
+					}
+					const float dist = std::hypot(x2 - x1, y2 - y1);
+					const float nmidx = (x1 + x2) / 2, nmidy = (y1 + y2) / 2;
+					if (!twofingermoved && (std::hypot(nmidx - midx0, nmidy - midy0) > kSlop ||
+						(pinchdist0 > 1 && std::fabs(dist / pinchdist0 - 1) > kPinchTapRatio))) {
+						// no longer a tap: a drag and/or pinch (zoom)
+						twofingermoved = true;
+						if (rightpressed) {
+							release(buttonright, midx, midy);
+							rightpressed = false;
+						}
+					}
+					if (twofingermoved) {
+						// pinch does nothing (c2-android13: zoom is
+						// the +/- overlay buttons); midpoint movement
+						// does not pan (joystick pad pans, c2-android12)
+					} else if (rightpressed) {
+						move(nmidx, nmidy, buttonright);
+					}
+					pinchdist = dist;
+					midx = nmidx;
+					midy = nmidy;
+					lastx = midx;
+					lasty = midy;
+				}
+				break;
+			case Finger::up:
+			case Finger::canceled: {
+				const bool canceled = type == Finger::canceled;
+				if (mode == Mode::uipinch && (id == finger || id == finger2)) {
+					lastTapValid = false;
+					finger = id == finger ? finger2 : finger;
+					mode = Mode::ignore; // remaining finger inert till lift
+				} else if (mode == Mode::ui && id == finger) {
+					imgui(0, x, y);
+					if (!uiRightSent && !uiScrolling)
+						imgui(2, x, y, 0, 0, thisDouble ? 2 : 1);
+					if (uiRightSent || uiScrolling)
+						lastTapValid = false; // a long-press/scroll is not a tap
+					else
+						recordTap(x, y);
+					uiScrolling = false;
+					mode = Mode::idle;
+				} else if (mode == Mode::twofinger && (id == finger || id == finger2)) {
+					if (rightpressed) {
+						move(midx, midy, buttonright);
+						release(buttonright, midx, midy);
+						rightpressed = false;
+					} else if (!canceled && !twofingermoved && now - pinchtime < kTwoFingerTapMs && stillTap()) {
+						// a very quick two-finger tap: the press never
+						// landed, click now
+						move(midx, midy);
+						press(buttonright, midx, midy);
+						release(buttonright, midx, midy);
+					}
+					// the finger still down does nothing until it lifts
+					finger = id == finger ? finger2 : finger;
+					mode = Mode::ignore;
+				} else if (id == finger) {
+					imgui(0, x, y); // ImGui's mouse ends where the finger lifted
+					if (!canceled && mode == Mode::pending) {
+						// a very quick tap: the press never landed, click now
+						move(x, y);
+						press(buttonleft, x, y, thisDouble ? 2 : 1);
+						release(buttonleft, x, y);
+						recordTap(x, y);
+					} else if (mode == Mode::pressed) {
+						move(x, y, buttonleft);
+						release(buttonleft, x, y);
+						recordTap(x, y);
+					} else if (mode == Mode::grabbing) {
+						endGrab(x, y, now); // lift drops it
+						lastTapValid = false;
+					} else {
+						lastTapValid = false; // a drag is not a tap
+					}
+					mode = Mode::idle;
+				}
+				break;
+			}
+		}
+	}
+
+  private:
+	int64_t finger = 0, finger2 = 0;
+	float startx = 0, starty = 0, lastx = 0, lasty = 0;
+	uint64_t starttime = 0;
+	uint64_t grabtime = 0;
+	bool grabchecked = false; // long-hold grab decided for this touch
+	bool uiRightSent = false; // long-press right click sent for this UI touch
+	bool uiScrolling = false; // this UI touch became a content scroll-drag
+	bool uiScrollDecided = false; // scroll-drag decided for this UI touch
+	bool thisDouble = false; // this touch is the second tap of a double tap
+	bool lastTapValid = false;
+	uint64_t lastTapTime = 0; // first tap's finger-down time
+	float lastTapX = 0, lastTapY = 0;
+	// A completed tap arms double-tap detection; a completed double
+	// tap disarms it, so a third tap starts a new pair.
+	void recordTap(float x, float y) {
+		if (thisDouble) {
+			lastTapValid = false;
+			thisDouble = false;
+		} else {
+			lastTapValid = true;
+			lastTapTime = starttime;
+			lastTapX = x;
+			lastTapY = y;
+		}
+	}
+	float x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+	float pinchdist = 0, pinchdist0 = 0, midx0 = 0, midy0 = 0, midx = 0, midy = 0;
+	uint64_t pinchtime = 0;
+	bool rightpressed = false; // two-finger right press has landed
+	bool twofingermoved = false; // two fingers are dragging/pinching, not tapping
+
+	// End a grab at this place: right-button up, then -- only if the
+	// Hand is actually carrying (or the pickup script may not have
+	// run yet, just after the grab) -- a second right press, which
+	// is the engine's drop (script 5). A grab that picked up nothing
+	// ends with just the up, so it cannot pick up whatever the drag
+	// happened to end over.
+	void endGrab(float x, float y, uint64_t now) {
+		move(x, y, buttonright);
+		release(buttonright, x, y);
+		if ((handCarrying && handCarrying()) || now - grabtime < 200) {
+			press(buttonright, x, y); // drop (script 5)
+			release(buttonright, x, y);
+		}
+	}
+	bool stillTap() const {
+		return std::hypot(midx - midx0, midy - midy0) < kSlop &&
+			pinchdist0 > 1 && std::fabs(pinchdist / pinchdist0 - 1) < kPinchTapRatio;
+	}
+	void push(eventtype type, float x, float y, unsigned int button = 0, int xrel = 0, int yrel = 0, float pinch = 1, int clicks = 1) {
+		BackendEvent e{};
+		e.window_id = window_id;
+		e.type = type;
+		e.x = x;
+		e.y = y - yoffset;
+		e.button = button;
+		e.xrel = xrel;
+		e.yrel = yrel;
+		e.pinch = pinch;
+		e.clicks = clicks;
+		queue.push_back(e);
+	}
+	void move(float x, float y, unsigned int button = 0) {
+		push(eventmousemove, x, y, button);
+	}
+	void press(unsigned int button, float x, float y, int clicks = 1) {
+		push(eventmousebuttondown, x, y, button, 0, 0, 1, clicks);
+	}
+	void release(unsigned int button, float x, float y) {
+		push(eventmousebuttonup, x, y, button);
+	}
+	void imgui(int what, float x, float y, float xrel = 0, float yrel = 0, int clicks = 1) {
+		if (toImGui)
+			toImGui(what, x, y, xrel, yrel, clicks);
+	}
+};
+
+// Double-tap delivery to ImGui (c2-android3): James's log showed
+// "double tap detected" 27 times and no double-click action. The
+// translator detects the double tap on the second finger-down, but
+// ImGui re-derives it from queued mouse events, and its input
+// trickling spreads one tap over several frames (pos, down, the SDL
+// backend's global-state release, pos, up -- a touchscreen button
+// after a pos event is held to the next frame), so on a busy frame
+// rate the second click can land outside ImGui's double-click
+// window even though the taps were quick. The translator already
+// knows: arm this on detection, and the backend marks the next
+// ImGui left-click frame as a double click (MouseClickedCount=2),
+// which is exactly what IsMouseDoubleClicked reads in the kits.
+struct DoubleTapDelivery {
+	bool pending = false;
+	float x = 0, y = 0;
+	uint64_t armed = 0;
+	std::string window; // interface window the double tap was on
+	static constexpr uint64_t kExpireMs = 700;
+	static constexpr float kMaxDist = 56;
+	void arm(float ax, float ay, uint64_t now, const std::string& win = "") {
+		pending = true;
+		x = ax;
+		y = ay;
+		armed = now;
+		window = win;
+	}
+	// 1: force this clicked frame to a double click. -1: expired
+	// undelivered (log it). -2: a click arrived but somewhere else
+	// (different window / far away) -- never leak a world double
+	// tap into an unrelated later interface click (James's log:
+	// world 301,209 delivered to MainMenuBar 40,70 two seconds
+	// later). 0: keep waiting.
+	int apply(bool imguiClicked, uint64_t now, float cx = 0, float cy = 0,
+		const std::string& clickWindow = "") {
+		if (!pending)
+			return 0;
+		if (now - armed > kExpireMs) {
+			pending = false;
+			return -1;
+		}
+		if (!imguiClicked)
+			return 0;
+		pending = false;
+		// same window, or a child of it (c2-android5: James's log
+		// armed on "Hatchery" but the click frame hovered its
+		// child "Hatchery/nursery_..." at the same spot and was
+		// rejected as unrelated)
+		auto sameFamily = [](const std::string& a, const std::string& b) {
+			if (a == b) return true;
+			if (a.size() < b.size())
+				return b.compare(0, a.size(), a) == 0 && b[a.size()] == '/';
+			return a.compare(0, b.size(), b) == 0 && a[b.size()] == '/';
+		};
+		if ((!window.empty() && !sameFamily(window, clickWindow)) ||
+			std::hypot(cx - x, cy - y) > kMaxDist)
+			return -2;
+		return 1;
+	}
+};
+
+// Quit gate (android8): Zeetures saves C1/C2 worlds on quit, but Exodus
+// (version 3) worlds cannot be saved at all -- WorldSave is the C1/C2
+// format and CAOS SAVE/LOAD are stubs -- so an in-game quit there would
+// silently throw the world away. On Android, a quit request in a
+// version-3 game is held here until the player confirms in a dialog
+// that says so plainly; C1/C2 quits (which save) go straight through.
+struct QuitGate {
+	bool pending = false; // waiting on the player's answer
+	bool confirmed = false; // quit may go through (saved, or quit anyway)
+	std::string saveError; // why the Tier A save failed (dialog text)
+
+	// A quit was requested. True: quit now. False: held, ask first.
+	// (android14: Engine saves Exodus creatures first and only holds
+	// the quit here when that save failed.)
+	bool requestQuit(int version) {
+		if (version < 3 || confirmed)
+			return true;
+		pending = true;
+		return false;
+	}
+	void holdForSaveFailure(const std::string& error) {
+		saveError = error;
+		pending = true;
+	}
+	void stay() { pending = false; saveError.clear(); }
+	void confirm() {
+		pending = false;
+		confirmed = true;
+	}
+	// The backend draws the warning exactly while this is true. Keeping
+	// the predicate here lets host tests pin pending -> dialog drawn
+	// without an ImGui frame.
+	bool dialogVisible() const { return pending; }
+};
+
+// Android system quit (SDL_EVENT_QUIT from back/recents/system) must go
+// through the same gate as every other quit. The event watcher only
+// records it; the backend loop routes it into engine.done and keeps
+// running, so Engine::tick can hold an Exodus quit and the warning can
+// be drawn. (android9 broke out of the loop on the watcher flag before
+// the dialog draw, so a system quit exited with no warning.)
+inline bool routeSystemQuit(bool& systemQuit, bool& done) {
+	if (!systemQuit)
+		return false;
+	systemQuit = false;
+	done = true;
+	return true;
+}
+
+// CAOS SAVE in a version-3 game (android14) writes the Tier A
+// creature save. The request also completes at the next world tick
+// (SaveStub below) so a save-then-leave script sequence proceeds. Leaving the request
+// pending forever (the old world.saving flag was set and never
+// cleared) breaks any script sequence that saves and then goes on --
+// Docking Station's quit confirmation is exactly that shape. So a
+// save request completes as a no-op at the start of the next world
+// tick; nothing is written and nothing pretends otherwise.
+struct SaveStub {
+	bool pending = false;
+	void request() { pending = true; }
+	// True once, at the tick that completes the request.
+	bool completeAtTick() {
+		if (!pending)
+			return false;
+		pending = false;
+		return true;
+	}
+};
+
+// CAOS LOAD (android13): in c2e, LOAD worldname leaves the current
+// world at the start of the next tick -- LOAD "menu" returns to the
+// world switcher, LOAD <name> switches worlds. The documented quit
+// sequence is SAVE then LOAD menu (or SAVE then QUIT) in an INST.
+// James's android12 log proved Docking Station's quit dialogue is
+// exactly SAVE -> LOAD -> KILL self, with no QUIT anywhere: both
+// stubs did nothing, the dialogue killed itself, and the world kept
+// running ("game quit system does nothing"). This app runs one
+// world, so leaving it is exiting to the setup screen: in a
+// version-3 game any LOAD is a leave-world request and routes
+// through world.quitting -> engine.done -> the Exodus warning gate,
+// whatever the worldname. C1/C2 keep the old stub exactly (their
+// world switching/saving is Zeetures' own). When Exodus saving
+// (Tier A) lands, the save plugs into that same gate/exit path --
+// the SAVE that precedes LOAD in the dialogue is its trigger point.
+inline bool caosLoadLeavesWorld(int version, const char* /*worldname*/) {
+	return version >= 3;
+}
+
+// Unselect (android18): James: "Need a way to unselect a selected
+// norn". C3/DS selection is script-driven (creature click scripts set
+// CAOS NORN; PointerAgent only selects by click in C1/C2) and nothing
+// in the engine or the DS scripts clears it -- a left click on empty
+// ground only queues Pointer Clicked Background (script 116) on the
+// Hand. So on Android that background tap also clears the selection
+// (World::selectCreature(nullptr), which notifies scripts with the
+// selected-creature-changed script 120, exactly as a script setting
+// NORN to null would); script 116 still fires. Tapping the selected
+// creature again is NOT the toggle: that tap is tickle/slap
+// (praise/punish), and double tap / long-hold grab / two-finger
+// right keep their meanings. C1/C2 keep their selection exactly
+// (their kits expect a selected creature).
+inline bool unselectOnBackgroundTap(int version, bool hasSelection) {
+	return version >= 3 && hasSelection;
+}
+
+// Camera follow release (android19): James deselected the Norn
+// (android18 works) but still could not pan away -- the view kept
+// forcing it to stay in view. Selection and camera tracking are
+// separate state: DS scripts TRCK the selected creature (CAOS TRCK
+// sets Camera::trackedagent), Camera::tick() re-centres on it every
+// tick, and nothing cleared it on unselect. Worse, the middle-drag
+// pan (two-finger drag) only broke tracking in C1/C2, so in Exodus
+// each pan move was snapped back next tick. Fixes, Android v3:
+// unselecting releases tracking of that creature, and a user pan
+// breaks tracking outright (the C1/C2 rule). Selecting still
+// follows/centres exactly as the scripts intend; re-select to
+// resume following. C1/C2 behaviour is unchanged (pan already
+// broke tracking there; selection is never cleared by tap).
+inline bool releaseTrackingOnUnselect(int version, bool trackedIsPreviouslySelected) {
+	return version >= 3 && trackedIsPreviouslySelected;
+}
+inline bool panBreaksCameraTracking(int version, bool hasTrackedAgent, bool moved) {
+	return version >= 3 && hasTrackedAgent && moved;
+}
+
+// NO SCRIPT log cap (android13): James's log was 1168 lines, nearly
+// all "message ... NO SCRIPT (dropped)" -- deduped per
+// classifier+event, but a docked world has that many classifiers.
+// Show the first few (they can still name a missing script), then
+// count silently and say once that the rest are suppressed.
+struct NoScriptLogCap {
+	int shown = 0;
+	int suppressed = 0;
+	static constexpr int kMaxShown = 20;
+	// True: log this one. False: count it only.
+	bool shouldLog() {
+		if (shown < kMaxShown) {
+			shown++;
+			return true;
+		}
+		suppressed++;
+		return false;
+	}
+	// True exactly once, when suppression starts (log a summary then).
+	bool suppressionStarted() const { return suppressed == 1; }
+};
+
+// (c2-android5: the top-right keyboard icon is gone -- Android
+// raises its keyboard by itself for text fields, James confirmed;
+// the quit/power icon went in c2-android2. No overlay icons remain.)
+// Android back button (c2-android7): Android-centric semantics --
+// close the topmost thing first (menu/combo/dialog popup, then the
+// on-screen keyboard, then the topmost kit), and only when nothing
+// is open does Back save and exit to the Play screen.
+enum class BackAction { closePopup, dismissKeyboard, closeKit, quit };
+inline BackAction androidBackAction(bool popupOpen, bool textInput, bool kitOpen) {
+	if (popupOpen)
+		return BackAction::closePopup;
+	if (textInput)
+		return BackAction::dismissKeyboard;
+	if (kitOpen)
+		return BackAction::closeKit;
+	return BackAction::quit;
+}
+
+struct IconRect { float x, y, w, h; };
+// C2 menu overlay button (c2-android9, James: "move menu button to
+// top right as an overlay that stays out with an up/down arrow"):
+// always visible top-right in both states; up arrow while the menu
+// is open (tap collapses), down arrow while closed (tap opens).
+// Collapsed, it floats over the world -- toolbar height 0, world
+// gets the full height.
+// c2-android13: power button sits to its right, zoom under power.
+// c2-android15: smaller square buttons (44x44); hamburger menu
+// button left of the power button.
+inline IconRect menuOverlayRect(float displayw) { return {displayw - 96, 4, 44, 44}; }
+inline char menuOverlayArrow(bool collapsed) { return collapsed ? 'v' : '^'; }
+inline int collapsedToolbarHeight() { return 0; }
+

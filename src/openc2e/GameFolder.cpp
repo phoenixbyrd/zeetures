@@ -115,7 +115,7 @@ void remember(const fs::path& folder) {
 	if (file.empty())
 		return;
 	std::ofstream out(file, std::ios::binary | std::ios::trunc);
-	out << "# The Creatures 2 folder Zeetures plays from. Change it with\n"
+	out << "# The Creatures 2 folder Creatures 2 plays from. Change it with\n"
 		   "# File > Preferences > Files, or write another folder on the next line.\n"
 		<< utf8(folder) << "\n";
 	if (out)
@@ -352,7 +352,7 @@ void SDLCALL onChosen(void* userdata, const char* const* filelist, int) {
 
 std::string notCreatures2Message(const fs::path& chosen) {
 	if (isCreatures1(chosen))
-		return fmt::format("{}\n\nis Creatures 1's folder. Zeetures plays Creatures 2: choose the Creatures 2 folder beside it.", utf8(chosen));
+		return fmt::format("{}\n\nis Creatures 1's folder. Creatures 2 plays Creatures 2: choose the Creatures 2 folder beside it.", utf8(chosen));
 	return fmt::format("{}\n\nis not a Creatures 2 folder. Choose the folder that holds Creatures2.exe, Eden.sfc, and the Images folder (or the Creatures The Albian Years folder that holds it).", utf8(chosen));
 }
 
@@ -387,9 +387,9 @@ fs::path ask() {
 	bool started = SDL_InitSubSystem(SDL_INIT_VIDEO);
 	fs::path answer;
 	std::string message =
-		"Zeetures plays Creatures 2 from your own copy of the game, and could not find one on this computer.\n\n"
+		"Creatures 2 plays Creatures 2 from your own copy of the game, and could not find one on this computer.\n\n"
 		"Choose your Creatures 2 folder: the one that holds Creatures2.exe, Eden.sfc, and the Images folder. "
-		"The Creatures The Albian Years folder that holds it will do, too. Zeetures remembers it.\n\n"
+		"The Creatures The Albian Years folder that holds it will do, too. Creatures 2 remembers it.\n\n"
 		"Creatures 2 comes with Creatures: The Albian Years on Steam, and is also sold on GOG. "
 		"\"How to Get It\" opens the instructions, including how to get the files on a Mac.";
 	while (true) {
@@ -401,7 +401,7 @@ fs::path ask() {
 		const SDL_MessageBoxData box = {
 			SDL_MESSAGEBOX_INFORMATION | SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT,
 			nullptr,
-			"Zeetures: where is Creatures 2?",
+			"Creatures 2: where is Creatures 2?",
 			message.c_str(),
 			3, buttons, nullptr};
 		int pressed = 0;
@@ -430,10 +430,10 @@ fs::path ask() {
 		}
 		if (choice.failed) {
 			std::string text = fmt::format(
-				"This computer has no folder chooser Zeetures can use ({}).\n\n"
-				"Write the path of your Creatures 2 folder on a line of its own in\n{}\nand start Zeetures again.",
+				"This computer has no folder chooser Creatures 2 can use ({}).\n\n"
+				"Write the path of your Creatures 2 folder on a line of its own in\n{}\nand start Creatures 2 again.",
 				SDL_GetError(), utf8(rememberedFile()));
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", text.c_str(), nullptr);
+			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Creatures 2", text.c_str(), nullptr);
 			break;
 		}
 		if (choice.folder.empty())
@@ -443,7 +443,7 @@ fs::path ask() {
 			remember(answer);
 			break;
 		}
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Zeetures", notCreatures2Message(choice.folder).c_str(), nullptr);
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Creatures 2", notCreatures2Message(choice.folder).c_str(), nullptr);
 	}
 	if (started)
 		SDL_QuitSubSystem(SDL_INIT_VIDEO);
@@ -479,24 +479,24 @@ void pollChooseAnother(SDL_Window* window) {
 		failed = s_another.failed;
 	}
 	if (failed) {
-		std::string text = fmt::format("This computer has no folder chooser Zeetures can use ({}).\n\n"
+		std::string text = fmt::format("This computer has no folder chooser Creatures 2 can use ({}).\n\n"
 									   "Write the path of your Creatures 2 folder on a line of its own in\n{}",
 			SDL_GetError(), utf8(rememberedFile()));
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", text.c_str(), window);
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Creatures 2", text.c_str(), window);
 		return;
 	}
 	if (chosen.empty())
 		return; // cancelled
 	fs::path folder = normalize(chosen);
 	if (folder.empty()) {
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Zeetures", notCreatures2Message(chosen).c_str(), window);
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Creatures 2", notCreatures2Message(chosen).c_str(), window);
 		return;
 	}
 	remember(folder);
-	std::string text = fmt::format("Zeetures will play from this folder the next time it starts:\n\n{}", utf8(folder));
+	std::string text = fmt::format("Creatures 2 will play from this folder the next time it starts:\n\n{}", utf8(folder));
 	if (s_currentFromCommandLine)
 		text += "\n\n(This time it was started with -d, which still comes first.)";
-	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Zeetures", text.c_str(), window);
+	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Creatures 2", text.c_str(), window);
 }
 
 void setCurrent(const fs::path& folder, bool fromCommandLine) {

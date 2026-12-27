@@ -1,0 +1,783 @@
+package com.james.creatures2;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.res.AssetManager;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.database.Cursor;
+import android.os.Environment;
+import android.provider.OpenableColumns;
+import android.provider.Settings;
+import android.system.Os;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
+import java.util.List;
+
+/**
+ * First-run setup and launcher for Creatures 2.
+ *
+ * A separate app from the Zeetures Exodus build, installing beside it:
+ * the Zeetures engine running Creatures 2 as it was intended (homeostat
+ * creature mind, in-window kits, world saving/autosave, zoom +/- buttons),
+ * built for Android with the touch scheme and fixes from the Exodus
+ * port. Ships no game data: it finds the player's own Creatures 2
+ * (The Albian Years) under /sdcard/Creatures2, or installs it from a
+ * GOG installer (Windows .exe Inno Setup or Linux .sh) by unpacking
+ * it, never running it. Exodus installers are refused plainly.
+ *
+ * Layout (separate from /sdcard/Zeetures):
+ *   /sdcard/Creatures2/Creatures2/   game data (Eden.sfc, Images)
+ *   /sdcard/Creatures2/zeetures-art/ engine's own art (from the APK)
+ *   /sdcard/Creatures2/.openc2e/     settings; worlds in My Worlds
+ *   /sdcard/Download/creatures2.log  diagnostic log
+ * HOME is /sdcard/Creatures2 so engine storage lands there.
+ */
+public class SetupActivity extends Activity {
+
+    static final File BASE = new File(Environment.getExternalStorageDirectory(), "Creatures2");
+    static final File C2_DIR = new File(BASE, "Creatures2");
+    // Diagnostic log (android12): saved automatically to the public
+    // Downloads folder so it can be attached like any downloaded
+    // file; /sdcard/Creatures2/creatures2.log is the fallback if
+    // Downloads was unwritable. Must match zlog::primaryPath() /
+    // fallbackPath() in zeetures-src/src/sdlbackend/ZLog.h.
+    static final File LOG_FILE = new File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+            "creatures2.log");
+    static final File LOG_FALLBACK = new File(BASE, "creatures2.log");
+
+    private static final int REQ_PICK_INSTALLER = 1;
+
+    private TextView status;
+    private ProgressBar progress;
+    private LinearLayout buttons;
+    private boolean busy = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        prepareEnvironment();
+        buildUi();
+        refresh();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!busy)
+            refresh();
+    }
+
+    // ---- environment the native side expects ----
+
+    private Thread artThread;
+
+    /** HOME and working directory for the engine; also called by Creatures2Activity. */
+    static void prepareNativeEnvironment() {
+        try {
+            BASE.mkdirs();
+            Os.setenv("HOME", BASE.getAbsolutePath(), true);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void prepareEnvironment() {
+        prepareNativeEnvironment();
+        // (re)try until the marker is there: the first attempt may have
+        // run before all-files access was granted
+        if ((artThread == null || !artThread.isAlive())
+                && !new File(BASE, "zeetures-art/.android-extracted-v1").exists()) {
+            artThread = new Thread(this::extractArtIfNeeded, "creatures2-art");
+            artThread.start();
+        }
+    }
+
+    /** Zeetures's own sprites, from APK assets to beside the game data. */
+    private void extractArtIfNeeded() {
+        try {
+            File marker = new File(BASE, "zeetures-art/.android-extracted-v1");
+            if (marker.exists())
+                return;
+            extractAssetTree(getAssets(), "zeetures-art", new File(BASE, "zeetures-art"));
+            marker.getParentFile().mkdirs();
+            try (OutputStream os = new FileOutputStream(marker)) {
+                os.write(1);
+            }
+        } catch (Exception ignored) {
+            // the game runs without its added art; the log will say so
+        }
+    }
+
+    private void extractAssetTree(AssetManager am, String assetPath, File dest) throws Exception {
+        String[] kids = am.list(assetPath);
+        if (kids == null || kids.length == 0) {
+            dest.getParentFile().mkdirs();
+            try (InputStream in = new BufferedInputStream(am.open(assetPath));
+                 OutputStream out = new BufferedOutputStream(new FileOutputStream(dest))) {
+                byte[] buf = new byte[64 * 1024];
+                int n;
+                while ((n = in.read(buf)) > 0)
+                    out.write(buf, 0, n);
+            }
+            return;
+        }
+        dest.mkdirs();
+        for (String kid : kids)
+            extractAssetTree(am, assetPath + "/" + kid, new File(dest, kid));
+    }
+
+    // ---- what data is here ----
+
+    private boolean hasAllFilesAccess() {
+        return Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager();
+    }
+
+    private File c2Data() {
+        for (File candidate : new File[] {
+                C2_DIR,
+                new File(BASE, "Creatures 2"),
+                BASE,
+                new File(BASE, "Creatures The Albian Years/Creatures 2"),
+        }) {
+            if (GogInstaller.childIgnoreCase(candidate, "Eden.sfc") != null
+                    && GogInstaller.childIgnoreCase(candidate, "Images") != null)
+                return candidate;
+        }
+        return null;
+    }
+
+    /** One saved world in the engine's Worlds folder. */
+    private static class WorldInfo {
+        String name;
+        int creatures, eggs;
+        long mtime;
+    }
+
+    /**
+     * Saved worlds, newest first. The engine keeps them in
+     * <data>/Worlds/<name>/ (world.sfc + save/state.txt); "My Worlds"
+     * is checked too for hand-copied layouts. (c2-android17: this
+     * list drives Continue and the tap-to-load world cards; the old
+     * code looked only in My Worlds and never found the real ones.)
+     */
+    private List<WorldInfo> listWorlds(File data) {
+        List<WorldInfo> out = new ArrayList<>();
+        for (String folder : new String[] {"Worlds", "My Worlds"}) {
+            File worlds = GogInstaller.childIgnoreCase(data, folder);
+            if (worlds == null || !worlds.isDirectory())
+                continue;
+            File[] kids = worlds.listFiles();
+            if (kids == null)
+                continue;
+            for (File world : kids) {
+                if (!world.isDirectory() || world.getName().startsWith("."))
+                    continue;
+                File state = new File(world, "save/state.txt");
+                if (!new File(world, "world.sfc").exists() && !state.exists())
+                    continue;
+                boolean dup = false;
+                for (WorldInfo w : out)
+                    dup |= w.name.equalsIgnoreCase(world.getName());
+                if (dup)
+                    continue;
+                WorldInfo info = new WorldInfo();
+                info.name = world.getName();
+                info.mtime = state.exists() ? state.lastModified() : world.lastModified();
+                if (state.exists()) {
+                    try (java.io.BufferedReader r = new java.io.BufferedReader(
+                            new java.io.FileReader(state))) {
+                        String line;
+                        while ((line = r.readLine()) != null) {
+                            if (line.equals("creature"))
+                                info.creatures++;
+                            else if (line.equals("egg"))
+                                info.eggs++;
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+                out.add(info);
+            }
+        }
+        out.sort((a, b) -> Long.compare(b.mtime, a.mtime));
+        return out;
+    }
+
+    // ---- UI ----
+
+    /**
+     * Portrait, Creatures 2 themed launcher: Albian forest greens into
+     * warm amber-brown, egg-cream hero card -- distinct from the Exodus
+     * build's teal. The game itself stays fullscreen landscape.
+     */
+    private void buildUi() {
+        getWindow().setStatusBarColor(Color.rgb(8, 38, 36));
+        getWindow().setNavigationBarColor(Color.rgb(6, 22, 26));
+
+        ScrollView scroll = new ScrollView(this);
+        GradientDrawable backdrop = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] { Color.rgb(8, 38, 36), Color.rgb(10, 34, 38),
+                        Color.rgb(24, 22, 44) });
+        scroll.setBackground(backdrop);
+        scroll.setFillViewport(true);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = dp(24);
+        // Banner is edge-to-edge across the whole top (c2-android14);
+        // only system insets pad the root, content below carries its
+        // own side margins.
+        root.setPadding(0, 0, 0, dp(28));
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            v.setPadding(insets.getSystemWindowInsetLeft(),
+                    insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(),
+                    dp(28) + insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+        scroll.addView(root, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT,
+                ScrollView.LayoutParams.WRAP_CONTENT));
+
+        // Banner art James supplied fills the entire top of the
+        // screen, edge to edge, aspect preserved (c2-android14).
+        // No cream hero card, no title bar above it.
+        ImageView banner = new ImageView(this);
+        int logoId = getResources().getIdentifier(
+                "creatures2_logo", "drawable", getPackageName());
+        if (logoId != 0)
+            banner.setImageResource(logoId);
+        banner.setAdjustViewBounds(true);
+        banner.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        banner.setBackgroundColor(Color.rgb(8, 38, 36));
+        banner.setContentDescription("Creatures 2");
+        root.addView(banner, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        status = new TextView(this);
+        status.setTextColor(Color.rgb(244, 248, 232));
+        status.setTextSize(16);
+        status.setLineSpacing(0, 1.3f);
+        GradientDrawable card = new GradientDrawable();
+        card.setColor(Color.argb(200, 12, 44, 46));
+        card.setCornerRadius(dp(18));
+        card.setStroke(dp(1), Color.rgb(52, 140, 132));
+        status.setBackground(card);
+        status.setPadding(dp(18), dp(16), dp(18), dp(16));
+        LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        statusLp.topMargin = dp(16);
+        status.setVisibility(View.GONE); // c2-android18: nothing between banner and Play when installed
+        statusLp.leftMargin = pad;
+        statusLp.rightMargin = pad;
+        root.addView(status, statusLp);
+
+        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setVisibility(View.GONE);
+        progress.setPadding(pad, dp(10), pad, dp(10));
+        root.addView(progress);
+
+        buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.VERTICAL);
+        buttons.setPadding(pad, dp(14), pad, 0);
+        root.addView(buttons, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        // Instructions at the bottom in a translucent black box,
+        // one per line (c2-android18, James).
+        TextView foot = new TextView(this);
+        foot.setText("Joystick bottom-left pans / travels the map\n"
+                + "Tap = left click\n"
+                + "Double tap = double click\n"
+                + "Long hold = grab and carry (lift to drop)\n"
+                + "Two-finger tap = right click\n"
+                + "Hamburger = menu\n"
+                + "Power = save & quit (asks first)\n"
+                + "+ / - zoom 25-100%\n"
+                + "< name > cycles creatures\n"
+                + "Tap the name to follow it\n"
+                + "Long-hold the name for a list to pick from\n"
+                + "Eye button = what the creature is looking at\n"
+                + "Tap the world to unfollow\n"
+                + "Kits open fullscreen; X or Back closes\n"
+                + "Long-press in a kit = right click\n"
+                + "Drag kit content or its scrollbar to scroll\n"
+                + "Back closes a menu or kit first; otherwise saves and quits");
+        foot.setTextColor(Color.rgb(220, 240, 235));
+        foot.setTextSize(13);
+        foot.setLineSpacing(0, 1.35f);
+        foot.setGravity(Gravity.CENTER);
+        GradientDrawable footBox = new GradientDrawable();
+        footBox.setColor(Color.argb(150, 0, 0, 0));
+        footBox.setCornerRadius(dp(14));
+        foot.setBackground(footBox);
+        foot.setPadding(dp(16), dp(14), dp(16), dp(14));
+        LinearLayout.LayoutParams footLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        footLp.topMargin = dp(18);
+        footLp.leftMargin = pad;
+        footLp.rightMargin = pad;
+        root.addView(foot, footLp);
+
+        setContentView(scroll);
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density);
+    }
+
+    private Button addButton(String label, View.OnClickListener listener) {
+        return addButton(label, listener, false);
+    }
+
+    /** Material-style filled primary / quiet secondary, no theme needed. */
+    private Button addButton(String label, View.OnClickListener listener, boolean primary) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setAllCaps(false);
+        b.setTextSize(primary ? 18 : 15);
+        if (primary)
+            b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTextColor(primary ? Color.WHITE : Color.rgb(220, 245, 238));
+        GradientDrawable bg = primary
+                ? new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[] { Color.rgb(18, 140, 128), Color.rgb(74, 170, 72) })
+                : new GradientDrawable();
+        bg.setCornerRadius(dp(16));
+        if (!primary) {
+            bg.setColor(Color.argb(180, 16, 52, 56));
+            bg.setStroke(dp(1), Color.rgb(64, 150, 140));
+        }
+        b.setBackground(bg);
+        b.setGravity(Gravity.CENTER);
+        b.setMinHeight(dp(primary ? 60 : 52));
+        b.setPadding(dp(16), dp(primary ? 14 : 10), dp(16), dp(primary ? 14 : 10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(10);
+        b.setLayoutParams(lp);
+        b.setOnClickListener(listener);
+        buttons.addView(b);
+        return b;
+    }
+
+    /** Tucked-away text action (fresh start, diagnostic log). */
+    private Button addTextButton(String label, View.OnClickListener listener) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setAllCaps(false);
+        b.setTextSize(13);
+        b.setTextColor(Color.rgb(140, 190, 185));
+        b.setBackgroundColor(Color.TRANSPARENT);
+        b.setGravity(Gravity.CENTER);
+        b.setMinHeight(dp(48)); // Android touch target
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        b.setLayoutParams(lp);
+        b.setOnClickListener(listener);
+        buttons.addView(b);
+        return b;
+    }
+
+    private void refresh() {
+        if (busy)
+            return;
+        buttons.removeAllViews();
+
+        if (!hasAllFilesAccess()) {
+            status.setVisibility(View.VISIBLE);
+            status.setText("Creatures 2 keeps your game data and worlds in "
+                    + "/sdcard/Creatures2, so it needs all-files access first.");
+            addButton("Grant all-files access", v -> {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            });
+            return;
+        }
+        BASE.mkdirs();
+
+        File c2 = c2Data();
+        if (c2 != null) {
+            try {
+                GogInstaller.repairMachineCfg(c2);
+            } catch (Exception ignored) {
+            }
+            // Installed is installed (c2-android17): no install
+            // prompt in the main UI -- reinstall lives in the
+            // quiet repair overflow at the bottom.
+            final File data = c2;
+            List<WorldInfo> worlds = listWorlds(c2);
+            status.setVisibility(View.GONE);
+            if (!worlds.isEmpty()) {
+                WorldInfo newest = worlds.get(0);
+                addButton("Continue \u2014 " + newest.name,
+                        v -> launch(new File[] { data }, newest.name), true);
+                TextView head = new TextView(this);
+                head.setText("Your worlds");
+                head.setTextColor(Color.rgb(170, 225, 205));
+                head.setTextSize(15);
+                head.setTypeface(Typeface.DEFAULT_BOLD);
+                head.setPadding(dp(4), dp(10), dp(4), dp(8));
+                buttons.addView(head);
+                for (WorldInfo w : worlds) {
+                    String when = new SimpleDateFormat("MMM d, h:mm a", Locale.US)
+                            .format(new Date(w.mtime));
+                    String detail = w.creatures + (w.creatures == 1 ? " creature" : " creatures")
+                            + (w.eggs > 0 ? ", " + w.eggs + (w.eggs == 1 ? " egg" : " eggs") : "")
+                            + " \u00b7 saved " + when;
+                    Button card = addButton(w.name + "\n" + detail,
+                            v -> launch(new File[] { data }, w.name));
+                    card.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+                    card.setTextSize(16);
+                }
+                addButton("New world\u2026", v -> launch(new File[] { data }, null));
+            } else {
+                addButton("Play Creatures 2",
+                        v -> launch(new File[] { data }, null), true);
+            }
+            addTextButton("\u22ef  Repair / reinstall", v -> repairMenu(data, worlds));
+            return;
+        }
+
+        status.setVisibility(View.VISIBLE);
+        status.setText("No Creatures 2 data found in /sdcard/Creatures2 yet.\n\n"
+                + "Install it from your GOG installer for Creatures: "
+                + "The Albian Years \u2014 the Windows .exe or the Linux .sh. "
+                + "The app unpacks it, it never runs it. Or copy an installed "
+                + "Creatures 2 folder into /sdcard/Creatures2 yourself "
+                + "(Eden.sfc beside an Images folder), then tap Re-check.");
+        addButton("Install from GOG installer (.exe or .sh)", v -> pickInstaller(), true);
+        addButton("Look in Download folder for installers", v -> scanDownloads());
+        addButton("Re-check /sdcard/Creatures2", v -> refresh());
+        addLogButton();
+    }
+
+    // Diagnostic log (android11, Downloads path android12): the game
+    // writes quit/script events to Download/creatures2.log automatically;
+    // view it from here, or attach that file directly.
+    private File logFile() {
+        if (LOG_FILE.exists())
+            return LOG_FILE;
+        if (LOG_FALLBACK.exists())
+            return LOG_FALLBACK;
+        return LOG_FILE;
+    }
+
+    private void deleteTree(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null)
+            for (File k : kids)
+                deleteTree(k);
+        f.delete();
+    }
+
+    private void addLogButton() {
+        File log = logFile();
+        if (log.exists())
+            addTextButton("Diagnostic log", v -> showLog());
+    }
+
+    private String readLogTail(int maxBytes) {
+        File log = logFile();
+        try (FileInputStream in = new FileInputStream(log)) {
+            long skip = Math.max(0, log.length() - maxBytes);
+            long skipped = 0;
+            while (skipped < skip) {
+                long n = in.skip(skip - skipped);
+                if (n <= 0)
+                    break;
+                skipped += n;
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0)
+                out.write(buf, 0, n);
+            return out.toString("UTF-8");
+        } catch (Exception e) {
+            return "(could not read " + log.getAbsolutePath() + ": " + e + ")";
+        }
+    }
+
+    private void showLog() {
+        File log = logFile();
+        String header = log.equals(LOG_FILE)
+                ? "Log: Download/creatures2.log\n\n"
+                : "Log: " + log.getAbsolutePath()
+                        + " (Download/creatures2.log was not writable)\n\n";
+        String text = header + readLogTail(48 * 1024);
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextSize(11);
+        tv.setTypeface(android.graphics.Typeface.MONOSPACE);
+        tv.setTextIsSelectable(true);
+        int pad = dp(12);
+        tv.setPadding(pad, pad, pad, pad);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(tv);
+        new AlertDialog.Builder(this)
+                .setTitle(log.equals(LOG_FILE)
+                        ? "Log: Download/creatures2.log"
+                        : "Log: " + log.getAbsolutePath())
+                .setView(scroll)
+                .setPositiveButton("Share", (d, w) -> {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_SUBJECT, "Creatures 2 diagnostic log");
+                    send.putExtra(Intent.EXTRA_TEXT, readLogTail(96 * 1024));
+                    startActivity(Intent.createChooser(send, "Share diagnostic log"));
+                })
+                .setNegativeButton("Close", null)
+                .show();
+        scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
+    }
+
+    /** Quiet overflow: reinstall, fresh start, diagnostic log. */
+    private void repairMenu(File data, List<WorldInfo> worlds) {
+        List<String> items = new ArrayList<>();
+        items.add("Reinstall from GOG installer (.exe or .sh)");
+        if (!worlds.isEmpty())
+            items.add("Start fresh (delete saved worlds)");
+        if (logFile().exists())
+            items.add("Diagnostic log");
+        new AlertDialog.Builder(this)
+                .setTitle("Repair / reinstall")
+                .setItems(items.toArray(new String[0]), (d, which) -> {
+                    String item = items.get(which);
+                    if (item.startsWith("Reinstall"))
+                        pickInstaller();
+                    else if (item.startsWith("Diagnostic"))
+                        showLog();
+                    else
+                        new AlertDialog.Builder(this)
+                                .setTitle("Start fresh?")
+                                .setMessage("Delete your saved Creatures 2 worlds? "
+                                        + "They will not come back.")
+                                .setPositiveButton("Delete", (d2, w2) -> {
+                                    for (String folder : new String[] {"Worlds", "My Worlds"}) {
+                                        File dir = GogInstaller.childIgnoreCase(data, folder);
+                                        if (dir != null)
+                                            deleteTree(dir);
+                                    }
+                                    refresh();
+                                })
+                                .setNegativeButton("Keep them", null)
+                                .show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void launch(File[] dataDirs, String worldName) {
+        // Native-feeling transition: say what is happening and stop
+        // double-taps while the world restores.
+        status.setVisibility(View.VISIBLE);
+        status.setText("Loading your world\u2026");
+        progress.setVisibility(View.VISIBLE);
+        progress.setIndeterminate(true);
+        for (int i = 0; i < buttons.getChildCount(); i++)
+            buttons.getChildAt(i).setEnabled(false);
+        for (File dir : dataDirs) {
+            try {
+                GogInstaller.repairMachineCfg(dir);
+            } catch (Exception ignored) {
+            }
+        }
+        prepareEnvironment();
+        if (artThread != null) {
+            try {
+                artThread.join(15000); // art beside the game before it looks for it
+            } catch (InterruptedException ignored) {
+            }
+        }
+        String[] paths = new String[dataDirs.length];
+        for (int i = 0; i < dataDirs.length; i++)
+            paths[i] = dataDirs[i].getAbsolutePath();
+        Intent intent = new Intent(this, Creatures2Activity.class);
+        intent.putExtra(Creatures2Activity.EXTRA_DATA_PATHS, paths);
+        if (worldName != null)
+            intent.putExtra(Creatures2Activity.EXTRA_WORLD, worldName);
+        startActivity(intent);
+    }
+
+    // ---- installer import ----
+
+    private void pickInstaller() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        startActivityForResult(intent, REQ_PICK_INSTALLER);
+    }
+
+    private void scanDownloads() {
+        buttons.removeAllViews();
+        List<File> found = new ArrayList<>();
+        for (File dir : new File[] {
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                BASE,
+        }) {
+            File[] kids = dir.listFiles();
+            if (kids == null)
+                continue;
+            for (File k : kids) {
+                String name = k.getName().toLowerCase();
+                if (k.isFile() && (name.endsWith(".sh")
+                        || (name.startsWith("setup_") && name.endsWith(".exe"))))
+                    found.add(k);
+            }
+        }
+        if (found.isEmpty()) {
+            status.setText("No installers in the Download folder or /sdcard/Creatures2. "
+                    + "Download the Windows (.exe) or Linux (.sh) Albian Years "
+                    + "installer from your GOG library, or pick the file yourself.");
+            addButton("Pick installer file", v -> pickInstaller());
+            addButton("Back", v -> refresh());
+            return;
+        }
+        status.setText("Installers found. Tap one to unpack it into /sdcard/Creatures2:");
+        for (File f : found) {
+            addButton(f.getName() + "  (" + (f.length() / (1024 * 1024)) + " MB)",
+                    v -> installFromFile(f));
+        }
+        addButton("Back", v -> refresh());
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_PICK_INSTALLER || resultCode != RESULT_OK || data == null)
+            return;
+        Uri uri = data.getData();
+        if (uri == null)
+            return;
+        setBusy(true, "Copying the installer in…");
+        new Thread(() -> {
+            try {
+                // keep the original name: error messages name the
+                // missing .bin part after it
+                String name = ".installer-tmp.bin";
+                try (Cursor cursor = getContentResolver().query(uri,
+                        new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+                    if (cursor != null && cursor.moveToFirst()) {
+                        String display = cursor.getString(0);
+                        if (display != null && !display.isEmpty())
+                            name = new File(display).getName();
+                    }
+                } catch (Exception ignored) {
+                }
+                File tmp = new File(BASE, name);
+                if (tmp.exists())
+                    tmp = new File(BASE, ".installer-tmp-" + name);
+                try (InputStream in = new BufferedInputStream(getContentResolver().openInputStream(uri));
+                     OutputStream out = new BufferedOutputStream(new FileOutputStream(tmp))) {
+                    byte[] buf = new byte[64 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0)
+                        out.write(buf, 0, n);
+                }
+                installFromFileSync(tmp);
+                tmp.delete();
+            } catch (Exception e) {
+                showError(e);
+            }
+        }, "creatures2-install").start();
+    }
+
+    private void installFromFile(File installer) {
+        setBusy(true, "Unpacking " + installer.getName() + "…");
+        new Thread(() -> {
+            try {
+                installFromFileSync(installer);
+            } catch (Exception e) {
+                showError(e);
+            }
+        }, "creatures2-install").start();
+    }
+
+    private void installFromFileSync(File installer) throws Exception {
+        File work = new File(BASE, ".install-tmp");
+        // dispatch on the file itself, not its name: a picked file
+        // may have lost its original name on the way in
+        GogInstaller.Progress onProgress = (done, total, current) -> runOnUiThread(() -> {
+            if (total > 0) {
+                progress.setVisibility(View.VISIBLE);
+                progress.setIndeterminate(false);
+                progress.setMax(1000);
+                progress.setProgress((int) (done * 1000 / total));
+            }
+            status.setText("Unpacking\u2026 " + current);
+        });
+        GogInstaller.Result result = InnoInstaller.isWindowsExe(installer)
+                ? InnoInstaller.install(installer, work, BASE, onProgress)
+                : GogInstaller.install(installer, work, BASE, onProgress);
+        runOnUiThread(() -> {
+            busy = false;
+            progress.setVisibility(View.GONE);
+            status.setText("Creatures 2 installed: " + result.filesInstalled
+                    + " files into " + result.dataDirs.get(0).getParent() + "."
+                    + (result.placeholderExe
+                            ? "\n(The installer had no Creatures2.exe; a stand-in was made, "
+                                    + "so the word list comes from the engine's own lists.)"
+                            : ""));
+            refreshKeepStatus();
+        });
+    }
+
+    private void refreshKeepStatus() {
+        String keep = status.getText().toString();
+        refresh();
+        status.setText(keep + "\n\n" + status.getText());
+    }
+
+    private void setBusy(boolean on, String message) {
+        busy = on;
+        runOnUiThread(() -> {
+            status.setText(message);
+            buttons.removeAllViews();
+            progress.setVisibility(on ? View.VISIBLE : View.GONE);
+            progress.setIndeterminate(on);
+        });
+    }
+
+    private void showError(Exception e) {
+        runOnUiThread(() -> {
+            busy = false;
+            progress.setVisibility(View.GONE);
+            status.setText("That didn't work: " + e.getMessage());
+            buttons.removeAllViews();
+            addButton("Try another installer", v -> pickInstaller());
+            addButton("Back", v -> refresh());
+        });
+    }
+}

@@ -9,3 +9,18 @@ out/
 *~
 .DS_Store
 build-fast/
+
+# Android port
+*.keystore
+*.jks
+build-android/
+build-android-config.log
+android/build/
+android/lib/
+android/assets/
+*.apk
+*.aab
+Creatures2/
+My Worlds/
+*.sfc
+.vidframes/

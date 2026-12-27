@@ -26,6 +26,7 @@
 #include "common/backtrace.h"
 #include "common/Exception.h"
 #include "sdlbackend/SDLBackend.h"
+#include "sdlbackend/ZLog.h"
 #include "sdlbackend/SDLMixerBackend.h"
 #include "version.h"
 #include "openc2eimgui/Updater.h"
@@ -47,7 +48,7 @@
 #include <unistd.h>
 #endif
 
-#if defined(__linux__)
+#if defined(__linux__) && !defined(__ANDROID__)
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -256,10 +257,50 @@ static void tendLog() {
 // SDL tries stealing main on some platforms, which we don't want.
 #undef main
 
+#ifdef __ANDROID__
+// Native crash handler (c2-android4): James reported a crash whose
+// log ended with a clean back-quit -- nothing recorded the crash
+// itself. Write one line (signal + fault address) straight to the
+// log file with async-signal-safe calls, then re-raise so Android
+// still reports it. Installed first thing in main.
+#include <csignal>
+#include <fcntl.h>
+#include <ucontext.h>
+namespace {
+void crashHandler(int sig, siginfo_t* info, void*) {
+	const char* path = zlog::path();
+	if (path) {
+		int fd = open(path, O_WRONLY | O_CREAT | O_APPEND, 0666);
+		if (fd >= 0) {
+			char buf[160];
+			int n = snprintf(buf, sizeof(buf),
+				"CRASH: signal %d (%s) fault %p -- native crash, see log above for last actions\n",
+				sig, strsignal(sig), info ? info->si_addr : nullptr);
+			if (n > 0) { ssize_t r = write(fd, buf, (size_t)n); (void)r; }
+			close(fd);
+		}
+	}
+	signal(sig, SIG_DFL);
+	raise(sig);
+}
+void installCrashHandler() {
+	struct sigaction sa{};
+	sa.sa_sigaction = crashHandler;
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = SA_SIGINFO;
+	for (int sig : {SIGSEGV, SIGABRT, SIGBUS, SIGILL, SIGFPE})
+		sigaction(sig, &sa, nullptr);
+}
+} // namespace
+#endif
+
 int main(int argc, char* argv[]) {
 	// where everything is kept, before anything is written: the usual place,
 	// the folder the player chose, or zeetures-data beside the program; a
 	// chosen folder that is missing is asked about here (DataFolder.h)
+#ifdef __ANDROID__
+	installCrashHandler();
+#endif
 	DataFolder::startUp(argc, argv);
 	connectOutput();
 	DataFolder::printStartNotes();
@@ -274,7 +315,7 @@ int main(int argc, char* argv[]) {
 	// (ZEETURES_APP_ID: a test copy's own, so the desktop tells it from the game)
 	const char* appId = getenv("ZEETURES_APP_ID");
 	SDL_SetAppMetadata("Zeetures", nullptr, appId && *appId ? appId : "io.github.dotairzee.zeetures");
-#if defined(__linux__)
+#if defined(__linux__) && !defined(__ANDROID__)
 	startSampler();
 #endif
 
@@ -285,6 +326,7 @@ int main(int argc, char* argv[]) {
 	version = RELEASE_VERSION;
 #endif
 	fmt::print("openc2e ({}), built " __DATE__ " " __TIME__ "\nCopyright (c) 2004-2008 Alyssa Milburn and others\n\n", version);
+	zlog::logf("=== Zeetures session start (engine %s, built %s %s, log=%s) ===", version.c_str(), __DATE__, __TIME__, zlog::path() ? zlog::path() : "(none)");
 
 	engine.addPossibleBackend("sdl", SDLBackend::get_instance());
 	engine.addPossibleAudioBackend("sdlmixer", SDLMixerBackend::get_instance());
@@ -321,6 +363,7 @@ int main(int argc, char* argv[]) {
 		return true;
 	});
 
+	zlog::logf("backend loop ended (engine.done=%d, version=%d, quitGate pending=%d confirmed=%d)", (int)engine.done, engine.version, (int)engine.quitGate.pending, (int)engine.quitGate.confirmed);
 	// C1/C2: once the world is saved, end at once. Tearing the world and
 	// the audio down after the save gained nothing and could hang: on
 	// 2026-11-13 stopping the mixer made PipeWire free corrupted memory,
@@ -341,5 +384,12 @@ int main(int argc, char* argv[]) {
 
 	return 0;
 }
+
+#ifdef __ANDROID__
+// SDLActivity (Java) loads libmain.so and calls SDL_main by name
+extern "C" int SDL_main(int argc, char* argv[]) {
+	return main(argc, argv);
+}
+#endif
 
 /* vim: set noet: */

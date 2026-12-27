@@ -20,6 +20,8 @@
 #ifndef _ENGINE_H
 #define _ENGINE_H
 
+#include "sdlbackend/TouchTranslator.h" // QuitGate (Android port)
+
 #include <filesystem>
 #include <map>
 #include <memory>
@@ -131,6 +133,10 @@ class Engine {
 	bool worldready = false; // C1/C2: the world (and any saved state) has finished loading
 	int trimSoon = 0; // ticks until loading's memory is given back (update)
 	bool autosave = true; // C1/C2: save the world on quit and when switching worlds (--no-autosave)
+	// Android port: an Exodus quit is held for a plain "worlds don't
+	// save yet" confirmation (TouchTranslator.h); C1/C2 quits save and
+	// go straight through
+	QuitGate quitGate;
 	const std::vector<std::string>& getCommandLineArgs() const { return cmdline_args; }
 
 	Engine();

@@ -646,7 +646,7 @@ std::string DrawNewWorldForm(bool reset) {
 					s_prefs = "file";
 					s_prefsFileError.clear();
 				} else
-					s_prefsFileError = fmt::format("{} isn't a Zeetures preferences file.", fs::path(f).filename().string());
+					s_prefsFileError = fmt::format("{} isn't a Creatures 2 preferences file.", fs::path(f).filename().string());
 			}
 			s_prefsPicked.clear();
 		}
@@ -665,7 +665,7 @@ std::string DrawNewWorldForm(bool reset) {
 			}
 			ImGui::Separator();
 			if (ImGui::Selectable("From a file...")) {
-				static const SDL_DialogFileFilter filters[] = {{"Zeetures preferences (txt)", "txt"}, {"All files", "*"}};
+				static const SDL_DialogFileFilter filters[] = {{"Creatures 2 preferences (txt)", "txt"}, {"All files", "*"}};
 				FileDialogs::open("preferences", prefsFilePicked, nullptr, filters, 2, false, getUserDataDir() / "Preferences");
 			}
 			if (ImGui::IsItemHovered())
@@ -816,7 +816,7 @@ void DrawWorldPicker() {
 	ImGuiUtils::KeepInGameWindow();
 	// (sized to what it holds, so a question or password box opens below
 	// the buttons instead of out of sight; owner, 2026-11-27)
-	if (!ImGui::Begin("World Picker", &s_picker_open, ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize)) {
+	if (!ImGuiUtils::BeginWindow("World Picker", &s_picker_open, ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize)) {
 		ImGui::End();
 		return;
 	}
@@ -857,12 +857,12 @@ void DrawWorldPicker() {
 		ask(OPEN);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip(current ? "This is the world you are playing." : "Saves this world and opens that one (Zeetures starts again in it).");
+		ImGuiUtils::SetTooltip(current ? "This is the world you are playing." : "Saves this world and opens that one (Creatures 2 starts again in it).");
 	ImGui::SameLine();
 	if (ImGui::Button(locked ? "Change Password..." : "Protect..."))
 		ask(PROTECT);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("A password asked before the world opens here, is deleted, or is unprotected.\nIt keeps it from being opened in Zeetures; its files are not encrypted.");
+		ImGuiUtils::SetTooltip("A password asked before the world opens here, is deleted, or is unprotected.\nIt keeps it from being opened in Creatures 2; its files are not encrypted.");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!locked);
 	if (ImGui::Button("Unprotect..."))
@@ -1039,12 +1039,12 @@ std::string RunWorldChooser() {
 				ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.8f, 0.2f, 0.2f, 1.0f));
 				ImGui::TextWrapped("%s could not be opened.", notOpened->name.c_str());
 				ImGui::PopStyleColor();
-				ImGui::TextWrapped("There is something in its world file that Zeetures cannot use. The file has not been changed. You can open another world, or start a new one.");
+				ImGui::TextWrapped("There is something in its world file that Creatures 2 cannot use. The file has not been changed. You can open another world, or start a new one.");
 				if (!notOpened->why.empty())
 					ImGui::TextWrapped("Details: %s", notOpened->why.c_str());
 				ImGui::Separator();
 			} else if (failed) {
-				ImGui::TextWrapped("%s was not opened by itself this time, as Zeetures closed while opening it the last time.", byDefault.c_str());
+				ImGui::TextWrapped("%s was not opened by itself this time, as Creatures 2 closed while opening it the last time.", byDefault.c_str());
 				ImGui::Spacing();
 			}
 			ImGui::Text("Your worlds:");

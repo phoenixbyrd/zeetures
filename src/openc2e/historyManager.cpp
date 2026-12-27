@@ -244,6 +244,21 @@ std::string historyManager::newMoniker(std::shared_ptr<genomeFile> genome) {
 
 unsigned int historyManager::lineageGeneration = 0;
 
+std::string historyManager::ensureMoniker(std::shared_ptr<genomeFile> genome, const std::string& desired) {
+	std::string existing = findMoniker(genome);
+	if (!existing.empty() && (desired.empty() || existing == desired))
+		return existing;
+	if (!desired.empty() && !hasMoniker(desired)) {
+		genomeMonikers.clear();
+		lineageGeneration++;
+		monikers[desired].init(desired, genome);
+		return desired;
+	}
+	if (!existing.empty())
+		return existing; // desired taken by another record: keep ours
+	return newMoniker(genome);
+}
+
 bool historyManager::hasMoniker(const std::string& s) {
 	std::map<std::string, monikerData>::iterator i = monikers.find(s);
 	if (i == monikers.end())

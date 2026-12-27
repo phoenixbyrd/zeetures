@@ -43,6 +43,27 @@ Texture GetTextureFromExeFileWithTransparentTopLeft(uint32_t resource);
 std::vector<Texture> LoadImageWithTransparentTopLeft(const std::string& name);
 
 bool BeginWindow(const char* title, bool* is_open, ImGuiWindowFlags flags = ImGuiWindowFlags_None);
+// Android (c2-android4): before Begin(title) of a kit window, clamp
+// its size/position to the visible display so no panel is cut off
+// (the Hatchery filled the phone screen, right detail panel and
+// bottom clipped). Content scrolls (window scrollbars), the window
+// stays resizable by its corner. No-op off Android.
+void ClampKitWindow(const char* title);
+// Android (c2-android16): kit windows are fullscreen top-level.
+// Before a direct ImGui::Begin(title, &open, flags) for a kit, call
+// this and OR the returned flags in; after Begin, call
+// KitWindowBegan(). The window fills the display, title bar + X at
+// the very top (overlays hide while a kit is open, so nothing covers
+// the X), content scrolls both ways. No-op / 0 off Android.
+ImGuiWindowFlags FullscreenKitFlags(const char* title);
+void KitWindowBegan();
+// True while a fullscreen kit was begun this frame (or last frame,
+// for controls drawn before the kits).
+bool FullscreenKitOpen();
+// Android Back: close the most recently begun fullscreen kit
+// (Hatchery/Injector/Breed Builder/Preferences/Help/...), return
+// its title or "" if none. C2 kits have their own closer.
+std::string CloseTopmostFullscreenKit();
 
 // Kits in their own windows (experimental): with ImGui's multi-viewports on,
 // window places are the desktop's, so a place in the game window is offset

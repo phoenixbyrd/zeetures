@@ -30,4 +30,7 @@ class TextEntryPart : public TextPart {
 	void tick() override;
 	void partRender(class RenderTarget* renderer, int xoffset, int yoffset) override;
 	bool isTransparent() override { return false; }
+	unsigned int getMessageId() { return messageid; }
+	unsigned int getCaretPos() { return caretpos; }
+	void setCaretPos(unsigned int p) { caretpos = p <= text.size() ? p : text.size(); }
 };

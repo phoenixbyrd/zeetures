@@ -19,4 +19,7 @@ class ButtonPart : public SpritePart {
 	void mouseOut();
 
 	bool canClick() { return true; }
+	int getMessageId() { return messageid; }
+	int getOption() { return hitopaquepixelsonly ? 1 : 0; }
+	const bytestring_t& getHoverAnimation() { return hoveranimation; }
 };

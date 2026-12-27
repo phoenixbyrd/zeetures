@@ -47,6 +47,22 @@ class unexpectedEOIexception {};
 script::~script() {
 }
 
+bool script::containsCommand(const char* fullname, int fromOp) const {
+	if (!dialect || !fullname)
+		return false;
+	for (int i = fromOp < 0 ? 0 : fromOp; i < (int)ops.size(); i++) {
+		const caosOp& op = ops[(size_t)i];
+		if (op.opcode != CAOS_CMD)
+			continue;
+		if (op.argument < 0 || op.argument >= dialect->cmdcount())
+			continue;
+		const cmdinfo* ci = dialect->getcmd(op.argument);
+		if (ci && ci->fullname && std::strcmp(ci->fullname, fullname) == 0)
+			return true;
+	}
+	return false;
+}
+
 // resolve relocations into fixed addresses
 void script::link() {
 	ops.push_back(caosOp(CAOS_STOP, 0, -1));

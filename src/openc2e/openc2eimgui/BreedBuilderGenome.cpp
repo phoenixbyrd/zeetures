@@ -1884,7 +1884,7 @@ void EveryGene() {
 	if (!g.why.empty())
 		ImGui::TextColored(ImColor(BLUE), "Changed by: %s", g.why.c_str());
 	if (g.b[0] == 0)
-		ImGui::TextDisabled("Zeetures's mind does not run brain genes, but reads what a lobe is for. They are passed on.");
+		ImGui::TextDisabled("Creatures 2’s mind does not run brain genes, but reads what a lobe is for. They are passed on.");
 	ImGui::PopTextWrapPos();
 	const bool ours = g.from >= 0 || g.added >= 0; // (not one the Colour tab made)
 	if (!ours)

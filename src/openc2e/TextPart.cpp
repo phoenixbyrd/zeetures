@@ -114,6 +114,10 @@ void TextPart::setText(std::string t) {
 	recalculateData();
 }
 
+std::string TextPart::getFontSprite() {
+	return textsprite ? textsprite->getName() : std::string();
+}
+
 void TextPart::setFormat(int left, int top, int right, int bottom, int line, int _char, horizontalalign horza, verticalalign verta, bool lastpagescroll) {
 	leftmargin = left;
 	topmargin = top;

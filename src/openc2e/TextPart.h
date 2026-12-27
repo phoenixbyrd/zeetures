@@ -58,4 +58,15 @@ class TextPart : public SpritePart {
 	void partRender(class RenderTarget* renderer, int xoffset, int yoffset, class TextEntryPart* caretdata);
 	void partRender(class RenderTarget* renderer, int xoffset, int yoffset) { partRender(renderer, xoffset, yoffset, 0); }
 	void setFormat(int left, int top, int right, int bottom, int line, int _char, horizontalalign horza, verticalalign verta, bool lastpagescroll);
+	// save/load accessors (Exodus full-world save, android16)
+	std::string getFontSprite();
+	int getLeftMargin() { return leftmargin; }
+	int getTopMargin() { return topmargin; }
+	int getRightMargin() { return rightmargin; }
+	int getBottomMargin() { return bottommargin; }
+	int getLineSpacing() { return linespacing; }
+	int getCharSpacing() { return charspacing; }
+	int getHorzAlign() { return (int)horz_align; }
+	int getVertAlign() { return (int)vert_align; }
+	bool getLastPageScroll() { return last_page_scroll; }
 };

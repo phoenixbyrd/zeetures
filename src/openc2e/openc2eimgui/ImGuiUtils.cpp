@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdarg>
 #include <cstdio>
 #include "ImGuiUtils.h"
@@ -139,11 +140,128 @@ bool ImageButton(TextureRect tex, bool enabled, ImVec2 size) {
 	return ret;
 }
 
+void ClampKitWindow(const char* title) {
+#ifdef __ANDROID__
+	const ImVec2 disp = ImGui::GetIO().DisplaySize;
+	if (disp.x <= 0 || disp.y <= 0)
+		return;
+	const ImVec2 maxsz(disp.x - 8, disp.y - 8);
+	ImGui::SetNextWindowSizeConstraints(ImVec2(200, 120), maxsz);
+	if (ImGuiWindow* w = ImGui::FindWindowByName(title)) {
+		ImVec2 size(std::min(w->Size.x, maxsz.x), std::min(w->Size.y, maxsz.y));
+		ImVec2 pos(w->Pos.x, w->Pos.y);
+		pos.x = std::clamp(pos.x, 4.0f, std::max(4.0f, disp.x - size.x - 4));
+		pos.y = std::clamp(pos.y, 4.0f, std::max(4.0f, disp.y - size.y - 4));
+		if (size.x != w->Size.x || size.y != w->Size.y)
+			ImGui::SetNextWindowSize(size, ImGuiCond_Always);
+		if (pos.x != w->Pos.x || pos.y != w->Pos.y)
+			ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
+	}
+#else
+	(void)title;
+#endif
+}
+
+namespace {
+int s_kitFrame = -1;
+std::vector<std::pair<std::string, bool*>> s_kitStack;
+bool s_kitOpenThisFrame = false;
+bool s_kitOpenLastFrame = false;
+void rollKitFrame() {
+	int frame = ImGui::GetFrameCount();
+	if (frame != s_kitFrame) {
+		s_kitOpenLastFrame = (frame == s_kitFrame + 1) && s_kitOpenThisFrame;
+		s_kitOpenThisFrame = false;
+		s_kitStack.clear();
+		s_kitFrame = frame;
+	}
+}
+} // namespace
+
+ImGuiWindowFlags FullscreenKitFlags(const char* title) {
+	(void)title;
+#ifdef __ANDROID__
+	// Fullscreen top-level kit (c2-android16, James: kit windows
+	// always top level / fullscreen, X visible and usable, UI fits
+	// or scrolls). Saved window places are overridden every frame,
+	// so a kit can never sit under the toolbar or overlays.
+	const ImVec2 disp = ImGui::GetIO().DisplaySize;
+	if (disp.x > 0 && disp.y > 0) {
+		ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(disp, ImGuiCond_Always);
+	}
+	rollKitFrame();
+	s_kitOpenThisFrame = true;
+	return ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
+		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoDocking |
+		ImGuiWindowFlags_HorizontalScrollbar | ImGuiWindowFlags_NoSavedSettings;
+#else
+	return ImGuiWindowFlags_None;
+#endif
+}
+
+void KitWindowBegan() {
+#ifdef __ANDROID__
+	// Topmost: above toolbar, world, joystick, nav and overlays
+	// (overlays also hide while a kit is open). Taller title bar
+	// padding was pushed by the caller around Begin for a
+	// finger-sized X; here we just claim the front.
+	// But never over an open popup (c2-android19): a combo/menu/
+	// modal popup brings itself to the front when it appears, and
+	// claiming the front again on the next frame buried it behind
+	// the fullscreen kit (Mind Kit creature selector, James's
+	// screenshot) -- dim, unselectable, taps routed to the kit.
+	// While any popup is open the kit stays where it is; the
+	// popup keeps the front until it closes (Back closes it
+	// first), then the kit reclaims the front next frame.
+	if (ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup))
+		return;
+	if (ImGuiWindow* w = ImGui::GetCurrentWindow())
+		ImGui::BringWindowToDisplayFront(w);
+#endif
+}
+
+bool FullscreenKitOpen() {
+#ifdef __ANDROID__
+	rollKitFrame();
+	return s_kitOpenThisFrame || s_kitOpenLastFrame;
+#else
+	return false;
+#endif
+}
+
+std::string CloseTopmostFullscreenKit() {
+#ifdef __ANDROID__
+	while (!s_kitStack.empty()) {
+		auto [title, open] = s_kitStack.back();
+		s_kitStack.pop_back();
+		if (open && *open) {
+			*open = false;
+			return title;
+		}
+	}
+#endif
+	return "";
+}
+
 bool BeginWindow(const char* title, bool* is_open, ImGuiWindowFlags flags) {
 	if (!*is_open) {
 		return false;
 	}
+#ifdef __ANDROID__
+	flags &= ~(ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar |
+		ImGuiWindowFlags_NoScrollWithMouse);
+	flags |= FullscreenKitFlags(title);
+	s_kitStack.push_back({title, is_open});
+	// Bigger title-bar frame padding = bigger X close button.
+	ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12, 9));
+	bool begun = ImGui::Begin(title, is_open, flags | ImGuiWindowFlags_NoCollapse);
+	ImGui::PopStyleVar();
+	KitWindowBegan();
+	return begun;
+#else
 	return ImGui::Begin(title, is_open, flags | ImGuiWindowFlags_NoCollapse);
+#endif
 }
 
 void EndWindow() {

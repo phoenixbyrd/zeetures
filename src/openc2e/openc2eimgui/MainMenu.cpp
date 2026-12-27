@@ -1,5 +1,7 @@
 #include "MainMenu.h"
+#ifndef __ANDROID__
 #include "C2ScrollBars.h"
+#endif
 
 #include "AgentInjector.h"
 #include "BrainViewer.h"
@@ -26,7 +28,7 @@ namespace fs = std::filesystem;
 
 namespace Openc2eImgui {
 
-static void NewDebugNorn() {
+void NewDebugNorn() {
 	if (engine.version == 3 && engine.gametype != "sm") {
 		auto possibles = findGeneticsFiles("*.gen");
 		if (possibles.size() == 0) {
@@ -112,7 +114,7 @@ static void NewDebugNorn() {
 	}
 }
 
-static void NewRandomEgg() {
+void NewRandomEgg() {
 	std::string eggscript;
 	/* create the egg obj */
 	eggscript = fmt::format("new: simp eggs 8 {} 2000 0\n", rand_int32(0, 5) * 8);
@@ -158,12 +160,14 @@ void DrawMainMenu() {
 		}
 		ImGui::EndMenu();
 	}
+#ifndef __ANDROID__
 	if (ImGui::BeginMenu("View")) {
 		bool scrollbars = AreC2ScrollBarsShown();
 		if (ImGui::MenuItem("Show Scrollbars", nullptr, &scrollbars, engine.version == 2))
 			SetC2ScrollBarsShown(scrollbars);
 		ImGui::EndMenu();
 	}
+#endif
 	if (ImGui::BeginMenu("Control")) {
 		if (ImGui::MenuItem("Pause", nullptr, world.paused)) {
 			world.paused = !world.paused;

@@ -27,6 +27,7 @@ struct BackendEvent {
 	int xrel, yrel;
 	int key;
 	unsigned int button;
+	int clicks = 1; // mouse button: 2 for the second press of a double click/tap (android17)
 	float wheel_x = 0, wheel_y = 0; // precise scroll amounts (touchpad two-finger scrolling)
 	float pinch = 1; // eventpinch: the scale change since the last (over 1 apart, under 1 together)
 	std::string text;

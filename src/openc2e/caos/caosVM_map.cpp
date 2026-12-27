@@ -669,7 +669,14 @@ void c_ALTR(caosVM* vm) {
 		room = world.map->roomAt(vm->targ->x + (vm->targ->getWidth() / 2.0f), vm->targ->y + (vm->targ->getHeight() / 2.0f));
 	} else
 		room = world.map->getRoom(roomid);
-	THROW_IFNOT(room);
+	// No room: nothing to alter. ROOM returns -1 for an agent in no
+	// room, which collides with ALTR's -1 sentinel ("room containing
+	// TARG") -- DS/C3 emitter scripts (free flying muck, light &
+	// heat emitters NT.cos) do "altr room ownr ..." while flying
+	// between rooms and died on the assert (James's log,
+	// 2026-12-26). Altering a nonexistent room is a no-op.
+	if (!room)
+		return;
 	float newvalue = room->ca[caindex] + delta;
 	if (newvalue < 0.0f)
 		newvalue = 0.0f;

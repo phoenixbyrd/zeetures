@@ -675,7 +675,7 @@ bool loadPreferencesFileAtNextOpen(const std::filesystem::path& file, std::strin
 		return false;
 	}
 	if (!isPreferencesFile(file)) {
-		error = fmt::format("{} isn't a Zeetures preferences file.", file.filename().string());
+		error = fmt::format("{} isn't a Creatures 2 preferences file.", file.filename().string());
 		return false;
 	}
 	if (!writeLines(pendingSettingsFile(engine.currentworlddir), kWorldHeader, preferenceLines(file))) {

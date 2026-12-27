@@ -9,7 +9,9 @@
 #include "C1ToolBar.h"
 #include "C2EyeView.h"
 #include "C2Kits.h"
+#ifndef __ANDROID__
 #include "C2ScrollBars.h"
+#endif
 #include "C2StatusBar.h"
 #include "C2ToolBar.h"
 #include "CreatureGrapher.h"
@@ -68,8 +70,14 @@ void Update() {
 		if (!g_hideBars) {
 			Openc2eImgui::DrawC2Toolbar();
 			Openc2eImgui::DrawC2StatusBar();
+#ifndef __ANDROID__
 			Openc2eImgui::DrawC2ScrollBars();
+#endif
 		}
+#ifdef __ANDROID__
+		if (!g_hideBars)
+			Openc2eImgui::DrawC2TouchControls(); // joystick + creature nav, under kits (c2-android12)
+#endif
 		Openc2eImgui::DrawLayerTools(); // (under the kits and windows)
 		Openc2eImgui::DrawEyeView();
 		Openc2eImgui::DrawC2Kits();
@@ -92,6 +100,10 @@ void Update() {
 	Openc2eImgui::DrawCreatureGrapher();
 	Openc2eImgui::DrawHatchery();
 	Openc2eImgui::DrawBreedBuilder();
+#ifdef __ANDROID__
+	if (engine.version == 2 && !g_hideBars)
+		Openc2eImgui::DrawC2MenuOverlay(); // stays out, top-right (c2-android9)
+#endif
 }
 
 int GetViewportOffsetTop() {
@@ -110,7 +122,11 @@ int GetViewportOffsetBottom() {
 	if (!ImGui::GetCurrentContext() || g_hideBars)
 		return 0;
 	if (engine.version == 2) {
+		#ifdef __ANDROID__
+		return Openc2eImgui::GetC2StatusBarHeight(); // no world scroll bars (c2-android9)
+#else
 		return Openc2eImgui::GetC2StatusBarHeight() + Openc2eImgui::GetC2ScrollBarThickness();
+#endif
 	} else {
 		return 0;
 	}
@@ -120,7 +136,11 @@ int GetViewportOffsetRight() {
 	if (!ImGui::GetCurrentContext() || g_hideBars)
 		return 0;
 	if (engine.version == 2) {
+#ifdef __ANDROID__
+		return 0; // no world scroll bars (c2-android9)
+#else
 		return Openc2eImgui::GetC2ScrollBarThickness();
+#endif
 	} else {
 		return 0;
 	}

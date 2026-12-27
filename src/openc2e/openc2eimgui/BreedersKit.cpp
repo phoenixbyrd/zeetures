@@ -89,7 +89,7 @@ const char* PackCredit(const std::string& source) {
 		{"LopEar", "Alex (Norns of the Round Table), after Wafuru's image and with Wafuru's permission"},
 		{"dorado", "Quetzal"},
 		{"Boney", "Creature Labs, an official Creatures 2 release; updated by Lis Morris"},
-		{"C1inC2Grendel", "RudeDog (pictures and body data, the female's mended here); genome by Zeetures, from the game's own grendel"},
+		{"C1inC2Grendel", "RudeDog (pictures and body data, the female's mended here); genome by Creatures 2, from the game's own grendel"},
 	};
 	std::string lower = source;
 	for (auto& c : lower)
@@ -1504,7 +1504,7 @@ static void planImport(const std::vector<std::string>& picked) {
 	// (several breeds of ours in one zip or folder, which would be mixed up)
 	if (std::count_if(plan->files.begin(), plan->files.end(), [](auto& f) { return isTraitsFile(f.name); }) > 1) {
 		plan->files.clear();
-		plan->problems.push_back("There is more than one breed made in Zeetures in it. Import each breed's own zip.");
+		plan->problems.push_back("There is more than one breed made in Creatures 2 in it. Import each breed's own zip.");
 		s_plan = std::move(plan);
 		return;
 	}
@@ -2232,11 +2232,11 @@ static bool OldBorgDialog(ImportPlan& plan, bool& done) {
 		return true;
 	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30);
 	if (plan.borgVersion.empty())
-		ImGui::TextWrapped("%s holds an earlier version of the Borg Norns, which Zeetures does not install.", plan.source.c_str());
+		ImGui::TextWrapped("%s holds an earlier version of the Borg Norns, which Creatures 2 does not install.", plan.source.c_str());
 	else
-		ImGui::TextWrapped("%s holds version %s of the Borg Norns, which Zeetures does not install.", plan.source.c_str(), plan.borgVersion.c_str());
+		ImGui::TextWrapped("%s holds version %s of the Borg Norns, which Creatures 2 does not install.", plan.source.c_str(), plan.borgVersion.c_str());
 	ImGui::Spacing();
-	ImGui::TextWrapped("Zeetures needs the latest, version 8.3, for the Borg Norns to look and live as they should.");
+	ImGui::TextWrapped("Creatures 2 needs the latest, version 8.3, for the Borg Norns to look and live as they should.");
 	ImGui::Spacing();
 	LatestBorgLink();
 	ImGui::TextWrapped("Then import that file here.");
@@ -2287,7 +2287,7 @@ void DrawOldBorgNotice() {
 	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30);
 	ImGui::TextWrapped("%s, installed here, are an earlier version of the Borg Norns. They have been disabled: the Hatchery has no eggs of them. Any already living in your worlds are safe.", label.c_str());
 	ImGui::Spacing();
-	ImGui::TextWrapped("Zeetures needs the latest, version 8.3, for the Borg Norns to look and live as they should.");
+	ImGui::TextWrapped("Creatures 2 needs the latest, version 8.3, for the Borg Norns to look and live as they should.");
 	ImGui::Spacing();
 	LatestBorgLink();
 	ImGui::TextWrapped("Then import it in the Hatchery, on the Breeds page. It takes the place of the earlier version, and your living Borg Norns are updated with it.");
@@ -2425,18 +2425,18 @@ static void ImportReview() {
 		auto add = [&](bool on, const char* what) { has += !on ? "" : (has.empty() ? "" : ", ") + std::string(what); };
 		add(!t.gifts.empty(), "gifts"), add(!t.founders.empty(), "colour morphs"), add(!t.rules.empty(), "rules"), add(t.hops > 0, "hopping"), add(t.flight > 0, "flight");
 		add(t.egg.kind != BreedTraits::Egg::USUAL, "an egg"), add(!t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty(), "a voice");
-		ImGui::TextWrapped("Made in Zeetures%s%s.%s%s%s", t.author.empty() ? "" : " by ", t.author.c_str(), has.empty() ? "" : " They have their own: ", has.c_str(), has.empty() ? "" : ".");
+		ImGui::TextWrapped("Made in Creatures 2%s%s.%s%s%s", t.author.empty() ? "" : " by ", t.author.c_str(), has.empty() ? "" : " They have their own: ", has.c_str(), has.empty() ? "" : ".");
 		if (!t.about.empty())
 			ImGui::TextDisabled("%s", t.about.c_str());
 	}
 	if (!plan.brain.empty()) {
-		ImGui::TextUnformatted("Its brain, in Zeetures:");
+		ImGui::TextUnformatted("Its brain, in Creatures 2:");
 		for (auto& b : plan.brain) {
 			ImGui::Bullet();
 			ImGui::TextWrapped("%s", b.c_str());
 		}
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("The original brain is not run: each added lobe gets a role in Zeetures's mind (brain-profiles.txt).");
+			ImGuiUtils::SetTooltip("The original brain is not run: each added lobe gets a role in Creatures 2’s mind (brain-profiles.txt).");
 	}
 	if (!plan.genomes.empty() || !plan.eggs.empty() || !plan.notes.empty())
 		ImGui::TextDisabled("Also: %d genome%s, %d note file%s, %d egg%s (breed slots in them follow any move).",

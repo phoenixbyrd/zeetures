@@ -1,5 +1,5 @@
 // Zeetures's recommended breed packs (owner, 2026-11-15: "do whatever is
-// needed to make it so Zeetures ... gets those two breeds"): Boney Grendels
+// needed to make it so Creatures 2 ... gets those two breeds"): Boney Grendels
 // (Creature Labs' own C2 release) and Frog Norns V3 (Alex, Norns of the
 // Round Table, from Nornenmeister's V2); since 2026-11-27 also the
 // C1-in-C2 Grendel (RudeDog) and Kai (Wafuru, genome Lis Morris), Scorpio
@@ -129,6 +129,9 @@ std::string s_status; // the latest line for the player
 double s_status_until = 0;
 
 bool enabled() {
+#ifdef __ANDROID__
+	return false; // no system curl to fetch with (Android port)
+#endif
 	if (devenv("OPENC2E_NO_BREED_PACKS"))
 		return false;
 	return readPlayerSetting("breed-packs") != "off";

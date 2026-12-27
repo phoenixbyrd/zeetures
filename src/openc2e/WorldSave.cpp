@@ -867,7 +867,7 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 	// (nothing is saved into a folder being copied to another place: the
 	// world was saved just before, and opens again from there)
 	if (DataFolder::moving()) {
-		error = "Zeetures is moving your things to another folder; the world was saved just before.";
+		error = "Creatures 2 is moving your things to another folder; the world was saved just before.";
 		return false;
 	}
 	try {

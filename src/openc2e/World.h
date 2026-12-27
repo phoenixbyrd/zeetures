@@ -21,6 +21,7 @@
 #define _WORLD_H
 
 #include "AgentRef.h"
+#include "sdlbackend/TouchTranslator.h" // SaveStub (Android port quit fix)
 #include "partzorder.h"
 #include "renderablezorder.h"
 
@@ -64,7 +65,11 @@ class World {
 
   public:
 	size_t vmpool_size() const { return vmpool.size(); }
-	bool quitting, saving, paused;
+	bool quitting, paused;
+	// CAOS SAVE request: completes as a no-op at the next tick (there
+	// is no version-3 world serialization; see SaveStub). Was a bool
+	// that was set and never cleared.
+	SaveStub saving;
 
 	std::unique_ptr<Map> map;
 

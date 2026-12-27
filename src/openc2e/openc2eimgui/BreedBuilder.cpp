@@ -845,7 +845,7 @@ bool DeleteProject(const std::string& folder) {
 
 // The example breed, Emerald Test Norns (owner, 2026-12-25: the one breed the
 // Builder comes with), put among the player's the first time it opens. Only
-// what it is made of comes with Zeetures (data/breeds): its pictures are the
+// what it is made of comes with Creatures 2 (data/breeds): its pictures are the
 // Emerald norn's in the player's own copy of the game, each part "from=i", so
 // a copy without them has no example. Noted in examples.txt, so that one
 // deleted stays deleted.
@@ -1838,7 +1838,7 @@ bool Install(std::string& msg) {
 		return false;
 	if (s_proj.slot < 0 || !SlotFree(s_proj.species, s_proj.slot)) {
 		// from aa on: the single letters are where the old C2 packs go (a
-		// breed made here is always a Zeetures breed: owner, 2026-12-23)
+		// breed made here is always a Creatures 2 breed: owner, 2026-12-23)
 		int slot = 26;
 		while (slot < BREED_SLOTS && !SlotFree(s_proj.species, slot))
 			slot++;

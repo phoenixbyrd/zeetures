@@ -45,11 +45,11 @@ static const char* chemNote(int i) {
 	case 54:
 	case 57:
 	case 58:
-		return "Made from Reward and Punishment, for the brain Creatures 2 came with.\nZeetures's mind learns from Reward and Punishment themselves, so it\ndoes not use this one. Help: Chemicals.";
+		return "Made from Reward and Punishment, for the brain Creatures 2 came with.\nCreatures 2’s mind learns from Reward and Punishment themselves, so it\ndoes not use this one. Help: Chemicals.";
 	case 55:
 	case 56:
 	case 59:
-		return "Made and read by parts of Creatures 2's own brain as they grow\nconnections. Zeetures's mind does not use it. Help: Chemicals.";
+		return "Made and read by parts of Creatures 2's own brain as they grow\nconnections. Creatures 2’s mind does not use it. Help: Chemicals.";
 	case 132:
 		return "A breed pack's (the Canny Norns'): another connection-growing signal\nfor Creatures 2's brain. Creatures 2's own creatures never make it.\nHelp: Chemicals, The unnamed chemicals.";
 	case 197:

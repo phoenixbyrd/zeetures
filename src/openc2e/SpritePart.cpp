@@ -130,6 +130,10 @@ void SpritePart::changeSprite(std::shared_ptr<creaturesImage> spr) {
 	setPose(pose); // TODO: we need to preserve pose, but shouldn't we do some sanity checking?
 }
 
+unsigned int SpritePart::getImageCount() {
+	return sprite ? sprite->numframes() : 0;
+}
+
 unsigned int SpritePart::getWidth() {
 	return sprite->width(getCurrentSprite());
 }

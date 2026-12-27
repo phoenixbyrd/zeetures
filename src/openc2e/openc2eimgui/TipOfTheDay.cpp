@@ -92,7 +92,7 @@ struct Need {
 };
 const Need kNeeds[] = {
 	{"baby-words", "Babies say their first words", "Creatures"},
-	{"weather", "Zeetures weather", "World"},
+	{"weather", "Live weather", "World"},
 	{"personalities", "Grendel and ettin personalities", "World"},
 	{"object-tooltips", "Tooltips for objects", "Display"},
 	{"organ-harm", "Illness can damage organs, as in Creatures 2", "World"},
@@ -258,7 +258,7 @@ void DrawTipOfTheDay() {
 	}
 	ImGui::Separator();
 	bool atLaunch = TipsAtLaunch();
-	if (ImGui::Checkbox("Show a tip when Zeetures starts", &atLaunch))
+	if (ImGui::Checkbox("Show a tip when Creatures 2 starts", &atLaunch))
 		SetTipsAtLaunch(atLaunch);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Also in File > Preferences > Display. Help > Tip of the Day shows one any time.");

@@ -126,7 +126,7 @@ void DrawWordEditor() {
 				if (ImGui::Selectable(shown.c_str()))
 					choose(p);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Translated for Zeetures, not yet checked by a native speaker: corrections welcome");
+					ImGuiUtils::SetTooltip("Translated for Creatures 2, not yet checked by a native speaker: corrections welcome");
 			}
 		auto worlds = WordLists::worldPresets();
 		if (!worlds.empty()) {

@@ -24,6 +24,7 @@
 #include <set>
 #include <typeinfo>
 #include "Agent.h"
+#include "sdlbackend/ZLog.h"
 #include "SoundReport.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
@@ -68,6 +69,56 @@
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846 /* pi */
+#endif
+
+#ifdef __ANDROID__
+// Docking Station's quit confirmation is an in-world script dialog:
+// the green tick closes/kills the dialog and the save+quit runs from
+// a script on (or messaged to) that same agent. Agent::kill stops the
+// VM at once, and queueScript/fireScript/delayed messages all refuse
+// a dying agent -- so the QUIT could be destroyed along with the
+// dialog before it ever ran, which is what James's 2026-12-26 screen
+// recording shows (tick tapped, dialog closes, world keeps ticking,
+// no Exodus warning). Rescue: if a script that is about to be lost
+// this way contains QUIT, honour the quit intent directly. It still
+// goes through World::tick -> engine.done -> the Exodus no-save
+// warning gate; nothing exits silently. Version 3 only: C1/C2 quits
+// save, and their scripts keep the old semantics exactly.
+static bool rescueQuitScript(const std::shared_ptr<script>& s, int fromOp = 0) {
+	if (engine.version < 3 || !s || !(s->containsCommand("QUIT", fromOp) || s->containsCommand("LOAD", fromOp)))
+		return false;
+	zlog::logf("QUIT/LOAD rescue: script %d %d %d %d (%s) would have been lost; world.quitting=true",
+		s->fmly, s->gnus, s->spcs, s->scrp, s->filename.string().c_str());
+	world.saving.completeAtTick();
+	world.quitting = true;
+	return true;
+}
+// android11 diagnostics: a script that mentions SAVE or QUIT is
+// quit-relevant; log where it goes (queued, fired, refused, lost).
+static bool quitRelevant(const std::shared_ptr<script>& s) {
+	return s && (s->containsCommand("QUIT") || s->containsCommand("SAVE") || s->containsCommand("LOAD"));
+}
+static void logQuitScript(const char* what, const Agent* a, unsigned short event,
+		const std::shared_ptr<script>& s, const Agent* from) {
+	if (!quitRelevant(s))
+		return;
+	zlog::logf("%s: agent %d %d %d event %d script %d %d %d %d (%s) contains%s%s%s from %s",
+		what, (int)a->family, (int)a->genus, a->species, (int)event,
+		s->fmly, s->gnus, s->spcs, s->scrp, s->filename.string().c_str(),
+		s->containsCommand("QUIT") ? " QUIT" : "",
+		s->containsCommand("SAVE") ? " SAVE" : "",
+		s->containsCommand("LOAD") ? " LOAD" : "",
+		from ? from->identify().c_str() : "none");
+}
+static bool rescueQuitVM(caosVM* vm) {
+	if (!vm || !vm->currentscript)
+		return false;
+	int from = vm->nip;
+	for (auto& item : vm->callStack)
+		if (item.nip < from)
+			from = item.nip;
+	return rescueQuitScript(vm->currentscript, from);
+}
 #endif
 
 bool caosValueCompare::operator()(const caosValue& v1, const caosValue& v2) const {
@@ -196,7 +247,7 @@ void Agent::zotstack() {
 // the C++ call stack, as "module+offset" frames for addr2line (names where the
 // dynamic symbol table has them), skipping the logger's own frames
 static std::string engineStack() {
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__ANDROID__) // bionic's backtrace is API 33+
 	void* frames[20];
 	int n = backtrace(frames, 20);
 	std::string out;
@@ -325,14 +376,15 @@ void Agent::floatRelease() {
 void Agent::addFloated(AgentRef a) {
 	assert(a);
 	assert(a != floatingagent); // loops are bad, mmkay
-	floated.push_back(a);
+	if (std::find(floated.begin(), floated.end(), a) == floated.end())
+		floated.push_back(a);
 }
 
 void Agent::delFloated(AgentRef a) {
 	assert(a);
 	std::vector<AgentRef>::iterator i = std::find(floated.begin(), floated.end(), a);
-	//if (i == floated.end()) return;
-	assert(i != floated.end());
+	if (i == floated.end())
+		return; // idempotent release (android21 restore reconciliation)
 	floated.erase(i);
 }
 
@@ -354,10 +406,19 @@ bool Agent::fireScript(unsigned short event, Agent* from, caosValue one, caosVal
 		MealWatch::attempt(this, from); // (developer aid)
 	// Start running the specified script on the VM of this agent, with FROM set to the provided agent.
 
-	if (dying)
+	if (dying) {
+#ifdef __ANDROID__
+		logQuitScript("fireScript refused (dying)", this, event, findScript(event), from);
+		rescueQuitScript(findScript(event));
+#endif
 		return false;
-	if (ObjectLocks::refuses(this, event, from)) // (locked, or disabled)
+	}
+	if (ObjectLocks::refuses(this, event, from)) { // (locked, or disabled)
+#ifdef __ANDROID__
+		logQuitScript("fireScript refused (locked/disabled)", this, event, findScript(event), from);
+#endif
 		return false;
+	}
 
 	CreatureAgent* c = 0;
 	// The cr_can_* creature permissions come from BHVR, which only exists in
@@ -605,15 +666,37 @@ bool Agent::queueScript(unsigned short event, AgentRef from, caosValue p0) {
 bool Agent::queueScript(unsigned short event, AgentRef from, caosValue p0, caosValue p1) {
 	// Queue a script for execution on the VM of this agent.
 
-	if (dying)
+	if (dying) {
+#ifdef __ANDROID__
+		logQuitScript("queueScript refused (dying)", this, event, findScript(event), from.get());
+		rescueQuitScript(findScript(event));
+#endif
 		return false;
+	}
 
 	// only bother firing the event if either it exists, or it's one with engine code attached
 	// TODO: why don't we do the engine checks/etc here?
 	switch (event) {
 		default:
-			if (!findScript(event))
+			if (!findScript(event)) {
+#ifdef __ANDROID__
+				// a message with no script behind it goes nowhere;
+				// if the DS quit confirm messages a script that was
+				// never installed, this is the line that says so
+				// (once per classifier+event, so it cannot flood)
+				static std::set<std::tuple<int, int, int, int>> said;
+				static NoScriptLogCap cap; // android13: first 20, then count
+				if (event != 9 && said.insert({family, genus, species, event}).second) {
+					if (cap.shouldLog())
+						zlog::logf("message to agent %d %d %d event %d: NO SCRIPT (dropped)",
+							(int)family, (int)genus, species, (int)event);
+					else if (cap.suppressionStarted())
+						zlog::logf("NO SCRIPT messages: showing first %d only, rest counted silently (log noise cap)",
+							NoScriptLogCap::kMaxShown);
+				}
+#endif
 				return false;
+			}
 
 		case 0:
 		case 1:
@@ -627,7 +710,10 @@ bool Agent::queueScript(unsigned short event, AgentRef from, caosValue p0, caosV
 		case 92:
 			world.queueScript(event, this, from, p0, p1);
 	}
-
+#ifdef __ANDROID__
+	if (event != 9)
+		logQuitScript("queueScript queued", this, event, findScript(event), from.get());
+#endif
 	return true;
 }
 
@@ -2021,6 +2107,17 @@ void Agent::tick() {
 }
 
 void Agent::unhandledException(std::string info, bool wasscript) {
+#ifdef __ANDROID__
+	// Script errors used to go to stdout only -- invisible on a
+	// phone. If the DS quit script errors before its QUIT, this is
+	// the line that names it. Deduped per agent+script+error head.
+	{
+		static std::set<std::string> said;
+		std::string key = identify() + "|" + std::to_string(lastScript) + "|" + info.substr(0, 120);
+		if (said.insert(key).second)
+			zlog::logf("script error: %s script %d: %s", identify().c_str(), lastScript, info.c_str());
+	}
+#endif
 	// TODO: do something with this? empty the stack?
 	if (world.autostop) {
 		// autostop is mostly for Creatures Village, which is full of buggy scripts
@@ -2126,6 +2223,17 @@ Agent::~Agent() {
 
 void Agent::kill() {
 	assert(!dying);
+#ifdef __ANDROID__
+	// A dialog agent that kills itself before its QUIT op runs (or
+	// with the quit script still stacked) must not take the quit
+	// with it. See rescueQuitScript above.
+	if (vm && quitRelevant(vm->currentscript))
+		zlog::logf("agent %d %d %d killed while running quit-relevant script %d (nip %d)",
+			(int)family, (int)genus, species, vm->currentscript->scrp, vm->nip);
+	rescueQuitVM(vm);
+	for (auto* stacked : vmstack)
+		rescueQuitVM(stacked);
+#endif
 	if (floatable())
 		floatRelease();
 	if (carrying)

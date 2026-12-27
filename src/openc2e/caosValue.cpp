@@ -22,6 +22,7 @@
 #include "Engine.h" // version
 #include "World.h" // unid
 #include "Agent.h" // getUNID
+#include "ExodusSaveFormat.h" // caosIntEqualsAgent (android21)
 
 #include <fmt/core.h>
 
@@ -235,9 +236,9 @@ const AgentRef& caosValue::getAgentRef() const {
 		// them in variables as such: a custom world's own fish (The Albian
 		// Sea Bay, 2 20 113) TARGs a number it stored. A number no agent has
 		// is none. (Kept in a few slots, as the reference is returned.)
+		if (*i == 0)
+			return nullagentref; // null is agent 0 in every version (android21: seta va00 ov00 with ov00 int 0)
 		if (engine.version < 3) {
-			if (*i == 0)
-				return nullagentref;
 			static AgentRef looked[16];
 			static unsigned int next = 0;
 			AgentRef& r = looked[next++ % 16];
@@ -304,6 +305,34 @@ bool caosValue::operator==(const caosValue& v) const {
 		return this->getAgent() == v.getAgent();
 	} else if (this->hasVector() && v.hasVector()) {
 		return this->getVector() == v.getVector();
+	} else if ((this->hasInt() && v.hasAgent()) || (v.hasInt() && this->hasAgent())) {
+		// Null is agent 0 (android21): OV variables start as int 0 and
+		// DS/C3 scripts test them against null; that must compare, not
+		// throw and kill the timer script. In C1/C2 a nonzero int is
+		// a UNID and still resolves below.
+		if (engine.version >= 3) {
+			const caosValue& iv = this->hasInt() ? *this : v;
+			const caosValue& av = this->hasAgent() ? *this : v;
+			return exodussave::caosIntEqualsAgent(iv.getInt(), !av.getAgent());
+		}
+		if (this->hasInt() && v.hasAgent())
+			return world.lookupUNID(this->getInt()) == v.getAgent();
+		return world.lookupUNID(v.getInt()) == this->getAgent();
+	} else if ((this->hasFloat() && v.hasAgent()) || (v.hasFloat() && this->hasAgent())) {
+		const caosValue& fv = this->hasFloat() ? *this : v;
+		const caosValue& av = this->hasAgent() ? *this : v;
+		return fv.getFloat() == 0.0f && !av.getAgent();
+	} else if (this->isNull() || v.isNull()) {
+		const caosValue& o = this->isNull() ? v : *this;
+		if (o.isNull())
+			return true;
+		if (o.hasAgent())
+			return !o.getAgent();
+		if (o.hasInt())
+			return o.getInt() == 0;
+		return false;
+	} else if (this->hasAgent() || v.hasAgent()) {
+		return false; // agent vs string/bytestring/vector: unequal, not an error
 	} else if (engine.version < 3) {
 		// C1/C2 allow you to compare agents to an integer (unid), since agents are integers..
 		// (and >/< too: oldAgentNumbers)
@@ -321,8 +350,19 @@ bool caosValue::operator==(const caosValue& v) const {
 // C1/C2: an agent is a number (its UNID; no agent 0), so ordering compares
 // it with integers too: "doif targ gt 0" (COBs: the Holo Doc, Gnat Be-Gone)
 static bool oldAgentNumbers(const caosValue& a, const caosValue& b, int& x, int& y) {
-	if (engine.version >= 3 || !(a.hasAgent() || b.hasAgent()))
+	if (!(a.hasAgent() || b.hasAgent()))
 		return false;
+	if (engine.version >= 3) {
+		// Ordering against null/0 (android21): a live agent counts
+		// as 1, null as 0, so "targ gt 0" / "ov lt 1" compare.
+		auto num3 = [](const caosValue& v, int& out) {
+			if (v.hasAgent()) { out = v.getAgent() ? 1 : 0; return true; }
+			if (v.hasInt()) { out = v.getInt(); return true; }
+			if (v.isNull()) { out = 0; return true; }
+			return false;
+		};
+		return num3(a, x) && num3(b, y);
+	}
 	auto num = [](const caosValue& v, int& out) {
 		if (v.hasAgent()) {
 			std::shared_ptr<Agent> ag = v.getAgent();

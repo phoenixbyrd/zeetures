@@ -306,6 +306,12 @@ class historyManager {
 	void tell(const std::string& moniker, int kind, const std::string& other = "", const std::string& detail = "");
 
 	std::string newMoniker(std::shared_ptr<genomeFile>);
+	// Register genome under a chosen moniker (save restore) BEFORE any
+	// life event is queued: addEvent queues script 127 carrying the
+	// moniker string, so generating one then renaming left queued
+	// scripts looking up a name that no longer existed (android21).
+	// Returns the moniker actually registered.
+	std::string ensureMoniker(std::shared_ptr<genomeFile>, const std::string& desired);
 	bool hasMoniker(const std::string&);
 	monikerData& getMoniker(const std::string&);
 	std::string findMoniker(std::shared_ptr<genomeFile>);

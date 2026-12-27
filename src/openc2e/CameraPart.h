@@ -40,6 +40,10 @@ class CameraPart : public SpritePart {
 
 	unsigned int cameraWidth() const { return viewwidth; }
 	unsigned int cameraHeight() const { return viewheight; }
+	unsigned int viewWidth() const { return viewwidth; }
+	unsigned int viewHeight() const { return viewheight; }
+	unsigned int cameraPartWidth() const { return camerawidth; }
+	unsigned int cameraPartHeight() const { return cameraheight; }
 	std::shared_ptr<Camera>& getCamera() { return camera; }
 	void partRender(class RenderTarget* renderer, int xoffset, int yoffset);
 	void tick();

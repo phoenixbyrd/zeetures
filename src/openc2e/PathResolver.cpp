@@ -33,6 +33,7 @@
 #include "creatures/TestCreatures.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <assert.h>
 #include <filesystem>
 #include <fmt/core.h>
@@ -230,8 +231,16 @@ fs::path findGeneticsFile(fs::path path) {
 // name there wins.
 static fs::path zeeturesArtDirectory() {
 	static fs::path dir = [] {
+#ifdef __ANDROID__
+		// SDL_GetBasePath is "./" on Android; the app extracts its art
+		// to $HOME/zeetures-art (HOME is /sdcard/Zeetures, set by the
+		// Android host before the native thread starts)
+		const char* home = getenv("HOME");
+		return home ? fs::path(home) / "zeetures-art" : fs::path();
+#else
 		const char* base = SDL_GetBasePath();
 		return base ? fs::path(base) / "zeetures-art" : fs::path();
+#endif
 	}();
 	return dir;
 }

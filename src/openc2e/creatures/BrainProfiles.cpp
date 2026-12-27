@@ -327,7 +327,7 @@ std::vector<std::string> describe(const Result& r) {
 		if (!a.role.empty())
 			out.push_back(fmt::format("Added lobe {}: {} ({}{})", a.lobe, a.what, a.fromProfile ? "as in " : "", a.why));
 		else
-			out.push_back(fmt::format("Added lobe {}: no counterpart in Zeetures's mind ({})", a.lobe, a.why));
+			out.push_back(fmt::format("Added lobe {}: no counterpart in the mind here ({})", a.lobe, a.why));
 	}
 	if (r.memory > 1.05f)
 		out.push_back(fmt::format("Concept lobe {:.1f}x the game's: more memory", r.memory));

@@ -31,7 +31,7 @@ Zeetures runs the world of Creatures 2 from your own copy of the game, with crea
 - **Shift or Alt and wheel:** move the view sideways.
 - **Ctrl and wheel, or a two-finger pinch:** zoom about the pointer.
 - **Your own wheel:** File > Preferences > Keys, under Mouse wheel, sets what the wheel does on its own and with Shift, Ctrl or Alt: move the view up and down or sideways, zoom, or nothing.
-- **Scroll bars:** move the view (File > Preferences > Display shows or hides them).
+- **Joystick pad (bottom-left):** drag the translucent pad to pan and travel the map; release to stop. The < name > bar bottom-right selects the previous/next creature and goes to it (tap the name to go to the selected one). The ^/v Menu button top-right hides or opens the top menu.
 
 ### The keyboard
 

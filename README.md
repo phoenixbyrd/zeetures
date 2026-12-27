@@ -1,3 +1,16 @@
+# Zeetures — Android fork
+
+This is James Gundlach's fork of [DotairZee/zeetures](https://github.com/DotairZee/zeetures).
+The `creature-mind` branch tracks upstream cleanly; the **`android` branch**
+(this one) carries the Creatures 2 Android port on top of upstream
+`b2d5fdd` (v0.99.1): touch controls, joystick, fullscreen kits, Brain
+Viewer, and the Android app under `android/` (build with `./build.sh`,
+set `KEYSTORE_PASS`, bring your own Creatures 2 game data — none included).
+APK releases: https://github.com/phoenixbyrd/creatures2-android/releases
+Upstream updates are checked weekly and merged into `android` where possible.
+
+---
+
 [![Watch the Zeetures trailer on YouTube](https://img.youtube.com/vi/C6BTk-ySg68/maxresdefault.jpg)](https://youtu.be/C6BTk-ySg68)
 
 **[▶ Watch the trailer on YouTube](https://youtu.be/C6BTk-ySg68)** (36 seconds, full HD). It shows the game running from a player's own copy of Creatures 2, whose pictures and sounds belong to Gameware Europe. Music: Trepak (Tchaikovsky), synthesized performance by Quinn Mason, IMSLP, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

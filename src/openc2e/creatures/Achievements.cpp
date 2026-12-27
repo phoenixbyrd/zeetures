@@ -274,7 +274,7 @@ const char* needsWords(Needs n) {
 	switch (n) {
 		case Needs::STRANGE_LIGHTNING: return "Needs Lightning has strange effects (Preferences, World)";
 		case Needs::PERSONALITIES: return "Needs Grendel and ettin personalities (Preferences, World)";
-		case Needs::ZEETURES_WEATHER: return "Needs Zeetures weather (Preferences, World)";
+		case Needs::ZEETURES_WEATHER: return "Needs live weather (Preferences, World)";
 		default: return "";
 	}
 }

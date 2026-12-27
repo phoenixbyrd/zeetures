@@ -185,6 +185,12 @@ class script {
 
 	void emitOp(opcode_t op, int argument);
 
+	// Does this script contain a CAOS_CMD for the named command (by
+	// fullname, e.g. "QUIT") at or after op index fromOp? Used on
+	// Android to rescue a quit whose dialog agent destroys itself
+	// before the quit script can run (see Agent.cpp).
+	bool containsCommand(const char* fullname, int fromOp = 0) const;
+
 	int mapVAxx(int index);
 	int varsNeeded() const { return varUsed; }
 };

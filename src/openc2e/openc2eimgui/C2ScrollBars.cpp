@@ -1,3 +1,7 @@
+// Removed on Android (c2-android9, James: "Remove the scrollbars"):
+// camera pan is two-finger drag / Places / follow. Guarded out so
+// no scroll-bar code or strings ship in the Android binary.
+#ifndef __ANDROID__
 #include "C2ScrollBars.h"
 #include "ImGuiUtils.h"
 
@@ -6,6 +10,9 @@
 #include "Camera.h"
 #include "Engine.h"
 #include "MetaRoom.h"
+#ifdef __ANDROID__
+#include "sdlbackend/ZLog.h"
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -14,7 +21,17 @@
 namespace Openc2eImgui {
 
 static bool s_show_scrollbars = true;
-static constexpr float BAR = 16.0f; // scroll bar thickness, in pixels
+// Scroll bar thickness, in pixels. On Android finger-sized
+// (c2-android8): at 16pt the vertical bar was a ~3mm strip at the
+// very screen edge -- a finger starting even slightly inside it
+// routed to the world and dragged the cursor instead, so it
+// "didn't work like the bottom one" (whose window rect is 32pt
+// tall and catches the finger). 28pt is a real touch target.
+#ifdef __ANDROID__
+static constexpr float BAR = 28.0f;
+#else
+static constexpr float BAR = 16.0f;
+#endif
 static constexpr int ARROW_STEP = 64; // pixels per arrow click
 
 bool AreC2ScrollBarsShown() {
@@ -44,10 +61,36 @@ static int ScrollBar(const char* id, bool vertical, ImVec2 origin, float length,
 	ImGui::PushID(id);
 	ImGui::PushItemFlag(ImGuiItemFlags_ButtonRepeat, true);
 
+	// Arrow buttons exactly BAR square (c2-android8): ArrowButton
+	// sizes itself to the frame height, which on Android left the
+	// vertical bar's arrows wider than the bar, clipped by the
+	// window, and its bottom arrow underneath the horizontal
+	// bar's window. Drawn as a triangle in a BAR-sized button.
+	auto arrow = [&](const char* aid, ImVec2 at, ImGuiDir dir) {
+		ImGui::SetCursorScreenPos(at);
+		bool clicked = ImGui::InvisibleButton(aid, ImVec2(BAR, BAR));
+		ImDrawList* dl = ImGui::GetWindowDrawList();
+		ImU32 bg = ImGui::GetColorU32(ImGui::IsItemActive() ? ImGuiCol_ButtonActive
+				: ImGui::IsItemHovered() ? ImGuiCol_ButtonHovered : ImGuiCol_Button);
+		dl->AddRectFilled(at, at + ImVec2(BAR, BAR), bg, 2.0f);
+		ImVec2 c = at + ImVec2(BAR / 2, BAR / 2);
+		float r = BAR * 0.28f;
+		ImVec2 p0, p1, p2;
+		if (dir == ImGuiDir_Up) { p0 = c + ImVec2(0, -r); p1 = c + ImVec2(-r, r); p2 = c + ImVec2(r, r); }
+		else if (dir == ImGuiDir_Down) { p0 = c + ImVec2(0, r); p1 = c + ImVec2(-r, -r); p2 = c + ImVec2(r, -r); }
+		else if (dir == ImGuiDir_Left) { p0 = c + ImVec2(-r, 0); p1 = c + ImVec2(r, -r); p2 = c + ImVec2(r, r); }
+		else { p0 = c + ImVec2(r, 0); p1 = c + ImVec2(-r, -r); p2 = c + ImVec2(-r, r); }
+		dl->AddTriangleFilled(p0, p1, p2, ImGui::GetColorU32(ImGuiCol_Text));
+		return clicked;
+	};
+
 	// first arrow
-	ImGui::SetCursorScreenPos(origin);
-	if (ImGui::ArrowButton("##less", vertical ? ImGuiDir_Up : ImGuiDir_Left))
+	if (arrow("##less", origin, vertical ? ImGuiDir_Up : ImGuiDir_Left)) {
 		result = pos - ARROW_STEP;
+#ifdef __ANDROID__
+		zlog::logf("scrollbar %s arrow %s -> %d", id, vertical ? "up" : "left", result);
+#endif
+	}
 
 	// track
 	ImVec2 trackpos = vertical ? ImVec2(origin.x, origin.y + BAR) : ImVec2(origin.x + BAR, origin.y);
@@ -98,12 +141,21 @@ static int ScrollBar(const char* id, bool vertical, ImVec2 origin, float length,
 		if (mouse >= thumbstart && mouse <= thumbstart + thumblen) {
 			s_dragging = id;
 			s_grab_offset = mouse - thumbstart;
+#ifdef __ANDROID__
+			zlog::logf("scrollbar %s thumb drag start at %d", id, pos);
+#endif
 		} else if (mouse < overrun) { // (the part run on at the start)
 			s_dragging = id;
 			s_grab_offset = mouse + tracklen - thumbstart;
+#ifdef __ANDROID__
+			zlog::logf("scrollbar %s thumb drag start at %d", id, pos);
+#endif
 		} else {
 			s_dragging = nullptr;
 			result = pos + (mouse < thumbstart ? -view : view); // page
+#ifdef __ANDROID__
+			zlog::logf("scrollbar %s track page -> %d", id, result);
+#endif
 		}
 	}
 	if (trackheld && s_dragging == id && wraps) {
@@ -114,13 +166,21 @@ static int ScrollBar(const char* id, bool vertical, ImVec2 origin, float length,
 		float f = std::clamp((mouse - s_grab_offset) / (tracklen - thumblen), 0.0f, 1.0f);
 		result = lo + (int)(f * scrollable);
 	}
-	if (!trackheld && s_dragging == id)
+	if (!trackheld && s_dragging == id) {
 		s_dragging = nullptr;
+#ifdef __ANDROID__
+		zlog::logf("scrollbar %s thumb drag end at %d", id, pos);
+#endif
+	}
 
 	// second arrow
-	ImGui::SetCursorScreenPos(vertical ? ImVec2(origin.x, origin.y + length - BAR) : ImVec2(origin.x + length - BAR, origin.y));
-	if (ImGui::ArrowButton("##more", vertical ? ImGuiDir_Down : ImGuiDir_Right))
+	if (arrow("##more", vertical ? ImVec2(origin.x, origin.y + length - BAR) : ImVec2(origin.x + length - BAR, origin.y),
+			vertical ? ImGuiDir_Down : ImGuiDir_Right)) {
 		result = pos + ARROW_STEP;
+#ifdef __ANDROID__
+		zlog::logf("scrollbar %s arrow %s -> %d", id, vertical ? "down" : "right", result);
+#endif
+	}
 
 	ImGui::PopItemFlag();
 	ImGui::PopID();
@@ -148,6 +208,11 @@ void DrawC2ScrollBars() {
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 	ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(1, 1));
+	// No 32pt minimum window size (c2-android8): it forced the
+	// vertical bar's window 32 wide at x=right-BAR, half of it
+	// off-screen, and the horizontal bar's 32 tall over the
+	// status bar. The windows are exactly BAR thick now.
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowMinSize, ImVec2(1, 1));
 
 	// vertical, along the right edge of the world view
 	ImGui::SetNextWindowPos(o + ImVec2(right - BAR, top));
@@ -167,7 +232,7 @@ void DrawC2ScrollBars() {
 	}
 	ImGui::End();
 
-	ImGui::PopStyleVar(3);
+	ImGui::PopStyleVar(4);
 
 	if (newx != -1 || newy != -1) {
 		// scrolling by hand stops following a creature
@@ -177,3 +242,5 @@ void DrawC2ScrollBars() {
 }
 
 } // namespace Openc2eImgui
+
+#endif // __ANDROID__

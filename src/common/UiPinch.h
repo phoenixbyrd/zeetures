@@ -22,10 +22,34 @@ inline void Add(float scale) {
 }
 
 // the combined scale since last taken (1: none), and clears it
-inline float Take() {
-	float s = std::exp(pending());
+// c2-android22: a finger pinch on a kit canvas also pans by its
+// midpoint (Brain Viewer); scale, pan and pinch centre travel together.
+inline float& pendingPanX() { static float v = 0; return v; }
+inline float& pendingPanY() { static float v = 0; return v; }
+inline float& pendingCenterX() { static float v = 0; return v; }
+inline float& pendingCenterY() { static float v = 0; return v; }
+
+inline void AddGesture(float scale, float dx, float dy, float cx, float cy) {
+	Add(scale);
+	pendingPanX() += dx;
+	pendingPanY() += dy;
+	pendingCenterX() = cx;
+	pendingCenterY() = cy;
+}
+
+struct Gesture { float scale, dx, dy, cx, cy; };
+inline Gesture TakeGesture() {
+	Gesture g{std::exp(pending()), pendingPanX(), pendingPanY(),
+		pendingCenterX(), pendingCenterY()};
 	pending() = 0;
-	return s;
+	pendingPanX() = pendingPanY() = 0;
+	return g;
+}
+
+inline float Take() {
+	// legacy scale-only consumer (relationship map): clear the pan
+	// too so it cannot jump a canvas opened later
+	return TakeGesture().scale;
 }
 
 } // namespace UiPinch

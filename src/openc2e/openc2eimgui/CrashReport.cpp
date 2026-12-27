@@ -145,7 +145,7 @@ fs::path reportFolder() {
 }
 
 std::string systemText() {
-	return fmt::format("Zeetures {} on {}", ZeeturesVersion(), SDL_GetPlatform());
+	return fmt::format("Creatures 2 {} on {}", ZeeturesVersion(), SDL_GetPlatform());
 }
 
 bool makeReport() {
@@ -168,7 +168,7 @@ bool makeReport() {
 	std::time_t now = std::time(nullptr);
 	char date[32];
 	std::strftime(date, sizeof date, "%Y-%m-%d %H%M", std::localtime(&now));
-	fs::path out = reportFolder() / fmt::format("Zeetures crash report {}.zip", date);
+	fs::path out = reportFolder() / fmt::format("Creatures 2 crash report {}.zip", date);
 	if (!writeZip(out, files, s_error))
 		return false;
 	s_made = out.string();
@@ -197,7 +197,7 @@ bool makeSoundReport() {
 	std::time_t now = std::time(nullptr);
 	char date[32];
 	std::strftime(date, sizeof date, "%Y-%m-%d %H%M", std::localtime(&now));
-	fs::path out = reportFolder() / fmt::format("Zeetures sound report {}.txt", date);
+	fs::path out = reportFolder() / fmt::format("Creatures 2 sound report {}.txt", date);
 	std::string text = SoundReport::text(systemText());
 	std::ofstream f(out, std::ios::binary);
 	f << text;
@@ -225,7 +225,7 @@ void openSoundIssuePage() {
 void openIssuePage() {
 	std::string name = s_made.empty() ? std::string("the report") : fs::path(s_made).filename().string();
 	std::string body = fmt::format(
-		"**What were you doing when Zeetures crashed?**\n\n\n\n"
+		"**What were you doing when Creatures 2 crashed?**\n\n\n\n"
 		"**The report:** drag \"{}\" from your Desktop into this box.\n\n"
 		"({})\n",
 		name, systemText());
@@ -258,7 +258,7 @@ void DrawSoundReport() {
 		return;
 	}
 	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 34);
-	ImGui::TextUnformatted("If you don't hear some of the world's sounds, this report helps the people who make Zeetures find out why.");
+	ImGui::TextUnformatted("If you don't hear some of the world's sounds, this report helps the people who make Creatures 2 find out why.");
 	ImGui::Spacing();
 	ImGui::TextUnformatted("1. Play for a while where the sounds are missing, then make the report: a text file on your Desktop.");
 	ImGui::TextUnformatted("2. Open the report page (on GitHub, which needs a free account), say which sounds you don't hear, and drag the file into the box.");
@@ -311,7 +311,7 @@ void DrawCrashReport() {
 		return;
 	}
 	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 34);
-	ImGui::TextUnformatted("If Zeetures crashed or froze, you can send its report to the people who make it, so they can find out why.");
+	ImGui::TextUnformatted("If Creatures 2 crashed or froze, you can send its report to the people who make it, so they can find out why.");
 	ImGui::Spacing();
 	ImGui::TextUnformatted("1. Make the report: a zip file on your Desktop.");
 	ImGui::TextUnformatted("2. Open the report page (on GitHub, which needs a free account), say what you were doing, and drag the zip into the box.");

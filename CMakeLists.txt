@@ -73,7 +73,7 @@ endif()
 # The SDL3 in externals is built on Windows and macOS; elsewhere the system's
 # is used unless OPENC2E_BUNDLED_SDL is on (for example a 32-bit Linux build
 # on a 64-bit system, which may have no 32-bit SDL3 package)
-if(WIN32 OR APPLE)
+if(WIN32 OR APPLE OR ANDROID)
 	set(OPENC2E_BUNDLED_SDL_DEFAULT ON)
 else()
 	set(OPENC2E_BUNDLED_SDL_DEFAULT OFF)
@@ -124,6 +124,11 @@ if(NOT WIN32)
 endif()
 if (CMAKE_CXX_COMPILER_ID MATCHES "(Clang|GNU)")
 	add_compile_options(-Wextra -Wall -Wno-conversion)
+endif()
+if(ANDROID)
+	# the NDK makes -Wformat-security an error; ImGui tooltips pass
+	# plain strings as the format (safe here: no % in them by design)
+	add_compile_options(-Wno-error=format-security)
 endif()
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -470,6 +475,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/VoiceData.cpp
 	src/openc2e/World.cpp
 	src/openc2e/WorldSave.cpp
+	src/openc2e/ExodusSave.cpp
 	src/openc2e/openc2eimgui/AgentInjector.cpp
 	src/openc2e/openc2eimgui/BrainViewer.cpp
 	src/openc2e/openc2eimgui/C1ToolBar.cpp
@@ -530,7 +536,13 @@ target_link_libraries(openc2e_core PUBLIC
 target_link_libraries(openc2e_core PRIVATE ZLIB::ZLIB)
 target_sources(openc2e_core PRIVATE src/openc2e/caos/caosVM_ser_stub.cpp)
 
-add_executable(openc2e src/openc2e/main.cpp)
+if(ANDROID)
+	# Android: SDLActivity loads libmain.so and calls SDL_main in it
+	add_library(openc2e SHARED src/openc2e/main.cpp)
+	set_target_properties(openc2e PROPERTIES OUTPUT_NAME main)
+else()
+	add_executable(openc2e src/openc2e/main.cpp)
+endif()
 target_include_directories(openc2e PRIVATE src/openc2e)
 target_link_libraries(openc2e openc2e_core openc2e_sdlbackend)
 # Windows (owner, 2026-11-20: players start it from the Start menu): the

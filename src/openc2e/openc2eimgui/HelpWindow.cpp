@@ -372,7 +372,7 @@ void DrawHelpWindow() {
 		ImGui::SetNextWindowFocus();
 		s_focus = false;
 	}
-	if (!ImGui::Begin("Help", &s_open, ImGuiWindowFlags_NoCollapse)) {
+	if (!ImGuiUtils::BeginWindow("Help", &s_open, ImGuiWindowFlags_NoCollapse)) {
 		ImGui::End();
 		return;
 	}

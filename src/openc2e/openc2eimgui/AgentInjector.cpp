@@ -1097,7 +1097,7 @@ void DrawAgentInjector() {
 				ImGui::SameLine(110);
 				ImGui::TextUnformatted(v.c_str());
 			};
-			row("From", o.imported ? "you (imported)" : o.zeetures ? "Zeetures" : "Creatures 2");
+			row("From", o.imported ? "you (imported)" : o.zeetures ? "built in" : "Creatures 2");
 			row("Added", dateText(o.added));
 			row("In this world", inWorld[o.name] ? fmt::format("{} you added", inWorld[o.name]) : std::string("none you added"));
 			row("Makes", o.category >= 0 ? fmt::format("{} {} {}", o.family, o.genus, o.species) : std::string("scripts only"));

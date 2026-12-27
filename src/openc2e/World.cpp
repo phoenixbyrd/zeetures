@@ -26,6 +26,8 @@
 #include "DullPart.h"
 #include "Agent.h"
 #include "World.h"
+#include "sdlbackend/ZLog.h"
+#include "sdlbackend/TouchTranslator.h"
 #include "Lift.h"
 #include "Blackboard.h"
 #include "CallButton.h"
@@ -126,7 +128,7 @@ World::World() {
 	worldtickcount = 0;
 	race = 50; // sensible default?
 	pace = 0.0f; // sensible default?
-	quitting = saving = false;
+	quitting = false;
 	theHand = 0;
 	showrooms = false;
 	autokill = false;
@@ -299,9 +301,14 @@ void World::setFocus(CompoundPart* p) {
 }
 
 void World::tick() {
-	if (saving) {
-	} // TODO: save
+	// CAOS SAVE completes here, as a no-op: no version-3 world
+	// serialization exists to run, and leaving the request pending
+	// forever broke save-then-quit script sequences (Docking
+	// Station's quit confirmation). Nothing is written.
+	if (saving.completeAtTick())
+		zlog::logf("CAOS SAVE request completed as no-op at tick %u (nothing written)", tickcount);
 	if (quitting) {
+		zlog::logf("world.quitting -> engine.done at tick %u", tickcount);
 		// the world stays whole: it is saved after this, and shutdown()
 		// clears the agents. (They used to be cleared here, before the save:
 		// File > Exit saved an empty world.)
@@ -351,6 +358,21 @@ void World::tick() {
 		}
 		if (Agent* a = it->agent.get(); a && !a->isDying())
 			a->queueScript(it->scriptno, it->from.get(), it->p0, it->p1);
+#ifdef __ANDROID__
+		else if (Agent* a = it->agent.get(); a && engine.version >= 3) {
+			// The recipient destroyed itself before this message came
+			// due. If it was the quit script (Docking Station's quit
+			// dialog does this shape), the quit intent must not be
+			// dropped with it: route it to the Exodus warning gate.
+			zlog::logf("delayed message to dying agent %d %d %d script %d dropped%s",
+				(int)a->family, (int)a->genus, a->species, (int)it->scriptno,
+				(a->findScript(it->scriptno) && (a->findScript(it->scriptno)->containsCommand("QUIT") || a->findScript(it->scriptno)->containsCommand("LOAD"))) ? " (contains QUIT/LOAD: rescued)" : "");
+			if (auto s = a->findScript(it->scriptno); s && (s->containsCommand("QUIT") || s->containsCommand("LOAD"))) {
+				saving.completeAtTick();
+				quitting = true;
+			}
+		}
+#endif
 		it = delayedmessages.erase(it);
 	}
 
@@ -1906,6 +1928,7 @@ void World::selectCreature(std::shared_ptr<Agent> a) {
 	}
 
 	if (selectedcreature != a) {
+		AgentRef previouslySelected = selectedcreature;
 		for (auto& agent : world.agents) {
 			if (!agent)
 				continue;
@@ -1913,6 +1936,36 @@ void World::selectCreature(std::shared_ptr<Agent> a) {
 		}
 
 		selectedcreature = a;
+#ifdef __ANDROID__
+		// Unselect releases camera follow (android19): DS scripts
+		// TRCK the selected creature, and Camera::tick() re-centres
+		// on the tracked agent every tick, so clearing selection
+		// alone left the view forced onto the deselected Norn and
+		// every pan snapped back. Release tracking of exactly that
+		// creature; tracking anything else (a vehicle, say) is the
+		// scripts' business and stays.
+		if (!a && engine.camera &&
+			releaseTrackingOnUnselect(engine.version,
+				engine.camera->trackedAgent() == previouslySelected)) {
+			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+			zlog::logf("camera tracking released on unselect (was classifier %d %d %d)",
+				previouslySelected ? (int)previouslySelected->family : 0,
+				previouslySelected ? (int)previouslySelected->genus : 0,
+				previouslySelected ? previouslySelected->species : 0);
+		}
+#endif
+#ifdef __ANDROID__
+		// Selection changes in the diagnostic log (android18), so a
+		// phone log proves select/unselect: moniker when known.
+		if (a) {
+			std::string mon = history ? history->findMoniker(AgentRef(a)) : std::string();
+			zlog::logf("selected creature: %s (classifier %d %d %d)",
+				mon.empty() ? "(no moniker yet)" : mon.c_str(),
+				(int)a->family, (int)a->genus, a->species);
+		} else {
+			zlog::logf("selected creature: none (unselected)");
+		}
+#endif
 	}
 }
 

@@ -202,6 +202,38 @@ void CloseC2Kits() {
 		st.open = false;
 }
 
+std::string CloseTopmostC2Kit() {
+	// topmost first: ImGui keeps windows in z-order, last on top
+	ImGuiContext* g = ImGui::GetCurrentContext();
+	if (g) {
+		for (size_t i = g->Windows.Size; i-- > 0;) {
+			ImGuiWindow* w = g->Windows[i];
+			if (!w->WasActive || w->Hidden || !w->Name)
+				continue;
+			for (auto& k : s_kits) {
+				auto& st = s_state[k.id];
+				if (!st.open || st.minimized)
+					continue;
+				if (std::string(w->Name) == fmt::format("{}###kit_{}", k.title, k.id)) {
+					st.open = false;
+					ImGui::MarkIniSettingsDirty();
+					return k.title;
+				}
+			}
+		}
+	}
+	// no window matched (not drawn yet): close any open kit
+	for (auto& k : s_kits) {
+		auto& st = s_state[k.id];
+		if (st.open && !st.minimized) {
+			st.open = false;
+			ImGui::MarkIniSettingsDirty();
+			return k.title;
+		}
+	}
+	return "";
+}
+
 void OpenC2Kit(const char* id) {
 	if (!findKit(id) || (std::strcmp(id, "cryolab") == 0 && !cryolabOpenable()))
 		return;
@@ -1732,6 +1764,12 @@ static void drawAppletIcon(int icon, ImVec2 p, float size) {
 // a minimize button in the current window's title bar, left of its close
 // button (drawn like ImGui's own title buttons)
 static bool TitleMinimizeButton() {
+#ifdef __ANDROID__
+	// c2-android17 (James): no minimize button on Android -- kits
+	// are fullscreen, X (or Back) closes; minimize-to-chip is a
+	// desktop affordance that only crowded the title bar.
+	return false;
+#endif
 	ImGuiContext& g = *GImGui;
 	ImGuiWindow* w = ImGui::GetCurrentWindow();
 	if (w->Flags & ImGuiWindowFlags_NoTitleBar)
@@ -1835,7 +1873,19 @@ void DrawC2Kits() {
 		ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar;
 		if (!k.resizable)
 			flags |= ImGuiWindowFlags_AlwaysAutoResize;
+#ifdef __ANDROID__
+		// Fullscreen top-level kits (c2-android16)
+		flags &= ~(ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar |
+			ImGuiWindowFlags_NoScrollWithMouse);
+		flags |= ImGuiUtils::FullscreenKitFlags(title.c_str());
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12, 9));
+		bool kitBegun = ImGui::Begin(title.c_str(), &open, flags);
+		ImGui::PopStyleVar();
+		ImGuiUtils::KitWindowBegan();
+		if (kitBegun) {
+#else
 		if (ImGui::Begin(title.c_str(), &open, flags)) {
+#endif
 			if (TitleMinimizeButton()) {
 				st.minimized = true;
 				ImGui::MarkIniSettingsDirty();

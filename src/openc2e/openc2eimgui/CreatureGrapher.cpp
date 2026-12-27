@@ -8,6 +8,7 @@
 #include "creatures/c2eCreature.h"
 #include "creatures/oldCreature.h"
 
+#include <algorithm>
 #include <array>
 #include <imgui.h>
 
@@ -55,6 +56,9 @@ void DrawCreatureGrapher() {
 			}
 		}
 
+		// Android responsive (c2-android22): plot + lists fill the
+		// fullscreen kit instead of fixed 320x200
+		ImVec2 avail = ImGui::GetContentRegionAvail();
 		std::string overlay_text = "Chemical: " + s_chemical_names_manager.getChemicalNames()[s_selected_chemical];
 		ImGui::PlotLines(
 			"##Creature Grapher Graph",
@@ -64,11 +68,12 @@ void DrawCreatureGrapher() {
 			overlay_text.c_str(),
 			-1,
 			1,
-			ImVec2(320, 200));
+			ImVec2(avail.x, std::max(120.0f, avail.y * 0.45f)));
 
 		float content_width = ImGui::GetContentRegionAvail().x;
+		float list_height = std::max(80.0f, ImGui::GetContentRegionAvail().y);
 
-		if (ImGui::BeginListBox("##Creature Grapher - Chemical Groups", ImVec2(content_width / 2, 0))) {
+		if (ImGui::BeginListBox("##Creature Grapher - Chemical Groups", ImVec2(content_width / 2 - 4, list_height))) {
 			for (auto g : enumerate(s_chemical_names_manager.getChemicalGroups())) {
 				if (ImGui::Selectable(g.second.first.c_str(), g.first == s_selected_chemical_group)) {
 					s_selected_chemical_group = g.first;
@@ -80,7 +85,7 @@ void DrawCreatureGrapher() {
 		ImGui::SameLine();
 
 
-		if (ImGui::BeginListBox("##Creature Grapher - Chemicals", ImVec2(content_width / 2, 0))) {
+		if (ImGui::BeginListBox("##Creature Grapher - Chemicals", ImVec2(content_width / 2 - 4, list_height))) {
 			auto& group = s_chemical_names_manager.getChemicalGroups()[s_selected_chemical_group];
 			auto& chemical_names = s_chemical_names_manager.getChemicalNames();
 

@@ -217,11 +217,11 @@ struct Install {
 // the release's file for this system, however this copy came to be here
 const char* systemFile() {
 #if defined(_WIN32)
-	return "Zeetures-Setup.exe";
+	return "Creatures 2-Setup.exe";
 #elif defined(__APPLE__)
-	return "Zeetures-macOS.dmg";
+	return "Creatures 2-macOS.dmg";
 #else
-	return sizeof(void*) == 8 ? "Zeetures-x86_64.AppImage" : "Zeetures-i686.AppImage";
+	return sizeof(void*) == 8 ? "Creatures 2-x86_64.AppImage" : "Creatures 2-i686.AppImage";
 #endif
 }
 
@@ -307,6 +307,9 @@ bool setting(const char* key, bool fallback) {
 }
 
 bool checkOn() {
+#ifdef __ANDROID__
+	return false; // no system curl, and the APK updates by reinstalling
+#endif
 	return setting("update-check", true);
 }
 
@@ -344,7 +347,7 @@ void check() {
 	std::lock_guard<std::mutex> lock(s_mutex);
 	if (!ok || version.empty()) {
 		s_state = State::failed;
-		s_message = "Zeetures could not reach GitHub to check for a new version.";
+		s_message = "Creatures 2 could not reach GitHub to check for a new version.";
 	} else if (!newer(version, ZeeturesVersion())) {
 		s_state = State::upToDate;
 	} else if (sha.empty()) {
@@ -373,7 +376,7 @@ void download() {
 	fs::create_directories(dir, ec);
 	// (older downloads are of no use now)
 	for (auto& e : fs::directory_iterator(dir, ec))
-		if (e.path().filename().string().rfind("Zeetures", 0) == 0)
+		if (e.path().filename().string().rfind("Creatures 2", 0) == 0)
 			fs::remove(e.path(), ec);
 	fs::path part = dir / (install().file + ".part");
 	bool ok = curl(baseUrl() + install().file, part, 1800);
@@ -387,10 +390,10 @@ void download() {
 	if (good && !ec) {
 		s_state = State::ready;
 		s_download = done;
-		fmt::print("* Update: Zeetures {} downloaded and checked ({})\n", version, done.string());
+		fmt::print("* Update: Creatures 2 {} downloaded and checked ({})\n", version, done.string());
 	} else {
 		s_state = State::failed;
-		s_message = ok ? "The download did not match what it should be, so it was thrown away." : "Zeetures could not download the new version.";
+		s_message = ok ? "The download did not match what it should be, so it was thrown away." : "Creatures 2 could not download the new version.";
 		fmt::print("* Update: download of {} failed ({})\n", version, ok ? "checksum" : "curl");
 	}
 }
@@ -424,7 +427,7 @@ void drawWindow() {
 	const ImVec2 screen = ImGui::GetMainViewport()->WorkSize;
 	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->WorkPos + ImVec2(screen.x * 0.5f, 110), ImGuiCond_Appearing, ImVec2(0.5f, 0));
 	ImGui::SetNextWindowSizeConstraints(ImVec2(420, 0), ImVec2(520, FLT_MAX));
-	if (!ImGui::Begin("Zeetures Update", &s_window, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse)) {
+	if (!ImGui::Begin("Creatures 2 Update", &s_window, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse)) {
 		ImGui::End();
 		return;
 	}
@@ -436,10 +439,10 @@ void drawWindow() {
 			ImGui::TextUnformatted("Looking for a new version...");
 			break;
 		case State::upToDate:
-			ImGui::Text("You have the newest version of Zeetures (%s).", ZeeturesVersion());
+			ImGui::Text("You have the newest version of Creatures 2 (%s).", ZeeturesVersion());
 			break;
 		case State::notYet:
-			ImGui::TextColored(gold, "Zeetures %s is on its way.", version.c_str());
+			ImGui::TextColored(gold, "Creatures 2 %s is on its way.", version.c_str());
 			ImGui::TextUnformatted("Its download for your computer is not ready yet. Try again later.");
 			if (ImGui::Button("Look Again"))
 				CheckForUpdatesNow();
@@ -456,7 +459,7 @@ void drawWindow() {
 				SDL_OpenURL(kPageUrl);
 			break;
 		case State::available:
-			ImGui::TextColored(gold, "Zeetures %s is out.", version.c_str());
+			ImGui::TextColored(gold, "Creatures 2 %s is out.", version.c_str());
 			ImGui::Text("You have %s. Your worlds are kept as they are.", ZeeturesVersion());
 			if (canInstall) {
 				if (ImGui::Button(fmt::format("Update Now ({})", sizeText(size)).c_str()))
@@ -478,15 +481,15 @@ void drawWindow() {
 			}
 			break;
 		case State::downloading:
-			ImGui::Text("Downloading Zeetures %s (%s)...", version.c_str(), sizeText(size).c_str());
+			ImGui::Text("Downloading Creatures 2 %s (%s)...", version.c_str(), sizeText(size).c_str());
 			ImGui::TextDisabled("You can play on meanwhile.");
 			break;
 		case State::ready:
-			ImGui::TextColored(gold, "Zeetures %s is downloaded.", version.c_str());
+			ImGui::TextColored(gold, "Creatures 2 %s is downloaded.", version.c_str());
 			if (s_installAtExit)
 				ImGui::TextUnformatted("It will be installed when you quit.");
 			else
-				ImGui::TextUnformatted("To install it, Zeetures saves your world, closes, and starts again.");
+				ImGui::TextUnformatted("To install it, Creatures 2 saves your world, closes, and starts again.");
 			if (ImGui::Button("Restart Now")) {
 				s_installAtExit = true;
 				s_restart = true;
@@ -507,7 +510,7 @@ void drawWindow() {
 	if (ImGui::Checkbox("Check for updates", &on))
 		writePlayerSetting("update-check", on ? "1" : "0");
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("When Zeetures starts, and every six hours while it runs");
+		ImGuiUtils::SetTooltip("When Creatures 2 starts, and every six hours while it runs");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!on || !canInstall);
 	if (ImGui::Checkbox("Install updates automatically", &au))
@@ -540,7 +543,7 @@ void UpdaterTick() {
 #endif
 #ifdef _WIN32
 	// (the installer waits while this is held: Updater's /SILENT install)
-	static HANDLE running = CreateMutexW(nullptr, FALSE, L"ZeeturesRunning");
+	static HANDLE running = CreateMutexW(nullptr, FALSE, L"Creatures 2Running");
 	(void)running;
 #endif
 	if (periodic && checkOn() && now > 20 && now - s_lastCheck >= kEvery && !s_busy) {
@@ -609,7 +612,7 @@ void UpdaterPreferences() {
 	if (ImGui::Checkbox("Check for updates automatically", &on))
 		writePlayerSetting("update-check", on ? "1" : "0");
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("When Zeetures starts, and every six hours while it runs");
+		ImGuiUtils::SetTooltip("When Creatures 2 starts, and every six hours while it runs");
 	ImGui::BeginDisabled(!on || install().kind == Kind::none);
 	if (ImGui::Checkbox("Install updates automatically", &au))
 		writePlayerSetting("update-auto", au ? "1" : "0");
@@ -709,7 +712,7 @@ void UpdaterAtExit() {
 			  << "while kill -0 " << getpid() << " 2>/dev/null; do sleep 0.5; done\n"
 			  << "mnt=$(mktemp -d)\n"
 			  << "if hdiutil attach -nobrowse -readonly -mountpoint \"$mnt\" " << q(dmg) << " >/dev/null"
-			  << " && rm -rf " << q(app + ".new") << " && ditto \"$mnt/Zeetures.app\" " << q(app + ".new")
+			  << " && rm -rf " << q(app + ".new") << " && ditto \"$mnt/Creatures 2.app\" " << q(app + ".new")
 			  << " && rm -rf " << q(app) << " && mv " << q(app + ".new") << " " << q(app) << "; then\n"
 			  << "  hdiutil detach \"$mnt\" >/dev/null 2>&1; rmdir \"$mnt\"; rm -f " << q(dmg) << "\n"
 			  << (s_restart ? "  open " + q(app) + (world.empty() ? "" : " --args --world " + q(world)) + "\n" : std::string())

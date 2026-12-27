@@ -32,6 +32,7 @@
 #include "creatures/Interbreeding.h"
 #include <chrono>
 #include "Engine.h"
+#include "sdlbackend/ZLog.h"
 #include "creatures/GenomeTraits.h"
 #include <ctime>
 
@@ -122,6 +123,7 @@
 #include "openc2eimgui/HelpWindow.h"
 #include "Scriptorium.h"
 #include "WorldSave.h"
+#include "ExodusSave.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Language.h"
 #include "creatures/Lightning.h"
@@ -490,6 +492,9 @@ void Engine::drawWorld() {
 	}
 	camera->stepPan(); // smooth scrolling, frame by frame
 	Openc2eImGui::Update();
+	// (Android: the Exodus quit-confirmation dialog is drawn by the
+	// backend, after the frame, next to the keyboard/quit icons --
+	// android9; the gate itself is in tick)
 	// C1/C2: following goes with the selection (owner, 2026-11-22): while the
 	// view follows the creature selected, choosing another, by whatever
 	// button, kit or key, goes on to follow that one
@@ -549,7 +554,27 @@ void Engine::drawWorld() {
 		// 2026-11-11). The system pointer shows there instead, by the same
 		// test (UiPointer.h), also while a button pressed over the world is
 		// held (dragging a creature over a kit hid both: a player, 2026-11-30)
+#ifdef __ANDROID__
+		// touch has no hover and there is no system pointer to show
+		// instead, so the hand is always drawn (android7: James asked
+		// for his cursor back; over a kit it draws on top, which is
+		// where a finger-driven hand belongs)
+		const bool overWindow = false;
+		// and it starts in view: the hand begins at the world's origin,
+		// which can be far from the camera, so before the first touch
+		// there was no cursor anywhere on screen. Centre it whenever
+		// it is outside the view (a touch, or the floated hand riding
+		// a camera move, keeps it inside thereafter).
+		if (world.hand()) {
+			const int hx = handViewX(camera.get(), world.hand());
+			const int hy = world.hand()->pointerY() - (int)camera->getY();
+			if (hx < 0 || hy < 0 || hx >= (int)camera->getWidth() || hy >= (int)camera->getHeight())
+				world.hand()->moveTo((int)camera->getX() + (int)camera->getWidth() / 2 - (world.hand()->pointerX() - (int)world.hand()->x),
+					(int)camera->getY() + (int)camera->getHeight() / 2 - (world.hand()->pointerY() - (int)world.hand()->y));
+		}
+#else
 		const bool overWindow = UiPointer::overInterface();
+#endif
 		if (zoom == 1.0f && !Weather::shimmering()) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
@@ -582,9 +607,17 @@ void Engine::drawWorld() {
 	}
 }
 
+#ifdef __ANDROID__
+// c2-android13: zoom is 25/50/75/100% only (James), via +/- overlay
+static const float zoom_levels[] = {0.25f, 0.5f, 0.75f, 1.0f};
+#else
 static const float zoom_levels[] = {0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f};
+#endif
 
 void Engine::setZoom(float z, int anchorx, int anchory) {
+#ifdef __ANDROID__
+	z = std::max(0.25f, std::min(1.0f, z)); // 25-100% only
+#endif
 	if (version > 2 || z == zoom)
 		return;
 	RenderTarget* main = get_backend()->getMainRenderTarget();
@@ -783,14 +816,15 @@ void Engine::update() {
 	// C1/C2: save the open world every few minutes of play (File > Autosave;
 	// 5 by default, owner 2026-11-11: a crash had lost an hour). Not with
 	// --no-autosave (test runs).
-	if (version < 3 && worldready && autosave && !currentworlddir.empty()) {
+	if (((version < 3 && worldready && !currentworlddir.empty()) || version >= 3) && autosave) {
 		static unsigned int s_last_autosave = tickdata;
 		int minutes = autosaveMinutes();
 		if (minutes > 0 && tickdata - s_last_autosave >= (unsigned int)minutes * 60000u) {
 			s_last_autosave = tickdata;
 			std::string err;
 			hangphase::set("autosave");
-			bool saved = WorldSave::SaveWorldState(currentworlddir, err);
+			bool saved = version >= 3 ? ExodusSave::saveNow(err, "autosave")
+				: WorldSave::SaveWorldState(currentworlddir, err);
 			hangphase::set("engine update after the world tick");
 			if (saved)
 				fmt::print("* Autosaved world '{}' (every {} min)\n", currentworld, minutes);
@@ -3478,7 +3512,9 @@ bool Engine::tick() {
 	// tick if necessary
 	const unsigned int interval = tickInterval();
 	bool needupdate = fastticks || !get_ticks_msec() || (get_ticks_msec() - tickdata >= (speed != 1.0f ? interval : world.ticktime - 5));
-	if (needupdate && !world.paused) {
+	// Android port: while the Exodus quit confirmation is up, the world
+	// waits (events still process, so the dialog gets its taps)
+	if (needupdate && !world.paused && !quitGate.pending) {
 		if (!fastticks && speed > 1.0f) {
 			// fast forward: ticks fall due faster than frames are drawn, so
 			// run every tick that is due, keeping to the schedule, but no
@@ -3518,6 +3554,47 @@ bool Engine::tick() {
 	processEvents();
 	if (needupdate)
 		handleKeyboardScrolling();
+	if (version >= 3)
+		ExodusSave::tickPending();
+
+#ifdef __ANDROID__
+	{
+		static bool loggedVersion = false;
+		if (!loggedVersion && version != 0) {
+			loggedVersion = true;
+			zlog::logf("game version %d (%s)", version,
+				version >= 3 ? "Exodus/C3/DS: full world saves on quit" : "C1/C2: saves on quit");
+		}
+	}
+	// Exodus quit (the DS interface's quit runs CAOS SAVE -> LOAD,
+	// which sets done via World::tick -- android13; CAOS QUIT and an
+	// SDL quit event land here too):
+	// the world cannot be saved (saving is C1/C2-only), so hold the
+	// quit and ask plainly first (dialog drawn by the backend after
+	// the frame). C1/C2 quits
+	// save on the way out and are not held.
+	if (done && version >= 3 && !quitGate.confirmed && !quitGate.pending) {
+		// Save the world first; only a failed save holds the
+		// quit for the Quit anyway / Stay dialog.
+		std::string err;
+		if (ExodusSave::saveNow(err, "quit")) {
+			quitGate.confirm();
+			zlog::logf("Exodus quit: world saved (%d creatures, %d world agents), exiting",
+				ExodusSave::lastSavedCount(), ExodusSave::lastSavedAgents());
+		} else {
+			quitGate.holdForSaveFailure(err);
+			zlog::logf("quit held by Exodus gate: save failed (%s), dialog shown", err.c_str());
+			done = false;
+			world.quitting = false;
+		}
+	} else if (done) {
+		static bool loggedDone = false;
+		if (!loggedDone) {
+			loggedDone = true;
+			zlog::logf("quit going through: version=%d confirmed=%d", version, (int)quitGate.confirmed);
+		}
+	}
+#endif
 
 	return needupdate;
 }
@@ -3624,7 +3701,11 @@ void Engine::processEvents() {
 				static float acc = 0;
 				static uint32_t lastStep = 0;
 				static const float step = std::log(std::max(1.05f, devenv("OPENC2E_PINCH_STEP") ? (float)atof(devenv("OPENC2E_PINCH_STEP")) : 1.5f));
+#ifdef __ANDROID__
+				if (false) { // c2-android13: pinch zoom removed, +/- overlay instead
+#else
 				if (version <= 2 && event.pinch > 0) {
+#endif
 					acc += std::log(event.pinch);
 					if (std::fabs(acc) >= step && get_ticks_msec() - lastStep >= 250) {
 						int dir = acc > 0 ? 1 : -1;
@@ -3658,6 +3739,7 @@ void Engine::processEvents() {
 				break;
 
 			case eventquit:
+				zlog::logf("eventquit received (back/system/power path): done=true");
 				done = true;
 				break;
 
@@ -4495,7 +4577,7 @@ bool Engine::initialSetup() {
 	if (const char* size = getenv("OPENC2E_WINDOW_SIZE")) // developer aid, e.g. 1200x950
 		sscanf(size, "%dx%d", &window_width, &window_height);
 	b->init(
-		version == 2 ? std::string("Zeetures") : gamename.size() ? gamename + " - openc2e (development build)" : "openc2e (development build)",
+		version == 2 ? std::string("Creatures 2") : gamename.size() ? gamename + " - openc2e (development build)" : "openc2e (development build)",
 		window_width,
 		window_height);
 	setBackend(b);
@@ -4652,7 +4734,7 @@ bool Engine::initialSetup() {
 		cmdline_bootstrap = {Openc2eImgui::WorldFile(w->dir).string()};
 		fmt::print("* World: {}\n", currentworld);
 		// (C2: this fork's name, Zeetures; owner, 2026-11-15)
-		get_backend()->setWindowTitle(currentworld + " - " + (version == 1 ? "Creatures" : "Zeetures"));
+		get_backend()->setWindowTitle(currentworld + " - " + (version == 1 ? "Creatures" : "Creatures 2"));
 	}
 
 	MapEdits::setRecording(false); // (nothing a load does is noted: MapEdits.h)
@@ -4749,6 +4831,16 @@ bool Engine::initialSetup() {
 		Openc2eImgui::DefaultWorldOpened();
 		trimSoon = 30;
 		fflush(stdout); // (how the load went is in the log whatever follows)
+	}
+
+	// Exodus (v3, Android): restore the saved world after
+	// bootstrap, before play. Corrupt save is set aside inside.
+	if (version >= 3) {
+		try {
+			ExodusSave::loadAfterBootstrap();
+		} catch (std::exception& e) {
+			zlog::logf("Exodus load threw: %s (fresh world)", e.what());
+		}
 	}
 
 	// C2: the scents and their rules (pheromones.txt), read again for each world
@@ -4995,6 +5087,10 @@ bool Engine::initialSetup() {
 }
 
 bool Engine::saveForQuit() {
+	if (version >= 3) {
+		std::string err;
+		return ExodusSave::saveNow(err, "saveForQuit");
+	}
 	if (!(version < 3 && worldready && autosave && !currentworlddir.empty()))
 		return false;
 	std::string err;
@@ -5008,6 +5104,14 @@ bool Engine::saveForQuit() {
 }
 
 void Engine::shutdown() {
+	// Exodus: the world was saved at the quit gate / CAOS SAVE; if
+	// shutdown arrives by another path with a live world, save here
+	// too (but not after a confirmed quit-anyway past a failed save,
+	// and not from an empty/torn-down world).
+	if (version >= 3 && autosave && !world.agents.empty() && !quitGate.confirmed) {
+		std::string err;
+		ExodusSave::saveNow(err, "shutdown");
+	}
 	// C1/C2: auto-save the open world (on quit and when switching worlds)
 	if (version < 3 && worldready && autosave && !currentworlddir.empty()) {
 		std::string err;

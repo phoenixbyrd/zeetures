@@ -167,13 +167,13 @@ void CobManager::mergeShippedBuiltins() {
 		seen.push_back(n);
 		changed = true;
 		if (std::find(have.begin(), have.end(), n) == have.end() && std::find(uninstalled.begin(), uninstalled.end(), n) == uninstalled.end()) {
-			addToNameList(mine, n, "built in by Zeetures");
+			addToNameList(mine, n, "built in");
 			fmt::print("* Built-in object \"{}\": added to your own builtin-cobs.txt\n", n);
 		}
 	}
 	if (changed) {
 		std::ofstream out(seenFile, std::ios::binary);
-		out << "# The names in Zeetures's own builtin-cobs.txt already offered to\n"
+		out << "# The names in Creatures 2's own builtin-cobs.txt already offered to\n"
 			<< "# yours (each once, so one you take out stays out).\n";
 		for (auto& n : seen)
 			out << n << "\n";
@@ -235,8 +235,8 @@ void CobManager::replaceInBuiltinList() {
 		if (std::find(have.begin(), have.end(), r.original) == have.end())
 			continue;
 		removeFromNameList(mine, r.original);
-		addToNameList(mine, r.ours, "built in by Zeetures in place of " + r.original);
-		fmt::print("* Built-in object \"{}\": replaced by Zeetures's \"{}\" in your builtin-cobs.txt\n", r.original, r.ours);
+		addToNameList(mine, r.ours, "built in in place of " + r.original);
+		fmt::print("* Built-in object \"{}\": replaced by Creatures 2's \"{}\" in your builtin-cobs.txt\n", r.original, r.ours);
 	}
 }
 
@@ -278,13 +278,13 @@ void CobManager::replaceInWorld() {
 		}
 		auto it = std::find_if(cobs.objects.begin(), cobs.objects.end(), [&](auto& o) { return o.name == r.ours; });
 		if (it == cobs.objects.end()) {
-			fmt::print("* Replacing \"{}\": no COB for Zeetures's \"{}\"\n", r.original, r.ours);
+			fmt::print("* Replacing \"{}\": no COB for Creatures 2's \"{}\"\n", r.original, r.ours);
 			continue;
 		}
 		try {
 			cobs.inject(*it, true); // (as if added by hand: saved with the world)
 			noteUsed(r.ours);
-			fmt::print("* Replaced \"{}\" with Zeetures's \"{}\"\n", r.original, r.ours);
+			fmt::print("* Replaced \"{}\" with Creatures 2's \"{}\"\n", r.original, r.ours);
 		} catch (std::exception& e) {
 			fmt::print("* Replacing \"{}\" with \"{}\" failed: {}\n", r.original, r.ours, e.what());
 		}

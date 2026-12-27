@@ -1,0 +1,1365 @@
+// Host test for the Android touch translator (the real state machine in
+// zeetures-src/src/sdlbackend/TouchTranslator.h): finger sequences in,
+// synthesized mouse events out. James's scheme (android5): one finger
+// moves the cursor, tap left-clicks, two-finger tap right-clicks,
+// joystick pad pans (c2-android12), two-finger tap right-clicks,
+// pinch zooms where applicable. Build:
+//   g++ -std=c++17 -I zeetures-src/src tests/TouchTranslatorTest.cpp -o /tmp/touchtest
+#include "sdlbackend/TouchTranslator.h"
+#include "sdlbackend/MenuGeometry.h"
+#include "sdlbackend/CameraClamp.h"
+#include "sdlbackend/TouchControls.h"
+#include "sdlbackend/ZLog.h"
+#include "openc2e/ExodusSaveFormat.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+static int failures = 0, checks = 0;
+static void check(bool ok, const char* what) {
+	checks++;
+	if (!ok) {
+		failures++;
+		std::printf("FAIL: %s\n", what);
+	}
+}
+
+using Finger = TouchTranslator::Finger;
+struct Rig {
+	TouchTranslator t;
+	std::vector<std::string> imgui;
+	Rig() {
+		t.overInterface = [](float x, float y) { return x > 900 && y < 100; }; // fake kit corner
+		t.toImGui = [this](int what, float, float, float, float, int) {
+			imgui.push_back(what == 1 ? "down" : what == 2 ? "up" : what == 3 ? "rdown" : what == 4 ? "rup" : what == 5 ? "scroll" : "motion");
+		};
+	}
+	std::vector<BackendEvent> drain() {
+		std::vector<BackendEvent> out(t.queue.begin(), t.queue.end());
+		t.queue.clear();
+		return out;
+	}
+};
+static bool is(const BackendEvent& e, eventtype type, unsigned int button = 0) {
+	return e.type == type && e.button == button;
+}
+static bool anyButton(const std::vector<BackendEvent>& ev, unsigned int button) {
+	for (auto& e : ev)
+		if (e.button & button)
+			return true;
+	return false;
+}
+
+int main() {
+	// tap with a normal press duration: down lands while finger is down,
+	// up on lift (not down+up in one batch)
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 200, 0);
+		auto ev = r.drain();
+		check(ev.size() == 1 && is(ev[0], eventmousemove), "finger down moves hand only");
+		r.t.tick(50);
+		check(r.drain().empty(), "no press before press delay");
+		r.t.tick(100);
+		ev = r.drain();
+		check(ev.size() == 2 && is(ev[0], eventmousemove) && ev[0].x == 100 && ev[0].y == 200 &&
+				is(ev[1], eventmousebuttondown, buttonleft) && ev[1].x == 100 && ev[1].y == 200,
+			"press lands while finger down, hand moved to finger first (android6)");
+		r.t.handle(Finger::up, 1, 100, 200, 180);
+		ev = r.drain();
+		check(ev.size() == 2 && is(ev[0], eventmousemove, buttonleft) && is(ev[1], eventmousebuttonup, buttonleft), "lift releases");
+		check(r.t.mode == TouchTranslator::Mode::idle, "idle after tap");
+	}
+	// very quick tap: click on lift
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 50, 50, 0);
+		r.drain();
+		r.t.handle(Finger::up, 1, 50, 50, 30);
+		auto ev = r.drain();
+		check(ev.size() == 3 && is(ev[1], eventmousebuttondown, buttonleft) && is(ev[2], eventmousebuttonup, buttonleft), "quick tap clicks on lift");
+	}
+	// long hold still (android17): at the grab threshold the left press
+	// is released and a right press picks up (engine pickup is a right
+	// press, PointerAgent script 4); drag carries with right-button
+	// motion; lift drops with a second right press (script 5)
+	{
+		Rig r;
+		bool carrying = false;
+		r.t.handCarrying = [&] { return carrying; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100); // left press lands
+		r.drain();
+		r.t.tick(399);
+		check(r.drain().empty(), "no grab before long-hold threshold");
+		r.t.tick(400);
+		auto ev = r.drain();
+		check(ev.size() == 3 && is(ev[0], eventmousebuttonup, buttonleft) &&
+				is(ev[1], eventmousemove) && is(ev[2], eventmousebuttondown, buttonright),
+			"long hold grabs: left up, hand at finger, right down (pickup)");
+		check(r.t.mode == TouchTranslator::Mode::grabbing, "grabbing mode after long hold");
+		carrying = true; // pickup script ran
+		r.t.handle(Finger::motion, 1, 220, 180, 600); // drag far past slop
+		ev = r.drain();
+		check(ev.size() == 1 && is(ev[0], eventmousemove, buttonright) && ev[0].x == 220,
+			"grab drag carries: motion with right button held, no cancel");
+		r.t.handle(Finger::up, 1, 220, 180, 900);
+		ev = r.drain();
+		check(ev.size() == 4 && is(ev[0], eventmousemove, buttonright) &&
+				is(ev[1], eventmousebuttonup, buttonright) &&
+				is(ev[2], eventmousebuttondown, buttonright) &&
+				is(ev[3], eventmousebuttonup, buttonright),
+			"lift drops: right up, right down (drop), right up");
+		check(r.t.mode == TouchTranslator::Mode::idle, "idle after grab drop");
+	}
+	// swipe before the threshold is a cursor move, never a grab, even
+	// if the finger then stays still past the threshold time
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100);
+		r.drain();
+		r.t.handle(Finger::motion, 1, 160, 100, 200); // past slop: dragging
+		r.drain();
+		r.t.tick(600);
+		check(r.drain().empty(), "swipe then still: no grab");
+		r.t.handle(Finger::up, 1, 160, 100, 700);
+		check(r.drain().empty(), "swipe lift sends nothing");
+	}
+	// tap is unchanged: lift before the grab threshold, no right press
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100);
+		r.drain();
+		r.t.handle(Finger::up, 1, 100, 100, 300);
+		auto ev = r.drain();
+		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonleft) &&
+				!anyButton(ev, buttonright), "tap before threshold: left click only");
+	}
+	// double tap (android17): two quick taps near the same spot, second
+	// press marked clicks=2, no delay added to the first tap
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100);
+		auto ev = r.drain();
+		check(ev.size() == 3 && ev[2].clicks == 1, "first tap press clicks=1, immediate");
+		r.t.handle(Finger::up, 1, 100, 100, 150);
+		r.drain();
+		r.t.handle(Finger::down, 1, 108, 104, 300); // within 450ms, near
+		r.t.tick(400);
+		ev = r.drain();
+		check(ev.size() == 3 && is(ev[2], eventmousebuttondown, buttonleft) && ev[2].clicks == 2,
+			"second quick tap press clicks=2 (double click)");
+		r.t.handle(Finger::up, 1, 108, 104, 450);
+		r.drain();
+		// third tap starts a new pair
+		r.t.handle(Finger::down, 1, 100, 100, 550);
+		r.t.tick(650);
+		ev = r.drain();
+		check(ev.size() == 3 && ev[2].clicks == 1, "third tap clicks=1 (new pair)");
+		r.t.handle(Finger::up, 1, 100, 100, 700);
+	}
+	// two slow taps are two singles
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100);
+		r.drain();
+		r.t.handle(Finger::up, 1, 100, 100, 150);
+		r.drain();
+		r.t.handle(Finger::down, 1, 100, 100, 800); // past double window
+		r.t.tick(900);
+		auto ev = r.drain();
+		check(ev.size() == 3 && ev[2].clicks == 1, "slow second tap clicks=1");
+		r.t.handle(Finger::up, 1, 100, 100, 950);
+	}
+	// quick taps far apart are two singles
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100);
+		r.drain();
+		r.t.handle(Finger::up, 1, 100, 100, 150);
+		r.drain();
+		r.t.handle(Finger::down, 1, 400, 300, 300);
+		r.t.tick(400);
+		auto ev = r.drain();
+		check(ev.size() == 3 && ev[2].clicks == 1, "far second tap clicks=1");
+		r.t.handle(Finger::up, 1, 400, 300, 450);
+	}
+	// double tap then long hold still grabs; two-finger tap still right
+	{
+		Rig r;
+		bool carrying = false;
+		r.t.handCarrying = [&] { return carrying; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::up, 1, 100, 100, 50); // quick tap
+		r.drain();
+		r.t.handle(Finger::down, 1, 100, 100, 200); // second, held
+		r.t.tick(600); // grab threshold from second down
+		auto ev = r.drain();
+		bool grabbed = false;
+		for (auto& e : ev)
+			if (is(e, eventmousebuttondown, buttonright))
+				grabbed = true;
+		check(grabbed && r.t.mode == TouchTranslator::Mode::grabbing,
+			"held second tap still grabs");
+		carrying = true;
+		r.t.handle(Finger::up, 1, 100, 100, 900);
+		r.drain();
+		r.t.handle(Finger::down, 1, 100, 100, 1000);
+		r.t.handle(Finger::down, 2, 200, 100, 1050);
+		r.t.tick(1200);
+		ev = r.drain();
+		bool righted = false;
+		for (auto& e : ev)
+			if (is(e, eventmousebuttondown, buttonright))
+				righted = true;
+		check(righted, "two-finger tap still right-clicks after double/grab");
+	}
+	// c2-android2: finger-sized double tap (600ms / 56pt, matching
+	// ImGui thresholds) and menu collapse handle geometry
+	{
+		Rig r;
+		int doubles = 0;
+		r.t.onDoubleTap = [&](float, float) { doubles++; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::up, 1, 100, 100, 80);
+		r.drain();
+		r.t.handle(Finger::down, 1, 140, 130, 550); // 550ms, 50pt away
+		r.t.tick(650);
+		auto ev = r.drain();
+		check(doubles == 1 && ev.back().clicks == 2,
+			"finger double tap 550ms/50pt is double click");
+		check(menuOverlayRect(832).w >= 44 && collapsedToolbarHeight() == 0,
+			"menu overlay touch target, collapsed world full height");
+	}
+	// c2-android3: double-tap delivery to ImGui. Detection worked
+	// (27 in James's log) but ImGui re-deriving it from trickled
+	// queued events lost it; the backend now marks the next ImGui
+	// click frame as the double click.
+	{
+		DoubleTapDelivery d;
+		check(d.apply(true, 100) == 0, "no double tap armed: nothing forced");
+		d.arm(383, 218, 1000, "Hatchery");
+		check(d.apply(false, 1050) == 0 && d.pending, "armed double tap waits for the click frame");
+		check(d.apply(true, 1400, 390, 220, "Hatchery") == 1 && !d.pending,
+			"same-window near click frame is forced double");
+		check(d.apply(true, 1450, 390, 220, "Hatchery") == 0, "delivered once only");
+		// c2-android4: James's world double tap at 301,209 leaked
+		// into MainMenuBar at 40,70 two seconds later. Never again:
+		d.arm(301, 209, 3000, "(world)");
+		check(d.apply(true, 3100, 40, 70, "MainMenuBar") == -2 && !d.pending,
+			"unrelated window/coords click does not receive the double tap");
+		d.arm(301, 209, 4000, "Hatchery");
+		check(d.apply(true, 4100, 40, 70, "Hatchery") == -2,
+			"far click in same window does not receive it either");
+		d.arm(100, 100, 5000, "Hatchery");
+		check(d.apply(true, 5000 + DoubleTapDelivery::kExpireMs + 1, 100, 100, "Hatchery") == -1,
+			"late click past expiry is not forced");
+		d.arm(100, 100, 2000);
+		check(d.apply(false, 2000 + DoubleTapDelivery::kExpireMs + 1) == -1 && !d.pending,
+			"undelivered double tap expires and reports");
+	}
+	// long hold on empty world: pickup took nothing, so lift must not
+	// right-press (that would pick up whatever the drag ended over)
+	{
+		Rig r;
+		r.t.handCarrying = [] { return false; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(400);
+		r.drain(); // grab fired, nothing carried
+		r.t.handle(Finger::motion, 1, 250, 100, 700);
+		r.drain();
+		r.t.handle(Finger::up, 1, 250, 100, 1000);
+		auto ev = r.drain();
+		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonright),
+			"empty grab lift: right up only, no accidental pickup");
+	}
+	// already carrying: long hold does not grab (its right press would
+	// drop the carried thing); it stays a held left press
+	{
+		Rig r;
+		r.t.handCarrying = [] { return true; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100);
+		r.drain();
+		r.t.tick(600);
+		check(r.drain().empty(), "already carrying: long hold sends no right press");
+		r.t.handle(Finger::up, 1, 100, 100, 700);
+		auto ev = r.drain();
+		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonleft),
+			"already carrying: lift releases left, still carrying");
+	}
+	// second finger during a grab cancels it cleanly (drop), then the
+	// two-finger gesture takes over
+	{
+		Rig r;
+		bool carrying = false;
+		r.t.handCarrying = [&] { return carrying; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(400);
+		r.drain();
+		carrying = true;
+		r.t.handle(Finger::motion, 1, 150, 100, 600);
+		r.drain();
+		r.t.handle(Finger::down, 2, 250, 100, 700);
+		auto ev = r.drain();
+		check(ev.size() >= 4 && is(ev[1], eventmousebuttonup, buttonright) &&
+				is(ev[2], eventmousebuttondown, buttonright),
+			"second finger during grab drops first");
+		check(r.t.mode == TouchTranslator::Mode::twofinger, "then two-finger mode");
+	}
+	// one-finger drag: cursor follows, motion only, no pan, no click
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.drain();
+		r.t.handle(Finger::motion, 1, 130, 100, 30); // past slop
+		auto ev = r.drain();
+		check(ev.size() == 1 && is(ev[0], eventmousemove) && ev[0].x == 130, "drag moves cursor, no button");
+		check(!anyButton(ev, buttonmiddle), "one-finger drag never pans");
+		r.t.handle(Finger::motion, 1, 200, 160, 60);
+		ev = r.drain();
+		check(ev.size() == 1 && is(ev[0], eventmousemove) && ev[0].x == 200 && ev[0].y == 160, "cursor keeps following finger");
+		r.t.handle(Finger::up, 1, 200, 160, 90);
+		check(r.drain().empty(), "drag lift sends nothing (no click)");
+		check(r.t.mode == TouchTranslator::Mode::idle, "idle after drag");
+	}
+	// drag after press landed: press cancelled, then cursor moves
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100);
+		r.drain();
+		r.t.handle(Finger::motion, 1, 140, 100, 150);
+		auto ev = r.drain();
+		check(ev.size() == 2 && is(ev[0], eventmousebuttonup, buttonleft) && is(ev[1], eventmousemove), "drag cancels press then moves cursor");
+		check(!anyButton(ev, buttonmiddle), "press-cancel drag does not pan");
+	}
+	// two-finger tap, normal duration: right press lands while both
+	// fingers are down, lifts when a finger lifts
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::down, 2, 200, 100, 50);
+		auto ev = r.drain();
+		check(ev.size() == 2 && ev[1].x == 150 && is(ev[1], eventmousemove), "second finger moves hand to midpoint");
+		r.t.tick(100); // 50 ms after second finger: too soon
+		check(r.drain().empty(), "no right press before press delay");
+		r.t.tick(150); // 100 ms after: press lands, held
+		ev = r.drain();
+		check(ev.size() == 2 && is(ev[1], eventmousebuttondown, buttonright) && ev[1].x == 150, "right press lands while fingers down");
+		r.t.handle(Finger::up, 2, 200, 100, 250);
+		ev = r.drain();
+		check(ev.size() == 2 && is(ev[0], eventmousemove, buttonright) && is(ev[1], eventmousebuttonup, buttonright), "lift releases right press");
+		r.t.handle(Finger::motion, 1, 300, 100, 300);
+		check(r.drain().empty(), "remaining finger ignored");
+		r.t.handle(Finger::up, 1, 300, 100, 350);
+		check(r.t.mode == TouchTranslator::Mode::idle, "idle after both lift");
+	}
+	// very quick two-finger tap: right click on lift
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::down, 2, 200, 100, 20);
+		r.drain();
+		r.t.handle(Finger::up, 2, 200, 100, 60);
+		auto ev = r.drain();
+		check(ev.size() == 3 && ev[0].x == 150 && is(ev[1], eventmousebuttondown, buttonright) && is(ev[2], eventmousebuttonup, buttonright), "quick two-finger tap right-clicks midpoint on lift");
+	}
+	// two-finger drag: no pan (joystick pad pans, c2-android12),
+	// no right click
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::down, 2, 200, 100, 10);
+		r.drain();
+		// both fingers move right 40: midpoint 150 -> 190, past slop
+		r.t.handle(Finger::motion, 1, 140, 100, 50);
+		r.t.handle(Finger::motion, 2, 240, 100, 55);
+		auto ev = r.drain();
+		bool panned = false, righted = false;
+		for (auto& e : ev) {
+			if (is(e, eventmousemove, buttonmiddle))
+				panned = true;
+			if (e.button & buttonright)
+				righted = true;
+		}
+		check(!panned, "two-finger drag does not pan (joystick does)");
+		check(!righted, "two-finger drag is not a right click");
+		int total = 0;
+		for (int i = 1; i <= 10; i++) {
+			r.t.handle(Finger::motion, 1, 140 + i * 0.4f, 100, 55 + i * 16);
+			r.t.handle(Finger::motion, 2, 240 + i * 0.4f, 100, 55 + i * 16);
+			for (auto& e : r.drain())
+				if (e.button & buttonmiddle)
+					total += e.xrel;
+		}
+		check(total == 0, "slow two-finger drag emits no pan");
+		r.t.handle(Finger::up, 2, 244, 100, 400);
+		check(r.drain().empty(), "two-finger drag lift sends nothing");
+	}
+	// two-finger drag after the right press landed: press cancelled,
+	// then nothing (no pan)
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::down, 2, 200, 100, 10);
+		r.t.tick(110);
+		r.drain(); // right press landed
+		r.t.handle(Finger::motion, 1, 160, 100, 200);
+		r.t.handle(Finger::motion, 2, 260, 100, 205);
+		auto ev = r.drain();
+		check(ev.size() == 1 && is(ev[0], eventmousebuttonup, buttonright), "two-finger drag cancels right press, nothing else");
+		bool panned = false;
+		for (auto& e : ev)
+			if (is(e, eventmousemove, buttonmiddle))
+				panned = true;
+		check(!panned, "then does not pan");
+	}
+	// pinch: does nothing (c2-android13), no pan, no click on lift
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::down, 2, 200, 100, 10);
+		r.drain();
+		r.t.handle(Finger::motion, 2, 300, 100, 100);
+		auto ev = r.drain();
+		bool zoomed = false, panned = false, righted = false;
+		for (auto& e : ev) {
+			if (e.type == eventpinch && e.pinch > 1.4f)
+				zoomed = true;
+			if (is(e, eventmousemove, buttonmiddle))
+				panned = true;
+			if (e.button & buttonright)
+				righted = true;
+		}
+		check(!zoomed, "pinch emits no zoom event (c2-android13)");
+		check(!panned, "pinch does not pan by midpoint");
+		check(!righted, "pinch is not a right click");
+		r.t.handle(Finger::up, 2, 300, 100, 600);
+		check(r.drain().empty(), "pinch lift is not a tap");
+	}
+	// pinch after the right press landed: press cancelled, no zoom
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::down, 2, 200, 100, 10);
+		r.t.tick(110);
+		r.drain(); // right press landed
+		r.t.handle(Finger::motion, 2, 300, 100, 200); // spread 100 -> 200
+		auto ev = r.drain();
+		check(ev.size() == 1 && is(ev[0], eventmousebuttonup, buttonright), "pinch cancels right press, no zoom event");
+	}
+	// second finger during a cursor drag: becomes two-finger, no click
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::motion, 1, 160, 100, 30);
+		r.drain();
+		r.t.handle(Finger::down, 2, 260, 100, 60);
+		auto ev = r.drain();
+		check(ev.size() == 1 && is(ev[0], eventmousemove) && ev[0].x == 210, "second finger during drag moves hand to midpoint, no click");
+		r.t.handle(Finger::up, 2, 260, 100, 600); // 540 ms: too slow for a tap
+		check(r.drain().empty(), "slow second-finger lift is not a tap");
+	}
+	// interface touch: goes to ImGui only, never the world
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 950, 50, 0);
+		r.t.handle(Finger::motion, 1, 960, 60, 50);
+		r.t.handle(Finger::up, 1, 960, 60, 100);
+		check(r.drain().empty(), "interface touch sends no world events");
+		check(r.imgui.size() == 5 && r.imgui[1] == "down" && r.imgui[4] == "up", "interface touch feeds ImGui press");
+	}
+	// canceled press releases cleanly
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100);
+		r.drain();
+		r.t.handle(Finger::canceled, 1, 100, 100, 150);
+		auto ev = r.drain();
+		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonleft), "cancel releases press");
+		check(r.t.mode == TouchTranslator::Mode::idle, "idle after cancel");
+	}
+	// canceled two-finger right press releases, no click
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::down, 2, 200, 100, 10);
+		r.t.tick(110);
+		r.drain();
+		r.t.handle(Finger::canceled, 2, 200, 100, 150);
+		auto ev = r.drain();
+		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonright), "cancel releases right press");
+	}
+	// window routing (android7): WasActive windows count, Active-only
+	// ones do not (Active is reset in NewFrame, before touch is polled);
+	// no-input, child, hidden, other-viewport and whole-display windows
+	// never swallow a world touch
+	{
+		using W = TouchWindowRect;
+		auto win = [](float x, float y, float w, float h) {
+			return W{x, y, w, h, true, false, false, false, true};
+		};
+		std::vector<W> keys = {win(760, 8, 64, 48)}; // keyboard icon, top right (android8)
+		check(touchOverAnyWindow(keys, 780, 30, 832, 384), "touch on keyboard icon routes to interface");
+		check(!touchOverAnyWindow(keys, 780, 270, 832, 384), "touch below keyboard icon does not route");
+		// quit icon beside it (android9): DisplaySize.x-144, 64x48
+		std::vector<W> icons = {win(688, 8, 64, 48), win(760, 8, 64, 48)};
+		check(touchOverAnyWindow(icons, 720, 30, 832, 384), "touch on quit icon routes to interface");
+		check(!touchOverAnyWindow(icons, 756, 30, 832, 384), "touch in gap between icons does not route");
+		check(!touchOverAnyWindow(icons, 720, 270, 832, 384), "touch below quit icon does not route");
+		check(!touchOverAnyWindow(keys, 294, 203, 832, 384), "touch on world does not route to interface");
+		std::vector<W> inactive = {win(0, 0, 832, 384)};
+		inactive[0].wasActive = false;
+		check(!touchOverAnyWindow(inactive, 294, 203, 832, 384), "not-WasActive window does not route");
+		std::vector<W> whole = {win(0, 0, 832, 384)};
+		check(!touchOverAnyWindow(whole, 294, 203, 832, 384), "whole-display window does not swallow world touch");
+		std::vector<W> diag = {win(4, 4, 320, 70)};
+		diag[0].noInputs = true;
+		check(!touchOverAnyWindow(diag, 100, 30, 832, 384), "no-input window does not route");
+		std::vector<W> kit = {win(100, 100, 300, 200)};
+		int which = -1;
+		check(touchOverAnyWindow(kit, 200, 150, 832, 384, &which) && which == 0, "open kit routes, index reported");
+		kit[0].child = true;
+		check(!touchOverAnyWindow(kit, 200, 150, 832, 384), "child window rides on parent, does not route alone");
+		// c2-android4: the Hatchery auto-resizes to fill most of a
+		// phone screen; refusing it by size routed James's Hatchery
+		// double taps (301,209) to the world. Named kit windows
+		// route regardless of size; unnamed whole-display windows
+		// still do not swallow world touches. Topmost wins.
+		std::vector<W> hatch = {win(0, 0, 832, 384)};
+		hatch[0].name = "Hatchery";
+		int hw = -1;
+		check(touchOverAnyWindow(hatch, 301, 209, 832, 384, &hw) && hw == 0,
+			"whole-display Hatchery routes to interface");
+		std::vector<W> bg = {win(0, 0, 832, 384)};
+		bg[0].name = "##Background";
+		check(!touchOverAnyWindow(bg, 301, 209, 832, 384),
+			"unnamed whole-display background does not swallow");
+		std::vector<W> stack = {win(0, 0, 832, 60), win(10, 10, 820, 370)};
+		stack[0].name = "MainMenuBar";
+		stack[1].name = "Hatchery";
+		int sw = -1;
+		check(touchOverAnyWindow(stack, 301, 209, 832, 384, &sw) && sw == 1,
+			"topmost kit wins over toolbar behind it");
+		// c2-android18: fullscreen C2 kits carry ###id suffixes;
+		// scrollbar taps (x797-812) routed to world because the
+		// named check rejected any name containing "##".
+		std::vector<W> breeders = {win(0, 0, 832, 126), win(0, 0, 832, 384)};
+		breeders[0].name = "MainMenuBar";
+		breeders[1].name = "Breeder's Kit###kit_breeders";
+		int bw = -1;
+		check(touchOverAnyWindow(breeders, 808, 180, 832, 384, &bw) && bw == 1,
+			"fullscreen ### kit scrollbar routes to kit, not world");
+		breeders[1].name = "Breed Builder###breedbuilderkit";
+		check(touchOverAnyWindow(breeders, 808, 180, 832, 384),
+			"fullscreen Breed Builder routes to interface");
+		breeders[1].name = "###breedbuilderkit";
+		check(!touchOverAnyWindow(breeders, 808, 180, 832, 384) ||
+			touchOverAnyWindow(breeders, 808, 180, 832, 384, &bw) && bw == 0,
+			"title-less ### window does not swallow world touch");
+	}
+	// ImGui's mouse ends where the finger lifted (android7)
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::motion, 1, 160, 120, 30);
+		r.t.handle(Finger::up, 1, 160, 120, 60);
+		check(!r.imgui.empty() && r.imgui.back() == "motion", "world lift feeds ImGui motion at lift point");
+	}
+	// quit gate (android8): C1/C2 quits save and go through; an Exodus
+	// quit is held for the plain no-save confirmation
+	{
+		QuitGate g;
+		check(g.requestQuit(2) && !g.pending, "C2 quit goes straight through (it saves)");
+		check(g.requestQuit(1) && !g.pending, "C1 quit goes straight through");
+		check(!g.requestQuit(3) && g.pending, "Exodus quit held for confirmation");
+		check(!g.requestQuit(3) && g.pending, "second Exodus quit still held");
+		g.stay();
+		check(!g.pending && !g.confirmed, "stay clears the hold");
+		check(!g.requestQuit(3) && g.pending, "Exodus quit held again after stay");
+		g.confirm();
+		check(!g.pending && g.confirmed, "confirm clears hold and confirms");
+		check(g.requestQuit(3), "confirmed Exodus quit goes through");
+	}
+	// android10: pending -> warning dialog drawn (backend predicate)
+	{
+		QuitGate g;
+		check(!g.dialogVisible(), "no warning dialog before a quit request");
+		check(!g.requestQuit(3) && g.dialogVisible(), "held Exodus quit shows the warning dialog");
+		g.stay();
+		check(!g.dialogVisible(), "stay hides the warning dialog");
+		check(!g.requestQuit(3) && g.dialogVisible(), "quit again shows the warning again");
+		g.confirm();
+		check(!g.dialogVisible() && g.requestQuit(3), "quit anyway hides dialog and exits");
+	}
+	// android10: system quit routes into done, loop keeps running for gate
+	{
+		bool systemQuit = false, done = false;
+		check(!routeSystemQuit(systemQuit, done) && !done, "no system quit, nothing routed");
+		systemQuit = true;
+		check(routeSystemQuit(systemQuit, done) && done && !systemQuit,
+			"system quit routed to engine.done, watcher flag cleared");
+		check(!routeSystemQuit(systemQuit, done), "routed system quit does not re-fire");
+		// and the routed quit is held by the Exodus gate like any other
+		QuitGate g;
+		check(done && !g.requestQuit(3) && g.dialogVisible(),
+			"routed system quit held for Exodus warning");
+	}
+	// android10: CAOS SAVE stub completes at next tick, exactly once
+	{
+		SaveStub save;
+		check(!save.completeAtTick(), "no save request, nothing to complete");
+		save.request();
+		check(save.pending, "save request pending until tick");
+		check(save.completeAtTick() && !save.pending, "save completes as no-op at tick");
+		check(!save.completeAtTick(), "save completion does not repeat");
+		save.request();
+		save.request();
+		check(save.completeAtTick() && !save.pending, "repeated save requests complete together");
+	}
+	// c2-android9: menu overlay geometry pinned top-right,
+	// and a double tap armed on a kit delivers to its child window
+	{
+		IconRect m = menuOverlayRect(832);
+		check(m.x == 736 && m.y == 4 && m.w == 44 && m.h == 44,
+			"hamburger menu overlay rect top-right 44x44 square");
+		check(menuOverlayArrow(false) == '^' && menuOverlayArrow(true) == 'v',
+			"menu overlay arrow up open, down closed");
+		DoubleTapDelivery d;
+		d.arm(325, 141, 1000, "Hatchery");
+		check(d.apply(true, 1100, 324, 141, "Hatchery/nursery_814CB4A6") == 1,
+			"double tap delivers to child window of armed kit");
+		DoubleTapDelivery d2;
+		d2.arm(325, 141, 1000, "Hatchery");
+		check(d2.apply(true, 1100, 324, 141, "Hatchery2") == -2,
+			"double tap not delivered to similarly-named other window");
+	}
+	// android11: diagnostic log writes timestamped, flushed,
+	// one-event-per-line entries to ZEETURES_LOG_PATH
+	{
+		const char* lp = "/tmp/zeetures-zlog-test.log";
+		std::remove(lp);
+		setenv("ZEETURES_LOG_PATH", lp, 1);
+		zlog::logf("session start %d", 11);
+		zlog::logf("script error: line one\nline two");
+		std::ifstream in(lp);
+		std::stringstream ss;
+		ss << in.rdbuf();
+		std::string body = ss.str();
+		check(body.find("session start 11") != std::string::npos,
+			"zlog writes the event");
+		check(body.find("line one line two") != std::string::npos,
+			"zlog flattens multi-line events to one line");
+		check(body.size() > 22 && body[0] == '[' && body[5] == '-',
+			"zlog lines are timestamped");
+		int lines = 0;
+		for (char c : body)
+			if (c == '\n')
+				lines++;
+		check(lines == 2, "zlog wrote exactly two lines");
+		unsetenv("ZEETURES_LOG_PATH");
+		std::remove(lp);
+	}
+	// android12: log saved automatically to Downloads, with the
+	// android11 app-folder path as fallback if Downloads is unwritable
+	{
+		check(std::string(zlog::primaryPath()) == "/sdcard/Download/creatures2.log",
+			"zlog primary path is Download/creatures2.log");
+		check(std::string(zlog::fallbackPath()) == "/sdcard/Creatures2/creatures2.log",
+			"zlog fallback path is Zeetures/creatures2.log");
+		// writable primary wins, parent folder created as needed
+		std::remove("/tmp/zeetures-zlog-primary/creatures2.log");
+		std::remove("/tmp/zeetures-zlog-primary");
+		std::string chosen = zlog::chooseWritablePath(
+			"/tmp/zeetures-zlog-primary/creatures2.log",
+			"/tmp/zeetures-zlog-fallback.log");
+		check(chosen == "/tmp/zeetures-zlog-primary/creatures2.log",
+			"zlog chooses writable primary and creates its folder");
+		std::remove("/tmp/zeetures-zlog-primary/creatures2.log");
+		std::remove("/tmp/zeetures-zlog-primary");
+		// primary under a regular file can never be created -> fallback
+		{
+			std::ofstream blocker("/tmp/zeetures-zlog-blocker");
+			blocker << "not a folder";
+		}
+		std::remove("/tmp/zeetures-zlog-fallback.log");
+		chosen = zlog::chooseWritablePath(
+			"/tmp/zeetures-zlog-blocker/creatures2.log",
+			"/tmp/zeetures-zlog-fallback.log");
+		check(chosen == "/tmp/zeetures-zlog-fallback.log",
+			"zlog falls back when primary is unwritable");
+		std::remove("/tmp/zeetures-zlog-fallback.log");
+		// neither writable -> no log, no crash
+		chosen = zlog::chooseWritablePath(
+			"/tmp/zeetures-zlog-blocker/creatures2.log",
+			"/tmp/zeetures-zlog-blocker/also-creatures2.log");
+		check(chosen.empty(), "zlog gives up cleanly when neither path is writable");
+		std::remove("/tmp/zeetures-zlog-blocker");
+	}
+	// android13: DS quit dialogue is SAVE -> LOAD -> KILL self (log
+	// evidence, no QUIT anywhere). LOAD leaves the world in c2e
+	// (LOAD "menu" = world switcher), so in v3 any LOAD routes to
+	// the Exodus gate; C1/C2 keep the stub. SAVE alone never quits.
+	{
+		check(caosLoadLeavesWorld(3, "menu"), "v3 LOAD menu leaves world (DS quit sequence)");
+		check(caosLoadLeavesWorld(3, ""), "v3 LOAD empty leaves world");
+		check(caosLoadLeavesWorld(3, "Some World"), "v3 LOAD named world leaves current world");
+		check(!caosLoadLeavesWorld(2, "menu"), "C2 LOAD unchanged (stub, own world chooser)");
+		check(!caosLoadLeavesWorld(1, "menu"), "C1 LOAD unchanged");
+		// the full DS sequence through the gate: SAVE completes,
+		// LOAD requests leave, gate holds, Stay resumes, repeat
+		SaveStub save; QuitGate g; bool quitting = false;
+		save.request();
+		check(save.completeAtTick() && !quitting, "SAVE alone completes, does not quit");
+		if (caosLoadLeavesWorld(3, "menu")) quitting = true;
+		check(quitting && !g.requestQuit(3) && g.dialogVisible(),
+			"SAVE+LOAD v3 held by Exodus warning gate");
+		g.stay(); quitting = false;
+		check(!g.dialogVisible() && !g.confirmed, "Stay resumes after DS quit dialogue");
+		if (caosLoadLeavesWorld(3, "menu")) quitting = true;
+		check(quitting && !g.requestQuit(3), "DS quit again held again after Stay");
+		g.confirm();
+		check(g.requestQuit(3), "Quit anyway exits after DS quit");
+		// C2 SAVE+LOAD: neither leaves nor gates (saves on quit as before)
+		QuitGate g2;
+		check(!caosLoadLeavesWorld(2, "menu") && g2.requestQuit(2) && !g2.pending,
+			"C2 sequence unaffected by LOAD gate");
+	}
+	// android18: tap empty ground unselects in Exodus only; C1/C2
+	// selection (kits expect a selected creature) untouched, and a
+	// background tap with nothing selected is a no-op
+	{
+		check(unselectOnBackgroundTap(3, true), "Exodus background tap unselects selected norn");
+		check(!unselectOnBackgroundTap(3, false), "Exodus background tap, nothing selected: no-op");
+		check(!unselectOnBackgroundTap(2, true), "C2 background tap keeps selection");
+		check(!unselectOnBackgroundTap(1, true), "C1 background tap keeps selection");
+	}
+	// android19: unselect releases camera tracking of that creature
+	// (DS TRCKs the selected Norn; selection alone left the view
+	// forced onto it), and a user pan breaks tracking in Exodus as
+	// it already did in C1/C2 -- pan away stays. Tracking some
+	// other agent is not released by unselect; C1/C2 unchanged.
+	{
+		check(releaseTrackingOnUnselect(3, true), "Exodus unselect releases tracking of deselected norn");
+		check(!releaseTrackingOnUnselect(3, false), "Exodus unselect keeps tracking of other agent");
+		check(!releaseTrackingOnUnselect(2, true), "C2 unselect path unchanged");
+		check(!releaseTrackingOnUnselect(1, true), "C1 unselect path unchanged");
+		check(panBreaksCameraTracking(3, true, true), "Exodus pan breaks camera tracking");
+		check(!panBreaksCameraTracking(3, true, false), "Exodus pan with no movement keeps tracking");
+		check(!panBreaksCameraTracking(3, false, true), "Exodus pan, nothing tracked: no-op");
+		check(!panBreaksCameraTracking(2, true, true), "C2 pan tracking rule is the existing one");
+	}
+	// android13: NO SCRIPT log cap -- first 20 shown, rest counted,
+	// suppression announced exactly once
+	{
+		NoScriptLogCap cap;
+		int logged = 0, announced = 0;
+		for (int i = 0; i < 1168; i++) {
+			if (cap.shouldLog()) logged++;
+			else if (cap.suppressionStarted()) announced++;
+		}
+		check(logged == 20, "NO SCRIPT cap shows first 20");
+		check(cap.suppressed == 1148, "NO SCRIPT cap counts the rest");
+		check(announced == 1, "NO SCRIPT suppression announced once");
+	}
+	// android14: Exodus Tier A save format round-trip (synthetic
+	// creature + egg + GAME vars), corrupt-save rejection, and the
+	// save-failure quit gate (save succeeds -> no dialog; fails ->
+	// dialog with the error, Stay clears it)
+	{
+		using namespace exodussave;
+		SaveData d;
+		d.saved = "2026-12-26 12:40:00";
+		d.hasCamera = true; d.cameraX = 1200; d.cameraY = 3400; d.cameraZoom = 1.0f;
+		d.worldtick = 123456;
+		Var gv; gv.index = -1; gv.name = "ds_norn_count"; gv.type = 'i'; gv.i = 3;
+		d.gamevars.push_back(gv);
+		Var gs; gs.index = -1; gs.name = "world_name"; gs.type = 's'; gs.s = "Docking \\ Station";
+		d.gamevars.push_back(gs);
+		CreatureRecord c;
+		c.genome = "c0.gen"; c.family = 4; c.genus = 1; c.species = 2;
+		c.plane = 500; c.sprite = "norn"; c.firstimg = 0; c.imagecount = 100;
+		c.female = true; c.variant = 3; c.stage = 4; c.age = 99999; c.ticks = 100000;
+		c.asleep = true; c.selected = true; c.x = 1234.5f; c.y = 5678.25f;
+		c.attr = 123; c.actv = 2; c.timerrate = 20;
+		c.moniker = "abc-def"; c.name = "Astro Norn"; c.mother = "m1"; c.father = "f1";
+		c.chemicals = {{10, 0.5f}, {200, 0.25f}};
+		c.drives[0] = 0.75f; c.drives[19] = 0.125f;
+		c.organs = {{1.0f, 0.9f, 0.8f}, {0.5f, 0.4f, 0.3f}};
+		Lobe lobe; lobe.id = "decn";
+		lobe.neurons.push_back({0.1f,0.2f,0.3f,0.4f,0.5f,0.6f,0.7f,0.8f,0.9f});
+		lobe.neurons.push_back({1,0,0,0,0,0,0,0,0.5f});
+		c.lobes.push_back(lobe);
+		Tract tract; tract.index = 2;
+		tract.dendrites.push_back({0.11f,0.22f,0.33f,0.44f,0.55f,0.66f,0.77f,0.88f});
+		c.tracts.push_back(tract);
+		Var ov; ov.index = 5; ov.type = 'f'; ov.f = 2.5; c.vars.push_back(ov);
+		Var nv; nv.index = -1; nv.name = "my_name"; nv.type = 's'; nv.s = "Astro";
+		c.namevars.push_back(nv);
+		d.creatures.push_back(c);
+		EggRecord e;
+		e.genome = "e0.gen"; e.genomeslot = 0; e.family = 3; e.genus = 4; e.species = 1;
+		e.plane = 400; e.sprite = "egg"; e.firstimg = 0; e.imagecount = 20; e.pose = 3;
+		e.x = 100; e.y = 200; e.attr = 65; e.timerrate = 100;
+		Var ev; ev.index = 0; ev.type = 'i'; ev.i = 42; e.vars.push_back(ev);
+		d.eggs.push_back(e);
+
+		std::stringstream ss;
+		writeSave(ss, d);
+		SaveData back; std::string err;
+		check(parseSave(ss, back, err), "Exodus save parses back");
+		check(back.creatures.size() == 1 && back.eggs.size() == 1, "creature+egg counts round-trip");
+		check(back.gamevars.size() == 2 && back.gamevars[0].i == 3 &&
+			back.gamevars[1].s == "Docking \\ Station", "GAME vars round-trip incl escapes");
+		const CreatureRecord& b = back.creatures[0];
+		check(b.female && b.variant == 3 && b.stage == 4 && b.age == 99999 &&
+			b.asleep && b.selected, "creature identity/stage/age round-trip");
+		check(b.name == "Astro Norn" && b.moniker == "abc-def" &&
+			b.mother == "m1" && b.father == "f1", "creature name/moniker/parents round-trip");
+		check(b.chemicals.size() == 2 && b.chemicals[1].first == 200, "chemicals round-trip");
+		check(b.drives[0] == 0.75f && b.drives[19] == 0.125f, "drives round-trip");
+		check(b.organs.size() == 2 && b.organs[1][2] == 0.3f, "organ lifeforce round-trip");
+		check(b.lobes.size() == 1 && b.lobes[0].id == "decn" &&
+			b.lobes[0].neurons.size() == 2 && b.lobes[0].neurons[0][8] == 0.9f,
+			"brain lobe neurons round-trip");
+		check(b.tracts.size() == 1 && b.tracts[0].index == 2 &&
+			b.tracts[0].dendrites[0][7] == 0.88f, "brain tract dendrites round-trip");
+		check(b.vars.size() == 1 && b.vars[0].f == 2.5 && b.namevars[0].s == "Astro",
+			"creature vars round-trip");
+		check(back.eggs[0].timerrate == 100 && back.eggs[0].vars[0].i == 42,
+			"egg record round-trip");
+		check(back.hasCamera && back.cameraX == 1200 && back.worldtick == 123456,
+			"camera/worldtick round-trip");
+		// corrupt saves are rejected (caller sets them aside)
+		SaveData junk; std::string jerr;
+		std::stringstream bad1("not a save\n");
+		check(!parseSave(bad1, junk, jerr), "corrupt save header rejected");
+		std::stringstream bad2("zeetures-exodus-save 1\ncreature\ngenome c0.gen\n");
+		check(!parseSave(bad2, junk, jerr), "truncated save rejected");
+		std::stringstream bad3("zeetures-exodus-save 1\ncreature\nend\n");
+		check(!parseSave(bad3, junk, jerr), "creature without genome/sprite rejected");
+		// quit gate: save failure holds with error, Stay clears
+		QuitGate g;
+		g.holdForSaveFailure("disk full");
+		check(g.pending && g.dialogVisible() && g.saveError == "disk full",
+			"save failure holds quit with error for dialog");
+		g.stay();
+		check(!g.pending && g.saveError.empty(), "Stay clears save-failure dialog");
+		g.holdForSaveFailure("again");
+		g.confirm();
+		check(g.requestQuit(3), "Quit anyway after save failure exits");
+	}
+	// android15: James's log -- DS GAME variable names contain spaces,
+	// android14 wrote them raw and its own save was rejected ("bad
+	// gamevar line") and set aside. Hostile names/values must
+	// round-trip; a malformed var line is skipped, never fatal;
+	// android14-format spaced names recover; empty saves never
+	// clobber a populated one; creature classification decisions.
+	{
+		using namespace exodussave;
+		SaveData d;
+		auto gv = [&](const std::string& name, char type, long long i,
+				double f, const std::string& s) {
+			Var v; v.index = -1; v.name = name; v.type = type;
+			v.i = i; v.f = f; v.s = s; d.gamevars.push_back(v);
+		};
+		gv("DS norn count", 'i', 3, 0, "");
+		gv("name with \"quotes\" and =equals", 's', 0, 0, "value with spaces");
+		gv("", 's', 0, 0, "");
+		gv("empty value", 's', 0, 0, "");
+		gv("tricky", 's', 0, 0, "has s inside\\backslash\nnewline\ttab");
+		gv("float var", 'f', 0, 2.5, "");
+		gv("inf var", 'f', 0, 1.0 / 0.0, "");
+		CreatureRecord c;
+		c.genome = "c0.gen";
+		Var nv; nv.index = -1; nv.name = "my name var"; nv.type = 's';
+		nv.s = "Astro Norn"; c.namevars.push_back(nv);
+		d.creatures.push_back(c);
+		std::stringstream ss;
+		writeSave(ss, d);
+		SaveData back; std::string err;
+		check(parseSave(ss, back, err), "hostile GAME vars parse back");
+		check(back.gamevars.size() == 7 && back.skippedVarLines == 0,
+			"all hostile GAME vars kept, none skipped");
+		check(back.gamevars[0].name == "DS norn count" && back.gamevars[0].i == 3,
+			"GAME var name with spaces round-trips (android14 bug)");
+		check(back.gamevars[1].name == "name with \"quotes\" and =equals" &&
+			back.gamevars[1].s == "value with spaces",
+			"quotes/equals in name, spaces in value round-trip");
+		check(back.gamevars[2].name.empty() && back.gamevars[2].s.empty(),
+			"empty name and empty value round-trip");
+		check(back.gamevars[4].s == "has s inside\\backslash\nnewline\ttab",
+			"backslash/newline/tab in value round-trip");
+		check(back.gamevars[5].f == 2.5 && back.gamevars[6].f == 0,
+			"float round-trips, inf clamps to 0");
+		check(back.creatures[0].namevars[0].name == "my name var" &&
+			back.creatures[0].namevars[0].s == "Astro Norn",
+			"namevar with spaces round-trips");
+		// android14-format save: spaced names raw -- must recover
+		std::stringstream legacy(
+			"zeetures-exodus-save 1\n"
+			"gamevar DS norn count i 3\n"
+			"gamevar world name s Docking Station\n"
+			"gamevar plain f 1.5\n"
+			"creature\ngenome c0.gen\nend\n");
+		SaveData lb;
+		check(parseSave(legacy, lb, err), "android14 spaced-name save recovers");
+		check(lb.gamevars.size() == 3 && lb.gamevars[0].name == "DS norn count" &&
+			lb.gamevars[0].i == 3 && lb.gamevars[1].name == "world name" &&
+			lb.gamevars[1].s == "Docking Station" && lb.gamevars[2].f == 1.5,
+			"legacy spaced names/values recovered exactly");
+		check(lb.creatures.size() == 1, "legacy save creatures survive recovery");
+		// malformed var lines: skipped and counted, save still loads
+		std::stringstream corrupt(
+			"zeetures-exodus-save 1\n"
+			"gamevar good i 1\n"
+			"gamevar broken x 9\n"
+			"gamevar alsobroken i notanumber\n"
+			"creature\ngenome c0.gen\nvar 999 i 1\nvar 5 i 7\nend\n");
+		SaveData cb;
+		check(parseSave(corrupt, cb, err), "malformed var lines do not reject save");
+		check(cb.gamevars.size() == 1 && cb.skippedVarLines == 3 &&
+			cb.creatures.size() == 1 && cb.creatures[0].vars.size() == 1,
+			"bad vars skipped+counted, good vars and creature kept");
+		// empty-save guard
+		check(emptySaveWouldClobber(0, 0, 2, 0), "empty save would clobber creatures");
+		check(emptySaveWouldClobber(0, 0, 0, 1), "empty save would clobber eggs");
+		check(!emptySaveWouldClobber(0, 0, -1, -1), "empty save, no previous: fine");
+		check(!emptySaveWouldClobber(0, 0, 0, 0), "empty over empty: fine");
+		check(!emptySaveWouldClobber(1, 0, 2, 0), "populated save always writes");
+		check(!emptySaveWouldClobber(0, 1, 2, 0), "egg-only save always writes");
+		// creature classification (engine glue logs these counts)
+		check(classifyAgent(true, true, true, true, true, true) ==
+			AgentClass::SaveableCreature, "live c2e creature is saveable");
+		check(classifyAgent(true, true, true, false, true, true) ==
+			AgentClass::DeadCreature, "dead creature counted, not saved");
+		check(classifyAgent(true, true, true, true, false, false) ==
+			AgentClass::NoGenome, "genomeless creature counted, not saved");
+		check(classifyAgent(true, true, false, false, false, true) ==
+			AgentClass::CreatureAgentOnly, "CreatureAgent without c2e creature");
+		check(classifyAgent(true, false, false, false, false, true) ==
+			AgentClass::Family4Only, "family 4 without CreatureAgent");
+		check(classifyAgent(false, false, false, false, false, true) ==
+			AgentClass::EggCandidate, "genome-carrying agent is egg candidate");
+		check(classifyAgent(false, false, false, false, false, false) ==
+			AgentClass::Other, "ordinary agent ignored");
+	}
+
+	// android16: full-world agents -- machines/interface/vehicles
+	// with parts, identity references, ports; bootstrap matching;
+	// one malformed agent never rejects the save (Tier A fallback).
+	{
+		using namespace exodussave;
+		SaveData d;
+		CreatureRecord c;
+		c.id = 0; c.genome = "c0.gen"; c.carrying = 2;
+		d.creatures.push_back(c);
+		AgentRecord machine;
+		machine.id = 1; machine.kind = "comp";
+		machine.family = 2; machine.genus = 13; machine.species = 7;
+		machine.plane = 500; machine.sprite = "mach"; machine.firstimg = 0; machine.imagecount = 40;
+		machine.x = 1234.5f; machine.y = 678; machine.velx = 1.5f;
+		machine.attr = 199; machine.actv = 2; machine.timerrate = 20; machine.timerphase = 7;
+		machine.clac[0] = 1; machine.clac[1] = 2; machine.clac[2] = 3; machine.clik = 4;
+		machine.paused = false; machine.visible = true; machine.bhvr = 21; machine.imsk = 48;
+		machine.carrying = 2; machine.objp = 0;
+		Var ref; ref.index = 10; ref.type = 'a'; ref.agent = 0; machine.vars.push_back(ref);
+		Var hand; hand.index = 11; hand.type = 'a'; hand.agent = -2; machine.vars.push_back(hand);
+		Var bytes; bytes.index = 12; bytes.type = 'b'; bytes.bytes = {0, 1, 255, 42}; machine.vars.push_back(bytes);
+		Var vec; vec.index = 13; vec.type = 'v'; vec.vx = 3.5; vec.vy = -2.25; machine.vars.push_back(vec);
+		Var named; named.index = -1; named.name = "my target"; named.type = 'a'; named.agent = 2;
+		machine.namevars.push_back(named);
+		machine.genomeslots.push_back({1, "g1_1.gen"});
+		PartRecord p0;
+		p0.id = 0; p0.type = "dull"; p0.sprite = "mach"; p0.firstimg = 0; p0.imagecount = 40;
+		p0.base = 10; p0.pose = 3; p0.framerate = 2; p0.animation = {0, 1, 2, 255};
+		machine.parts.push_back(p0);
+		PartRecord btn;
+		btn.id = 1; btn.type = "button"; btn.x = 20; btn.y = 30; btn.z = 2; btn.alpha = 200;
+		btn.sprite = "butt"; btn.firstimg = 5; btn.messageid = 1000; btn.option = 1;
+		btn.hoveranimation = {5, 6, 255};
+		machine.parts.push_back(btn);
+		PartRecord txt;
+		txt.id = 2; txt.type = "textentry"; txt.sprite = "text"; txt.fontsprite = "font chars";
+		txt.text = "Hello\nworld \\ name"; txt.messageid = 1001; txt.caretpos = 5;
+		txt.margins[0] = 4; txt.horzalign = 1;
+		machine.parts.push_back(txt);
+		PartRecord cam;
+		cam.id = 3; cam.type = "camera"; cam.sprite = "cam";
+		cam.viewwidth = 320; cam.viewheight = 240; cam.camerawidth = 160; cam.cameraheight = 120;
+		machine.parts.push_back(cam);
+		PortRecord in;
+		in.input = true; in.id = 0; in.x = 10; in.y = 20; in.messageno = 200;
+		in.source = 2; in.sourceid = 0; in.name = "power in"; in.description = "takes power";
+		machine.ports.push_back(in);
+		PortRecord out;
+		out.input = false; out.id = 0; out.name = "signal"; out.dests.push_back({2, 0});
+		machine.ports.push_back(out);
+		d.agents.push_back(machine);
+		AgentRecord lift;
+		lift.id = 2; lift.kind = "vhcl";
+		lift.family = 3; lift.genus = 1; lift.species = 2; lift.sprite = "lift";
+		lift.hasCabin = true; lift.cabin[2] = 100; lift.cabin[3] = 200; lift.capacity = 4;
+		lift.passengers.push_back(0);
+		PartRecord lp; lp.id = 0; lp.type = "dull"; lp.sprite = "lift";
+		lift.parts.push_back(lp);
+		d.agents.push_back(lift);
+		std::stringstream ss;
+		writeSave(ss, d);
+		SaveData back; std::string err;
+		check(parseSave(ss, back, err), "full-world save parses back");
+		check(back.agents.size() == 2 && back.creatures.size() == 1,
+			"world agents + creature counts round-trip");
+		const AgentRecord& m = back.agents[0];
+		check(m.id == 1 && m.kind == "comp" && m.family == 2 && m.species == 7 &&
+			m.x == 1234.5f && m.attr == 199 && m.timerrate == 20 && m.timerphase == 7,
+			"agent identity/place/attr/timer round-trip");
+		check(m.carrying == 2 && m.objp == 0 && back.creatures[0].carrying == 2,
+			"carrying/objp identity refs round-trip");
+		check(m.vars.size() == 4 && m.vars[0].type == 'a' && m.vars[0].agent == 0 &&
+			m.vars[1].agent == -2, "agent + Hand reference vars round-trip");
+		check(m.vars[2].type == 'b' && m.vars[2].bytes.size() == 4 && m.vars[2].bytes[2] == 255 &&
+			m.vars[3].type == 'v' && m.vars[3].vx == 3.5 && m.vars[3].vy == -2.25,
+			"bytestring + vector vars round-trip");
+		check(m.namevars.size() == 1 && m.namevars[0].name == "my target" &&
+			m.namevars[0].agent == 2, "named agent-reference var round-trips");
+		check(m.genomeslots.size() == 1 && m.genomeslots[0].second == "g1_1.gen",
+			"agent genome slot round-trips");
+		check(m.parts.size() == 4 && m.parts[0].base == 10 && m.parts[0].pose == 3 &&
+			m.parts[0].animation.size() == 4, "dull part + animation round-trip");
+		check(m.parts[1].type == "button" && m.parts[1].messageid == 1000 &&
+			m.parts[1].option == 1 && m.parts[1].hoveranimation.size() == 3 &&
+			m.parts[1].alpha == 200, "button part round-trips");
+		check(m.parts[2].type == "textentry" && m.parts[2].text == "Hello\nworld \\ name" &&
+			m.parts[2].fontsprite == "font chars" && m.parts[2].caretpos == 5,
+			"text entry part + hostile text round-trip");
+		check(m.parts[3].type == "camera" && m.parts[3].viewwidth == 320 &&
+			m.parts[3].cameraheight == 120, "camera part round-trips");
+		check(m.ports.size() == 2 && m.ports[0].input && m.ports[0].source == 2 &&
+			m.ports[0].name == "power in" && !m.ports[1].input &&
+			m.ports[1].dests.size() == 1 && m.ports[1].dests[0].first == 2,
+			"ports + connections round-trip");
+		check(back.agents[1].kind == "vhcl" && back.agents[1].hasCabin &&
+			back.agents[1].capacity == 4 && back.agents[1].passengers.size() == 1 &&
+			back.agents[1].passengers[0] == 0, "vehicle cabin + passenger round-trip");
+		// bootstrap matching: occurrence by fingerprint, no duplicates
+		auto match = matchSavedAgents(
+			{"comp 1 2 8 0:dull 1:button", "simp 2 6 1 0:dull", "simp 2 6 1 0:dull",
+			 "simp 2 6 1 0:dull", "comp 9 9 9 0:dull"},
+			{"simp 2 6 1 0:dull", "comp 1 2 8 0:dull 1:button", "simp 2 6 1 0:dull"});
+		check(match.size() == 5 && match[0] == 1 && match[1] == 0 && match[2] == 2 &&
+			match[3] == -1 && match[4] == -1,
+			"bootstrap matching by fingerprint occurrence; extras created");
+		// malformed agent record: skipped, creatures still restore
+		std::stringstream corrupt(
+			"zeetures-exodus-save 1\n"
+			"creature\nid 0 refs -1 -1 -1\ngenome c0.gen\nend\n"
+			"agent\nid 1 kind comp\nclassifier nope\nend\n"
+			"agent\nid 2 kind simp\nclassifier 2 6 1\nsprite food 0 10\nend\n");
+		SaveData cb;
+		check(parseSave(corrupt, cb, err), "malformed agent does not reject save");
+		check(cb.creatures.size() == 1 && cb.agents.size() == 1 && cb.skippedAgents == 1 &&
+			cb.agents[0].id == 2, "bad agent skipped+counted, Tier A creature kept");
+		// truncated last agent: skipped, rest kept
+		std::stringstream trunc(
+			"zeetures-exodus-save 1\ncreature\ngenome c0.gen\nend\n"
+			"agent\nid 1 kind simp\nclassifier 2 6 1\n");
+		SaveData tb;
+		check(parseSave(trunc, tb, err) && tb.creatures.size() == 1 &&
+			tb.agents.empty() && tb.skippedAgents == 1,
+			"truncated agent skipped, creature kept");
+	}
+	// android20: HIST NEXT/PREV moniker iteration (DS creature
+	// window list; was a stub returning "" for everyone)
+	{
+		using namespace exodussave;
+		std::vector<std::string> mons = {"001-clay", "001-lake", "002-fern"};
+		check(nextMoniker(mons, "") == "001-clay", "HIST NEXT \"\" gives first");
+		check(nextMoniker(mons, "001-clay") == "001-lake", "HIST NEXT walks forward");
+		check(nextMoniker(mons, "002-fern") == "", "HIST NEXT at end gives empty");
+		check(prevMoniker(mons, "") == "002-fern", "HIST PREV \"\" gives last");
+		check(prevMoniker(mons, "001-lake") == "001-clay", "HIST PREV walks back");
+		check(prevMoniker(mons, "001-clay") == "", "HIST PREV at start gives empty");
+		check(nextMoniker({}, "") == "" && prevMoniker({}, "x") == "",
+			"HIST NEXT/PREV empty history");
+		check(nextMoniker(mons, "nope") == "" && prevMoniker(mons, "nope") == "",
+			"HIST NEXT/PREV unknown moniker");
+	}
+	// android21: CAOS null comparison + TRCK log dedupe
+	{
+		using namespace exodussave;
+		check(caosIntEqualsAgent(0, true), "int 0 = null agent");
+		check(!caosIntEqualsAgent(0, false), "int 0 != live agent");
+		check(!caosIntEqualsAgent(5, true), "nonzero int != null agent");
+		check(!caosIntEqualsAgent(-1, true), "int -1 != null agent");
+		TrckLogDedupe d;
+		check(d.shouldLog(3, 8, 50, 2), "TRCK first log");
+		check(!d.shouldLog(3, 8, 50, 2), "TRCK repeat suppressed");
+		check(!d.shouldLog(3, 8, 50, 2), "TRCK repeat suppressed again");
+		check(d.shouldLog(4, 1, 1, 1), "TRCK change logs");
+		check(d.shouldLog(-1, -1, -1, 0), "TRCK clear logs");
+		check(!d.shouldLog(-1, -1, -1, 0), "TRCK clear repeat suppressed");
+		check(d.shouldLog(3, 8, 50, 2), "TRCK re-track logs");
+	}
+	// c2-android6/7: File menu fits phone render, Exit reachable,
+	// with finger-sized rows (default font 13pt)
+	{
+		float maxH = menuPopupMaxHeight(384, 30);
+		check(maxH == 350, "menu popup clamped below menu bar");
+		check(menuPopupMaxHeight(384, 380) == 80, "menu popup min height");
+		check(compactMenuContentHeight(12, 4, 13) < maxH,
+			"File menu fits 832x384 at default font");
+		check(compactMenuRowHeight(13) >= 20, "menu row is finger-sized");
+	}
+	// c2-android7: menu/combo popups route to ImGui (James's File >
+	// Exit taps at 42-61,143-151 routed to world: popup carries
+	// NoNavFocus, caller tested composite NoInputs); tooltips never
+	{
+		using W = TouchWindowRect;
+		std::vector<W> menu = {W{3, 19, 154, 185, true, false, false, false, true, "##Menu_00", true, false}};
+		int which = -1;
+		check(touchOverAnyWindow(menu, 50, 147, 832, 384, &which) && which == 0,
+			"File menu popup routes Exit tap to interface");
+		check(!touchOverAnyWindow(menu, 400, 147, 832, 384),
+			"outside menu popup is world");
+		std::vector<W> combo = {W{176, 50, 260, 63, true, false, true, true, true, "##Combo_00", true, false}};
+		check(touchOverAnyWindow(combo, 200, 70, 832, 384),
+			"combo popup routes even as child/no-inputs");
+		std::vector<W> tip = {W{100, 100, 200, 40, true, false, false, false, true, "##Tooltip_00", true, true}};
+		check(!touchOverAnyWindow(tip, 150, 120, 832, 384),
+			"tooltip never swallows a tap");
+		std::vector<W> stack = {W{0, 0, 832, 116, true, false, false, false, true, "MainMenuBar"},
+			W{3, 19, 154, 185, true, false, false, false, true, "##Menu_00", true, false}};
+		int sw = -1;
+		check(touchOverAnyWindow(stack, 50, 100, 832, 384, &sw) && sw == 1,
+			"menu popup wins over toolbar under it");
+	}
+	// c2-android7: Back closes topmost layer first, quit last
+	{
+		check(androidBackAction(true, true, true) == BackAction::closePopup, "Back closes popup first");
+		check(androidBackAction(false, true, true) == BackAction::dismissKeyboard, "Back dismisses keyboard next");
+		check(androidBackAction(false, false, true) == BackAction::closeKit, "Back closes kit next");
+		check(androidBackAction(false, false, false) == BackAction::quit, "Back quits when nothing open");
+	}
+	// c2-android7: long-press on interface = right click; a scroll
+	// drag does not fire it; lift after long-press sends no left up
+	{
+		Rig r; // fake kit corner x>900,y<100
+		r.t.handle(Finger::down, 1, 950, 50, 0);
+		r.t.tick(600);
+		r.t.handle(Finger::up, 1, 950, 50, 650);
+		bool rd = false, ru = false; int ups = 0;
+		for (auto& s : r.imgui) { rd |= s == "rdown"; ru |= s == "rup"; ups += s == "up"; }
+		check(rd && ru, "long-press in kit sends right click");
+		check(ups == 1, "long-press lift sends no second left up");
+		Rig r2;
+		r2.t.handle(Finger::down, 1, 950, 50, 0);
+		r2.t.handle(Finger::motion, 1, 950, 90, 100); // scroll drag
+		r2.t.tick(700);
+		bool rd2 = false;
+		for (auto& s : r2.imgui) rd2 |= s == "rdown";
+		check(!rd2, "scroll drag in kit is not a long-press");
+	}
+	// c2-android9: world scroll bars removed -- screen edges are
+	// world (no dead touch zones); the top-right menu overlay
+	// routes to the interface in both menu states.
+	{
+		using W = TouchWindowRect;
+		IconRect m = menuOverlayRect(832);
+		std::vector<W> stack = {
+			W{0, 0, 832, 126, true, false, false, false, true, "MainMenuBar"},
+			W{m.x, m.y, m.w, m.h, true, false, false, false, true, "##menuoverlay"}};
+		int which = -1;
+		check(touchOverAnyWindow(stack, m.x + 22, m.y + 22, 832, 384, &which) && which == 1,
+			"menu overlay routes to interface over toolbar");
+		check(!touchOverAnyWindow(stack, 818, 220, 832, 384),
+			"right edge below overlay is world (no vertical scroll bar)");
+		check(!touchOverAnyWindow(stack, 400, 370, 832, 384),
+			"bottom edge is world (no horizontal scroll bar)");
+		check(!touchOverAnyWindow(stack, 790, 220, 832, 384),
+			"world near right edge stays world");
+	}
+	// c2-android10: horizontal camera stops at the world ends, no
+	// loop wrap, at every zoom (view width = render width / zoom;
+	// Albia is 8352 wide, render 832). Vertical unchanged.
+	{
+		const int W = 8352;
+		// 100% zoom, view 832: pan past either end stops at the end
+		check(clampCameraX(-500, 0, W, 832) == 0, "camera stops at left end (100%)");
+		check(clampCameraX(9000, 0, W, 832) == W - 832, "camera stops at right end (100%)");
+		check(clampCameraX(4000, 0, W, 832) == 4000, "camera mid-world untouched (100%)");
+		check(clampCameraX(0, 0, W, 832) == 0, "camera exactly at left end stays");
+		check(clampCameraX(W - 832, 0, W, 832) == W - 832, "camera exactly at right end stays");
+		// 50% / 25% zoom out, 200% / 300% zoom in
+		check(clampCameraX(9000, 0, W, 1664) == W - 1664, "camera stops at right end (50%)");
+		check(clampCameraX(-9000, 0, W, 3328) == 0, "camera stops at left end (25%)");
+		check(clampCameraX(9000, 0, W, 416) == W - 416, "camera stops at right end (200%)");
+		check(clampCameraX(9000, 0, W, 277) == W - 277, "camera stops at right end (300%)");
+		// view as wide as / wider than the room pins to the left edge
+		check(clampCameraX(100, 0, W, W) == 0, "full-width view pins left");
+		check(clampCameraX(100, 0, 600, 832) == 0, "view wider than room pins left");
+		// a metaroom not starting at x=0
+		check(clampCameraX(0, 1000, W, 832) == 1000, "offset room left end");
+		check(clampCameraX(99999, 1000, W, 832) == 1000 + W - 832, "offset room right end");
+	}
+
+	// c2-android12: joystick deflection / travel / geometry and
+	// Prev/Next creature cycling (TouchControls.h, exact math the
+	// overlay uses)
+	{
+		// deadzone: small offsets are centred
+		JoyVec d0 = joystickDeflection(5, -5, 58);
+		check(d0.x == 0 && d0.y == 0, "joystick deadzone centres");
+		// full right tilt = +1, full up = -1 y
+		JoyVec dr = joystickDeflection(58, 0, 58);
+		check(dr.x > 0.99f && dr.y == 0, "joystick full right deflection");
+		JoyVec du = joystickDeflection(0, -58, 58);
+		check(du.y < -0.99f && du.x == 0, "joystick full up deflection");
+		// beyond the pad clamps to magnitude 1, direction kept
+		JoyVec db = joystickDeflection(200, 200, 58);
+		check(std::hypot(db.x, db.y) < 1.001f && db.x > 0.7f && db.y > 0.7f,
+			"joystick beyond pad clamps magnitude");
+		// half tilt is analog: between deadzone and full
+		JoyVec dh = joystickDeflection(29, 0, 58);
+		check(dh.x > 0.2f && dh.x < 0.6f, "joystick half tilt is analog");
+		// travel: full tilt ~one view width per second at 100%,
+		// slower in world pixels zoomed in, capped zoomed out
+		JoyVec full{1, 0};
+		JoyVec t100 = joystickPanDelta(full, 832, 384, 1.0f);
+		// dt clamps to 0.1s per frame, so 10 frames = the second
+		check(t100.x > 70 && t100.x < 85, "joystick travel dt-clamped per frame");
+		JoyVec t300 = joystickPanDelta(full, 277, 128, 0.016f);
+		JoyVec t100f = joystickPanDelta(full, 832, 384, 0.016f);
+		check(t300.x < t100f.x * 0.5f, "joystick travel slower zoomed in");
+		JoyVec t25 = joystickPanDelta(full, 3328, 1536, 0.016f);
+		check(t25.x <= 3200 * 0.016f + 0.01f, "joystick travel capped zoomed out");
+		check(joystickPanDelta(full, 832, 384, 0).x == 0, "joystick no dt no travel");
+		// geometry: pad bottom-left above status bar, nav bottom-right
+		TouchRect j = joystickRect(832, 384, 35);
+		check(j.x == 10 && j.w == 124 && j.y + j.h == 384 - 35 - 10,
+			"joystick pad bottom-left above status bar");
+		TouchRect n = creatureNavRect(832, 384, 35);
+		check(n.x + n.w == 832 - 10 && n.y + n.h == 384 - 35 - 10 && n.h == 48,
+			"creature nav bottom-right above status bar");
+		check(j.x + j.w < n.x, "joystick and creature nav do not overlap");
+		// eye view small box above joystick (c2-android24)
+		TouchRect e = eyeViewRect(832, 384, 35);
+		check(e.x == j.x && e.y + e.h == j.y - 8 && e.w == 176,
+			"eye view box anchored just above joystick");
+		check(e.y >= 0 && e.x + e.w < n.x && e.y + e.h <= j.y,
+			"eye view clears selector and joystick");
+		check(e.x + e.w < 832 - 96 && e.h < 200,
+			"eye view small, clear of top-right overlays");
+		TouchRect e2 = eyeViewRect(640, 300, 35);
+		TouchRect j2 = joystickRect(640, 300, 35);
+		check(e2.y >= 0 && e2.y + e2.h <= j2.y && e2.w <= 176,
+			"eye view shrinks to fit shorter display");
+		// routing: pad and nav are interface, world between is world
+		using W = TouchWindowRect;
+		std::vector<W> stack = {
+			W{j.x, j.y, j.w, j.h, true, false, false, false, true, "##joystick"},
+			W{n.x, n.y, n.w, n.h, true, false, false, false, true, "##creaturenav"}};
+		int which = -1;
+		check(touchOverAnyWindow(stack, j.x + 62, j.y + 62, 832, 384, &which) && which == 0,
+			"joystick pad routes to interface, not world/Hand");
+		check(touchOverAnyWindow(stack, n.x + 170, n.y + 24, 832, 384, &which) && which == 1,
+			"creature nav routes to interface");
+		check(!touchOverAnyWindow(stack, 416, 300, 832, 384),
+			"world between pad and nav stays world");
+		// cycling: wrap both ways, none-selected, empty, single
+		check(creatureCycleIndex(0, 3, +1) == 1, "next creature advances");
+		check(creatureCycleIndex(2, 3, +1) == 0, "next creature wraps to first");
+		check(creatureCycleIndex(0, 3, -1) == 2, "prev creature wraps to last");
+		check(creatureCycleIndex(2, 3, -1) == 1, "prev creature goes back");
+		check(creatureCycleIndex(-1, 3, +1) == 0, "next with none selected picks first");
+		check(creatureCycleIndex(-1, 3, -1) == 2, "prev with none selected picks last");
+		check(creatureCycleIndex(-1, 0, +1) == -1, "no creatures cycles to none");
+		check(creatureCycleIndex(0, 1, +1) == 0, "single creature stays");
+		check(creatureCycleIndex(5, 3, +1) == 0, "stale selection restarts at first");
+	}
+	// zoom overlay levels (c2-android13): exactly 25/50/75/100
+	{
+		check(zoomStepLevel(0.25f, 1) == 0.5f, "zoom + 25 to 50");
+		check(zoomStepLevel(0.5f, 1) == 0.75f, "zoom + 50 to 75");
+		check(zoomStepLevel(0.75f, 1) == 1.0f, "zoom + 75 to 100");
+		check(zoomStepLevel(1.0f, 1) == 1.0f, "zoom + clamps at 100");
+		check(zoomStepLevel(1.0f, -1) == 0.75f, "zoom - 100 to 75");
+		check(zoomStepLevel(0.25f, -1) == 0.25f, "zoom - clamps at 25");
+		check(clampZoomLevel(3.0f) == 1.0f && clampZoomLevel(0.1f) == 0.25f, "saved zoom clamps 25-100");
+		TouchRect zp = zoomPlusRect(832), zm = zoomMinusRect(832);
+		TouchRect pw = powerOverlayRect(832);
+		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power right of hamburger, zoom +/- stacked under power, 44x44 squares");
+		IconRect hm = menuOverlayRect(832);
+		check(hm.x + hm.w + 4 == pw.x && hm.y == pw.y && hm.w == hm.h, "hamburger square left of power, aligned");
+	}
+	{
+		TouchRect kit = fullscreenKitRect(832, 384);
+		TouchRect x = kitCloseRect(832);
+		check(kit.x == 0 && kit.y == 0 && kit.w == 832 && kit.h == 384, "fullscreen kit fills display");
+		check(x.x + x.w == 832 && x.y == 0 && x.w >= 44 && x.h >= 36, "kit X top-right, finger-sized");
+		TouchRect kit2 = fullscreenKitRect(3120, 1440);
+		check(kit2.w == 3120 && kit2.h == 1440 && kitCloseRect(3120).x + 44 == 3120, "fullscreen kit scales with display");
+	}
+	// c2-android17: touch-drag scrolls kit content; click cancelled,
+	// lift sends no second up, no long-press; disallowed drags and
+	// plain taps unchanged
+	{
+		Rig r;
+		r.t.uiScrollAllowed = [](float, float, float, float) { return true; };
+		r.t.handle(Finger::down, 1, 950, 50, 0);
+		r.t.handle(Finger::motion, 1, 950, 90, 100); // past slop: scroll starts
+		r.t.handle(Finger::motion, 1, 950, 60, 150);
+		r.t.tick(700); // held past long-press time while scrolling
+		r.t.handle(Finger::up, 1, 950, 60, 800);
+		int scrolls = 0, ups = 0; bool rd = false;
+		for (auto& s : r.imgui) { scrolls += s == "scroll"; ups += s == "up"; rd |= s == "rdown"; }
+		check(scrolls == 2, "kit content drag emits scroll deltas");
+		check(ups == 1, "scroll drag cancels click once, lift sends no second up");
+		check(!rd, "scroll drag is not a long-press right click");
+		Rig r2;
+		r2.t.uiScrollAllowed = [](float, float, float, float) { return false; };
+		r2.t.handle(Finger::down, 1, 950, 50, 0);
+		r2.t.handle(Finger::motion, 1, 950, 90, 100);
+		r2.t.handle(Finger::up, 1, 950, 90, 150);
+		int scrolls2 = 0, ups2 = 0;
+		for (auto& s : r2.imgui) { scrolls2 += s == "scroll"; ups2 += s == "up"; }
+		check(scrolls2 == 0 && ups2 == 1, "disallowed drag (scrollbar/slider) keeps native press");
+		Rig r3;
+		r3.t.uiScrollAllowed = [](float, float, float, float) { return true; };
+		r3.t.handle(Finger::down, 1, 950, 50, 0);
+		r3.t.handle(Finger::up, 1, 950, 50, 100);
+		int scrolls3 = 0, ups3 = 0;
+		for (auto& s : r3.imgui) { scrolls3 += s == "scroll"; ups3 += s == "up"; }
+		check(scrolls3 == 0 && ups3 == 1, "plain kit tap unchanged by scroll-drag");
+	}
+	// kit pinch (c2-android22): second finger on interface zooms/pans canvas
+	{
+		Rig r;
+		float ratio = 1, pdx = 0, pdy = 0; int pinches = 0;
+		r.t.onUiPinch = [&](float ra, float dx, float dy, float, float) {
+			ratio *= ra; pdx += dx; pdy += dy; pinches++;
+		};
+		r.t.handle(Finger::down, 1, 950, 50, 0);
+		r.t.handle(Finger::down, 2, 1050, 50, 10);
+		r.t.handle(Finger::motion, 2, 1150, 70, 100);
+		check(pinches == 1 && ratio > 1.9f, "kit pinch emits zoom ratio");
+		check(pdx > 40 && pdy > 5, "kit pinch emits midpoint pan");
+		check(r.drain().empty(), "kit pinch sends no world events");
+		r.t.handle(Finger::up, 2, 1150, 70, 200);
+		r.t.handle(Finger::up, 1, 950, 50, 250);
+		check(r.t.mode == TouchTranslator::Mode::idle, "kit pinch ends idle");
+	}
+	std::printf("%d/%d checks pass\n", checks - failures, checks);
+	return failures ? 1 : 0;
+}

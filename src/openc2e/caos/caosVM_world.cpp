@@ -18,16 +18,49 @@
  */
 
 #include "World.h"
+#include "Agent.h"
+#include "caosScript.h"
+#include "sdlbackend/ZLog.h"
 #include "caosVM.h"
+#include "Engine.h"
+#include "ExodusSave.h" // engine.version (android13 LOAD gate)
 #include "common/throw_ifnot.h"
 
 /**
  LOAD (command) worldname (string)
  %status stub
+
+ Leave the current world at the start of the next tick: LOAD "menu"
+ returns to the world switcher, LOAD <name> switches worlds. The
+ documented quit sequence is SAVE then LOAD menu in an INST (see
+ QUIT). Docking Station's quit dialogue is SAVE -> LOAD -> KILL
+ self with no QUIT (James's android12 log), so treating LOAD as a
+ no-op stub made the game's own quit do nothing.
 */
 void c_LOAD(caosVM* vm) {
-	VM_PARAM_STRING_UNUSED(worldname)
-
+	VM_PARAM_STRING(worldname)
+#ifdef __ANDROID__
+	if (caosLoadLeavesWorld(engine.version, worldname.c_str())) {
+		// Version 3 (Exodus/C3/DS): this app runs one world, so
+		// leaving it exits to the setup screen -- through
+		// world.quitting -> engine.done -> the Exodus no-save
+		// warning gate on Android. Nothing exits silently, and
+		// Exodus still does not save (the preceding SAVE is the
+		// no-op stub; Tier A saving plugs into this exit path).
+		zlog::logf("CAOS LOAD \"%s\" executed by %s script %d: leaving world (world.quitting=true, quit gate saves creatures)",
+			worldname.c_str(),
+			vm->owner.get() ? vm->owner.get()->identify().c_str() : "none",
+			vm->currentscript ? vm->currentscript->scrp : -1);
+		world.quitting = true;
+		return;
+	}
+#endif
+	// C1/C2 (and desktop): unchanged stub (Zeetures' own world
+	// chooser/saving; the warning gate is Android-only).
+	zlog::logf("CAOS LOAD \"%s\" executed by %s script %d (stub: does nothing)",
+		worldname.c_str(),
+		vm->owner.get() ? vm->owner.get()->identify().c_str() : "none",
+		vm->currentscript ? vm->currentscript->scrp : -1);
 	// TODO
 }
 
@@ -40,9 +73,22 @@ void c_LOAD(caosVM* vm) {
  the script will execute the next instruction, often QUIT or LOAD, which is
  bad).
 */
-void c_SAVE(caosVM*) {
-	// note, world.saving doesn't mean anything yet
-	world.saving = true;
+void c_SAVE(caosVM* vm) {
+	zlog::logf("CAOS SAVE executed by %s script %d (%s)",
+		vm->owner.get() ? vm->owner.get()->identify().c_str() : "none",
+		vm->currentscript ? vm->currentscript->scrp : -1,
+		vm->currentscript ? vm->currentscript->filename.string().c_str() : "?");
+	// Exodus Tier A (android14): SAVE writes the creature save now
+	// (Docking Station's quit dialogue is SAVE -> LOAD, so this is
+	// the save point). The request also completes at the next world
+	// tick (World::tick) so the sequence proceeds to LOAD either way;
+	// a failed save is logged and the quit gate will warn.
+	if (engine.version >= 3) {
+		std::string err;
+		if (!ExodusSave::saveNow(err, "CAOS SAVE"))
+			zlog::logf("CAOS SAVE: Exodus save failed: %s", err.c_str());
+	}
+	world.saving.request();
 }
 
 /**
@@ -51,8 +97,11 @@ void c_SAVE(caosVM*) {
 
  Quit the game engine at the start of the nexttick
 */
-void c_QUIT(caosVM*) {
-	// TODO
+void c_QUIT(caosVM* vm) {
+	zlog::logf("CAOS QUIT executed by %s script %d (%s): world.quitting=true",
+		vm->owner.get() ? vm->owner.get()->identify().c_str() : "none",
+		vm->currentscript ? vm->currentscript->scrp : -1,
+		vm->currentscript ? vm->currentscript->filename.string().c_str() : "?");
 	world.quitting = true;
 }
 

@@ -17,3 +17,10 @@ when an update is incorporated.
 As of 2026-12-27 upstream `creature-mind` is at
 `ae6c3dff095e702b59b23c55862580ba186e95e4` (35 commits ahead of the
 base, up to v0.102.2); incorporating those is the first weekly run's job.
+
+Update 2026-12-27: upstream ae6c3dff (v0.102.2, 35 commits) merged into
+fork android branch and incorporated in c2-android25. App rebranded
+Zeetures (icon/banner/label); package/data paths unchanged.
+Note: original Creatures 2 exported creatures (.exp) and Zeetures
+exports (.zex) are not interchangeable with original C2; no
+compatibility fix is being pursued — this is Zeetures.

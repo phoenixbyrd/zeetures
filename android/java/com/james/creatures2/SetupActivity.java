@@ -277,7 +277,7 @@ public class SetupActivity extends Activity {
         banner.setAdjustViewBounds(true);
         banner.setScaleType(ImageView.ScaleType.FIT_CENTER);
         banner.setBackgroundColor(Color.rgb(8, 38, 36));
-        banner.setContentDescription("Creatures 2");
+        banner.setContentDescription("Zeetures");
         root.addView(banner, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -463,7 +463,7 @@ public class SetupActivity extends Activity {
                 }
                 addButton("New world\u2026", v -> launch(new File[] { data }, null));
             } else {
-                addButton("Play Creatures 2",
+                addButton("Play Zeetures",
                         v -> launch(new File[] { data }, null), true);
             }
             addTextButton("\u22ef  Repair / reinstall", v -> repairMenu(data, worlds));

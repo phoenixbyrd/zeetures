@@ -6,7 +6,7 @@ The `creature-mind` branch tracks upstream cleanly; the **`android` branch**
 `b2d5fdd` (v0.99.1): touch controls, joystick, fullscreen kits, Brain
 Viewer, and the Android app under `android/` (build with `./build.sh`,
 set `KEYSTORE_PASS`, bring your own Creatures 2 game data — none included).
-APK releases: https://github.com/phoenixbyrd/creatures2-android/releases
+APK releases: https://github.com/phoenixbyrd/zeetures/releases (android branch)
 Upstream updates are checked weekly and merged into `android` where possible.
 
 ---

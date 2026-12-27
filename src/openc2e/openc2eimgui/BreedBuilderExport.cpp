@@ -189,9 +189,9 @@ std::vector<std::pair<std::string, Bytes>> FilesOfMix(const std::string& text, s
 	std::set<int> lacking;
 	std::vector<int*> froms;
 	for (auto& p : mix.parts)
-		p.ages.clear(), froms.push_back(&p.from); // (it has no drawings, whatever it says)
+		p.ages.clear(), p.flight.clear(), froms.push_back(&p.from); // (it has no drawings, whatever it says)
 	for (auto& h : mix.hers)
-		h.ages.clear(), froms.push_back(&h.from);
+		h.ages.clear(), h.flight.clear(), froms.push_back(&h.from);
 	for (int* from : froms) {
 		if (*from >= 0 && !FindGameBreed(mix.species, *from)) {
 			lacking.insert(*from);
@@ -244,8 +244,10 @@ bool ExportZip(const fs::path& to, std::string& msg) {
 		msg = "The breed has no genome to start from (Genome tab).";
 		return false;
 	}
-	BreedTraits::Traits t = s_proj.traits;
-	t.name = BreedName();
+	BreedTraits::Traits t = TraitsForGame();
+	for (auto& which : t.flightPictures)
+		for (const char* ext : {".s16", ".att"})
+			files.push_back({BreedTraits::flightFile(which) + ext, BreedFile(BreedTraits::flightFile(which) + ext)});
 	auto own = [&](std::string& name) {
 		if (name.empty())
 			return;
@@ -354,13 +356,17 @@ void ExportWindow() {
 		const auto changes = ChangesInWords();
 		const int own = 14 - TakenParts();
 		row("Pictures and body data", true, own == 14 ? std::string("392 files: 14 parts at 7 ages, for both sexes") : fmt::format("{}which of the game's breeds {} part{} from: other players' own games supply those pictures", own ? fmt::format("{} files for the {} you drew, and ", own * 28, own) : "", 14 - own, own == 13 ? " is" : "s are"));
+		if (t.flight == Flight::BODY_WINGS) {
+			const size_t open = TraitsForGame().flightPictures.size();
+			row("Wings open in flight", open > 0, open ? fmt::format("{} files: their body at 7 ages, for both sexes{}", open * 2, open > 14 ? fmt::format(", in {} positions of the wings", open / 14) : "") : FlightDrawn() ? "left out: their joints are not all placed" : "none: they fly in their usual pictures");
+		}
 		row("Paint", paint, !paint ? "none" : TakenParts() ? "painted on again as they are imported" : "in the pictures");
 		row("Genome", true, changes.empty() ? "as it came" : fmt::format("{} change{}", changes.size(), changes.size() == 1 ? "" : "s"));
 		row("Tint", s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on, s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on ? "in the genome's pigment genes" : "as it came");
 		row("Flight", t.flight > 0, t.flight ? std::string(Flight::styleName(t.flight)) + ", where creatures may fly" : "none");
 		row("Hopping", t.hops > 0, t.hops ? std::string(Hopping::styleName(t.hops)) + ", where creatures may hop" : "none");
 		row("Gifts", gifts > 0, gifts ? fmt::format("{}, inherited", gifts) : "none");
-		row("Colour morphs and milk", !t.founders.empty(), t.founders.empty() ? "by the game's own chances" : "how many of the founders carry them");
+		row("Colour morphs and milk", BreedTraits::foundersSet(t), t.founders.empty() ? "by the game's own chances" : !BreedTraits::foundersSet(t) ? "colours by the game's own chances, and no Rich milk" : "how many of the founders carry them");
 		row("Rules", recipes || !t.rules.empty(), recipes || !t.rules.empty() ? fmt::format("{}{}{}", recipes ? fmt::format("{} ready-made", recipes) : "", recipes && !t.rules.empty() ? ", and " : "", t.rules.empty() ? "" : "their own") : "none");
 		row("Egg", t.egg.kind != BreedTraits::Egg::USUAL, t.egg.kind == BreedTraits::Egg::USUAL ? "any of the game's" : t.egg.kind == BreedTraits::Egg::STOCK ? "always the same one of the game's" : t.egg.picture.empty() ? "their own design" : "their own design and picture");
 		const bool voice = !t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty();
@@ -400,6 +406,7 @@ struct Item {
 	std::string text; // (as it stands: what is missing, or what is done)
 	std::string tab; // where to go
 	int part = -1;
+	bool flight = false; // (the body, with its wings open)
 	const char* fix = nullptr; // a button that does it, by its name
 	Gap gap;
 };
@@ -450,6 +457,15 @@ std::vector<Item> MakeList() {
 			add("Pictures", SHOULD, shut, "Head: eyes shut not drawn (they never blink)", "Head: eyes shut", "Sprites").part = 1;
 		}
 	}
+	if (t.flight == Flight::BODY_WINGS) {
+		const bool drawn = FlightDrawn(), ready = !WingPositions(4, false).empty();
+		Item& open = add("Pictures", drawn ? SHOULD : COULD, ready, drawn ? "Body: with the wings open, a side view's joints are not placed" : "Body: none with the wings open (they fly in their usual pictures)", "Body: with the wings open, for flight", "Sprites", drawn);
+		open.part = 0, open.flight = true;
+		if (ready) {
+			Item& beats = add("Pictures", COULD, WingPositions(4, false).size() > 1, "Body: the wings open in one position (they are held still in flight)", "Body: the wings beat in flight", "Sprites");
+			beats.part = 0, beats.flight = true;
+		}
+	}
 	if (missing.empty()) {
 		static std::vector<Gap> gaps;
 		static float checked = 0;
@@ -457,7 +473,7 @@ std::vector<Item> MakeList() {
 		if (gaps.empty())
 			add("Joints", SHOULD, checked >= 1, fmt::format("Looking for gaps between the parts: {:.0f}%", checked * 100), "No gaps between the parts, in any pose", "Sprites");
 		for (auto& g : gaps) {
-			Item& it = add("Joints", SHOULD, false, fmt::format("{}: {} pixels loose, at the {} of {}", PARTS[g.part].name, g.px, PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] ? PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] : "joint", Lower(PARTS[g.fixPart].name)), "", "whole", true);
+			Item& it = add("Joints", SHOULD, false, fmt::format("{}: {} pixels loose, at the {} of {}{}", PARTS[g.part].name, g.px, PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] ? PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] : "joint", Lower(PARTS[g.fixPart].name), g.flight ? ", wings open" : ""), "", "whole", true);
 			it.gap = g, it.fix = "Move the joint in";
 		}
 	}
@@ -482,7 +498,7 @@ std::vector<Item> MakeList() {
 		colours |= !w.empty();
 	for (auto& w : s_proj.tint)
 		colours |= w.on;
-	add("Colour", COULD, colours || !t.founders.empty(), "Coloured as drawn", "Colours chosen", "Colour");
+	add("Colour", COULD, colours || BreedTraits::morphsSet(t), "Coloured as drawn", "Colours chosen", "Colour");
 	add("Egg", COULD, t.egg.kind != BreedTraits::Egg::USUAL, "Their egg is any of the game's", "An egg of their own", "Egg");
 	if (t.egg.kind == BreedTraits::Egg::DRAWN && !t.egg.picture.empty() && ProjectFile(t.egg.picture).empty())
 		add("Egg", SHOULD, false, "The egg's picture is missing from the project", "", "Egg", true);
@@ -605,7 +621,7 @@ void ChecklistWindow() {
 						s_whole = i.tab == "whole";
 						s_goTab = s_whole ? "Sprites" : i.tab;
 						if (i.part >= 0)
-							s_part = i.part;
+							s_part = i.part, s_inFlight = i.flight;
 					}
 				}
 				ImGui::PopID();
@@ -642,10 +658,15 @@ bool Field(const char* id, std::string& v, size_t most, ImVec2 box, const char* 
 		ImGui::SetNextItemWidth(-1);
 		edited = ImGui::InputTextWithHint(id, hint, text.data(), text.size());
 	}
+	// (kept for Undo at its first letter: only clicking in it is no change)
+	static bool kept = false;
 	if (ImGui::IsItemActivated())
-		Change();
-	if (edited)
+		kept = false;
+	if (edited) {
+		if (!kept)
+			Change(), kept = true;
 		v = text.data(), ChangedText(false);
+	}
 	if (ImGui::IsItemDeactivated())
 		ChangedText();
 	return edited;

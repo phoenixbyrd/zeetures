@@ -66,7 +66,7 @@ inline const char* const AGES[7] = {"Baby", "Child", "Adolescent", "Youth", "Adu
 
 struct Pt {
 	float x = -1, y = -1;
-	bool set() const { return x >= 0 && y >= 0; }
+	bool set() const { return x != -1 || y != -1; } // (a joint can be off its picture: a neck past the edge of a body whose wings reach back)
 };
 
 struct Pic {
@@ -82,6 +82,11 @@ struct View {
 	std::vector<Pt> joints;
 	bool cut = false; // background removed
 };
+const int FLYING = 200; // (added to a picture's number: with the wings open, Part::flight; and 10 more for each further position of them)
+// a picture's number without them: the view, 0-9
+inline int ViewOf(int key) {
+	return key >= FLYING ? (key - FLYING) % 10 : key;
+}
 // (Part::from: not taken from one of the game's breeds; and left out altogether)
 const int NOT_TAKEN = -1, LEFT_OUT = -2;
 struct Part {
@@ -93,6 +98,10 @@ struct Part {
 	// life stage -> picture (frame number 0-9; a head's 0-119: view + 10 eyes
 	// shut + 20 x expression, as the game numbers them) -> view
 	std::map<int, std::map<int, View>> ages;
+	// a body's with its wings open, shown only while they fly on wings on
+	// their body: the same, by FLYING + picture. Never needed, and nothing
+	// that asks whether the part is drawn counts them
+	std::map<int, std::map<int, View>> flight;
 	bool drawn() const {
 		for (auto& [a, vs] : ages)
 			if (!vs.empty())
@@ -115,10 +124,11 @@ struct Hers {
 	bool autoSize = true;
 	float percent = 100;
 	std::map<int, std::map<int, View>> ages; // her drawings: each in place of the males' of that age and view
+	std::map<int, std::map<int, View>> flight; // ... and of her body with its wings open
 	bool drawn() const {
 		return std::any_of(ages.begin(), ages.end(), [](auto& a) { return !a.second.empty(); });
 	}
-	bool any() const { return taken || sized || drawn(); }
+	bool any() const { return taken || sized || drawn() || !flight.empty(); }
 };
 // a colour painted into the pictures (Colour tab), for a part
 struct Paint {
@@ -221,6 +231,7 @@ Pic ScalePic(const Pic& src, float k);
 Pic FlipPic(const Pic& src);
 Pic RotatePic(const Pic& src, float a, Pt pivot, std::vector<Pt>& joints);
 Pic CropPic(const Pic& src, std::vector<Pt>& joints);
+Pic RoomForJoints(const Pic& src, std::vector<Pt>& joints); // widened to the left and above, so that no joint is off it there
 std::filesystem::path ProjectsRoot();
 std::string ReadText(const std::filesystem::path& p);
 void Change(); // before every change (keeps the state for Undo)
@@ -250,6 +261,14 @@ const Pic& ViewPic(const View& v);
 bool ViewReady(int pi, const View* v);
 float SizeScale(int pi, int age, bool female, float* autoPercent = nullptr);
 int SourceAge(const Part& pt, int age);
+// the body with its wings open, where the breed flies on wings on its body
+// and has a drawing of that ready (error: why there are none to show)
+const Made& MadeFlight(int age, bool female, int position = 0); // (the wings' position, 0 to WING_POSITIONS - 1)
+std::vector<int> WingPositions(int age, bool female); // those with pictures
+int FlightAge(const Part& pt, int age, int position = 0); // the stage whose drawings of it stand in for `age`, or -1
+bool FlightDrawn(); // there is any drawing of it, ready or not
+extern bool s_inFlight; // ... are the body's that are worked on
+extern int s_wings; // ... in this position (0-3)
 bool ShownPart(int pi, int age, bool female, const std::vector<Pic>*& frames, const std::vector<std::vector<Pt>>*& joints);
 std::vector<Pt> GuessJoints(int pi, const Pic& p, int key);
 int FaceBase(int expr, int shut);
@@ -333,6 +352,8 @@ extern std::vector<std::string> s_animations; // those ticked there, by name
 struct Gap {
 	int part = 0; // the part that hangs loose
 	int px = 0; // the widest gap, in the game's pixels
+	bool flight = false; // (the drawing to mend: the body with its wings open)
+	int wings = 0; // (and in which position)
 	int fixPart = 0, fixJoint = 0; // the joint outside its drawing
 	std::string pose; // where it is widest
 	int age = 4;
@@ -430,6 +451,11 @@ std::pair<int, int> ChecklistCount(); // done, of
 std::string MixText(int slot); // what a zip says of the parts taken from the game's breeds
 bool ExportZip(const std::filesystem::path& to, std::string& msg);
 Bytes ProjectFile(const std::string& name); // a picture or sound of the breed's own, from its project
+// what the breed has beside its pictures, as the game is to have it: named,
+// and with the list of its bodies that have pictures with the wings open;
+// and a file it names, those pictures (made here) or one of the project's
+BreedTraits::Traits TraitsForGame();
+Bytes BreedFile(const std::string& name);
 void AskForFile(const std::string& id, const char* what, const char* pattern, bool save = false, const std::string& name = "");
 bool TakeFile(const std::string& id, std::filesystem::path& got); // true once, when one was picked for id
 
@@ -481,11 +507,13 @@ class Aside {
 Way WayNow(); // how their pictures are made: by what there is of them
 bool WizardShown(); // else Advanced
 std::string WizardTitle();
+void NameAgain(); // (the steps' name box, after an Undo)
 void Wizard();
 void CloseWindow(); // (the Builder's)
 void OpenWizard(int page, bool fresh = false); // 0 the opening screen, 1-7 a step (fresh: of a new breed)
 void OpenAdvanced(const std::string& tab = ""); // (no project: its menu opens, to make one)
 extern bool s_projectMenu;
+bool MainScreenButton(float width = 0, float height = 0); // at the top left of every step and tab: back to the opening screen (true: gone there)
 inline const int CELLS[14] = {1, 0, 6, 13, 5, 10, 4, 9, 3, 8, 12, 2, 7, 11}; // the sheet's parts, in rows of five
 struct SheetShape { // a part's shape on it, or its drawing (empty: none)
 	Pic pic;

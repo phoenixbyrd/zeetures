@@ -1,9 +1,12 @@
 // The Breed Builder's project files, its drawing sheet, and how far a walk
 // carries a creature (openc2eimgui/BreedBuilder*.cpp): what needs no game.
 
+#include "openc2e/creatures/Flight.h"
 #include "openc2e/openc2eimgui/BreedBuilderInternal.h"
+#include "openc2e/openc2eimgui/BreedShelf.h"
 
 #include <gtest/gtest.h>
+#include <optional>
 
 using namespace Openc2eImgui::Builder;
 
@@ -223,4 +226,166 @@ TEST(BreedBuilder, APlantedFootCarriesThemOn) {
 	EXPECT_FLOAT_EQ(w.step[0], 10);
 	EXPECT_FLOAT_EQ(w.step[1], 5);
 	EXPECT_FLOAT_EQ(w.gone, 15);
+}
+
+// ---- the body with its wings open (Part::flight) ----
+
+namespace {
+// that drawing (key: FLYING + the lean, or a usual one), or none
+const View* Open(const Part& pt, int age, int key) {
+	const auto& ages = key >= FLYING ? pt.flight : pt.ages;
+	const auto a = ages.find(age);
+	return a != ages.end() && a->second.count(key) ? &a->second.at(key) : nullptr;
+}
+// ... of the open project's body, now
+std::optional<View> Now(bool female, int age, int key) {
+	const Part pt = PartOf(0, female);
+	const View* v = Open(pt, age, key);
+	return v ? std::optional<View>(*v) : std::nullopt;
+}
+} // namespace
+
+TEST(BreedBuilder, PicturesWithTheWingsOpenAreKeptApart) {
+	Project p;
+	p.traits.flight = Flight::BODY_WINGS;
+	p.parts[0].ages[4][0] = Drawing("shut.png");
+	const std::string without = Serialize(p);
+	EXPECT_EQ(without.find("flightview"), std::string::npos); // (a project without any says nothing of them)
+	p.parts[0].flight[4][FLYING] = Drawing("open.png"), p.parts[0].flight[4][FLYING + 4] = Drawing("open left.png");
+	p.hers[0].flight[4][FLYING] = Drawing("hers.png");
+	for (auto* views : {&p.parts[0].ages[4], &p.parts[0].flight[4], &p.hers[0].flight[4]})
+		for (auto& [key, v] : *views)
+			v.joints.resize(JointCount(0));
+	const std::string text = Serialize(p);
+	EXPECT_NE(text.find("\nflightview b 4 0 cut=0 joints="), std::string::npos);
+	EXPECT_NE(text.find("\nflightview b 4 4 cut=0 joints="), std::string::npos);
+	EXPECT_NE(text.find("\nflightview b 4 0 sex=female cut=0 joints="), std::string::npos);
+	Project back;
+	ASSERT_TRUE(Deserialize(text, back));
+	EXPECT_EQ(Serialize(back), text);
+	// (nothing that asks what is drawn counts them)
+	EXPECT_EQ(back.parts[0].ages.size(), 1u);
+	EXPECT_EQ(back.parts[0].ages.at(4).size(), 1u);
+	EXPECT_FALSE(back.hers[0].drawn());
+	const Part his = PartOf(back, 0, false), hers = PartOf(back, 0, true);
+	ASSERT_TRUE(Open(his, 4, FLYING) && Open(hers, 4, FLYING) && Open(hers, 4, FLYING + 4));
+	EXPECT_EQ(Open(his, 4, FLYING)->file, "open.png");
+	EXPECT_EQ(Open(hers, 4, FLYING)->file, "hers.png");
+	EXPECT_EQ(Open(hers, 4, FLYING + 4)->file, "open left.png");
+	EXPECT_EQ(Open(hers, 4, 0)->file, "shut.png");
+	// written by hand, some of it nonsense: only the body has them
+	ASSERT_TRUE(Deserialize("zeetures-breed-builder 1\nname=Hand\nflightview a 4 0 cut=0 joints=1,2 file=x.png\nflightview b 9 0 cut=0 joints=1,2 file=x.png\nflightview b 4 10 cut=0 joints=1,2 file=x.png\nflightview\nflightview b\nflightview b 0 8 cut=1 joints=1,2;3,4;5,6;7,8;9,10;11,12 file=ok.png\n", back));
+	EXPECT_TRUE(back.parts[1].flight.empty());
+	ASSERT_EQ(back.parts[0].flight.size(), 1u);
+	ASSERT_TRUE(Open(back.parts[0], 0, FLYING + 8));
+	EXPECT_EQ(Open(back.parts[0], 0, FLYING + 8)->joints.size(), 6u);
+}
+
+TEST(BreedBuilder, AChangeToTheOpenWingsLeavesTheBodyAlone) {
+	Fresh fresh;
+	s_proj.parts[0].ages[4][0] = Drawing("shut.png");
+	OwnView(0, false, 4, FLYING) = Drawing("open.png");
+	EXPECT_EQ(s_proj.parts[0].ages.at(4).size(), 1u);
+	EXPECT_EQ(Now(true, 4, FLYING)->file, "open.png"); // (hers too, until she has her own)
+	OwnView(0, true, 4, FLYING).file = "hers.png";
+	EXPECT_EQ(Now(false, 4, FLYING)->file, "open.png");
+	EXPECT_EQ(Now(true, 4, FLYING)->file, "hers.png");
+	EXPECT_TRUE(s_proj.hers[0].ages.empty());
+	DropView(0, true, 4, FLYING);
+	EXPECT_EQ(Now(true, 4, FLYING)->file, "open.png");
+	DropView(0, false, 4, FLYING);
+	EXPECT_FALSE(FlightDrawn());
+	EXPECT_EQ(Now(false, 4, 0)->file, "shut.png");
+	EXPECT_TRUE(TraitsForGame().flightPictures.empty());
+}
+
+TEST(BreedBuilder, AJointCanBeOffTheDrawing) { // (a neck past the edge of a body whose wings reach back)
+	Project back;
+	ASSERT_TRUE(Deserialize("zeetures-breed-builder 1\nname=Hand\nflightview b 4 4 cut=0 joints=-2.7,43.4;0,0;-1,5;5,-1;4,-0.5;-1,-1 file=x.png\n", back));
+	const std::vector<Pt> read = Open(back.parts[0], 4, FLYING + 4)->joints;
+	ASSERT_EQ(read.size(), 6u);
+	for (int k = 0; k < 5; k++)
+		EXPECT_TRUE(read[k].set()) << k;
+	EXPECT_FALSE(read[5].set()); // (not placed yet)
+	EXPECT_FALSE(Pt{}.set());
+
+	// its picture is widened, so that the game's joints, with no minus sign,
+	// are on the same spots
+	Pic p = NewPic(8, 12);
+	Dab(p, 3, 5, 1, 1, {200, 10, 20});
+	std::vector<Pt> joints = {{-2.7f, 4}, {3, 5}, {10, -1.2f}};
+	const Pic wide = RoomForJoints(p, joints);
+	EXPECT_EQ(wide.w, 12);
+	EXPECT_EQ(wide.h, 16);
+	EXPECT_NEAR(joints[0].x, 0.3f, 0.001f);
+	EXPECT_NEAR(joints[2].y, 0.8f, 0.001f);
+	EXPECT_EQ(joints[1].x, 6);
+	EXPECT_EQ(joints[1].y, 7);
+	EXPECT_EQ(wide.at(6, 7)[0], 200);
+	// (and left as it is when there is no need)
+	joints = {{0, 0}, {20, 3}};
+	const Pic same = RoomForJoints(p, joints);
+	EXPECT_EQ(same.w, 8);
+	EXPECT_EQ(same.px, p.px);
+	EXPECT_EQ(joints[1].x, 20);
+}
+
+TEST(BreedBuilder, PositionsOfTheWingsAreKeptWithTheProject) {
+	Project p;
+	p.traits.flight = Flight::BODY_WINGS, p.traits.wingBeat = 2;
+	for (int position : {0, 1, 3}) {
+		View& v = p.parts[0].flight[4][FLYING + 10 * position + 4] = Drawing(("open" + std::to_string(position) + ".png").c_str());
+		v.joints.resize(JointCount(0));
+	}
+	const std::string text = Serialize(p);
+	EXPECT_NE(text.find("\nflightview b 4 4 cut=0 "), std::string::npos); // (the first says nothing of it)
+	EXPECT_NE(text.find("\nflightview b 4 4 wings=2 cut=0 "), std::string::npos);
+	EXPECT_NE(text.find("\nflightview b 4 4 wings=4 cut=0 "), std::string::npos);
+	EXPECT_NE(text.find("\ntrait wing-beat=bee\n"), std::string::npos);
+	Project back;
+	ASSERT_TRUE(Deserialize(text, back));
+	EXPECT_EQ(Serialize(back), text);
+	EXPECT_EQ(back.traits.wingBeat, 2);
+	EXPECT_EQ(Open(back.parts[0], 4, FLYING + 34)->file, "open3.png");
+	EXPECT_EQ(ViewOf(FLYING + 34), 4);
+	EXPECT_EQ(ViewOf(7), 7);
+	// (no such position)
+	ASSERT_TRUE(Deserialize("zeetures-breed-builder 1\nname=Hand\nflightview b 4 0 wings=5 cut=0 joints=1,2 file=x.png\nflightview b 4 0 wings=0 cut=0 joints=1,2 file=x.png\nflightview b 4 0 wings=x cut=0 joints=1,2 file=x.png\n", back));
+	EXPECT_TRUE(back.parts[0].flight.empty());
+}
+
+TEST(BreedShelf, SortsEachWay) {
+	using namespace Openc2eImgui::BreedShelf;
+	const std::vector<Entry> all = {{"Evo 10", 0, 7, true, 50}, {"evo 2", 2, 0, false, 10}, {"Moss Ettins", 2, 7, false, 30}, {"Snappers", 1, 3, true, 20}};
+	auto order = [&](By by, bool backwards) {
+		auto v = all;
+		std::stable_sort(v.begin(), v.end(), [&](auto& a, auto& b) { return Before(a, b, by, backwards); });
+		std::string s;
+		for (auto& e : v)
+			s += e.name.substr(0, 1) + (e.name.back() == '0' ? "10 " : " ");
+		return s;
+	};
+	EXPECT_EQ(order(CHANGED, false), "e S M E10 ");
+	EXPECT_EQ(order(CHANGED, true), "E10 M S e ");
+	EXPECT_EQ(order(NAME, false), "e E10 M S ");
+	EXPECT_EQ(order(NAME, true), "S M E10 e ");
+	EXPECT_EQ(order(KIND, false), "E10 S e M "); // (alike: the newest first)
+	EXPECT_EQ(order(KIND, true), "e M S E10 "); // (... either way)
+	EXPECT_EQ(order(PROGRESS, false), "M E10 S e ");
+	EXPECT_EQ(order(IN_GAME, false), "S E10 e M ");
+	EXPECT_TRUE(ArrowUp(NAME, false) && !ArrowUp(NAME, true));
+	EXPECT_TRUE(!ArrowUp(CHANGED, false) && ArrowUp(CHANGED, true));
+}
+
+TEST(BreedShelf, KeepsThePlayersChoice) {
+	using namespace Openc2eImgui::BreedShelf;
+	using Kept = Openc2eImgui::BreedShelf::Choice;
+	for (int v = 0; v < VIEWS; v++)
+		for (int b = 0; b < WAYS; b++)
+			for (bool back : {false, true}) {
+				const Kept c{(Openc2eImgui::BreedShelf::View)v, (By)b, back};
+				EXPECT_TRUE(Read(Write(c)) == c);
+			}
+	EXPECT_TRUE(Read("") == Kept{});
+	EXPECT_TRUE(Read("enormous sideways") == Kept{});
 }

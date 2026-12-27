@@ -21,6 +21,7 @@
 
 #include "Pigment.h"
 #include "CreatureMind.h" // FlightPerch
+#include "BreedTraits.h" // FlightPictures
 #include "SwimPhysics.h"
 
 #include "AnimatablePart.h"
@@ -183,9 +184,32 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		bool native;
 		unsigned int src;
 		bool eighth = false; // (a foot turned by an odd eighth: under water only)
+		bool flight = false; // (the body's, with its wings open: in the air only)
 	};
 	std::vector<SwimChoice> swimChoices[14];
 	void makeSwimFrames();
+	// A breed made in Zeetures can have ten more pictures of its body, shown
+	// only while it flies on wings on its body (BreedTraits::FlightPictures).
+	// They are the body's frames from flightAt (0: it has none), and rows
+	// FLIGHT_ROW on of its joints, in the order of the usual ten.
+	static constexpr unsigned int FLIGHT_ROW = 40;
+	unsigned int flightAt = 0;
+	static bool flightRow(int part, unsigned int row) { return part == 0 && row >= FLIGHT_ROW && row < FLIGHT_ROW + 10; }
+	void addFlightPictures(const std::vector<BreedTraits::FlightPictures>& positions, int beat);
+	// Its wings beat if there are more positions of them: ten more pictures
+	// each, after the first ten. Only the picture drawn changes, put so that
+	// its joints are where the first position's are; the pose, the bounds,
+	// and all that hangs from the body go by the first alone.
+	unsigned int wingPositions = 0; // (with the first; 0: no such pictures)
+	int beatSpeed = 1; // (BreedTraits::Traits::wingBeat)
+	std::vector<std::array<int, 2>> wingShift; // for each picture, from where the first position's would be
+	bool isFlightFrame(unsigned int frame) const { return flightAt && frame >= flightAt && frame < flightAt + 10 * wingPositions; }
+	// the picture for a row of a part at that time (ticks), and how far it is
+	// moved: pictureFrame's, but for wings that beat
+	unsigned int beatingFrame(int part, unsigned int row, double ticks, int& dx, int& dy) const;
+	double wingTicks() const; // now, as it is drawn
+	// how far the picture drawn reaches past its bounds, with its wings open
+	int flightReach() const;
 	unsigned int swimPick(int part, float deg, bool east, int lock, int notch, float elbow = -1, float slack = 10, bool eighths = false) const;
 	bool footByLeg(int foot, bool east, float& want) const; // (a foot under water, by its knee)
 	bool swimDemoTick(); // developer aid (OPENC2E_SWIM_DEMO)
@@ -412,6 +436,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	bool tailLegs = false;
 	unsigned int landLegsFor = 0; // ticks the other form has been called for
 	bool grewLegs = false; // has grown legs on land (Achievements: ebb_and_flow)
+	bool hatchedInWater = false; // a baby that breathes only air, hatched in it and not yet on land (Achievements: in_at_the_deep_end)
 	unsigned int bedSpellUntil = 0;
 	bool bedWalking = false;
 	// C2 swimming, phase 1 (Swimming.cpp, SwimPhysics.h): in deep water it
@@ -462,9 +487,27 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		unsigned int wantedAt = 0;
 		unsigned int airLooked = 0;
 		float airStraight = 0, airWay = 0;
+		bool fromTop = false; // has been at the surface this swim (Achievements: full_fathom_five)
+		bool noAir = false; // no way through the water to air, when last looked
 		// the middle of its body when this tick began (gliding between ticks)
 		float tickX = 0, tickY = 0;
+		// one at home under water (livesUnderWater): the depth it keeps to, a
+		// share of the way from the surface to the bed (0: at the surface),
+		// about what x, and until when; whether its mind was sending it somewhere last tick
+		float keeps = -1, keepsX = 0;
+		unsigned int keepsUntil = 0;
+		bool sent = false;
 	} water;
+	// a creature whose genome breathes water: it stays under, rests on the
+	// bed, and goes in under ceilings (not one lent it by the lightning,
+	// which passes)
+	bool livesUnderWater();
+	bool leftInWater(Agent* vehicle); // ... and in it now, and not making for that vehicle
+	// the water rooms it could swim to from where it is, each with a place
+	// in it (for its mind: MindPerception::waterRooms)
+	void swimmableRooms(std::vector<WaterRoomNear>& out);
+	std::vector<WaterRoomNear> waterRoomsKnown;
+	unsigned int waterRoomsLooked = 0;
 	static bool underSurface(float x, float y); // in a water room, and not in the air painted at the top of one
 	bool swimming() const { return water.on; }
 	// C2 flight (Flying.cpp): moved by the middle of its body, from floor to
@@ -602,7 +645,11 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		assert(f < 6);
 		facialexpression = f;
 	}
-	unsigned int getSkelWidth() { return width; }
+	// under water its box is its picture's: stretched out, the standing box
+	// (50 wide, down to its lower foot) had its middle as much as 110 px from
+	// its body's, so it did not know it had come to where it swam (2026-12-26)
+	bool stretchedOut() const { return water.on && swim.on && !swim.surface && !air.on; }
+	unsigned int getSkelWidth() { return stretchedOut() ? drawnwidth : width; }
 	// how wide its picture is in this pose, from its x (its box is a fixed
 	// 50 wide; a big grendel is drawn much wider)
 	int drawnWidth() const { return drawnwidth; }
@@ -613,7 +660,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	int wallBumpDir() const { return walledDir; }
 	unsigned int scriptMoveTick() const { return lastScriptMoveTick; }
 	float tickstartx = 0, tickstarty = 0; // where it was when this tick began (smooth drawing of scripted moves)
-	unsigned int getSkelHeight() { return height; }
+	unsigned int getSkelHeight() { return stretchedOut() ? drawnheight : height; }
 
 	int attachmentX(unsigned int part, unsigned int id);
 	// the middle of the top of the head picture, in world coordinates (for

@@ -1,11 +1,17 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1505 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1532 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.102.2](#version-01022): 5 commits, 26 December 2026 to 27 December 2026
+- [0.102.1](#version-01021): 2 commits, 26 December 2026
+- [0.102.0](#version-01020): 2 commits, 26 December 2026
+- [0.101.1](#version-01011): 2 commits, 26 December 2026
+- [0.101.0](#version-01010): 9 commits, 26 December 2026
+- [0.100.0](#version-01000): 7 commits, 25 December 2026 to 26 December 2026
 - [0.99.1](#version-0991): 3 commits, 25 December 2026
 - [0.99.0](#version-0990): 2 commits, 25 December 2026
 - [0.98.0](#version-0980): 9 commits, 25 December 2026
@@ -224,6 +230,335 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.102.2
+
+In the Breed Builder, a breed no longer shows the drawings of the one opened before it; Ctrl+Z and Ctrl+Y undo and redo; its voices are heard with the game's sound off; and a new breed has no Rich milk unless it is chosen. Right-clicking in any text field offers Copy, Paste, Undo, and Redo.
+
+### 27 December 2026
+
+#### Version 0.102.2
+
+[`8538ba0a`](https://github.com/DotairZee/zeetures/commit/8538ba0a4e4c831e15b8c19b598987b1350ba075)
+
+The Breed Builder no longer shows one breed's drawings in another, takes
+Ctrl+Z and Ctrl+Y, is heard with the game's sound off, and leaves Rich
+milk out of a new breed; every text field has a right-click menu.
+
+### 26 December 2026
+
+#### Breed Builder: a breed no longer shows the last one's drawings
+
+[`6db34818`](https://github.com/DotairZee/zeetures/commit/6db3481885d3183b8758d1f569dfb4373f68ffcd)
+
+"Your drawing" kept each picture by its file name alone, and breeds name
+their pictures alike, so a breed opened after another could show the other
+one's part there (a scarab's body in a walrus). Only what was shown was
+wrong: the files, the preview, and the breed in the game were right.
+Pictures are now kept by breed, and read again when a project is opened.
+
+#### Breed Builder: Ctrl+Z and Ctrl+Y undo and redo; a right-click menu in every text field
+
+[`197eb51b`](https://github.com/DotairZee/zeetures/commit/197eb51b74f8b527bdeb39a49f17a6b282a89f5b)
+
+While the Breed Builder is the window in use, Ctrl+Z undoes and Ctrl+Y (or
+Ctrl+Shift+Z) redoes, in the steps and in Advanced alike. In a text field
+the same keys undo and redo what was typed there. The game's own Ctrl+Z,
+which puts back what the hand moved, waits until the Breed Builder is no
+longer the window in use. Undo no longer stops at steps where nothing
+changed, and clicking in a text box without typing is no longer a step.
+
+Right-clicking in a text field, anywhere in the game, opens a small menu
+with Copy (Copy All when nothing is selected), Paste, Undo, and Redo.
+What cannot be done is grey. The field stays the one being typed in, and
+Escape or a click elsewhere closes the menu.
+
+Tests: TextMenu. The director script can right-click (uirclick).
+
+#### Breed Builder: its voices are heard with the game's sound off
+
+[`3b7a4159`](https://github.com/DotairZee/zeetures/commit/3b7a4159717a47c156918f07b8b837b3ccc48ad9)
+
+Hearing a breed speak (the Voice tab, the step by step's voices, and a
+syllable as it is chosen) was silent if Bibble was off in File &gt; Sound, or
+the game was muted. A voice the player asks for with a button now plays
+whatever is off, at their own bibble volume, or in full if that is at
+nothing. Creatures in the world stay as quiet as they were.
+
+#### Breed Builder: a new breed has no Rich milk unless it is chosen
+
+[`a90776fb`](https://github.com/DotairZee/zeetures/commit/a90776fbd2cc950c6c17c7a77932a9b0e189818e)
+
+Rich milk (Genome tab, Body and gifts) started at "By chance", as any
+creature's; a new breed now starts at "None". Breeds already begun keep what
+they have. A breed that starts from a genome whose babies live on milk (the
+Kai Norns') is given two copies, or none of them could be raised.
+
+No Rich milk on its own no longer counts as something the maker set: the
+breed is not "partly set in Advanced" for it, nor its colours chosen.
+
+## Version 0.102.1
+
+The Breed Builder's main screen always fits its window: only your breeds scroll.
+
+### 26 December 2026
+
+#### Version 0.102.1
+
+[`2f3b71da`](https://github.com/DotairZee/zeetures/commit/2f3b71da1b8441e8768e0e7dcb4d217f19b7ad9a)
+
+Only the breeds scroll on the main screen of the Breed Builder.
+
+#### Breed Builder: only your breeds scroll on the main screen
+
+[`b421477e`](https://github.com/DotairZee/zeetures/commit/b421477e7712a4252db9dbc560d1496775c10feb)
+
+The main screen had a scrollbar of its own in all but a tall window, beside
+the one of the breeds. It always fits its window now, and only the breeds
+scroll: the pictures on the two cards above them take what height can be
+spared, and in a very low window the cards are words alone.
+
+## Version 0.102.0
+
+The Breed Builder has a Main Screen button on every step and tab, and the breeds on its main screen scroll, sort, and show as large, medium, or small pictures, or as a list. A new achievement, Quite the Menagerie.
+
+### 26 December 2026
+
+#### Version 0.102.0
+
+[`192d7be7`](https://github.com/DotairZee/zeetures/commit/192d7be7a82be37332ffa3fffc634d49b5f8af36)
+
+The Breed Builder has a Main Screen button on every step and tab, and the
+breeds on its main screen scroll, sort, and show as pictures of three sizes
+or a list.
+
+#### Breed Builder: a Main Screen button everywhere, and a shelf for your breeds
+
+[`d88e8706`](https://github.com/DotairZee/zeetures/commit/d88e8706c7f4bd0f5c523a23bd36d2464918452e)
+
+A Main Screen button, with a little house on it, is now at the top left of
+every step and every Advanced tab. It saves the breed and goes back to the
+opening screen. Done, on the last step, is now "Done: Main Screen", and "All
+Breeds", which only the first step and the Project menu had, is gone.
+
+The breeds at the bottom of the opening screen now scroll in a panel of
+their own, with the two cards above them always in view. They can be shown
+as Large (as before), Medium, or Small pictures, or as a List with their
+kind, progress, whether they are in the game, and when they were last
+changed. They sort by any of those or by name, either way round; in the
+list, a click on a column's name does it too. In the smaller views a click
+opens a breed where it was left off, and its "..." button or a right click
+has Step by Step, Advanced, Duplicate, and Delete. A copy is scrolled to when
+it is made. The view and the order are kept for every world
+("breed-builder-list" in settings.txt).
+
+A new achievement, Quite the Menagerie: have ten breeds of your own there.
+
+## Version 0.101.1
+
+Creatures no longer freeze at the very end of a floor over a drop.
+
+### 26 December 2026
+
+#### Version 0.101.1
+
+[`3b48715a`](https://github.com/DotairZee/zeetures/commit/3b48715a926b193967393b2f4f65c40a2d51ebee)
+
+#### C2: creatures are no longer held at the very end of a floor over a drop
+
+[`5cd98f72`](https://github.com/DotairZee/zeetures/commit/5cd98f72dd16482f4c3cdaf85bc0301c5e9a1b9b)
+
+A creature whose middle was exactly on the line where its floor ends over a
+drop fell a few pixels, was set back on the floor, and fell again for ever:
+the floor lift took the line as the floor's, the collision check as the open
+air's. Never landing, it could not walk away, though it chose to go for food.
+Seen on the ledge at x 2915, y 2150 (one creature for 28,200 ticks without a
+break) and at the west end of the platform by the big tree, x 7380, y 693
+(one for 17,500). It is now set back 2 px inside the floor's end, which holds
+it. Staged with 24 creatures each way: 7 held to the end before, none now.
+OPENC2E_NO_FLOOR_END_SET=1 to compare.
+
+## Version 0.101.0
+
+Creatures that breathe water now live in it: they swim at a depth of their own, explore, sleep on the seabed, and come ashore when they are hungry. New achievements: Sleeps with the Fishes, Catch of the Day, Full Fathom Five, In at the Deep End, and Making Waves.
+
+### 26 December 2026
+
+#### Version 0.101.0
+
+[`374adf97`](https://github.com/DotairZee/zeetures/commit/374adf970447b109bc659b310e3faed0046b51c7)
+
+#### Hungry amphibians come ashore to eat
+
+[`ccb7bc00`](https://github.com/DotairZee/zeetures/commit/ccb7bc00d24f1a0fe2db1977fcd67daba50e36a5)
+
+Living under water, a frog or MerNorn that knew of no food searched the
+seabed for it, where next to nothing grows, and the boats, told to pass
+swimmers by, passed the ones trying to leave. Some starved. A hungry one
+with no food in sight now keeps to the surface, does not set off for other
+rooms of the sea, and does not walk the bed; and a boat takes anyone on
+their way out of the water. Of 24 hungry swimmers, 3 had not eaten after
+4,500 ticks, against 5 of 24 before they lived under water.
+
+#### Creatures saved while swimming under water come back where they were
+
+[`72d96e61`](https://github.com/DotairZee/zeetures/commit/72d96e611eea668d7cf8c6bcbc7536c15465167e)
+
+A save kept the corner of a creature's picture, and one stretched out in a
+swim came back curled up in a far smaller one: up to 90 pixels off, and
+near the surface above the water, where a boat could pick them up and carry
+them ashore. The middle of the body is saved too now, and matches to the
+pixel after loading. Older saves load as before, and older versions open
+the new ones.
+
+#### Help: living under water, and eggs in water
+
+[`fbd74fb6`](https://github.com/DotairZee/zeetures/commit/fbd74fb6de62c325c88d00beb8dc6e2c708d3969)
+
+What creatures need has a section on amphibians living under the sea. Eggs
+hatch in water unless that is unticked: the Help still had it the other way
+round. The MerNorns (pictures by Wafuru, genome by Lis Morris) are credited
+there and in CITATIONS.md.
+
+#### Achievements for living under water
+
+[`3c5decb5`](https://github.com/DotairZee/zeetures/commit/3c5decb5461206349246300f2f74fa3686337b86)
+
+Five: Sleeps with the Fishes (an amphibian asleep on the seabed), Catch of
+the Day (a meal under water), Full Fathom Five (a dive from the surface to
+500 pixels down), In at the Deep End (a baby who breathes only air hatches
+in the water and reaches dry land alive), and Making Waves (two creatures
+conceive under water). Each was seen earned by a living creature.
+
+#### Merge branch 'creature-mind' into map-expansion
+
+[`a4d900f4`](https://github.com/DotairZee/zeetures/commit/a4d900f46238790d0ab848262d3f1f4cbe876d62)
+
+#### Swimmers no longer stick under docks and against rock, and know where they are
+
+[`9b05fa70`](https://github.com/DotairZee/zeetures/commit/9b05fa70212d1fbd49cdb63d44e1e1f7a062c05d)
+
+Found by testing water-breathers over game days. A swimmer going up for air
+under a dock, where the thin strip drawn as water is shut above, pushed at
+the planks for up to two minutes: it now looks for air only where there is
+some, swims along that strip, and keeps to its depth when there is no way
+up. One that meets sloping rock slides along it, turned as little as it can
+be, instead of stopping.
+
+Under water a creature's box is now its picture's. The standing box, 50
+wide, had its middle as much as 110 px from its stretched body, so a diver
+did not know it had come to the room it swam to, and hung there.
+
+#### Merge branch 'creature-mind' into map-expansion
+
+[`d1665701`](https://github.com/DotairZee/zeetures/commit/d16657013ef63e3744839072c1b66bbb21d84b88)
+
+#### Water-breathers live under water, not at the surface
+
+[`d79911bd`](https://github.com/DotairZee/zeetures/commit/d79911bdba84f986131367ab24a0bbfadc26c0a0)
+
+A creature whose genome breathes water (MerNorns from childhood, frog
+norns) keeps to a depth of its own and drifts there, then chooses another;
+asleep it sinks and lies on the bed. It swims in under ceilings, where
+other swimmers stop. Its mind counts the water rooms it can swim to as
+places to explore and as favourite places. The boats and the submarine no
+longer gather it up as it swims by, unless it is making for that vehicle.
+A grown MerNorn climbs out only for something, and goes back to the water
+when nothing calls for it on land. Those who need air are unchanged.
+
+15 MerNorns and 15 frogs, old and new, three minutes of game time each: in
+the water 17% to 52% and 56% to 81% of the time, deeper than 100 px 6% to
+26% and 33% to 57%. Developer aid: OPENC2E_NO_DEEP_LIVING (as before).
+
+## Version 0.100.0
+
+Breeds with wings that open: in the Breed Builder a breed that flies on wings on its body can have a second body, shown only from take-off to landing, and those wings can beat, in up to four positions, as a butterfly's, a bird's, or a bee's. New achievements: Spread Your Wings and In a Flap.
+
+### 26 December 2026
+
+#### Breed Builder: the preview of taking off no longer draws from freed memory
+
+[`d0179a3b`](https://github.com/DotairZee/zeetures/commit/d0179a3b0eeb27980d5e2058142eab4c0db4fd67)
+
+The Whole creature preview works out a whole film before showing it. The
+first pose off the ground replaced the part pictures with a longer set
+(turned for the air and the water), and the film's first pictures, of the
+creature standing, still pointed at the old ones: "Taking off, landing"
+could show rubbish or crash, in every version since 0.97.0. The longer set
+is now made before anything is drawn.
+
+A flight test had passed only by reading that memory: it expected open
+wings on a creature still standing. It now checks that they are shut,
+open, and shut again.
+
+#### Merge beating wings, and version 0.100.0
+
+[`6db447d9`](https://github.com/DotairZee/zeetures/commit/6db447d98ffd311f2ea69cb0576749bbfe5cd7f5)
+
+#### Version 0.100.0
+
+[`e6975f79`](https://github.com/DotairZee/zeetures/commit/e6975f790a758f59d149bd20edf24c046f39be81)
+
+#### A flier's open wings can beat, as a butterfly's, a bird's, or a bee's
+
+[`e5999265`](https://github.com/DotairZee/zeetures/commit/e5999265693cd6d140ac1646501bc6e869847c36)
+
+The pictures of a breed's body in flight were one for each lean, so the
+wings were held still. There can now be up to four positions of the wings,
+which the game goes through there and back all the while the creature
+flies. Only the picture changes: every position is lined up with the first
+by its joints, so the head, the limbs, and the creature itself stay put.
+
+- Breed Builder: Sprites, Body, "Open, in flight" has "Beat" (Position 1
+  to 4) and "Speed": Butterfly (about one beat a second), Bird (two or
+  three), or Bee (a buzz). Whole creature shows them beating, and the joint
+  check, Test in Game, Install, Export Zip, and import cover every
+  position. The checklist and Help mention them.
+- Project files: "wings=2" to "wings=4" on a "flightview" line, and
+  "trait wing-beat=bee".
+- Installed breeds: "Breed Traits/&lt;breed&gt;-fly-m4-2.s16" and ".att", and a
+  "wing-beat" line. A version without this holds the wings open, still.
+- Achievement: In a Flap.
+
+Fixed: a joint left of or above a drawing with the wings open (a neck
+beyond the edge of a trimmed picture, say) counted as not placed, and that
+lean was replaced by another one turned. Such joints now count, can be
+placed by hand, and are kept in the game's files.
+
+#### Merge flight pictures: a second body with open wings, shown only in flight
+
+[`613f92a0`](https://github.com/DotairZee/zeetures/commit/613f92a0f0d33c14abdf5f447c0d7502dd25fb01)
+
+#### Merge creature-mind into flight-pictures
+
+[`8fdff7ab`](https://github.com/DotairZee/zeetures/commit/8fdff7ab1d1be94ed45c8b61326485339aea2941)
+
+### 25 December 2026
+
+#### Breeds can have a second body, with its wings open, shown only in flight
+
+[`24c0d2a3`](https://github.com/DotairZee/zeetures/commit/24c0d2a3a094b5667a4129dcc9077b2030b3a370)
+
+A breed that flies on wings on its body can now have other pictures of
+that body for the air: a beetle whose wing cases are shut on the ground
+and open as it takes off. They are shown from the crouch before take-off
+until it has landed, for each age and sex, with their own size and joints.
+The two are lined up by their joints, so nothing else of the creature
+moves when they swap, however far the wings reach.
+
+- Breed Builder: Sprites, Body, "Open, in flight" beside Wings, offered
+  only with "Wings on the body". One drawing is enough. It is made as long
+  as the body is, tail to neck, and the leans not drawn are turned from
+  it. The flying previews, the joint check, Test in Game, Install, Export
+  Zip, and import all use them, and the checklist and Help mention them.
+- Project files: "flightview" lines, as "view" lines but for the word.
+- Installed breeds: "Breed Traits/&lt;breed&gt;-fly-m4.s16" and ".att", listed
+  on a "flight-pictures" line. An older Zeetures passes over all of it and
+  shows the usual body. Files that are not ten sound pictures with their
+  joints are left out as a breed is installed.
+- Achievement: Spread Your Wings.
+
+Breeds without such pictures are drawn and fly as before.
 
 ## Version 0.99.1
 

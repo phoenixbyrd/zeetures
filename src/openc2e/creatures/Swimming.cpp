@@ -53,6 +53,7 @@
 #include "SkeletalCreature.h"
 #include "creatures/Achievements.h"
 #include "creatures/Drying.h"
+#include "creatures/FlyPoses.h"
 #include "creatures/Lightning.h"
 
 #include "Camera.h"
@@ -65,6 +66,7 @@
 #include "SoundManager.h"
 #include "World.h"
 #include "historyManager.h"
+#include "imageManager.h"
 #include "AgentHelpers.h"
 #include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
@@ -284,11 +286,18 @@ int SkeletalCreature::swimCycleLength(bool surface) {
 }
 
 unsigned int SkeletalCreature::pictureFrame(int i, unsigned int p) const {
+	if (flightRow(i, p)) {
+		if (flightAt)
+			return flightAt + (p - FLIGHT_ROW);
+		p -= FLIGHT_ROW;
+	}
 	if (p >= FIRST_ROW) {
 		if (i < PARTS && swimBase[i])
 			return swimBase[i] + (i == 0 ? std::min(pregnancy, swimSets[i] - 1) * 24 : 0) + (p - FIRST_ROW);
 		p = (p - FIRST_ROW) % 8; // (none made yet: the picture it would be turned from)
 	}
+	if (i == 0 && flightAt) // (never on into the flight pictures)
+		return p + std::min(pregnancy, flightAt / 10 - 1) * 10;
 	if (i == 0)
 		return p + pregnancy * (engine.version < 3 ? 10 : 16);
 	if (i == 1)
@@ -361,7 +370,7 @@ void SkeletalCreature::makeSwimFrames() {
 				if (devenv("OPENC2E_SWIM_POSES"))
 					fmt::print("* SWIM SOLE part {} picture {} joints {:.0f} sole {:.0f}\n", i, src, angleOf(dx, dy), angleOf(ux, uy));
 			}
-		const unsigned int sets = i == 0 ? std::clamp(n / 10, 1u, 4u) : 1u;
+		const unsigned int sets = i == 0 ? std::clamp((flightAt ? flightAt : n) / 10, 1u, 4u) : 1u;
 		auto img = std::make_shared<creaturesImage>(old->getName());
 		img->images = old->images;
 		for (unsigned int s = 0; s < sets; s++)
@@ -442,6 +451,13 @@ void SkeletalCreature::makeSwimFrames() {
 		};
 		for (unsigned int row = 0; row < 8; row++)
 			add(row);
+		if (i == 0 && flightAt) // (one with no joints is not drawn, and never chosen)
+			for (unsigned int k = 0; k < 8; k++) {
+				const size_t had = swimChoices[i].size();
+				add(FLIGHT_ROW + k);
+				if (swimChoices[i].size() > had)
+					swimChoices[i].back() = {FLIGHT_ROW + k, swimChoices[i].back().axis, true, k, false, true};
+			}
 		const unsigned int made = (unsigned int)images[i]->numframes() - swimBase[i]; // (24, or 56 with a foot's eighths)
 		for (unsigned int row = FIRST_ROW; row < FIRST_ROW + std::min(made, 56u); row++)
 			add(row);
@@ -463,7 +479,7 @@ unsigned int SkeletalCreature::swimPick(int i, float deg, bool east, int lock, i
 		return b <= slack && b >= -170.0f;
 	};
 	for (auto& s : swimChoices[i])
-		if ((s.src < 4) == east && (lock < 0 || (int)s.src == lock + (east ? 0 : 4)) && bendsRight(s.axis) && (eighths || !s.eighth))
+		if (!s.flight && (s.src < 4) == east && (lock < 0 || (int)s.src == lock + (east ? 0 : 4)) && bendsRight(s.axis) && (eighths || !s.eighth))
 			c.push_back(&s);
 	if (c.empty() && elbow >= 0)
 		return swimPick(i, deg, east, lock, notch, -1, slack, eighths);
@@ -497,9 +513,64 @@ bool SkeletalCreature::bodyMiddle(float& mx, float& my) const {
 	if (att[0].noattachments[pose[0]] < 6)
 		return false;
 	const float hx = ((float)(int)j[2] + (float)(int)j[4]) / 2, hy = ((float)(int)j[3] + (float)(int)j[5]) / 2;
-	mx = x + adjustx + ((float)(int)j[0] + hx) / 2;
-	my = y + adjusty + ((float)(int)j[1] + hy) / 2;
+	mx = x + adjustx + partx[0] + ((float)(int)j[0] + hx) / 2;
+	my = y + adjusty + party[0] + ((float)(int)j[1] + hy) / 2;
 	return true;
+}
+
+// ---- the body with its wings open (BreedTraits::FlightPictures) ----
+
+void SkeletalCreature::addFlightPictures(const std::vector<BreedTraits::FlightPictures>& positions, int beat) {
+	flightAt = wingPositions = 0;
+	wingShift.clear();
+	beatSpeed = beat;
+	if (!images[0] || images[0]->numframes() < 10)
+		return;
+	const unsigned int plain = images[0]->numframes() / 10 * 10; // (the usual ones, for each stage of a pregnancy)
+	// the middle of the body in a picture, four times over (as bodyMiddle)
+	auto middle = [](const std::array<unsigned int, 12>& a, int c) { return 2 * (int)a[c] + (int)a[2 + c] + (int)a[4 + c]; };
+	for (auto& p : positions) {
+		if (!p.pictures || p.pictures->numframes() < 10 || p.joints.nolines < 10)
+			continue;
+		images[0] = imageManager::joined(images[0], plain + 10 * wingPositions, p.pictures, 10);
+		for (unsigned int k = 0; k < 10; k++) {
+			if (!wingPositions) {
+				att[0].attachments[FLIGHT_ROW + k] = p.joints.attachments[k];
+				att[0].noattachments[FLIGHT_ROW + k] = p.joints.noattachments[k];
+			}
+			const auto& first = att[0].attachments[FLIGHT_ROW + k];
+			const auto& own = p.joints.attachments[k];
+			wingShift.push_back({(int)std::lround((middle(first, 0) - middle(own, 0)) / 4.0f), (int)std::lround((middle(first, 1) - middle(own, 1)) / 4.0f)});
+		}
+		flightAt = plain;
+		wingPositions++;
+	}
+}
+
+unsigned int SkeletalCreature::beatingFrame(int part, unsigned int row, double ticks, int& dx, int& dy) const {
+	const unsigned int first = pictureFrame(part, row);
+	dx = dy = 0;
+	if (!flightRow(part, row) || !flightAt || wingPositions < 2)
+		return first;
+	const unsigned int k = row - FLIGHT_ROW + 10 * FlyPoses::wingPosition(ticks, wingPositions, beatSpeed);
+	dx = wingShift[k][0], dy = wingShift[k][1];
+	return flightAt + k;
+}
+
+double SkeletalCreature::wingTicks() const {
+	// (each creature in its own time, so that a flock does not beat as one)
+	return (double)world.tickcount + (smoothMovement() ? drawnTickFraction() : 0.0f) + getUNID() % 16;
+}
+
+int SkeletalCreature::flightReach() const {
+	if (!flightAt || !flightRow(0, pose[0]) || !images[0])
+		return 0;
+	int reach = 0;
+	for (unsigned int k = pose[0] - FLIGHT_ROW; k < 10 * wingPositions; k += 10) {
+		const int left = partx[0] + adjustx + wingShift[k][0], top = party[0] + adjusty + wingShift[k][1];
+		reach = std::max({reach, -left, -top, left + (int)images[0]->width(flightAt + k) - drawnwidth, top + (int)images[0]->height(flightAt + k) - drawnheight});
+	}
+	return reach;
 }
 
 // the feet under water, by the owner's rule (2026-12-15): "when the leg is
@@ -1333,6 +1404,7 @@ bool SkeletalCreature::swimTick() {
 	if (breather && !carriedby && !invehicle && !heldByScript() && creature->isAlive() && (water.climb >= 0 || amphibianHopOut() || amphibianHopIn()))
 		return climbTick();
 	if (carriedby || invehicle || heldByScript() || !creature->isAlive()) {
+		hatchedInWater = false; // (helped out)
 		if (water.on)
 			stopSwimming(carriedby ? "carried" : invehicle ? "in a vehicle" : heldByScript() ? "held by a script" : "died");
 		return false;
@@ -1351,11 +1423,21 @@ bool SkeletalCreature::swimTick() {
 		oc->swimSkill.stayUp = oc->swimSkill.stroke = oc->swimSkill.wayOut = oc->swimSkill.under = 1.0f;
 	// and it walks the bed when it likes (walksTheBed): it sinks, and walks
 	// (never one with a fish's tail: it always swims; owner, 2026-12-16)
-	if (breather && !tailLegs && walksTheBed()) {
+	// (nor one that is hungry, or on its way to something out of the water)
+	if (breather && !tailLegs && !(oc && oc->mindSurface) && walksTheBed()) {
 		if (water.on && water.climb < 0)
 			stopSwimming("walks the bed");
 		if (!water.on)
 			return false;
+	}
+	// (a baby hatched in the water, on dry land by its own way)
+	if (hatchedInWater && !water.on && !falling && world.tickcount % 10 == 0) {
+		float mx, my;
+		std::shared_ptr<Room> r = calculated && bodyMiddle(mx, my) ? world.map->roomAt(mx, my) : nullptr;
+		if (r && r->type != 2) {
+			hatchedInWater = false;
+			Achievements::note("in_at_the_deep_end", world.history->findMoniker(creature->getGenome()));
+		}
 	}
 	if (!water.on) {
 		float mx, my;
@@ -1371,8 +1453,8 @@ bool SkeletalCreature::swimTick() {
 		// behind shut doors (rooms 14 and 155) is not swimming through it.
 		if (!c.open) {
 			const bool dropped = (lastCarriedTick && world.tickcount <= lastCarriedTick + 50) || (s_asDropped && lastScriptMoveTick && world.tickcount <= lastScriptMoveTick + 50);
-			// (one with a fish's tail swims there too)
-			if (!dropped && !tailLegs)
+			// (one with a fish's tail swims there too, and one that breathes water)
+			if (!dropped && !tailLegs && !livesUnderWater())
 				return false;
 			std::shared_ptr<Room> feet = world.map->roomAt(x + getWidth() / 2.0f, y + getHeight() - 2.0f);
 			std::shared_ptr<Room> wet = world.map->roomAt(mx, my);
@@ -1381,7 +1463,7 @@ bool SkeletalCreature::swimTick() {
 			std::vector<std::pair<float, float>> pts;
 			float len;
 			// (no way up to air: fine for a tail that breathes water)
-			if (!swimRoute(mx, my, -1, 0, pts, len) && !(tailLegs && breather))
+			if (!swimRoute(mx, my, -1, 0, pts, len) && !(tailLegs && breather) && !livesUnderWater())
 				return false;
 		}
 		water = Water();
@@ -1393,6 +1475,8 @@ bool SkeletalCreature::swimTick() {
 		water.east = posedirection != 1;
 		water.since = world.tickcount;
 		water.tickX = mx, water.tickY = my;
+		if (!breather && creature->getStage() == baby && creature->getAge() <= 50 && my > c.surface + 60)
+			hatchedInWater = true;
 		if (c.open && water.vy > 3) // (it fell in)
 			swimSplash(mx, c.surface, (water.vy - 3) / 12);
 		falling = false;
@@ -1470,8 +1554,8 @@ bool SkeletalCreature::swimTick() {
 		// under it swims on out: blocked there, its only way on was to climb
 		// up through the planks onto the dock, where it did not hold, and it
 		// bobbed up and down under the west sea's dock for good; Caitlin's
-		// world, 2026-12-15)
-		const bool covered = c.open && waterColumn(to, probeY, ahead) && !ahead.open;
+		// world, 2026-12-15). One that breathes water goes in.
+		const bool covered = c.open && !livesUnderWater() && waterColumn(to, probeY, ahead) && !ahead.open;
 		const bool passable = swimPassable(front, to, probeY, c.surface), ground = water.y - c.surface < 30 && groundAt(to, c.surface - c.gap - 6);
 		if (s_watch && (!passable || covered || ground) && world.tickcount % 20 == 0)
 			fmt::print("* WATCH SWIM t{} unid {} blocked going {} at {:.0f}:{}{}{}\n", world.tickcount, getUNID(), dir > 0 ? "east" : "west", to, passable ? "" : " not passable",
@@ -1481,7 +1565,10 @@ bool SkeletalCreature::swimTick() {
 			// (not from under a ceiling: the floor over it is not a ledge, and
 			// climbing "out" up through a dock's planks it fell back through;
 			// and never one that breathes only water, an adult MerNorn)
-			float ledge = awake && c.open && !(oc && oc->breathesOnlyWater()) && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c, SwimPhysics::reach(k)) : -1;
+			// (and one with a land form, only on its way to something there: the
+			// sea is its home, and it does not wander out of it)
+			const bool idle = oc && oc->hasLandForm() && livesUnderWater() && !oc->mindSurface && !water.wishApproach;
+			float ledge = awake && !idle && c.open && !(oc && oc->breathesOnlyWater()) && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c, SwimPhysics::reach(k)) : -1;
 			if (ledge >= 0 && world.tickcount >= water.climbAgain)
 				startClimb(ledge, front, dir, c.surface);
 			water.vx = 0;
@@ -1549,6 +1636,7 @@ struct WaterNet {
 	struct Air {
 		float x;
 		std::shared_ptr<Room> above;
+		std::shared_ptr<Room> over; // over a thin strip drawn as water (waterColumn), if any: shut, there is no air here (under a dock)
 	};
 	std::vector<std::vector<Air>> air;
 	int indexOf(const std::shared_ptr<Room>& r) const {
@@ -1628,8 +1716,13 @@ WaterNet& waterNet() {
 		for (float x = (float)a.x_left + 12; x <= (float)a.x_right - 12; x += 8) {
 			const float top = ceilingAt(a, x);
 			std::shared_ptr<Room> above = world.map->roomAt(x, top - 2);
-			if (above && above->type != 2 && world.map->hasDoor(n.rooms[i], above) && above->floorYatX(x) >= top - 3)
-				n.air[i].push_back({x, above});
+			if (above && above->type != 2 && world.map->hasDoor(n.rooms[i], above) && above->floorYatX(x) >= top - 3) {
+				std::shared_ptr<Room> over;
+				if (const float roof = ceilingAt(*above, x); above->floorYatX(x) - roof < 45)
+					if (over = world.map->roomAt(x, roof - 2); over == above)
+						over.reset();
+				n.air[i].push_back({x, above, over});
+			}
 		}
 	}
 	return n;
@@ -1668,7 +1761,7 @@ bool SkeletalCreature::swimRoute(float x, float y, float gx, float gy, std::vect
 		if (g < 0) { // (air: the nearest place along this room with air above)
 			float bd = 1e9f;
 			for (auto& a : n.air[u])
-				if (std::fabs(a.x - px[u]) < bd && world.map->getDoorPerm(n.rooms[u], a.above) > 0)
+				if (std::fabs(a.x - px[u]) < bd && world.map->getDoorPerm(n.rooms[u], a.above) > 0 && (!a.over || open(a.above, a.over)))
 					bd = std::fabs(a.x - px[u]), ex = a.x, end = true;
 			ey = end ? ceilingAt(*n.rooms[u], ex) : 0;
 		}
@@ -1704,10 +1797,46 @@ bool SkeletalCreature::swimmableFrom(const std::shared_ptr<Room>& here, float x,
 	return r == here || (here && world.map->hasDoor(here, r) && world.map->getDoorPerm(here, r) >= (int)size);
 }
 
+bool SkeletalCreature::livesUnderWater() {
+	static const bool off = devenv("OPENC2E_NO_DEEP_LIVING") != nullptr; // developer aid: as before (to compare)
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	return !off && engine.version == 2 && oc && oc->breathesWater() && !Lightning::waterBreather(this);
+}
+
+bool SkeletalCreature::leftInWater(Agent* vehicle) {
+	// (one on its way out of the water, for food or anything else on land,
+	// takes the boat: it was the way ashore from the west sea)
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	return livesUnderWater() && !(oc && oc->mindSurface) && approachtarget.get() != vehicle && (water.on || Drying::inWater(this));
+}
+
+// looked for every 40 ticks (the way to each is reckoned)
+void SkeletalCreature::swimmableRooms(std::vector<WaterRoomNear>& out) {
+	constexpr float FAR = 2500; // px through the water
+	if (!waterRoomsLooked || world.tickcount >= waterRoomsLooked + 40) {
+		waterRoomsLooked = world.tickcount;
+		waterRoomsKnown.clear();
+		for (auto& r : waterNet().rooms) {
+			// (a place in it, clear of its walls, floor, and ceiling)
+			const float width = (float)r->x_right - (float)r->x_left, room = std::max(0.0f, width / 2 - 40);
+			const float rx = ((float)r->x_left + (float)r->x_right) / 2 + room * ((rand() % 201) - 100) / 100.0f;
+			const float top = ceilingAt(*r, rx) + SwimPhysics::KEEP_OFF, bottom = r->floorYatX(rx) - SwimPhysics::KEEP_OFF;
+			if (width < 60 || bottom < top || std::fabs(rx - water.x) > FAR)
+				continue;
+			const float ry = top + (bottom - top) * (rand() % 101) / 100.0f;
+			std::vector<std::pair<float, float>> pts;
+			float len;
+			if (swimRoute(water.x, water.y, rx, ry, pts, len) && len <= FAR)
+				waterRoomsKnown.push_back({(int)r->id, rx, ry, len});
+		}
+	}
+	out = waterRoomsKnown;
+}
+
 // One tick under water. It goes under for what its mind is going for when
 // that is under water (if its breath allows), makes for air when its
 // breath says so (SwimPhysics::headsForAir), and in water under a ceiling
-// is under throughout. False: it is at the surface (paddling, swimTick).
+// is under throughout. One that breathes water lives there (livesUnderWater). False: it is at the surface (paddling, swimTick).
 bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLine) {
 	auto* oc = dynamic_cast<oldCreature*>(creature);
 	SwimPhysics::Skill& k = swimSkill();
@@ -1744,15 +1873,55 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 		}
 	}
 
+	// One at home under water (livesUnderWater), with nothing there to go
+	// for: where its mind sends it; else at the depth it keeps to, along the
+	// way it wanders; asleep, on the bed. Up at the surface when it is going
+	// for something out of the water, or keeps to the surface for a while.
+	const bool home = livesUnderWater(), stunned = oc && oc->isUnconscious();
+	bool stay = false, sent = false;
+	if (home && !want && !stunned) {
+		if (!awake)
+			stay = true;
+		else if (oc->mindDive)
+			stay = sent = true, gx = oc->mindDiveX, gy = oc->mindDiveY;
+		// (and with no way up to air from here, whatever it would go to there:
+		// it beat against the planks of the east dock for two minutes)
+		else if ((!oc->mindSurface && !(water.wishApproach && approachtarget)) || (water.noAir && !c.open)) {
+			const float down = std::clamp((water.y - c.surface - SwimPhysics::KEEP_OFF) / std::max(1.0f, c.bed - c.surface - 2 * SwimPhysics::KEEP_OFF), 0.0f, 1.0f);
+			if (water.sent) // (there: it stays about where it went)
+				water.keeps = std::max(0.1f, down), water.keepsX = water.x, water.keepsUntil = world.tickcount + 150 + rand() % 300;
+			else if (water.keeps < 0 || world.tickcount >= water.keepsUntil) {
+				water.keeps = SwimPhysics::depthKept((rand() % 1000) / 1000.0f, oc->breathesAir());
+				water.keepsX = water.x + (float)(rand() % 601 - 300);
+				water.keepsUntil = world.tickcount + 100 + rand() % 300;
+				if (s_watch)
+					fmt::print("* WATCH SWIM t{} unid {} keeps to {:.2f} of the way down, for {} ticks\n", world.tickcount, getUNID(), water.keeps, water.keepsUntil - world.tickcount);
+			}
+			stay = water.keeps > 0 || !c.open;
+			if (water.wish)
+				water.keepsX = water.x + water.wish * 120.0f;
+			gx = water.keepsX, gy = SwimPhysics::depthY(water.keeps, c.surface, c.bed);
+		}
+	}
+	water.sent = sent;
+	if (home && world.tickcount % 10 == 0) {
+		if (water.y < c.surface + 100)
+			water.fromTop = true;
+		else if (water.fromTop && water.y >= c.surface + 500)
+			Achievements::note("full_fathom_five", world.history->findMoniker(creature->getGenome()));
+		if (creature->isAsleep() && !stunned && c.bed - water.y < 45)
+			Achievements::note("sleeps_with_the_fishes", world.history->findMoniker(creature->getGenome()));
+	}
+
 	// how far it is to air, reckoned every few ticks
 	if (world.tickcount >= water.airLooked + 5 || !water.airLooked) {
 		water.airLooked = world.tickcount;
 		std::vector<std::pair<float, float>> pts;
 		float len;
 		if (swimRoute(water.x, water.y, -1, 0, pts, len))
-			water.airWay = len, water.airStraight = std::hypot(pts.back().first - water.x, pts.back().second - water.y);
+			water.airWay = len, water.airStraight = std::hypot(pts.back().first - water.x, pts.back().second - water.y), water.noAir = false;
 		else
-			water.airWay = water.airStraight = std::max(0.0f, water.y - c.surface); // (none: the water above, it supposes)
+			water.airWay = water.airStraight = std::max(0.0f, water.y - c.surface), water.noAir = true; // (none: the water above, it supposes)
 	}
 	if (want && SwimPhysics::headsForAir(k, breath, SwimPhysics::reckonToAir(k, water.airStraight, water.airWay) / std::max(0.1f, speed), BREATH_TICKS)) {
 		if (water.under) {
@@ -1765,7 +1934,7 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	}
 
 	// back at the surface (or never under): paddling
-	if (!want && c.open && (!water.under || water.y - floatLine < SwimPhysics::SWIM_UP_DEPTH + 6)) {
+	if (!want && !stay && c.open && (!water.under || water.y - floatLine < SwimPhysics::SWIM_UP_DEPTH + 6)) {
 		if (water.under && water.underTicks > 5)
 			swimSplash(water.x, c.surface, 0.2f); // (breaking the surface)
 		if (water.under && s_watch)
@@ -1782,7 +1951,7 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	}
 	water.underTicks++;
 	// bubbles now and then (C2's own bubble sounds)
-	if (water.underTicks % 50 == 25) {
+	if (water.underTicks % (home ? 250 : 50) == 25) { // (one at home there, seldom: it is under most of the time)
 		static const char* bubbles[] = {"bub_", "bub3", "bub4", "bub5"};
 		swimSound(bubbles[(world.tickcount / 50 + getUNID()) % 4]);
 	}
@@ -1797,6 +1966,11 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	std::vector<std::pair<float, float>> pts;
 	float len = 0;
 	bool route = want && swimRoute(water.x, water.y, gx, gy, pts, len);
+	if (stay && awake) {
+		if (!sent || !swimRoute(water.x, water.y, gx, gy, pts, len))
+			pts.assign(1, {gx, gy}); // (wandering, or no way there: the way it lies, along what it meets)
+		route = true;
+	}
 	if (!route)
 		want = nullptr, route = swimRoute(water.x, water.y, -1, 0, pts, len);
 	float tx = water.x, ty = c.surface;
@@ -1806,18 +1980,31 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	}
 	const float dx = tx - water.x, dy = ty - water.y;
 	SwimPhysics::Body b{water.y, water.vy, water.vx};
-	const int cycle = swimCycleLength(false), frame = strokeFrame(world.tickcount);
+	// (keeping its place: level, only shifting a little, with slow strokes)
+	const float off = std::hypot(dx, dy);
+	const bool hover = stay && awake && !sent && std::fabs(dx) < 20 && off < 40;
+	const int cycle = swimCycleLength(false), frame = strokeFrame(hover ? world.tickcount / 3 : world.tickcount);
 	if (awake) {
 		if (dx > 6)
 			water.east = true;
 		else if (dx < -6)
 			water.east = false;
-		water.pitch = SwimPhysics::turnToward(water.pitch, std::atan2(dy, std::max(std::fabs(dx), 1.0f)) * 180 / PI);
+		water.pitch = SwimPhysics::turnToward(water.pitch, hover ? 0.0f : std::atan2(dy, std::max(std::fabs(dx), 1.0f)) * 180 / PI);
 		const float r = water.pitch * PI / 180;
 		float sp = speed * strokeSurge(frame % cycle); // (it surges after the kick)
 		if (want && pts.size() == 1)
 			sp *= std::clamp(std::hypot(dx, dy) / 30, 0.2f, 1.0f); // (slowing as it gets there)
-		SwimPhysics::stepDive(b, (water.east ? 1 : -1) * std::cos(r), std::sin(r), sp);
+		if (stay && !sent)
+			sp *= SwimPhysics::WANDER_PACE;
+		if (stay && pts.size() == 1)
+			sp *= std::clamp((std::hypot(dx, dy) - 4) / 30, 0.0f, 1.0f); // (and stopping there)
+		if (hover)
+			SwimPhysics::stepDive(b, off > 1 ? dx / off : 0.0f, off > 1 ? dy / off : 0.0f, sp);
+		else
+			SwimPhysics::stepDive(b, (water.east ? 1 : -1) * std::cos(r), std::sin(r), sp);
+	} else if (stay) {
+		water.pitch = SwimPhysics::turnToward(water.pitch, 0);
+		SwimPhysics::stepSettle(b);
 	} else
 		SwimPhysics::stepLimp(b);
 
@@ -1832,6 +2019,13 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 		if (swimmableFrom(mid, px, py) || swimmableFrom(here, px, py))
 			return true;
 		std::shared_ptr<Room> r = world.map->roomAt(px, py);
+		// (the thin dry strip drawn as water is swum in under a dock too, where
+		// it is shut above: it stuck there, 2026-12-26)
+		if (!c.open && r && r->type != 2) {
+			const float floor = r->floorYatX(px);
+			std::shared_ptr<Room> below = world.map->roomAt(px, floor + 2);
+			return floor - ceilingAt(*r, px) < 45 && below && below->type == 2 && open(r, below);
+		}
 		if (!c.open || !r || r->type == 2 || py > c.surface + 45)
 			return false;
 		const float floor = r->floorYatX(px);
@@ -1847,17 +2041,35 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 		if (!clear(here, nx, ny, true))
 			return false;
 		const float ux = d > 0 ? mx / d : fx, uy = d > 0 ? my / d : fy;
-		return clear(mid, nx + ux * 16, ny + uy * 16, false) && clear(mid, nx, ny - 8, false) && clear(mid, nx, ny + 8, false);
+		return clear(mid, nx + ux * 16, ny + uy * 16, false) && (clear(mid, nx, ny - 8, false) || (my >= 0 && !clear(here, water.x, water.y - 8, false))) && clear(mid, nx, ny + 8, false);
 	};
 	const float moved = std::hypot(b.vx, b.vy);
+	// along a slope it meets, the least turned from its way (it stopped dead
+	// against sloping rock, pushing at it for up to half a minute; 2026-12-26)
+	auto slides = [&] {
+		for (int deg : {25, -25, 50, -50, 75, -75}) {
+			const float a = deg * PI / 180, sx = b.vx * std::cos(a) - b.vy * std::sin(a), sy = b.vx * std::sin(a) + b.vy * std::cos(a);
+			if (fits(sx, sy)) {
+				water.x += sx, water.y += sy;
+				return true;
+			}
+		}
+		return false;
+	};
 	if (fits(b.vx, b.vy))
 		water.x += b.vx, water.y += b.vy;
+	else if (std::fabs(b.vx) > moved * 0.6f && fits(b.vx, 0))
+		water.x += b.vx, b.vy = 0;
+	else if (awake && moved > 0.3f && slides())
+		;
 	else if (fits(b.vx, 0))
 		water.x += b.vx, b.vy = 0;
 	else if (fits(0, b.vy))
 		water.y += b.vy, b.vx = 0;
 	else
 		b.vx = b.vy = 0;
+	if (stay && !sent && !water.wish && std::fabs(dx) > 20 && std::fabs(b.vx) < 0.1f && water.vx != 0)
+		water.keepsX = water.x; // (a wall that way: far enough)
 	water.vx = b.vx;
 	water.vy = b.vy;
 	swimLearnTick(awake ? moved : 0.0f, awake);
@@ -1869,8 +2081,8 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	if (s_watch && want && agentsTouching(this, want) && world.tickcount % 5 == 0)
 		fmt::print("* WATCH SWIM t{} unid {} touches {} {} {}\n", world.tickcount, getUNID(), (int)want->family, (int)want->genus, want->species);
 	if (s_watch && world.tickcount % 20 == 0)
-		fmt::print("* WATCH SWIM t{} unid {} under at {:.0f},{:.0f} pitch {:.0f} for {} breath {:.2f}{}{}\n", world.tickcount, getUNID(), water.x, water.y, water.pitch,
-			want ? fmt::format("{} {} {}", (int)want->family, (int)want->genus, want->species) : std::string("air"), breath, c.open ? "" : " (under a ceiling)", awake ? "" : " (limp)");
+		fmt::print("* WATCH SWIM t{} unid {} under at {:.0f},{:.0f} pitch {:.0f} for {} breath {:.2f}{}{} to {:.0f},{:.0f}\n", world.tickcount, getUNID(), water.x, water.y, water.pitch,
+			want ? fmt::format("{} {} {}", (int)want->family, (int)want->genus, want->species) : std::string(!stay ? "air" : !awake ? "sleep" : sent ? "a room" : "itself"), breath, c.open ? "" : " (under a ceiling)", awake ? "" : " (limp)", tx, ty);
 	return true;
 }
 

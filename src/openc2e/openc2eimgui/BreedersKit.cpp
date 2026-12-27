@@ -1581,6 +1581,9 @@ static void planImport(const std::vector<std::string>& picked) {
 			bool own = plan->files[i].name == plan->traits.egg.picture || plan->files[i].name == "readme.txt";
 			for (auto& [k, n] : plan->traits.voice.sounds)
 				own |= n == plan->files[i].name;
+			for (auto& which : plan->traits.flightPictures) // (their body with its wings open)
+				for (const char* ext : {".s16", ".att"})
+					own |= plan->files[i].name == BreedTraits::flightFile(which) + ext;
 			return own;
 		});
 	// genomes from the sample creatures come after any genome files (the
@@ -2423,7 +2426,7 @@ static void ImportReview() {
 		const auto& t = plan.traits;
 		std::string has;
 		auto add = [&](bool on, const char* what) { has += !on ? "" : (has.empty() ? "" : ", ") + std::string(what); };
-		add(!t.gifts.empty(), "gifts"), add(!t.founders.empty(), "colour morphs"), add(!t.rules.empty(), "rules"), add(t.hops > 0, "hopping"), add(t.flight > 0, "flight");
+		add(!t.gifts.empty(), "gifts"), add(BreedTraits::morphsSet(t), "colour morphs"), add(!t.rules.empty(), "rules"), add(t.hops > 0, "hopping"), add(t.flight > 0, "flight");
 		add(t.egg.kind != BreedTraits::Egg::USUAL, "an egg"), add(!t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty(), "a voice");
 		ImGui::TextWrapped("Made in Creatures 2%s%s.%s%s%s", t.author.empty() ? "" : " by ", t.author.c_str(), has.empty() ? "" : " They have their own: ", has.c_str(), has.empty() ? "" : ".");
 		if (!t.about.empty())

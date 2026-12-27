@@ -61,6 +61,8 @@ struct Film {
 struct Model {
 	int gen = -1, age = -1;
 	bool female = false, ok = false;
+	int flightFrom = -1; // (its body's pictures from here have the wings open, ten for each of these positions; -1 none)
+	std::vector<int> wings;
 	std::shared_ptr<PoseModel> body;
 	std::map<std::tuple<int, unsigned int, int>, Pic> pics; // (as drawn, turned ones too)
 	std::map<std::string, Film> films; // by animation, and all that they depend on
@@ -95,6 +97,19 @@ void MakeModel(Model& m, int age, bool female, bool steps = false) {
 			parts[i].joints.push_back(l);
 		}
 	}
+	m.wings = WingPositions(age, female);
+	for (int position : m.wings) {
+		const Made& open = MadeFlight(age, female, position);
+		for (auto& p : open.frames)
+			parts[0].flightFrames.push_back(GameImage(pale ? FromImage(ImageUtils::Mute(ToImage(p), share, lift)) : p));
+		for (auto& line : open.joints) {
+			std::vector<std::pair<int, int>> l;
+			for (auto& q : line)
+				l.push_back({(int)std::lround(q.x), (int)std::lround(q.y)});
+			parts[0].flightJoints.push_back(l);
+		}
+	}
+	m.flightFrom = parts[0].flightFrames.empty() ? -1 : (int)parts[0].frames.size();
 	m.body = std::make_shared<PoseModel>();
 	m.ok = m.body->setParts(parts);
 }
@@ -119,6 +134,7 @@ struct PoseRef {
 	enum { WALKING, RESTING, SURFACE, UNDER, CLIMBING, FLYING, HOPPING } kind = WALKING;
 	int n = 0;
 	float pitch = 0;
+	int wings = 0; // (flying: which of the model's positions)
 };
 
 std::vector<Placed> Posed(Model& m, const PoseRef& p) {
@@ -132,7 +148,7 @@ std::vector<Placed> Posed(Model& m, const PoseRef& p) {
 		case PoseRef::UNDER: return m.ok ? Take(m, m.body->swim(false, p.n, p.pitch)) : std::vector<Placed>();
 		case PoseRef::CLIMBING: return m.ok ? Take(m, m.body->swim(true, 0, 0, p.n)) : std::vector<Placed>();
 		case PoseRef::HOPPING: return m.ok ? Take(m, m.body->hop(p.n / 2, p.n % 2)) : std::vector<Placed>();
-		case PoseRef::FLYING: return m.ok ? Take(m, m.body->fly(p.n)) : std::vector<Placed>();
+		case PoseRef::FLYING: return m.ok ? Take(m, m.body->fly(p.n, p.wings)) : std::vector<Placed>();
 	}
 	return {};
 }
@@ -155,6 +171,7 @@ PoseModel::Mover MoverOf(int age, bool female) {
 	who.stage = age;
 	who.rest = StandPose(age, female);
 	who.style = s_proj.traits.flight == Flight::NONE ? (int)Flight::WINGLESS : s_proj.traits.flight; // (shown as they would fly without wings)
+	who.wingBeat = s_proj.traits.wingBeat;
 	who.power = s_proj.traits.flight != Flight::NONE && s_proj.traits.flightCopies == 1 ? 0.5f : 1.0f;
 	who.spring = s_proj.traits.hops && s_proj.traits.hopCopies == 1 ? 0.5f : 1.0f;
 	return who;
@@ -345,22 +362,26 @@ void CheckOne(int age, bool female) {
 	MakeModel(m, age, female);
 	Fields fields;
 	for (auto& shown : Animations(age, female))
-		for (auto& pose : shown.poses)
-			Gaps(Posed(m, pose), fields, [&](const Placed& p, const Placed& above, float gap) {
-				if (gap < LOOSE || (!UsesDrawing(p.part, female) && !UsesDrawing(above.part, female)))
-					return;
-				int& here = s_check.poses[{shown.name, p.part}];
-				here = std::max(here, (int)std::lround(gap));
-				Gap& g = s_check.worst[p.part];
-				if ((int)std::lround(gap) <= g.px)
-					return;
-				g.part = p.part, g.px = (int)std::lround(gap), g.pose = shown.name, g.age = age, g.female = female;
-				// whose joint lies outside its own drawing, and by more
-				const float own = FieldOf(fields, p).at(p.jx - p.x, p.jy - p.y), up = FieldOf(fields, above).at(p.jx - above.x, p.jy - above.y);
-				const bool mine = (own >= up || !UsesDrawing(above.part, female)) && UsesDrawing(p.part, female);
-				g.fixPart = mine ? p.part : above.part;
-				g.fixJoint = mine ? 0 : above.part == 0 ? PARTS[p.part].order : 1;
-			});
+		for (auto pose : shown.poses)
+			for (pose.wings = 0; pose.wings < (pose.kind == PoseRef::FLYING ? std::max((int)m.wings.size(), 1) : 1); pose.wings++)
+				Gaps(Posed(m, pose), fields, [&](const Placed& p, const Placed& above, float gap) {
+					const bool open = m.flightFrom >= 0 && above.part == 0 && above.frame >= m.flightFrom && above.frame < m.flightFrom + 10 * (int)m.wings.size();
+					if (gap < LOOSE || (!UsesDrawing(p.part, female) && !UsesDrawing(above.part, female) && !open))
+						return;
+					int& here = s_check.poses[{shown.name, p.part}];
+					here = std::max(here, (int)std::lround(gap));
+					Gap& g = s_check.worst[p.part];
+					if ((int)std::lround(gap) <= g.px)
+						return;
+					g.part = p.part, g.px = (int)std::lround(gap), g.pose = shown.name, g.age = age, g.female = female;
+					// whose joint lies outside its own drawing, and by more
+					const float own = FieldOf(fields, p).at(p.jx - p.x, p.jy - p.y), up = FieldOf(fields, above).at(p.jx - above.x, p.jy - above.y);
+					const bool mine = (own >= up || !(UsesDrawing(above.part, female) || open)) && UsesDrawing(p.part, female);
+					g.flight = !mine && open;
+					g.wings = g.flight ? m.wings[(above.frame - m.flightFrom) / 10] : 0;
+					g.fixPart = mine ? p.part : above.part;
+					g.fixJoint = mine ? 0 : above.part == 0 ? PARTS[p.part].order : 1;
+				});
 }
 
 // ---- drawing ------------------------------------------------------------------------------
@@ -398,7 +419,7 @@ const float BAR = 22; // under each: its name, and how large it is
 const Film& FilmFor(const Animation& shown, Model& m, std::string* key = nullptr) {
 	const PoseModel::Mover who = MoverOf(m.age, m.female);
 	const int rate = SkeletalCreature::creatureFrameRate();
-	const std::string what = fmt::format("{}/{}/{}/{}/{}/{}", (int)shown.move, who.style, who.power, who.spring, who.rest, rate);
+	const std::string what = fmt::format("{}/{}/{}/{}/{}/{}/{}", (int)shown.move, who.style, who.power, who.spring, who.wingBeat, who.rest, rate);
 	if (key)
 		*key = what;
 	auto it = m.films.find(what);
@@ -642,10 +663,10 @@ void NudgeJoint(const Gap& g) {
 	Change();
 	bool moved = false;
 	std::vector<std::tuple<int, int, View*, bool>> all; // (the females' own too)
-	for (auto& [age, views] : s_proj.parts[g.fixPart].ages)
+	for (auto& [age, views] : g.flight ? s_proj.parts[g.fixPart].flight : s_proj.parts[g.fixPart].ages)
 		for (auto& [key, v] : views)
 			all.push_back({age, key, &v, false});
-	for (auto& [age, views] : s_proj.hers[g.fixPart].ages)
+	for (auto& [age, views] : g.flight ? s_proj.hers[g.fixPart].flight : s_proj.hers[g.fixPart].ages)
 		for (auto& [key, v] : views)
 			all.push_back({age, key, &v, true});
 	for (auto& [age, key, view, female] : all) {
@@ -880,8 +901,8 @@ void WholeCreature() {
 		ImGui::PushID(g.part);
 		ImGui::TextColored(ImVec4(0.93f, 0.69f, 0.29f, 1), "%s", PARTS[g.part].name);
 		ImGui::PushTextWrapPos(0);
-		ImGui::Text("%d px gap at the %s. Widest: %s (%s, %s). Joint to look at: %s, %s.", g.px, PARTS[g.part].joints[0], g.pose.c_str(), g.female ? "female" : "male", AGES[g.age],
-			PARTS[g.fixPart].name, PARTS[g.fixPart].joints[g.fixJoint]);
+		ImGui::Text("%d px gap at the %s. Widest: %s (%s, %s). Joint to look at: %s%s, %s.", g.px, PARTS[g.part].joints[0], g.pose.c_str(), g.female ? "female" : "male", AGES[g.age],
+			PARTS[g.fixPart].name, g.flight ? ", wings open" : "", PARTS[g.fixPart].joints[g.fixJoint]);
 		ImGui::PopTextWrapPos();
 		if (ImGui::Button("Move it in"))
 			NudgeJoint(g), changed = true;
@@ -894,7 +915,9 @@ void WholeCreature() {
 		Along(ButtonWidth("Go to the drawing"));
 		if (ImGui::Button("Go to the drawing")) {
 			s_part = g.fixPart, s_joint = g.fixJoint, s_key = 0, s_whole = false, s_previewFemale = g.female;
-			if (const int from = SourceAge(PartOf(s_part, g.female), s_age); from >= 0)
+			s_inFlight = g.flight, s_wings = g.wings;
+			const Part pt = PartOf(s_part, g.female);
+			if (const int from = g.flight ? FlightAge(pt, s_age, s_wings) : SourceAge(pt, s_age); from >= 0)
 				s_age = from;
 		}
 		ImGui::PopID();
@@ -947,6 +970,11 @@ void WholeCreature() {
 			Changed();
 		}
 		Hint(what[st]);
+		if (st == Flight::BODY_WINGS && s_proj.traits.flight == st) {
+			if (ImGui::Button("Pictures with the wings open..."))
+				s_whole = false, s_part = 0, s_inFlight = true, s_wings = 0, s_key = 0, s_joint = 0;
+			Hint(FlightDrawn() ? "Shown from take-off until they land." : "None yet. With some, they open their wings to fly and close them as they land.");
+		}
 	}
 	ImGui::EndChild();
 }

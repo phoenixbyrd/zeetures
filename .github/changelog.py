@@ -967,6 +967,30 @@ VERSIONS = [
     ("0.99.1", "6619c1b3",
      "Old Grouchy grendels have gray hair, and are muted only in the last stage of life, as other creatures are. "
      "New achievement: Grumpy Old Grendel."),
+    ("0.100.0", "d0179a3b",
+     "Breeds with wings that open: in the Breed Builder a breed that flies on wings on its body can have a second "
+     "body, shown only from take-off to landing, and those wings can beat, in up to four positions, as a "
+     "butterfly's, a bird's, or a bee's. New achievements: Spread Your Wings and In a Flap."),
+    ("0.101.0", "374adf97",
+     "Creatures that breathe water now live in it: they swim at a depth of their own, explore, sleep on the seabed, "
+     "and come ashore when they are hungry. New achievements: Sleeps with the Fishes, Catch of the Day, Full Fathom "
+     "Five, In at the Deep End, and Making Waves."),
+    ("0.101.1", "3b48715a",
+     "Creatures no longer freeze at the very end of a floor over a drop."),
+    ("0.102.0", "192d7be7",
+     "The Breed Builder has a Main Screen button on every step and tab, and "
+     "the breeds on its main screen scroll, sort, and show as large, medium, "
+     "or small pictures, or as a list. A new achievement, Quite the "
+     "Menagerie."),
+    ("0.102.1", "2f3b71da",
+     "The Breed Builder's main screen always fits its window: only your "
+     "breeds scroll."),
+    ("0.102.2", "8538ba0a",
+     "In the Breed Builder, a breed no longer shows the drawings of the one "
+     "opened before it; Ctrl+Z and Ctrl+Y undo and redo; its voices are "
+     "heard with the game's sound off; and a new breed has no Rich milk "
+     "unless it is chosen. Right-clicking in any text field offers Copy, "
+     "Paste, Undo, and Redo."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

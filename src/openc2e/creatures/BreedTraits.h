@@ -16,6 +16,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/MindGenes.h"
 #include "creatures/Temperament.h"
+#include "fileformats/attFile.h"
 
 #include <array>
 #include <cstdint>
@@ -29,6 +30,7 @@
 
 class Agent;
 class VoiceData;
+class creaturesImage;
 class genomeFile;
 class oldCreature;
 
@@ -93,13 +95,25 @@ struct Traits {
 	// their pictures keep the colours they were drawn in, where the game would
 	// make a newborn's more vivid and grey a senile creature's (owner, 2026-12-24)
 	bool babiesAsDrawn = false, ancientsAsDrawn = false;
+	// which of their bodies have pictures with the wings open, shown only
+	// while they fly on wings on their body (FlightPictures): sex and life
+	// stage ("m4"), and more positions of the wings ("m4-2" to "m4-4"),
+	// which are gone through to beat them, there and back, so fast
+	std::vector<std::string> flightPictures;
+	int wingBeat = 1; // (wingBeats)
 };
 const std::vector<const char*>& sharingChoices();
+const std::vector<const char*>& wingBeats(); // slow, steady, quick: as a butterfly, a bird, a bee
+constexpr int WING_POSITIONS = 4; // at most
 
 // "key=value" lines, only what is not as usual; back again (unknown keys are left out)
 std::string write(const Traits& t);
 bool readLine(const std::string& key, const std::string& value, Traits& t);
 Traits read(const std::string& text);
+// whether its colour genes are set, and whether that or its milk is set to
+// more than what a breed starts with in the Breed Builder: no Rich milk
+bool morphsSet(const Traits& t);
+bool foundersSet(const Traits& t);
 
 // ---- installed breeds ---------------------------------------------------------
 std::filesystem::path folder(); // "Breed Traits" in the user data folder
@@ -114,6 +128,20 @@ bool install(const Traits& t, int species, int slot, const std::filesystem::path
 // a breed moved to another slot (Breeds.cpp): its files copied under the new
 // names, which are added to `files`
 void moved(int species, int slot, int toSpecies, int toSlot, std::vector<std::string>& files);
+// The body with its wings open: ten pictures in the order of a body's own
+// (facing right, four leans; left, four; toward and away) and their joints,
+// for a sex and a life stage. They are "fly-m4.s16" and "fly-m4.att" in a
+// breed's zip, and "Breed Traits/0-aa-fly-m4.s16" once installed. One not
+// drawn is a picture with no joints (all 0). A Zeetures from before they
+// were has no use for the files or the line that lists them.
+struct FlightPictures {
+	std::shared_ptr<creaturesImage> pictures;
+	attFile joints;
+};
+// one for each position of the wings; empty if it has none (kept until breed files change)
+const std::vector<FlightPictures>& flightPictures(int species, int slot, bool female, int stage);
+std::string flightWhich(bool female, int stage, int position = 0); // "m4", or "m4-2" for the second (1)
+std::string flightFile(const std::string& which); // "m4" -> "fly-m4", without the .s16 or .att
 bool isWav(const std::vector<uint8_t>& data);
 bool isPng(const std::vector<uint8_t>& data);
 const Traits* of(int species, int slot); // null if it has none (kept until breed files change)

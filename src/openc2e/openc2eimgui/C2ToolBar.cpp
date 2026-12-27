@@ -377,7 +377,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.99.1"
+#define OPENC2E_FORK_VERSION "0.102.2"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -3010,6 +3010,8 @@ bool RunShortcut(int key, bool ctrl, bool shift) {
 		return true; // (the key is being chosen in Preferences: nothing else)
 	if (!ShortcutAllowed(key, ctrl, shift))
 		return false;
+	if (BreedBuilderHasKey(key, ctrl))
+		return true; // (its Undo and Redo, not the hand's)
 	// Space while the hand types a speech bubble is a space in the speech
 	if (key == OPENC2E_KEY_SPACE && !ctrl && !shift && world.focusagent)
 		return false;
@@ -3038,7 +3040,7 @@ static void ShortcutsInWindows() {
 		return;
 	for (auto& b : bindings()) {
 		const KeyDef* k = keyByCode(b.key);
-		if (!k || b.key == OPENC2E_KEY_SPACE)
+		if (!k || b.key == OPENC2E_KEY_SPACE || BreedBuilderHasKey(b.key, b.ctrl))
 			continue;
 		if (io.WantTextInput && !(b.key >= OPENC2E_KEY_F1 && b.key <= OPENC2E_KEY_F12))
 			continue;

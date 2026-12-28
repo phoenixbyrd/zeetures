@@ -11,6 +11,7 @@
 #include "sdlbackend/TouchControls.h"
 #include "sdlbackend/ZLog.h"
 #include "openc2e/ExodusSaveFormat.h"
+#include "openc2e/CalendarDay.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -1360,6 +1361,10 @@ int main() {
 		r.t.handle(Finger::up, 1, 950, 50, 250);
 		check(r.t.mode == TouchTranslator::Mode::idle, "kit pinch ends idle");
 	}
+	check(calendarTotalDay(0, 0, 0) == 1, "calendar total day starts at 1");
+	check(calendarTotalDay(0, 0, 3) == 4, "calendar day 4 of spring");
+	check(calendarTotalDay(0, 1, 0) == 5, "calendar continues past season, no reset to 1");
+	check(calendarTotalDay(1, 0, 0) == 17, "calendar continues past year");
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;
 }

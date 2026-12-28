@@ -936,6 +936,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	// the calendar: world ticks, part of the day, day of the season, season,
 	// year (without this every session began again in spring of year 0)
 	out << "calendar " << world.worldtickcount << " " << world.timeofday << " " << world.dayofseason << " " << world.season << " " << world.year << "\n";
+	fmt::print("* Calendar saved: tick {} part {} day-of-season {} season {} year {}\n", world.worldtickcount, world.timeofday, world.dayofseason + 1, world.season, world.year);
 	// default names: how many of each kind this world has had
 	for (auto& [genus, n] : world.history->namecount)
 		out << "names " << genus << " " << n << "\n";
@@ -1849,6 +1850,7 @@ bool LoadWorldState(const fs::path& worlddir) {
 				world.dayofseason = dos % 4;
 				world.season = sea % 4;
 				world.year = yr;
+				fmt::print("* Calendar loaded: tick {} part {} day-of-season {} season {} year {}\n", wt, world.timeofday, world.dayofseason + 1, world.season, yr);
 			}
 		} else if (key == "life" || key == "notice") {
 			lifeLogEntry le;

@@ -10,6 +10,7 @@
 #include "MetaRoom.h"
 #include "Room.h"
 #include "World.h"
+#include "CalendarDay.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "EmbeddedFiles.h"
@@ -214,10 +215,10 @@ void DrawC2StatusBar() {
 			}
 		}
 
-		// the day of the season (openc2e addition, owner 2026-11-11): C2's
-		// seasons are four days long
+		// total day (c2-android26): day-of-season alone cycles 1-4 every
+		// season and looked like the day reset when leaving/returning
 		if (StatusBarPartShown(SB_DATE)) {
-			ImGui::Text("Day %u", world.dayofseason % 4 + 1);
+			ImGui::Text("Day %u", calendarTotalDay(world.year, world.season, world.dayofseason));
 			ImGui::Text("Year %03i", world.year); // (no colon: owner, 2026-11-14)
 		}
 

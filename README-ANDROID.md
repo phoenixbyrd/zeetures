@@ -271,3 +271,10 @@ small box above joystick". Eye View is now a compact fixed box
 clear of the creature selector and top-right overlays; title
 (creature name) + picture + caption, X closes, eye button
 toggles, follows selection changes. No drag/resize on Android.
+
+## c2-android26: day no longer appears to reset
+Status bar showed day-of-season (1-4, seasons are four days), so
+Day 4 -> Day 1 each season looked like the day reset on
+leave/return. It now shows the total day count from the saved
+calendar (year/season/day), which WorldSave already persists;
+calendar save/load is logged. Existing worlds migrate as-is.

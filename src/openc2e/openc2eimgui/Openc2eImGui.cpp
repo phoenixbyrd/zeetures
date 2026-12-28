@@ -5,6 +5,7 @@
 
 #include "AgentInjector.h"
 #include "BreedBuilder.h"
+#include "BreedPictures.h"
 #include "BrainViewer.h"
 #include "C1ToolBar.h"
 #include "C2EyeView.h"
@@ -104,6 +105,7 @@ void Update() {
 	if (engine.version == 2 && !g_hideBars)
 		Openc2eImgui::DrawC2MenuOverlay(); // stays out, top-right (c2-android9)
 #endif
+	BreedPictures::tick(); // (goes on with the Hatchery closed)
 }
 
 int GetViewportOffsetTop() {

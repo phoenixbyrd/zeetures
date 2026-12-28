@@ -377,7 +377,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.102.2"
+#define OPENC2E_FORK_VERSION "0.103.0"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -3575,7 +3575,7 @@ static void DrawPreferences() {
 				setPopulationLimit(on ? std::max(creatures, 16) : 0);
 			}
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Counts every creature: norns, grendels, and ettins.\nAt the limit, creatures stop mating, and eggs of every kind wait to hatch until there are fewer.");
+				ImGuiUtils::SetTooltip("Counts every creature: norns, grendels, and ettins.\nAt the limit, creatures stop mating, and eggs of every kind wait to hatch until there are fewer.\nOnly the first two grendels and the first two ettins still come, so that a full world is not without them.");
 			if (on) {
 				ImGui::SameLine();
 				ImGui::TextUnformatted("at most");

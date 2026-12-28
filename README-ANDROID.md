@@ -278,3 +278,12 @@ Day 4 -> Day 1 each season looked like the day reset on
 leave/return. It now shows the total day count from the saved
 calendar (year/season/day), which WorldSave already persists;
 calendar save/load is logged. Existing worlds migrate as-is.
+
+## c2-android27: drop what the Hand is carrying
+James could not drop an object in hand; his log shows repeated
+left clicks on the carried agent. A world tap or still long hold
+while carrying now sends the right press that drops (script 5)
+instead of a left click, and a grab lift before the queued pickup
+script ran drops deferred when carrying appears (empty grabs
+expire silently). Long-hold grab/lift-drop and two-finger tap
+right click unchanged.

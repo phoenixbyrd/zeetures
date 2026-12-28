@@ -283,20 +283,80 @@ int main() {
 		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonright),
 			"empty grab lift: right up only, no accidental pickup");
 	}
-	// already carrying: long hold does not grab (its right press would
-	// drop the carried thing); it stays a held left press
+	// already carrying (c2-android27): tap drops, no left click on
+	// the held thing (James's log: repeated left clicks on the
+	// carried agent, no way to drop)
+	{
+		Rig r;
+		r.t.handCarrying = [] { return true; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100);
+		auto ev = r.drain();
+		check(!anyButton(ev, buttonleft), "carrying tap: no left press lands");
+		r.t.handle(Finger::up, 1, 100, 100, 200);
+		ev = r.drain();
+		check(anyButton(ev, buttonright) && !anyButton(ev, buttonleft),
+			"carrying tap lift drops: right press only");
+	}
+	// already carrying: still long hold drops at the threshold
 	{
 		Rig r;
 		r.t.handCarrying = [] { return true; };
 		r.t.handle(Finger::down, 1, 100, 100, 0);
 		r.t.tick(100);
 		r.drain();
-		r.t.tick(600);
-		check(r.drain().empty(), "already carrying: long hold sends no right press");
-		r.t.handle(Finger::up, 1, 100, 100, 700);
+		r.t.tick(400);
 		auto ev = r.drain();
-		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonleft),
-			"already carrying: lift releases left, still carrying");
+		check(anyButton(ev, buttonright) && !anyButton(ev, buttonleft),
+			"carrying long hold drops: right press, no left");
+		r.t.handle(Finger::up, 1, 100, 100, 700);
+		check(!anyButton(r.drain(), buttonright),
+			"carrying long-hold lift does not drop twice");
+	}
+	// carrying appears during a tap (pickup script landed late):
+	// lift drops instead of left-clicking the held thing
+	{
+		Rig r;
+		bool carrying = false;
+		r.t.handCarrying = [&] { return carrying; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100); // left press lands
+		r.drain();
+		carrying = true;
+		r.t.handle(Finger::up, 1, 100, 100, 200);
+		auto ev = r.drain();
+		check(anyButton(ev, buttonright), "late pickup: tap lift drops");
+	}
+	// grab lift before pickup script ran: deferred drop when
+	// carrying appears, at the lift point; empty grab expires
+	{
+		Rig r;
+		bool carrying = false;
+		r.t.handCarrying = [&] { return carrying; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(400); // grab fires, pickup queued not run
+		r.drain();
+		r.t.handle(Finger::up, 1, 100, 100, 1000);
+		auto ev = r.drain();
+		check(!anyButton(ev, buttonright) || ev.size() == 2,
+			"grab lift before pickup: no immediate second right press");
+		carrying = true; // pickup script ran after lift
+		r.t.tick(1100);
+		ev = r.drain();
+		check(anyButton(ev, buttonright), "deferred drop fires when carrying appears");
+		r.t.tick(1200);
+		check(r.drain().empty(), "deferred drop fires once");
+	}
+	{
+		Rig r;
+		r.t.handCarrying = [] { return false; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(400);
+		r.drain();
+		r.t.handle(Finger::up, 1, 100, 100, 1000);
+		r.drain();
+		r.t.tick(3000); // past deferred window, never carried
+		check(r.drain().empty(), "empty grab deferred drop expires silently");
 	}
 	// second finger during a grab cancels it cleanly (drop), then the
 	// two-finger gesture takes over

@@ -8,6 +8,15 @@
 //                          dragging never pans the camera and never
 //                          clicks: a press already sent is cancelled
 //                          first, then the hand just moves)
+//   tap / long hold while  drop: if the Hand is already carrying
+//     carrying               (picked up by two-finger tap, or the
+//                          pickup script landed after a grab lift),
+//                          a world tap or still long hold sends the
+//                          right press that drops it (script 5)
+//                          instead of a left click on the held thing
+//                          (c2-android27: James could not drop an
+//                          object in hand; his log is repeated left
+//                          clicks on the carried agent)
 //   long hold              grab/pickup: finger roughly still for
 //                          kGrabMs picks up what is under the Hand
 //                          (the engine's pickup is a right-button
@@ -172,6 +181,21 @@ struct TouchTranslator {
 	static constexpr uint64_t kUiLongPressMs = 500; // still hold on the interface: right click (context)
 
 	void tick(uint64_t now) {
+		// Deferred drop (c2-android27): a grab lift before the queued
+		// pickup script ran left the thing in hand with no finger
+		// down. If carrying appears shortly after such a lift, drop
+		// it at the lift point. Empty grabs never become carrying,
+		// so they still cannot pick up whatever they ended over.
+		if (pendingDropUntil) {
+			if (handCarrying && handCarrying()) {
+				move(pendingDropX, pendingDropY);
+				press(buttonright, pendingDropX, pendingDropY); // drop (script 5)
+				release(buttonright, pendingDropX, pendingDropY);
+				pendingDropUntil = 0;
+			} else if (now > pendingDropUntil) {
+				pendingDropUntil = 0;
+			}
+		}
 		if (mode == Mode::ui && !uiRightSent && !uiScrolling && now - starttime >= kUiLongPressMs &&
 			std::hypot(lastx - startx, lasty - starty) <= kSlop &&
 			(!uiLongPressAllowed || uiLongPressAllowed())) {
@@ -187,18 +211,31 @@ struct TouchTranslator {
 		if (mode == Mode::pending && now - starttime >= kPressMs) {
 			mode = Mode::pressed;
 			move(lastx, lasty); // hand at the finger before the press lands
-			press(buttonleft, lastx, lasty, thisDouble ? 2 : 1);
+			// Carrying at touch-down: this tap is a drop, sent on
+			// lift (or at the long-hold threshold); no left press
+			// lands on the held thing meanwhile.
+			if (!carryingAtDown)
+				press(buttonleft, lastx, lasty, thisDouble ? 2 : 1);
 		}
 		if (mode == Mode::pressed && !grabchecked && now - starttime >= kGrabMs &&
 			std::hypot(lastx - startx, lasty - starty) <= kSlop) {
 			// long hold, roughly still: grab what is under the Hand.
 			// Pickup is a right-button press in this engine (see the
 			// header comment); the left press that already landed is
-			// released first. Already carrying: no grab (the right
-			// press would drop it) -- dragging still moves the Hand
-			// and what it carries, two-finger tap still drops.
+			// released first. Already carrying: a still long hold
+			// drops it (c2-android27) -- the right press is the
+			// engine's drop; dragging still moves the Hand and
+			// what it carries, two-finger tap still drops too.
 			grabchecked = true;
-			if (!(handCarrying && handCarrying())) {
+			if (handCarrying && handCarrying()) {
+				if (!carryingAtDown)
+					release(buttonleft, lastx, lasty);
+				move(lastx, lasty);
+				press(buttonright, lastx, lasty); // drop (script 5)
+				release(buttonright, lastx, lasty);
+				dropSentThisTouch = true;
+				carryingAtDown = false;
+			} else {
 				mode = Mode::grabbing;
 				grabtime = now;
 				release(buttonleft, lastx, lasty);
@@ -224,6 +261,8 @@ struct TouchTranslator {
 					starty = lasty = y;
 					starttime = now;
 					grabchecked = false;
+					dropSentThisTouch = false;
+					carryingAtDown = handCarrying && handCarrying();
 					thisDouble = lastTapValid && now - lastTapTime <= kDoubleTapMs &&
 						std::hypot(x - lastTapX, y - lastTapY) <= kDoubleTapDist;
 					const bool over = overInterface && overInterface(x, y);
@@ -261,7 +300,7 @@ struct TouchTranslator {
 					// pinch (does nothing, c2-android13); plain two-finger
 					// drag no longer pans (joystick does, c2-android12)
 					lastTapValid = false; // two fingers: not a double tap
-					if (mode == Mode::pressed)
+					if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch)
 						release(buttonleft, lastx, lasty);
 					else if (mode == Mode::grabbing)
 						endGrab(lastx, lasty, now); // drop, then two-finger gesture
@@ -308,7 +347,7 @@ struct TouchTranslator {
 					lasty = y;
 					imgui(0, x, y, dx, dy);
 					if ((mode == Mode::pending || mode == Mode::pressed) && std::hypot(x - startx, y - starty) > kSlop) {
-						if (mode == Mode::pressed)
+						if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch)
 							release(buttonleft, x, y); // the press was a cursor drag after all
 						mode = Mode::dragging;
 					}
@@ -395,15 +434,33 @@ struct TouchTranslator {
 					mode = Mode::ignore;
 				} else if (id == finger) {
 					imgui(0, x, y); // ImGui's mouse ends where the finger lifted
-					if (!canceled && mode == Mode::pending) {
+					if (!canceled && (mode == Mode::pending || mode == Mode::pressed) &&
+						!dropSentThisTouch &&
+						(carryingAtDown || (handCarrying && handCarrying()))) {
+						// Tap while carrying drops (c2-android27),
+						// including carrying that only appeared
+						// during this tap (pickup script landing
+						// late). A left press that already landed
+						// is released first.
+						if (mode == Mode::pressed && !carryingAtDown) {
+							move(x, y, buttonleft);
+							release(buttonleft, x, y);
+						}
+						move(x, y);
+						press(buttonright, x, y); // drop (script 5)
+						release(buttonright, x, y);
+						lastTapValid = false;
+					} else if (!canceled && mode == Mode::pending) {
 						// a very quick tap: the press never landed, click now
 						move(x, y);
 						press(buttonleft, x, y, thisDouble ? 2 : 1);
 						release(buttonleft, x, y);
 						recordTap(x, y);
 					} else if (mode == Mode::pressed) {
-						move(x, y, buttonleft);
-						release(buttonleft, x, y);
+						if (!carryingAtDown && !dropSentThisTouch) {
+							move(x, y, buttonleft);
+							release(buttonleft, x, y);
+						}
 						recordTap(x, y);
 					} else if (mode == Mode::grabbing) {
 						endGrab(x, y, now); // lift drops it
@@ -424,6 +481,10 @@ struct TouchTranslator {
 	uint64_t starttime = 0;
 	uint64_t grabtime = 0;
 	bool grabchecked = false; // long-hold grab decided for this touch
+	bool carryingAtDown = false; // Hand was carrying at touch-down: tap drops
+	bool dropSentThisTouch = false; // long-hold drop already sent this touch
+	uint64_t pendingDropUntil = 0; // deferred drop deadline after a grab lift
+	float pendingDropX = 0, pendingDropY = 0;
 	bool uiRightSent = false; // long-press right click sent for this UI touch
 	bool uiScrolling = false; // this UI touch became a content scroll-drag
 	bool uiScrollDecided = false; // scroll-drag decided for this UI touch
@@ -459,9 +520,16 @@ struct TouchTranslator {
 	void endGrab(float x, float y, uint64_t now) {
 		move(x, y, buttonright);
 		release(buttonright, x, y);
-		if ((handCarrying && handCarrying()) || now - grabtime < 200) {
+		if (handCarrying && handCarrying()) {
 			press(buttonright, x, y); // drop (script 5)
 			release(buttonright, x, y);
+		} else {
+			// Pickup script may not have run yet (it is queued):
+			// if carrying appears within the window, tick() drops
+			// it at this point instead of leaving it in hand.
+			pendingDropUntil = now + 1500;
+			pendingDropX = x;
+			pendingDropY = y;
 		}
 	}
 	bool stillTap() const {

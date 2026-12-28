@@ -319,6 +319,7 @@ public class SetupActivity extends Activity {
                 + "Tap = left click\n"
                 + "Double tap = double click\n"
                 + "Long hold = grab and carry (lift to drop)\n"
+                + "Tap while carrying = drop\n"
                 + "Two-finger tap = right click\n"
                 + "Hamburger = menu\n"
                 + "Power = save & quit (asks first)\n"

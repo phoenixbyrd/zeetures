@@ -88,7 +88,7 @@ if [ ! -f creatures2.keystore ]; then
 fi
 OUT=${OUT:-$ROOT/creatures2.apk}
 : "${KEYSTORE_PASS:?Set KEYSTORE_PASS to your keystore password}"
-$BT/apksigner sign --ks creatures2.keystore --ks-key-alias creatures2 \
+$BT/apksigner sign --v2-signing-enabled true --v3-signing-enabled true --ks creatures2.keystore --ks-key-alias creatures2 \
   --ks-pass "pass:$KEYSTORE_PASS" --key-pass "pass:$KEYSTORE_PASS" \
   --out "$OUT" build/creatures2-aligned.apk
 echo "built $OUT"

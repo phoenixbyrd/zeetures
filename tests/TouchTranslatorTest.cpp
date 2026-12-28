@@ -1425,6 +1425,10 @@ int main() {
 	check(calendarTotalDay(0, 0, 3) == 4, "calendar day 4 of spring");
 	check(calendarTotalDay(0, 1, 0) == 5, "calendar continues past season, no reset to 1");
 	check(calendarTotalDay(1, 0, 0) == 17, "calendar continues past year");
+	// c2-android28: status total day beside tree-scroll season day (DATE, 0-3)
+	check(calendarTotalDay(0, 1, 3) == 8 && calendarSeasonDay(3) == 3, "Day 8 total is Summer day 3 on the tree");
+	check(calendarSeasonDay(0) == 0 && calendarSeasonDay(4) == 0, "season day wraps 0-3 like the tree scroll");
+	check(calendarTotalDay(0, 2, 0) == 9 && calendarSeasonDay(0) == 0, "total day stays monotonic when season day wraps");
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;
 }

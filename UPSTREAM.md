@@ -24,3 +24,11 @@ Zeetures (icon/banner/label); package/data paths unchanged.
 Note: original Creatures 2 exported creatures (.exp) and Zeetures
 exports (.zex) are not interchangeable with original C2; no
 compatibility fix is being pursued — this is Zeetures.
+
+Update 2026-12-28: upstream 0a8ab66cdf885987d7982c0310c8697e510903b1
+(v0.103.0, 8 commits past ae6c3dff) merged into fork android branch
+and incorporated in c2-android28 (0.103.0-c2-android28), combined
+with the status-bar total/season day display. Fork creature-mind
+fast-forwarded to the same commit. One merge conflict
+(Openc2eImGui.cpp: Android menu overlay vs upstream
+BreedPictures::tick()) resolved by keeping both.

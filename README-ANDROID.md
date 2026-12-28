@@ -287,3 +287,16 @@ instead of a left click, and a grab lift before the queued pickup
 script ran drops deferred when carrying appears (empty grabs
 expire silently). Long-hold grab/lift-drop and two-finger tap
 right click unchanged.
+
+## c2-android28: status day agrees with the tree scroll
+The tree scroll shows CAOS DATE, the season day starting at 0
+(0-3), while the status bar (c2-android26) shows the total day,
+so "Day 8" beside a tree reading "3" looked contradictory. The
+status bar now shows both with the season name, e.g.
+"Day 8 (Summer day 3) Year 000"; the total day stays monotonic.
+
+Also in c2-android28: upstream Zeetures v0.103.0 merged in
+(population limit holds grendels/ettins, fertility by species kept
+on reload, swimmers unstuck at the flooded volcano, underwater
+look/"look what", Frog Norns hop by default, breed pictures saved
+as PNGs).

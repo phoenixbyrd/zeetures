@@ -599,6 +599,22 @@ public class SetupActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
+        // Upstream Zeetures version (from the official repo,
+        // e.g. v0.105.0), centred at the very bottom of the
+        // Play screen (c2-android37, James). Derived from the
+        // versionName's upstream part, before the -c2-androidNN
+        // build suffix, so daily upstream syncs update it.
+        TextView version = new TextView(this);
+        version.setText("Zeetures " + upstreamVersion());
+        version.setTextColor(Color.rgb(140, 190, 185));
+        version.setTextSize(12);
+        version.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams versionLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        versionLp.topMargin = dp(12);
+        root.addView(version, versionLp);
+
         setContentView(scroll);
     }
 
@@ -886,9 +902,32 @@ public class SetupActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
+    /** Upstream Zeetures version, e.g. "v0.105.0", from the
+     *  versionName ("0.105.0-c2-android37") -- the official
+     *  repo's version, not the Android build number. */
+    private String upstreamVersion() {
+        try {
+            String name = getPackageManager()
+                    .getPackageInfo(getPackageName(), 0).versionName;
+            if (name != null) {
+                int dash = name.indexOf('-');
+                String upstream = dash > 0 ? name.substring(0, dash) : name;
+                if (!upstream.isEmpty())
+                    return "v" + upstream;
+            }
+        } catch (Exception ignored) {
+        }
+        return "";
+    }
+
     private void refresh() {
         if (busy)
             return;
+        // The loading progress bar must never linger on the
+        // Play screen: launch()/update checks show it, and
+        // returning here left its thin track visible as a
+        // line under the banner (James, c2-android33/36).
+        progress.setVisibility(View.GONE);
         buttons.removeAllViews();
 
         if (!hasAllFilesAccess()) {

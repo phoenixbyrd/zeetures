@@ -392,3 +392,15 @@ The Tickle and Spank buttons also work when the Hand is hovering
 over a creature, not only while a creature is selected and being
 followed. Hovering a living creature enables the buttons and makes
 that creature the target; selected-and-following works as before.
+
+## c2-android37: upstream version on Play screen, banner line fixed
+
+The Play screen shows the upstream Zeetures version from the
+official repo (e.g. "Zeetures v0.105.0"), centred at the very
+bottom, derived from the versionName's upstream part so daily
+upstream syncs update it automatically.
+The thin line under the banner is gone: it was the loading
+progress bar's track, shown while a world loaded / an update
+checked and never hidden again on return to the Play screen.
+refresh() now hides it; it still shows during actual loading,
+update checks, and downloads. The banner itself is unchanged.

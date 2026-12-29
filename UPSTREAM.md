@@ -32,3 +32,15 @@ with the status-bar total/season day display. Fork creature-mind
 fast-forwarded to the same commit. One merge conflict
 (Openc2eImGui.cpp: Android menu overlay vs upstream
 BreedPictures::tick()) resolved by keeping both.
+
+Update 2026-12-29: upstream 8f9870bdd7aba6963101573b89bb21bb6eeb431e
+(v0.105.0, 15 commits past 0a8ab66c, covering v0.104.0 and v0.105.0)
+merged into fork android branch and incorporated in c2-android29
+(0.105.0-c2-android29). Fork creature-mind fast-forwarded to the
+same commit. Upstream changes include the Breed Builder tutorial,
+front/back sheets and four-letter breed slots, autosave without
+stopping the game, and creatures looking about ahead of the tick
+on several cores. Two merge conflicts resolved by keeping both:
+Engine.cpp (Android/Exodus synchronous save vs upstream background
+autosave and FinishSaving on quit/shutdown) and World.cpp
+(Android touch/log includes vs upstream LookAhead include).

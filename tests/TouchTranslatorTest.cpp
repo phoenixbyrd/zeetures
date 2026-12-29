@@ -76,6 +76,38 @@ int main() {
 			"genuine tap clicks at the hand on release only");
 		check(r.t.mode == TouchTranslator::Mode::idle, "idle after tap");
 	}
+	// finger tap on a creature (c2-android51): selects wherever
+	// the Hand is and is consumed (no Hand click elsewhere);
+	// double tap reports double; tap elsewhere clicks at Hand
+	{
+		Rig r;
+		r.t.handScreenPos = [](float& x, float& y) { x = 100; y = 100; return true; };
+		int taps = 0;
+		bool sawDouble = false;
+		r.t.onWorldTap = [&](float x, float y, bool dbl) {
+			taps++;
+			sawDouble = dbl;
+			return x > 400 && y < 200; // creature under the finger there
+		};
+		r.t.handle(Finger::down, 1, 500, 100, 0);
+		r.drain();
+		r.t.handle(Finger::up, 1, 500, 100, 100);
+		check(taps == 1 && !sawDouble && r.drain().empty(),
+			"finger tap on creature consumed, no Hand click");
+		r.t.handle(Finger::down, 1, 504, 104, 300);
+		r.drain();
+		r.t.handle(Finger::up, 1, 504, 104, 400);
+		check(taps == 2 && sawDouble && r.drain().empty(),
+			"finger double tap on creature consumed as double");
+		r.t.handle(Finger::down, 1, 200, 300, 800);
+		r.drain();
+		r.t.handle(Finger::up, 1, 200, 300, 900);
+		auto ev = r.drain();
+		check(taps == 3 && ev.size() == 3 &&
+				is(ev[1], eventmousebuttondown, buttonleft) &&
+				ev[1].x == 100 && ev[1].y == 100,
+			"tap elsewhere still clicks at the Hand");
+	}
 	// very quick tap: click on lift
 	{
 		Rig r;
@@ -1342,18 +1374,37 @@ int main() {
 		check(up.y < 0 && down.y > 0 && left.x < 0 && right.x > 0,
 			"joystick camera travel up=up down=down left=left right=right");
 		check(joystickPanDelta(right, 832, 384, 0).x == 0, "joystick no dt no travel");
-		// eye view small box above joystick (c2-android24/49)
+		// eye view moved over + larger, movable/resizable
+		// (c2-android51): default right of gear/joystick, below
+		// selector, 292 wide; clamp/resize keep it on-screen
+		// above the status bar with the 4:3 picture shape
 		TouchRect e = eyeViewRect(832, 384, 35);
-		check(e.x == joy.x && e.y + e.h == joy.y - 8,
-			"eye view box anchored just above joystick");
-		check(e.y >= 0 && e.y + e.h <= joy.y,
-			"eye view clears joystick and kit bar");
-		check(e.x + e.w < 832 - 96 && e.h < 200,
-			"eye view small, clear of top-right overlays");
+		check(e.x == joy.x + joy.w + 6 && e.y == n.y + n.h + 8,
+			"eye view default moved right, below selector");
+		check(e.w == 292 && e.h == eyeViewHeightForWidth(292) && e.w > 176,
+			"eye view default larger than old 176 box");
+		check(e.x > 48 && e.y + e.h <= 384 - 35 &&
+				e.x + e.w < 832 - 96,
+			"eye view clear of gear, status bar, top-right overlays");
+		TouchRect moved = clampEyeViewRect({700, 300, 292, 0}, 832, 384, 35);
+		check(moved.x + moved.w == 832 && moved.y + moved.h == 384 - 35,
+			"eye view drag clamps on-screen above status bar");
+		TouchRect grown = normalizeEyeViewResize(e,
+			{e.x, e.y, 360, e.h}, 832, 384, 35);
+		check(grown.w == 360 && grown.h == eyeViewHeightForWidth(360),
+			"eye view resize by width keeps 4:3 picture");
+		TouchRect grownH = normalizeEyeViewResize(e,
+			{e.x, e.y, e.w, eyeViewHeightForWidth(340)}, 832, 384, 35);
+		check(grownH.w == 340 && grownH.h == eyeViewHeightForWidth(340),
+			"eye view resize by height keeps 4:3 picture");
+		TouchRect shrunk = normalizeEyeViewResize(e,
+			{e.x, e.y, 80, 80}, 832, 384, 35);
+		check(shrunk.w == kEyeViewMinW,
+			"eye view resize clamps to minimum width");
 		TouchRect e2 = eyeViewRect(640, 300, 35);
-		TouchRect j2 = joystickRect(640, 300, 35);
-		check(e2.y >= 0 && e2.y + e2.h <= j2.y && e2.w <= 176,
-			"eye view shrinks to fit shorter display");
+		check(e2.x >= 0 && e2.y >= 0 && e2.x + e2.w <= 640 &&
+				e2.y + e2.h <= 300 - 35,
+			"eye view default fits shorter display");
 		// routing: pad and nav are interface, world between is world
 		using W = TouchWindowRect;
 		std::vector<W> stack = {

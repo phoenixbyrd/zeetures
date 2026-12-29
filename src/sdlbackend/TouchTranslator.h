@@ -193,6 +193,13 @@ struct TouchTranslator {
 	// place as a float via pinchDx below -- see imguiPinch)
 	std::function<void(int, float, float, float, float, int)> toImGui;
 	std::function<void(float, float)> onDoubleTap;
+	// caller-provided (c2-android51, James: tapping a creature
+	// selects it regardless of where the Hand is): a genuine
+	// world tap at this finger place; return true when it hit a
+	// creature and selected it, consuming the tap so no Hand
+	// click lands elsewhere. False preserves the Hand click.
+	// Args: finger x/y, whether this is a double tap.
+	std::function<bool(float, float, bool)> onWorldTap;
 	// kit pinch: scale ratio, midpoint pan dx/dy, midpoint x/y
 	std::function<void(float, float, float, float, float)> onUiPinch; // logging (c2-android2) // what,x,y,xrel,yrel,clicks
 
@@ -515,11 +522,17 @@ struct TouchTranslator {
 						// sends nothing more (no tap click)
 						lastTapValid = false;
 					} else if (!canceled && mode == Mode::pending) {
-						// genuine tap: click at the Hand on release
-						// only (touch-down alone never clicks)
-						move(handx, handy);
-						press(buttonleft, handx, handy, thisDouble ? 2 : 1);
-						release(buttonleft, handx, handy);
+						// Genuine tap on release only (touch-down
+						// alone never clicks). A finger tap directly
+						// on a creature selects that creature
+						// wherever the Hand is (c2-android51) and is
+						// consumed; anywhere else the tap clicks at
+						// the Hand as before.
+						if (!(onWorldTap && onWorldTap(x, y, thisDouble))) {
+							move(handx, handy);
+							press(buttonleft, handx, handy, thisDouble ? 2 : 1);
+							release(buttonleft, handx, handy);
+						}
 						recordTap(x, y);
 					} else if (mode == Mode::pressed) {
 						if (!carryingAtDown && !dropSentThisTouch) {

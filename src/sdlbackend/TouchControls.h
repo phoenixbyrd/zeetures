@@ -121,36 +121,82 @@ inline TouchRect creatureListRect(float displayW, float displayH, float statusH,
 	return {x, nav.y + nav.h + 8.0f, w, h};
 }
 
-// Creature's Eye View (c2-android24, James: "small box above
-// joystick"): compact fixed box anchored just above the
-// joystick pad (which sits above the kit bar), clear of the
-// action bar (bottom-right) and the power/zoom overlays
-// (top-right). Width 176pt
-// (160pt picture + padding); height is title + 4:3 picture +
-// caption. Shrinks to fit shorter displays.
+// Creature's Eye View (c2-android51, James: "Move view window
+// over more so we can make it larger, being able to move window
+// itself and resize is also ok"): the default is moved right,
+// clear of the settings gear and joystick, below the creature
+// selector, and larger than the old 176pt fixed box. The window
+// itself can then be dragged by its title bar and resized from
+// its edges/corner; C2EyeView persists the chosen rect and
+// clamps it through these helpers. Height is always title +
+// 4:3 picture + caption, so resizing keeps the picture's shape.
+inline constexpr float kEyeViewPadW = 16.0f;
+inline constexpr float kEyeViewPadH = 62.0f;
+inline constexpr float kEyeViewMinW = 176.0f;
+inline float eyeViewHeightForWidth(float w) {
+	return (w - kEyeViewPadW) * 3.0f / 4.0f + kEyeViewPadH;
+}
+inline float eyeViewMaxWidth(float displayW, float displayH, float statusH) {
+	float byWidth = displayW - 8.0f;
+	float availH = displayH - statusH - 8.0f;
+	float byHeight = (availH - kEyeViewPadH) * 4.0f / 3.0f + kEyeViewPadW;
+	float maxW = byWidth < byHeight ? byWidth : byHeight;
+	return maxW > kEyeViewMinW ? maxW : kEyeViewMinW;
+}
+inline TouchRect clampEyeViewRect(TouchRect r, float displayW, float displayH, float statusH) {
+	float maxW = eyeViewMaxWidth(displayW, displayH, statusH);
+	if (r.w < kEyeViewMinW)
+		r.w = kEyeViewMinW;
+	if (r.w > maxW)
+		r.w = maxW;
+	r.h = eyeViewHeightForWidth(r.w);
+	float maxX = displayW - r.w;
+	float maxY = displayH - statusH - r.h;
+	if (maxX < 0)
+		maxX = 0;
+	if (maxY < 0)
+		maxY = 0;
+	if (r.x < 0)
+		r.x = 0;
+	if (r.x > maxX)
+		r.x = maxX;
+	if (r.y < 0)
+		r.y = 0;
+	if (r.y > maxY)
+		r.y = maxY;
+	return r;
+}
 inline TouchRect eyeViewRect(float displayW, float displayH, float statusH) {
 	TouchRect joy = joystickRect(displayW, displayH, statusH);
-	const float gap = 8.0f, padW = 16.0f;
-	float padH = 62.0f; // title + caption; shrinks on short displays
-	float w = 176.0f;
-	if (w > displayW - 20.0f)
-		w = displayW - 20.0f;
-	// height available above the joystick (4pt top margin)
-	float availH = joy.y - gap - 4.0f;
-	if (padH > availH * 0.45f)
-		padH = availH * 0.45f;
-	float picW = w - padW;
-	if (picW * 3.0f / 4.0f + padH > availH) {
-		picW = (availH - padH) * 4.0f / 3.0f;
-		if (picW < 40.0f)
-			picW = 40.0f;
-		w = picW + padW;
-	}
-	float h = picW * 3.0f / 4.0f + padH;
-	float y = joy.y - gap - h;
-	if (y < 0)
-		y = 0;
-	return {joy.x, y, w, h};
+	TouchRect nav = creatureNavRect(displayW, displayH, statusH);
+	// Right of the joystick (and the gear above it), below the
+	// selector. On a narrow display fall back toward the left so
+	// the larger default still fits.
+	float x = joy.x + joy.w + 6.0f;
+	float w = 292.0f;
+	if (x + w > displayW - 4.0f)
+		x = displayW - w - 4.0f;
+	if (x < 56.0f)
+		x = 56.0f;
+	return clampEyeViewRect({x, nav.y + nav.h + 8.0f, w, eyeViewHeightForWidth(w)},
+		displayW, displayH, statusH);
+}
+// A resize drag can pull any edge: take whichever of the desired
+// width/height moved farther from the previous size, then put
+// the height back to the picture's 4:3 shape and clamp on-screen.
+inline TouchRect normalizeEyeViewResize(TouchRect prev, TouchRect desired,
+	float displayW, float displayH, float statusH) {
+	float widthFromHeight = (desired.h - kEyeViewPadH) * 4.0f / 3.0f + kEyeViewPadW;
+	float dw = desired.w - prev.w;
+	if (dw < 0)
+		dw = -dw;
+	float dh = widthFromHeight - prev.w;
+	if (dh < 0)
+		dh = -dh;
+	TouchRect r = desired;
+	if (dh > dw)
+		r.w = widthFromHeight;
+	return clampEyeViewRect(r, displayW, displayH, statusH);
 }
 
 // Next/Prev creature cycling: current is the selected creature's

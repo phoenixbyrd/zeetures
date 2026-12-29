@@ -907,23 +907,48 @@ void DrawEyeView() {
 			savedW = VIEW_W;
 		ImGui::SetNextWindowSize(ImVec2(savedW + padW, savedW * 3 / 4 + padH));
 	}
+#ifndef __ANDROID__
 	if (s_eye_view_resize > 0) {
 		ImGui::SetNextWindowSize(ImVec2(s_eye_view_resize + padW, s_eye_view_resize * 3 / 4 + padH));
 		s_eye_view_resize = 0;
 	}
+#endif
 #ifdef __ANDROID__
-	// c2-android24 (James: "Make eye view show like this when
-	// clicking eye button, small box above joystick"; c2-android48 joystick gone):
-	// compact fixed box anchored just above the bottom-left kit bar,
-	// clear of the creature selector and top-right overlays.
-	// Re-anchored every frame so a saved desktop position/size
-	// can never strand it large in a corner again.
+	// c2-android51 (James: "Move view window over more so we can
+	// make it larger, being able to move window itself and resize
+	// is also ok"): larger default moved right, clear of the
+	// settings gear/joystick and below the selector. Dragging the
+	// title bar moves it and dragging an edge/corner resizes it
+	// (keeping the picture's 4:3 shape); the chosen rect is
+	// persisted in settings and clamped on-screen every frame, so
+	// it can never be stranded off the phone display. The rect is
+	// fed back through SetNextWindowPos/Size each frame and the
+	// drag/resize result captured after Begin below.
+	static bool androidRectLoaded = false;
+	static TouchRect androidRect{};
+	static TouchRect androidPersisted{};
 	{
 		ImVec2 disp = ImGui::GetIO().DisplaySize;
-		TouchRect r = eyeViewRect(disp.x, disp.y, (float)GetC2StatusBarHeight());
-		savedW = r.w - padW;
-		ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
-		ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
+		float statusH = (float)GetC2StatusBarHeight();
+		if (!androidRectLoaded) {
+			androidRectLoaded = true;
+			float x = 0, y = 0, w = 0;
+			if (std::sscanf(readPlayerSetting("eye-view-android-rect").c_str(),
+					"%f %f %f", &x, &y, &w) == 3 && w > 0)
+				androidRect = {x, y, w, eyeViewHeightForWidth(w)};
+			else
+				androidRect = eyeViewRect(disp.x, disp.y, statusH);
+			androidRect = clampEyeViewRect(androidRect, disp.x, disp.y, statusH);
+			androidPersisted = androidRect;
+		}
+		if (s_eye_view_resize > 0) {
+			androidRect.w = s_eye_view_resize + padW;
+			s_eye_view_resize = 0;
+		}
+		androidRect = clampEyeViewRect(androidRect, disp.x, disp.y, statusH);
+		savedW = androidRect.w - padW;
+		ImGui::SetNextWindowPos(ImVec2(androidRect.x, androidRect.y), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(androidRect.w, androidRect.h), ImGuiCond_Always);
 	}
 #else
 	ImGui::SetNextWindowSizeConstraints(ImVec2(120 + padW, 90 + padH), ImVec2(960 + padW, 720 + padH), [](ImGuiSizeCallbackData* d) {
@@ -962,24 +987,44 @@ void DrawEyeView() {
 		title = (ImGui::CalcTextSize(full.c_str()).x <= room ? full : name) + "###Creature's View";
 	}
 #ifdef __ANDROID__
-	// fixed small box above the kit bar: no drag/resize on a
-	// phone, X in the title bar closes (eye button toggles too)
-	const ImGuiWindowFlags eyeFlags = ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoMove |
-		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
+	// movable by its title bar, resizable from edges/corner
+	// (c2-android51); X in the title bar closes (eye button in
+	// the action bar toggles too). NoSavedSettings: the rect is
+	// persisted explicitly above, not through imgui.ini.
+	const ImGuiWindowFlags eyeFlags = ImGuiWindowFlags_NoScrollbar |
+		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
 #else
 	const ImGuiWindowFlags eyeFlags = ImGuiWindowFlags_NoScrollbar;
 #endif
 	if (ImGui::Begin(title.c_str(), &s_eye_view_open, eyeFlags)) {
 #ifdef __ANDROID__
-		// keep the whole window (X included) on the phone display
+		// Capture the title-bar drag / edge resize Begin just
+		// applied, normalize it to the picture's shape, clamp the
+		// whole window (X included) on the phone display above
+		// the status bar, and persist once the finger lifts.
 		{
 			ImGuiWindow* win = ImGui::GetCurrentWindow();
 			ImVec2 disp = ImGui::GetIO().DisplaySize;
-			ImVec2 p = win->Pos;
-			p.x = std::clamp(p.x, 0.0f, std::max(0.0f, disp.x - win->Size.x));
-			p.y = std::clamp(p.y, 0.0f, std::max(0.0f, disp.y - win->Size.y));
-			if (p.x != win->Pos.x || p.y != win->Pos.y)
-				ImGui::SetWindowPos(p);
+			float statusH = (float)GetC2StatusBarHeight();
+			TouchRect desired{win->Pos.x, win->Pos.y, win->Size.x, win->Size.y};
+			TouchRect normalized = normalizeEyeViewResize(androidRect, desired,
+				disp.x, disp.y, statusH);
+			if (normalized.x != desired.x || normalized.y != desired.y)
+				ImGui::SetWindowPos(ImVec2(normalized.x, normalized.y));
+			if (normalized.w != desired.w || normalized.h != desired.h)
+				ImGui::SetWindowSize(ImVec2(normalized.w, normalized.h));
+			androidRect = normalized;
+			savedW = androidRect.w - padW;
+			if (!ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+				(std::fabs(androidRect.x - androidPersisted.x) > 0.5f ||
+					std::fabs(androidRect.y - androidPersisted.y) > 0.5f ||
+					std::fabs(androidRect.w - androidPersisted.w) > 0.5f)) {
+				writePlayerSetting("eye-view-android-rect",
+					fmt::format("{} {} {}", (int)std::lround(androidRect.x),
+						(int)std::lround(androidRect.y),
+						(int)std::lround(androidRect.w)));
+				androidPersisted = androidRect;
+			}
 		}
 #endif
 		void* tex = s_target->getNativeTexture();

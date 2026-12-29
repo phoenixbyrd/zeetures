@@ -87,6 +87,7 @@ public class SetupActivity extends Activity {
     private TextView status;
     private ProgressBar progress;
     private LinearLayout buttons;
+    private LinearLayout playButtons; // Play alone, centred banner-to-version (c2-android51)
     private boolean busy = false;
     // Daily update check (c2-android30): once per open of this
     // screen; pendingInstallApk waits out the unknown-apps grant.
@@ -582,11 +583,29 @@ public class SetupActivity extends Activity {
         progress.setPadding(pad, dp(10), pad, dp(10));
         root.addView(progress);
 
-        // Play / repair sit at the bottom (c2-android30, James):
-        // a weighted spacer pushes them down.
+        // Play alone moves up, centred between banner and the
+        // version line (c2-android51, James); Repair/refresh stay
+        // at the bottom where they were. The old 5-weight spacer
+        // is split 2.84 above Play / 2.16 below it: total weight
+        // (3 + 2.84 + 2.16 = 8) and fixed heights are unchanged,
+        // so banner, Repair/refresh and version keep their exact
+        // places, and the split puts Play's centre midway between
+        // banner bottom and version top at phone size (the extra
+        // above offsets the Repair row below Play). In every
+        // other state playButtons is empty and the two spacers
+        // together act as the old single spacer.
+        View playSpacer = new View(this);
+        root.addView(playSpacer, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 2.84f));
+        playButtons = new LinearLayout(this);
+        playButtons.setOrientation(LinearLayout.VERTICAL);
+        playButtons.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.addView(playButtons, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
         View spacer = new View(this);
         root.addView(spacer, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 5f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 2.16f));
         scroll.post(() -> root.setMinimumHeight(scroll.getHeight()));
 
         buttons = new LinearLayout(this);
@@ -680,6 +699,11 @@ public class SetupActivity extends Activity {
 
     /** Material-style filled primary / quiet secondary, no theme needed. */
     private Button addButton(String label, View.OnClickListener listener, boolean primary) {
+        return addButton(label, listener, primary, buttons);
+    }
+
+    private Button addButton(String label, View.OnClickListener listener,
+            boolean primary, LinearLayout target) {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
@@ -730,7 +754,7 @@ public class SetupActivity extends Activity {
         lp.bottomMargin = dp(10);
         b.setLayoutParams(lp);
         b.setOnClickListener(listener);
-        buttons.addView(b);
+        target.addView(b);
         return b;
     }
 
@@ -864,6 +888,7 @@ public class SetupActivity extends Activity {
         // line under the banner (James, c2-android33/36).
         progress.setVisibility(View.GONE);
         buttons.removeAllViews();
+        playButtons.removeAllViews();
 
         if (!hasAllFilesAccess()) {
             status.setVisibility(View.GONE); // no top text box (James)
@@ -913,8 +938,9 @@ public class SetupActivity extends Activity {
                 }
                 addButton("New world\u2026", v -> launch(new File[] { data }, null));
             } else {
+                // Play only, in its centred container (c2-android51)
                 addButton("Play Zeetures",
-                        v -> launch(new File[] { data }, null), true);
+                        v -> launch(new File[] { data }, null), true, playButtons);
             }
             // Smaller Repair + refresh-only update centred as a
             // group under Play (c2-android34, James).

@@ -762,6 +762,47 @@ void touchInit() {
 			zlog::logf("swipe: virtual-mouse Hand move, camera follow broken");
 		}
 	};
+	// Finger tap directly on a creature selects it wherever the
+	// Hand is (c2-android51, James). Select only on a single tap
+	// (no Hand click/tickle lands elsewhere); a double tap keeps
+	// the existing world double-tap meaning, select + follow.
+	// Tapping anywhere else returns false and the Hand click
+	// happens exactly as before.
+	g_touch.onWorldTap = [](float x, float y, bool doubleTap) {
+		if (engine.version >= 3 || !engine.camera || engine.zoom <= 0)
+			return false;
+		int wx = (int)engine.camera->getX() + (int)std::lround(x / engine.zoom);
+		int wy = (int)engine.camera->getY() +
+			(int)std::lround((y - g_touch.yoffset) / engine.zoom);
+		Agent* c = world.creatureAt(wx, wy);
+		if (!c) {
+			// Albia wraps: the same screen place can be one
+			// metaroom width either side in world coordinates.
+			if (MetaRoom* m = engine.camera->getMetaRoom();
+					m && m->wraparound() && m->width() > 0) {
+				c = world.creatureAt(wx - (int)m->width(), wy);
+				if (!c)
+					c = world.creatureAt(wx + (int)m->width(), wy);
+			}
+		}
+		if (!c)
+			return false;
+		world.selectCreature(AgentRef(c).lock());
+		if (doubleTap) {
+			engine.camera->trackAgent(AgentRef(c), 0, 0, flexible, none);
+			zlog::logf("finger double tap at %.0f,%.0f: creature %d %d %d selected + camera follow (Hand elsewhere)",
+				x, y, (int)c->family, (int)c->genus, c->species);
+		} else {
+			// A single world tap unfollows (c2-android15), except
+			// tapping the creature already being followed.
+			if (engine.camera->trackedAgent() &&
+					engine.camera->trackedAgent() != AgentRef(c))
+				engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+			zlog::logf("finger tap at %.0f,%.0f: creature %d %d %d selected (Hand elsewhere)",
+				x, y, (int)c->family, (int)c->genus, c->species);
+		}
+		return true;
+	};
 	g_touch.onDoubleTap = [](float x, float y) {
 		// Only interface double taps arm ImGui delivery. A world
 		// double tap is the Hand's clicks=2 press (PointerAgent:

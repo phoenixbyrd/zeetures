@@ -456,3 +456,29 @@ version/links only); the install button reads plain
 saying install from gog installer", no "( ... )" stuff,
 "No top box with text"). Transient progress/error status
 still shows while installing or checking updates.
+
+## c2-android50: install screen buttons removed
+
+The "Look in Download folder for installers" and
+"Re-check /sdcard/Creatures2" buttons under Install are gone;
+the Install button stays exactly where it was, and Diagnostic
+log / refresh / repo links below are unchanged.
+
+## c2-android51: Eye View moved/larger/movable, tap creature selects
+
+James: "Move view window over more so we can make it larger,
+being able to move window itself and resize is also ok".
+Eye View's default is moved right, clear of the settings gear
+and joystick and below the creature selector, and larger
+(292pt wide, was 176pt). Drag its title bar to move it, drag
+an edge/corner to resize (the picture keeps its 4:3 shape);
+the chosen position/size is remembered and clamped on-screen
+above the status bar. X closes, the action-bar eye toggles,
+and it follows the selected creature as before.
+Tapping a creature directly now selects it regardless of
+where the Hand is (single tap selects only, double tap
+selects and follows); tapping anywhere else still clicks at
+the Hand.
+The Play button alone moves up, centred between the banner
+and the version line; Repair/refresh stay where they were,
+same sizes/styles, links/version unchanged.

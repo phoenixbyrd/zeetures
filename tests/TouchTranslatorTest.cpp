@@ -1370,9 +1370,12 @@ int main() {
 		check(ts.y + ts.h / 2 == (minusC + eyeC) / 2, "tickle/spank centred between minus and eye");
 		check(ts.h == 36 * 2 + 5 + 8 && ts.w == 44 && ts.x == pw.x && ts.x + ts.w == 832 - 4, "tickle/spank 36x36 squares like right buttons, 5px gap, right aligned");
 		check(ts.y >= zm.y + zm.h && ts.y + ts.h <= nav.y, "tickle/spank clear of minus and nav");
-		check(tickleSpankEnabled(true, true) && !tickleSpankEnabled(true, false) &&
-			!tickleSpankEnabled(false, true) && !tickleSpankEnabled(false, false),
-			"tickle/spank only when selected and following");
+		check(tickleSpankEnabled(true, true, false) && !tickleSpankEnabled(true, false, false) &&
+			!tickleSpankEnabled(false, true, false) && !tickleSpankEnabled(false, false, false),
+			"tickle/spank when selected and following");
+		check(tickleSpankEnabled(false, false, true) && tickleSpankEnabled(true, false, true) &&
+			tickleSpankEnabled(false, true, true) && tickleSpankEnabled(true, true, true),
+			"tickle/spank also when hand hovering over a creature");
 	}
 	{
 		TouchRect kit = fullscreenKitRect(832, 384);

@@ -2688,8 +2688,10 @@ void DrawC2TouchControls() {
 	}
 
 	// --- Tickle / spank, right side between zoom "-" and eye ---
-	// (c2-android31, James): only active when a creature is
-	// selected AND being followed. Press runs the original hand
+	// (c2-android31, James): active when a creature is selected
+	// AND being followed, or (c2-android36) when the Hand is
+	// hovering over a creature -- then that creature is the
+	// target. Press runs the original hand
 	// path: tickle = creature script 1 (pet) + pointer script 50,
 	// spank = creature script 0 (slap) + pointer script 52, the
 	// same scripts a hand click on head / bottom fires.
@@ -2698,7 +2700,21 @@ void DrawC2TouchControls() {
 		if (!TouchControlCovered(r)) {
 			std::shared_ptr<Agent> sel = world.selectedcreature.lock();
 			bool following = sel && engine.camera->trackedAgent().lock() == sel;
-			bool enabled = tickleSpankEnabled((bool)sel, following);
+			// Hand hovering over a living creature (same lookup
+			// a hand click uses to find the creature under it).
+			std::shared_ptr<Agent> hovered;
+			if (world.hand()) {
+				Agent* h = world.creatureAt(world.hand()->pointerX(),
+					world.hand()->pointerY());
+				if (h && h != world.hand()) {
+					CreatureAgent* ca = dynamic_cast<CreatureAgent*>(h);
+					if (ca && ca->getCreature() && ca->getCreature()->isAlive())
+						hovered = AgentRef(h).lock();
+				}
+			}
+			std::shared_ptr<Agent> target = hovered ? hovered
+				: (following ? sel : std::shared_ptr<Agent>());
+			bool enabled = tickleSpankEnabled((bool)sel, following, (bool)hovered);
 			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
 			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
@@ -2714,17 +2730,18 @@ void DrawC2TouchControls() {
 						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
 						ImGuiWindowFlags_NoBringToFrontOnFocus)) {
 				auto press = [&](bool tickle) {
-					if (!enabled || !sel || sel->paused)
+					if (!enabled || !target || target->paused)
 						return;
 					int scriptid = tickle ? 1 : 0;
-					sel->queueScript(scriptid, world.hand());
+					target->queueScript(scriptid, world.hand());
 					if (world.hand())
-						world.hand()->firePointerScript(tickle ? 50 : 52, sel.get());
-					std::string given = KitGivenName(sel.get());
-					zlog::logf("tickle/spank overlay: %s %s (%s) script %d",
+						world.hand()->firePointerScript(tickle ? 50 : 52, target.get());
+					std::string given = KitGivenName(target.get());
+					zlog::logf("tickle/spank overlay: %s %s (%s) script %d (%s)",
 						tickle ? "tickle" : "spank",
 						given.empty() ? "(unnamed)" : given.c_str(),
-						GenusName(sel->genus), scriptid);
+						GenusName(target->genus), scriptid,
+						hovered ? "hand hovering" : "selected+following");
 				};
 				// c2-android33 (James): same square size as the
 				// hamburger/power/zoom buttons, drawn hand icons,
@@ -2765,13 +2782,13 @@ void DrawC2TouchControls() {
 					press(true);
 				drawHand(tpos, true);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip(enabled ? "Tickle the followed creature" : "Select and follow a creature to tickle");
+					ImGuiUtils::SetTooltip(enabled ? "Tickle the creature" : "Follow a creature or hover the hand over one to tickle");
 				ImVec2 spos = ImGui::GetCursorScreenPos();
 				if (ImGui::Button("##spank", ImVec2(36, 36)))
 					press(false);
 				drawHand(spos, false);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip(enabled ? "Spank the followed creature" : "Select and follow a creature to spank");
+					ImGuiUtils::SetTooltip(enabled ? "Spank the creature" : "Follow a creature or hover the hand over one to spank");
 				ImGui::EndDisabled();
 			}
 			ImGui::End();

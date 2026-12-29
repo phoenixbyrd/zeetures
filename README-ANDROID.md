@@ -385,3 +385,10 @@ work exactly as before.
 The Choose a World window sits over a Zeetures backdrop -- the
 Play screen's teal-to-purple gradient with the Zeetures banner
 art behind the window, which stays dark and readable over it.
+
+## c2-android36: tickle/spank on hand hover
+
+The Tickle and Spank buttons also work when the Hand is hovering
+over a creature, not only while a creature is selected and being
+followed. Hovering a living creature enables the buttons and makes
+that creature the target; selected-and-following works as before.

@@ -164,7 +164,8 @@ inline TouchRect tickleSpankRect(float displayW, float displayH, float statusH) 
     if (y < zm.y + zm.h) y = zm.y + zm.h;
     return {displayW - 4.0f - w, y, w, h};
 }
-// Only active when a creature is selected AND being followed.
-inline bool tickleSpankEnabled(bool selected, bool following) {
-    return selected && following;
+// Active when a creature is selected AND being followed, or when
+// the Hand is hovering over a creature (c2-android36, James).
+inline bool tickleSpankEnabled(bool selected, bool following, bool hovering) {
+    return hovering || (selected && following);
 }

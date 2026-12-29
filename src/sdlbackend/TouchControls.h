@@ -21,11 +21,12 @@ inline TouchRect joystickRect(float displayW, float displayH, float statusH) {
 	return {margin, y, size, size};
 }
 
-// Prev / name / Next / eye creature selector: bottom-right, above
-// status bar (eye button right of Next, c2-android23). Compact
-// remake (c2-android44, James): 196x40 instead of 248x48.
+// Prev / name / Next creature selector: bottom-right, above the
+// status bar. Professional compact remake (c2-android45, James):
+// one segmented 172x40 pill; the eye button moved into the action
+// bar (it sat right of Next from c2-android23 to c2-android44).
 inline TouchRect creatureNavRect(float displayW, float displayH, float statusH) {
-	const float w = 196.0f, h = 40.0f, margin = 10.0f;
+	const float w = 172.0f, h = 40.0f, margin = 10.0f;
 	float x = displayW - margin - w;
 	if (x < 0)
 		x = 0;
@@ -154,13 +155,13 @@ inline TouchRect kitCloseRect(float displayW) { return {displayW - 44, 0, 44, 38
 // bottom-aligned with it. Collapsed it is one 44x44 toggle (same
 // square size as the power/zoom buttons), its chevron pointing
 // left (tap: extends left along the bottom). Expanded, the
-// five action buttons slide out to its left in one row -- grab,
-// drop, touch, tickle, spank -- and the toggle chevron points
+// six action buttons slide out to its left in one row -- grab,
+// drop, touch, tickle, spank, eye (c2-android45) -- and the toggle chevron points
 // right (tap: retracts right). progress 0..1 animates the slide;
 // action buttons are anchored to the toggle, so they are revealed
 // nearest-first as the panel extends.
 inline constexpr float kActionBtn = 44.0f, kActionGap = 5.0f, kActionPad = 4.0f;
-inline constexpr int kActionCount = 5; // grab drop touch tickle spank
+inline constexpr int kActionCount = 6; // grab drop touch tickle spank eye
 inline TouchRect actionPanelRect(float displayW, float displayH, float statusH, float progress) {
     if (progress < 0) progress = 0;
     if (progress > 1) progress = 1;
@@ -180,7 +181,7 @@ inline TouchRect actionPanelRect(float displayW, float displayH, float statusH, 
 inline TouchRect actionPanelToggleLocal(float panelW) {
     return {panelW - kActionPad - kActionBtn, kActionPad, kActionBtn, kActionBtn};
 }
-// Action button i (0 grab .. 4 spank) inside the panel, anchored
+// Action button i (0 grab .. 5 eye) inside the panel, anchored
 // to the toggle so the row slides out to the left. x < pad means
 // not yet revealed by the slide.
 inline TouchRect actionButtonLocal(float panelW, int i) {

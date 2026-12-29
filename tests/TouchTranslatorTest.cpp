@@ -1311,8 +1311,8 @@ int main() {
 		check(j.x == 10 && j.w == 124 && j.y + j.h == 384 - 35 - 10,
 			"joystick pad bottom-left above status bar");
 		TouchRect n = creatureNavRect(832, 384, 35);
-		check(n.x + n.w == 832 - 10 && n.y + n.h == 384 - 35 - 10 && n.w == 196 && n.h == 40,
-			"compact creature selector bottom-right above status bar (c2-android44)");
+		check(n.x + n.w == 832 - 10 && n.y + n.h == 384 - 35 - 10 && n.w == 172 && n.h == 40,
+			"professional compact creature selector bottom-right above status bar (c2-android45)");
 		check(j.x + j.w < n.x, "joystick and creature nav do not overlap");
 		// eye view small box above joystick (c2-android24)
 		TouchRect e = eyeViewRect(832, 384, 35);
@@ -1334,7 +1334,7 @@ int main() {
 		int which = -1;
 		check(touchOverAnyWindow(stack, j.x + 62, j.y + 62, 832, 384, &which) && which == 0,
 			"joystick pad routes to interface, not world/Hand");
-		check(touchOverAnyWindow(stack, n.x + 170, n.y + 20, 832, 384, &which) && which == 1,
+		check(touchOverAnyWindow(stack, n.x + 150, n.y + 20, 832, 384, &which) && which == 1,
 			"creature nav routes to interface");
 		check(!touchOverAnyWindow(stack, 416, 300, 832, 384),
 			"world between pad and nav stays world");
@@ -1363,10 +1363,10 @@ int main() {
 		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power right of hamburger, zoom +/- stacked under power, 44x44 squares");
 		IconRect hm = menuOverlayRect(832);
 		check(hm.x + hm.w + 4 == pw.x && hm.y == pw.y && hm.w == hm.h, "hamburger square left of power, aligned");
-		// action panel (c2-android41): collapsed one 44x44 toggle
-		// at the right edge centred between zoom "-" and eye; tap
-		// extends left revealing grab/drop/touch/tickle/spank in a
-		// row, tap again retracts right
+		// action bar (c2-android41/44/45): collapsed one 44x44
+		// toggle along the bottom left of the selector; tap extends
+		// left revealing grab/drop/touch/tickle/spank/eye in a row,
+		// tap again retracts right
 		TouchRect nav = creatureNavRect(832, 384, 35);
 		TouchRect collapsed = actionPanelRect(832, 384, 35, 0);
 		TouchRect expanded = actionPanelRect(832, 384, 35, 1);
@@ -1375,7 +1375,7 @@ int main() {
 			"action bar collapsed is one 44x44 toggle left of selector");
 		check(collapsed.y + collapsed.h == nav.y + nav.h &&
 			expanded.y == collapsed.y, "action bar at bottom, aligned with selector");
-		check(expanded.w == 8 + 44 * 6 + 5 * 5 && expanded.x + expanded.w == nav.x - 8 &&
+		check(expanded.w == 8 + 44 * 7 + 5 * 6 && expanded.x + expanded.w == nav.x - 8 &&
 			expanded.x < collapsed.x, "action bar extends out to the left along bottom");
 		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == nav.x - 8,
 			"action bar slide keeps right edge anchored");
@@ -1385,13 +1385,13 @@ int main() {
 		check(tog.x + tog.w == expanded.w - 4 && tog.w == 44 && tog.h == 44,
 			"action panel toggle rightmost 44x44, matching zoom/power");
 		bool rowOk = true;
-		for (int i = 0; i < 5; i++) {
+		for (int i = 0; i < 6; i++) {
 			TouchRect b = actionButtonLocal(expanded.w, i);
 			rowOk &= b.w == 44 && b.h == 44 && b.y == tog.y &&
 				b.x == 4 + i * 49;
 		}
-		check(rowOk, "grab/drop/touch/tickle/spank row of 44x44 squares, 5px gaps");
-		check(actionButtonLocal(collapsed.w, 4).x < 4 &&
+		check(rowOk, "grab/drop/touch/tickle/spank/eye row of 44x44 squares, 5px gaps");
+		check(actionButtonLocal(collapsed.w, 5).x < 4 &&
 			actionButtonLocal(expanded.w, 0).x == 4,
 			"action buttons hidden collapsed, revealed expanded");
 		check(grabEnabled(false, true, false) && grabEnabled(false, false, true) &&

@@ -2616,17 +2616,26 @@ void DrawC2TouchControls() {
 		}
 	}
 
-	// --- Prev / name / Next creature bar, bottom-right ---
+	// --- Creature selector, bottom-right (c2-android45, James:
+	// "Remake creature selector bar ... more professional and
+	// compact"; the eye button moved into the action bar) ---
+	// One segmented pill: prev chevron | name + count | next
+	// chevron, hairline dividers, genus dot by the name. Tap the
+	// name to go to and follow the creature; long-hold opens the
+	// creature list (both unchanged).
 	{
 		TouchRect r = creatureNavRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
 		if (!TouchControlCovered(r)) {
 			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
 			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
-			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
-			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
-			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 12.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 9.0f);
+			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.04f, 0.09f, 0.08f, 0.72f));
+			ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.35f, 0.75f, 0.65f, 0.45f));
+			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.35f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.60f));
 			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
 			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
 			if (ImGui::Begin("##creaturenav", nullptr,
@@ -2635,86 +2644,86 @@ void DrawC2TouchControls() {
 						ImGuiWindowFlags_NoBringToFrontOnFocus)) {
 				auto creatures = LivingCreatures();
 				int idx = SelectedCreatureIndex(creatures);
-				std::string label;
+				std::string name;
+				std::string count;
+				int genus = -1;
 				if (creatures.empty())
-					label = "No creature";
-				else if (idx < 0)
-					label = fmt::format("{} creatures", creatures.size());
-				else {
+					name = "No creature";
+				else if (idx < 0) {
+					name = "Creatures";
+					count = fmt::format("{}", creatures.size());
+				} else {
 					std::string given = KitGivenName(creatures[idx].get());
-					label = fmt::format("{} {}/{}",
-						given.empty() ? GenusName(creatures[idx]->genus) : given,
-						idx + 1, creatures.size());
+					genus = creatures[idx]->genus;
+					name = given.empty() ? GenusName(genus) : given;
+					count = fmt::format("{}/{}", idx + 1, creatures.size());
 				}
+				ImDrawList* dl = ImGui::GetWindowDrawList();
+				auto chevron = [&](ImVec2 pos, float dir) {
+					ImVec2 c(pos.x + 17, pos.y + 16);
+					const ImU32 col = IM_COL32(255, 255, 255, 245);
+					dl->AddLine(ImVec2(c.x - dir * 4, c.y - 7), ImVec2(c.x + dir * 4, c.y), col, 2.6f);
+					dl->AddLine(ImVec2(c.x + dir * 4, c.y), ImVec2(c.x - dir * 4, c.y + 7), col, 2.6f);
+				};
 				{
 					ImVec2 pos = ImGui::GetCursorScreenPos();
-					if (ImGui::Button("##prevcreature", ImVec2(32, 32)))
+					if (ImGui::Button("##prevcreature", ImVec2(34, 32)))
 						CycleCreatureOverlay(-1);
-					ImDrawList* dl = ImGui::GetWindowDrawList();
-					ImVec2 c(pos.x + 16, pos.y + 16);
-					const ImU32 col = IM_COL32(255, 255, 255, 245);
-					dl->AddLine(ImVec2(c.x + 5, c.y - 8), ImVec2(c.x - 5, c.y), col, 2.6f);
-					dl->AddLine(ImVec2(c.x - 5, c.y), ImVec2(c.x + 5, c.y + 8), col, 2.6f);
+					chevron(pos, -1.0f);
 				}
-				ImGui::SameLine(0, 4);
-				bool nameTapped = ImGui::Button(label.c_str(), ImVec2(80, 32));
-				if (ImGui::IsItemActive() && io.MouseDownDuration[0] > 0.5f && !s_creatureListLongHeld) {
-					s_creatureListLongHeld = true;
-					s_creatureListOpen = true;
-					zlog::logf("creature nav: long hold, opening creature list");
+				ImGui::SameLine(0, 2);
+				{
+					// centre segment: genus dot, name (clipped),
+					// muted count at the right edge
+					ImVec2 pos = ImGui::GetCursorScreenPos();
+					bool nameTapped = ImGui::Button("##creaturename", ImVec2(92, 32));
+					if (ImGui::IsItemActive() && io.MouseDownDuration[0] > 0.5f && !s_creatureListLongHeld) {
+						s_creatureListLongHeld = true;
+						s_creatureListOpen = true;
+						zlog::logf("creature nav: long hold, opening creature list");
+					}
+					if (!io.MouseDown[0])
+						s_creatureListLongHeld = false;
+					if (nameTapped && !s_creatureListOpen)
+						GotoSelectedCreature();
+					const ImU32 dotCol = genus == 2 ? IM_COL32(232, 116, 97, 255)   // Grendel
+						: genus == 3 ? IM_COL32(240, 190, 90, 255)                    // Ettin
+						: IM_COL32(94, 209, 176, 255);                                 // Norn / none
+					dl->AddCircleFilled(ImVec2(pos.x + 11, pos.y + 16), 4.0f, dotCol, 20);
+					dl->AddCircle(ImVec2(pos.x + 11, pos.y + 16), 4.0f,
+						IM_COL32(255, 255, 255, 160), 20, 1.2f);
+					ImFont* font = ImGui::GetFont();
+					float fs = ImGui::GetFontSize();
+					ImVec2 countSize = count.empty() ? ImVec2(0, 0)
+						: font->CalcTextSizeA(fs, FLT_MAX, 0, count.c_str());
+					float nameX = pos.x + 20;
+					float nameRight = pos.x + 92 - 7 - (count.empty() ? 0 : countSize.x + 5);
+					ImVec2 nameSize = font->CalcTextSizeA(fs, FLT_MAX, 0, name.c_str());
+					dl->PushClipRect(ImVec2(nameX, pos.y), ImVec2(nameRight, pos.y + 32), true);
+					dl->AddText(font, fs,
+						ImVec2(nameX, pos.y + (32 - nameSize.y) / 2),
+						IM_COL32(255, 255, 255, 245), name.c_str());
+					dl->PopClipRect();
+					if (!count.empty())
+						dl->AddText(font, fs,
+							ImVec2(pos.x + 92 - 7 - countSize.x, pos.y + (32 - countSize.y) / 2),
+							IM_COL32(178, 216, 203, 220), count.c_str());
 				}
-				if (!io.MouseDown[0])
-					s_creatureListLongHeld = false;
-				if (nameTapped && !s_creatureListOpen)
-					GotoSelectedCreature();
-				ImGui::SameLine(0, 4);
+				ImGui::SameLine(0, 2);
 				{
 					ImVec2 pos = ImGui::GetCursorScreenPos();
-					if (ImGui::Button("##nextcreature", ImVec2(32, 32)))
+					if (ImGui::Button("##nextcreature", ImVec2(34, 32)))
 						CycleCreatureOverlay(+1);
-					ImDrawList* dl = ImGui::GetWindowDrawList();
-					ImVec2 c(pos.x + 16, pos.y + 16);
-					const ImU32 col = IM_COL32(255, 255, 255, 245);
-					dl->AddLine(ImVec2(c.x - 5, c.y - 8), ImVec2(c.x + 5, c.y), col, 2.6f);
-					dl->AddLine(ImVec2(c.x + 5, c.y), ImVec2(c.x - 5, c.y + 8), col, 2.6f);
+					chevron(pos, +1.0f);
 				}
-				// Eye button (c2-android23, James: "add an eye icon
-				// to the right of the creature selector at the
-				// bottom that opens what the creature is looking
-				// at window"): toggles Creature's Eye View for the
-				// selected creature; follows selection changes.
-				ImGui::SameLine(0, 4);
-				{
-					bool eyeOpen = IsEyeViewOpen();
-					ImVec2 epos = ImGui::GetCursorScreenPos();
-					if (eyeOpen)
-						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.62f, 0.15f, 0.85f));
-					ImGui::BeginDisabled(!world.selectedcreature && !eyeOpen);
-					if (ImGui::Button("##eyeviewtoggle", ImVec2(32, 32))) {
-						SetEyeViewOpen(!eyeOpen);
-						zlog::logf("creature nav: eye view %s", eyeOpen ? "closed" : "opened");
-					}
-					ImGui::EndDisabled();
-					if (eyeOpen)
-						ImGui::PopStyleColor();
-					// drawn eye: almond outline + iris + pupil
-					ImDrawList* dl = ImGui::GetWindowDrawList();
-					ImVec2 c(epos.x + 16, epos.y + 16);
-					const ImU32 col = IM_COL32(255, 255, 255, 235);
-					dl->PathClear();
-					dl->PathLineTo(ImVec2(c.x - 15, c.y));
-					dl->PathBezierCubicCurveTo(ImVec2(c.x - 7, c.y - 11), ImVec2(c.x + 7, c.y - 11), ImVec2(c.x + 15, c.y));
-					dl->PathBezierCubicCurveTo(ImVec2(c.x + 7, c.y + 11), ImVec2(c.x - 7, c.y + 11), ImVec2(c.x - 15, c.y));
-					dl->PathStroke(col, ImDrawFlags_Closed, 2.0f);
-					dl->AddCircle(c, 6.5f, col, 24, 2.0f);
-					dl->AddCircleFilled(c, 2.8f, col, 16);
-					if (ImGui::IsItemHovered())
-						ImGuiUtils::SetTooltip(eyeOpen ? "Close Creature's Eye View" : "Creature's Eye View: what it is looking at");
-				}
+				// hairline dividers between the segments
+				const ImU32 div = IM_COL32(255, 255, 255, 55);
+				dl->AddLine(ImVec2(r.x + 39, r.y + 9), ImVec2(r.x + 39, r.y + r.h - 9), div, 1.0f);
+				dl->AddLine(ImVec2(r.x + 133, r.y + 9), ImVec2(r.x + 133, r.y + r.h - 9), div, 1.0f);
 			}
 			ImGui::End();
-			ImGui::PopStyleColor(5);
-			ImGui::PopStyleVar(2);
+			ImGui::PopStyleColor(6);
+			ImGui::PopStyleVar(4);
 		}
 	}
 
@@ -2731,9 +2740,11 @@ void DrawC2TouchControls() {
 	// one toggle button whose chevron points left (tap extends the
 	// panel out to the left), expanded the chevron points right
 	// (tap retracts it back to the right). Icons are the game's own
-	// Hand sprite (syst.s16): carrying hand = grab, carrying hand
-	// with a down chevron = drop, pointing hand = touch, angel =
-	// tickle, devil = spank. No words, no tooltips.
+	// assets: Hand sprite (syst.s16) carrying hand = grab, carrying
+	// hand with a down chevron = drop, pointing hand = touch, angel
+	// = tickle, devil = spank, and the toolbar's eye-view icon =
+	// eye (c2-android45, moved here from the creature selector).
+	// No words, no tooltips.
 	{
 		static bool s_actionPanelOpen = false;
 		static float s_actionPanelProgress = 0.0f;
@@ -2993,6 +3004,52 @@ void DrawC2TouchControls() {
 				button({"##spank", 4, tsEnabled},
 					[&](ImVec2 pos, bool on) { drawSprite(pos, 16, on, drawSpank); },
 					[&] { pressTickleSpank(false); });
+				// Eye (c2-android45): toggles Creature's Eye View
+				// for the selected creature, following selection
+				// changes -- the same toggle the selector's eye
+				// button ran, now in the action bar with the
+				// game's own eye-view toolbar icon (the stdicons
+				// strip from the game exe, as the top toolbar
+				// draws it); drawn eye only as fallback.
+				{
+					bool eyeOpen = IsEyeViewOpen();
+					auto drawEye = [&](ImVec2 pos, bool on) {
+						static Texture s_eyeIconTex;
+						if (!s_eyeIconTex)
+							s_eyeIconTex = GetTextureFromExeFileWithTransparentTopLeft(0xe3);
+						if (s_eyeIconTex) {
+							// eye-view icon: 22x21 at x=22 in the strip
+							ImVec2 size(38, 36);
+							ImVec2 p(pos.x + (44 - size.x) / 2, pos.y + (44 - size.y) / 2);
+							ImVec2 uv0(22.0f / s_eyeIconTex.width, 0);
+							ImVec2 uv1(44.0f / s_eyeIconTex.width, 21.0f / s_eyeIconTex.height);
+							ImGui::GetWindowDrawList()->AddImage(s_eyeIconTex.as<ImTextureID>(),
+								p, p + size, uv0, uv1,
+								IM_COL32(255, 255, 255, on ? 255 : 110));
+							return;
+						}
+						ImDrawList* dl = ImGui::GetWindowDrawList();
+						ImVec2 c(pos.x + 22, pos.y + 22);
+						const ImU32 col = colFor(on);
+						dl->PathClear();
+						dl->PathLineTo(ImVec2(c.x - 16, c.y));
+						dl->PathBezierCubicCurveTo(ImVec2(c.x - 8, c.y - 12), ImVec2(c.x + 8, c.y - 12), ImVec2(c.x + 16, c.y));
+						dl->PathBezierCubicCurveTo(ImVec2(c.x + 8, c.y + 12), ImVec2(c.x - 8, c.y + 12), ImVec2(c.x - 16, c.y));
+						dl->PathStroke(col, ImDrawFlags_Closed, 2.2f);
+						dl->AddCircle(c, 7.0f, col, 24, 2.2f);
+						dl->AddCircleFilled(c, 3.0f, col, 16);
+					};
+					if (eyeOpen)
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.62f, 0.15f, 0.85f));
+					button({"##eyeviewtoggle", 5, (bool)world.selectedcreature || eyeOpen},
+						drawEye,
+						[&] {
+							SetEyeViewOpen(!eyeOpen);
+							zlog::logf("action bar: eye view %s", eyeOpen ? "closed" : "opened");
+						});
+					if (eyeOpen)
+						ImGui::PopStyleColor();
+				}
 				// Toggle: Hand sprite + direction chevron badge --
 				// pointing left while collapsed (tap extends the
 				// panel left), right while open (tap retracts).

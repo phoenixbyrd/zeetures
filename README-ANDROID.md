@@ -336,3 +336,16 @@ between the zoom "-" button and the eye button with about 5px
 between them; only active while a creature is selected and being
 followed, pressing runs the original hand tickle (script 1) /
 spank (script 0) path.
+
+## c2-android32: manual update check
+Compact "Check for update" button centred under Repair/reinstall
+on the Play screen, matching the other buttons' style. Tapping it
+checks the fork's latest GitHub release immediately, regardless of
+the daily trigger: newer shows the changelog prompt with
+Update / Later, current says you're up to date, and offline gets a
+plain couldn't-check message.
+Play-screen sizing corrected in the same build: banner moved up
+into the upper area, and Play / Repair / Check for update are
+properly sized finger-friendly centred buttons.
+Guide popup has a thin line outline around the whole popup
+element and around its Close button.

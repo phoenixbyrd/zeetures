@@ -87,6 +87,7 @@ public class SetupActivity extends Activity {
     // Daily update check (c2-android30): once per open of this
     // screen; pendingInstallApk waits out the unknown-apps grant.
     private boolean updateCheckStarted = false;
+    private boolean updateFetchRunning = false;
     private File pendingInstallApk = null;
 
     @Override
@@ -139,6 +140,8 @@ public class SetupActivity extends Activity {
         }
         if (!UpdateChecker.isDue(baseline, now, TimeZone.getDefault()))
             return;
+        if (updateFetchRunning)
+            return;
         updateCheckStarted = true;
         final String installed;
         try {
@@ -147,27 +150,82 @@ public class SetupActivity extends Activity {
         } catch (Exception e) {
             return;
         }
+        fetchUpdate(installed, false);
+    }
+
+    /** Manual check (c2-android32): immediate, ignores daily trigger. */
+    private void checkForUpdateManually() {
+        if (busy || updateFetchRunning)
+            return;
+        final String installed;
+        try {
+            installed = getPackageManager()
+                    .getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            showUpdateCheckMessage("Couldn't check for updates",
+                    "Zeetures couldn't read its own version.");
+            return;
+        }
+        status.setVisibility(View.VISIBLE);
+        status.setText("Checking for updates\u2026");
+        progress.setVisibility(View.VISIBLE);
+        progress.setIndeterminate(true);
+        fetchUpdate(installed, true);
+    }
+
+    private void fetchUpdate(String installed, boolean manual) {
+        updateFetchRunning = true;
         new Thread(() -> {
             try {
                 UpdateChecker.Release latest = UpdateChecker.fetchLatest();
-                if (!UpdateChecker.isNewer(installed, latest)) {
-                    // Checked, nothing newer: next check tomorrow.
+                boolean newer = UpdateChecker.isNewer(installed, latest);
+                if (!newer) {
+                    // Checked, nothing newer: next automatic check tomorrow.
                     updatePrefs().edit()
                             .putLong("update_baseline_millis",
                                     System.currentTimeMillis())
                             .apply();
-                    return;
                 }
                 runOnUiThread(() -> {
-                    if (!isFinishing() && !isDestroyed())
+                    updateFetchRunning = false;
+                    if (manual) {
+                        progress.setVisibility(View.GONE);
+                        refresh();
+                    }
+                    if (isFinishing() || isDestroyed())
+                        return;
+                    if (newer)
                         showUpdatePrompt(installed, latest);
+                    else if (manual)
+                        showUpdateCheckMessage("You're up to date",
+                                "Zeetures " + installed
+                                        + " is the latest version.");
                 });
-            } catch (Exception ignored) {
-                // Offline or GitHub unreachable: silent, baseline
-                // untouched so the next open retries.
-                updateCheckStarted = false;
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    updateFetchRunning = false;
+                    if (!manual) {
+                        // Offline or GitHub unreachable: silent, baseline
+                        // untouched so the next open retries.
+                        updateCheckStarted = false;
+                        return;
+                    }
+                    progress.setVisibility(View.GONE);
+                    refresh();
+                    if (!isFinishing() && !isDestroyed())
+                        showUpdateCheckMessage("Couldn't check for updates",
+                                "Check your internet connection and try again.");
+                });
             }
         }, "zeetures-update-check").start();
+    }
+
+    private void showUpdateCheckMessage(String title, String message) {
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("OK", null)
+                .show();
     }
 
     private void showUpdatePrompt(String installed,
@@ -473,12 +531,11 @@ public class SetupActivity extends Activity {
                 ScrollView.LayoutParams.MATCH_PARENT,
                 ScrollView.LayoutParams.WRAP_CONTENT));
 
-        // Banner closer to the middle, a little higher than exact
-        // middle (c2-android31): weighted spacers above/below put
-        // its centre above mid-screen; buttons stay at the bottom.
+        // Banner in the upper area (c2-android32): small weighted
+        // spacer above, larger below; buttons stay at the bottom.
         View topSpacer = new View(this);
         root.addView(topSpacer, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 4f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         ImageView banner = new ImageView(this);
         int logoId = getResources().getIdentifier(
@@ -522,7 +579,7 @@ public class SetupActivity extends Activity {
         // behind a small offwhite line-drawn ? in a circle.
         View spacer = new View(this);
         root.addView(spacer, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 6f));
         scroll.post(() -> root.setMinimumHeight(scroll.getHeight()));
 
         buttons = new LinearLayout(this);
@@ -584,7 +641,8 @@ public class SetupActivity extends Activity {
         return v;
     }
 
-    /** Same translucent black rounded box the guide used to sit in. */
+    /** Guide popup: translucent black rounded box, thin line
+     *  outline around the whole element and around Close. */
     private void showHelpPopup() {
         TextView tv = new TextView(this);
         tv.setText(HELP_TEXT);
@@ -592,17 +650,49 @@ public class SetupActivity extends Activity {
         tv.setTextSize(13);
         tv.setLineSpacing(0, 1.35f);
         tv.setGravity(Gravity.CENTER);
-        GradientDrawable box = new GradientDrawable();
-        box.setColor(Color.argb(150, 0, 0, 0));
-        box.setCornerRadius(dp(14));
-        tv.setBackground(box);
         tv.setPadding(dp(16), dp(14), dp(16), dp(14));
         ScrollView scroll = new ScrollView(this);
         scroll.addView(tv);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable box = new GradientDrawable();
+        box.setColor(Color.argb(170, 0, 0, 0));
+        box.setCornerRadius(dp(14));
+        box.setStroke(Math.max(2, dp(1)), Color.rgb(244, 241, 232));
+        root.setBackground(box);
+        root.setPadding(dp(8), dp(8), dp(8), dp(8));
+        root.addView(scroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        Button close = new Button(this);
+        close.setText("Close");
+        close.setAllCaps(false);
+        close.setTextSize(15);
+        close.setTextColor(Color.rgb(244, 241, 232));
+        close.setGravity(Gravity.CENTER);
+        close.setMinWidth(dp(140));
+        close.setMinimumWidth(dp(140));
+        close.setMinHeight(dp(48));
+        close.setMinimumHeight(dp(48));
+        close.setPadding(dp(24), dp(12), dp(24), dp(12));
+        GradientDrawable closeBox = new GradientDrawable();
+        closeBox.setColor(Color.TRANSPARENT);
+        closeBox.setCornerRadius(dp(14));
+        closeBox.setStroke(Math.max(2, dp(1)), Color.rgb(244, 241, 232));
+        close.setBackground(closeBox);
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        closeLp.gravity = Gravity.CENTER_HORIZONTAL;
+        closeLp.topMargin = dp(8);
+        root.addView(close, closeLp);
+
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(scroll)
-                .setPositiveButton("Close", null)
+                .setView(root)
                 .create();
+        close.setOnClickListener(v -> dialog.dismiss());
         if (dialog.getWindow() != null)
             dialog.getWindow().setBackgroundDrawable(
                     new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
@@ -639,14 +729,13 @@ public class SetupActivity extends Activity {
         b.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lp;
         if (primary) {
-            // Compact Play button (c2-android31): about 5px of
-            // border around the words on all sides, centred.
-            b.setIncludeFontPadding(false);
-            b.setMinWidth(0);
-            b.setMinimumWidth(0);
-            b.setMinHeight(0);
-            b.setMinimumHeight(0);
-            b.setPadding(5, 5, 5, 5);
+            // Correctly sized finger-friendly Play button
+            // (c2-android32), centred.
+            b.setMinWidth(dp(220));
+            b.setMinimumWidth(dp(220));
+            b.setMinHeight(dp(56));
+            b.setMinimumHeight(dp(56));
+            b.setPadding(dp(32), dp(14), dp(32), dp(14));
             lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -687,6 +776,33 @@ public class SetupActivity extends Activity {
         return b;
     }
 
+    /** Manual update check, matching Play-screen buttons. */
+    private void addUpdateCheckButton() {
+        Button b = new Button(this);
+        b.setText("Check for update");
+        b.setAllCaps(false);
+        b.setTextSize(15);
+        b.setTextColor(Color.rgb(220, 245, 238));
+        b.setGravity(Gravity.CENTER);
+        b.setMinWidth(dp(220));
+        b.setMinimumWidth(dp(220));
+        b.setMinHeight(dp(48));
+        b.setMinimumHeight(dp(48));
+        b.setPadding(dp(24), dp(12), dp(24), dp(12));
+        GradientDrawable box = new GradientDrawable();
+        box.setColor(Color.argb(180, 16, 52, 56));
+        box.setCornerRadius(dp(16)); // matches Play button roundness
+        box.setStroke(Math.max(2, dp(1)), Color.rgb(64, 150, 140));
+        b.setBackground(box);
+        b.setOnClickListener(v -> checkForUpdateManually());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        lp.topMargin = dp(10);
+        buttons.addView(b, lp);
+    }
+
     /** ? button on its own right-aligned line (non-installed states). */
     private void addHelpRow() {
         LinearLayout row = new LinearLayout(this);
@@ -712,6 +828,7 @@ public class SetupActivity extends Activity {
                         Uri.parse("package:" + getPackageName()));
                 startActivity(intent);
             });
+            addUpdateCheckButton();
             addHelpRow();
             return;
         }
@@ -756,22 +873,20 @@ public class SetupActivity extends Activity {
                 addButton("Play Zeetures",
                         v -> launch(new File[] { data }, null), true);
             }
-            // Repair centred under Play, same compact ~5px border
-            // around the words; ? on the same line, all the way
-            // right (c2-android31).
+            // Repair centred under Play, correctly sized; ? on
+            // the same line, all the way right.
             FrameLayout repairRow = new FrameLayout(this);
             Button repair = new Button(this);
             repair.setText("\u22ef  Repair / reinstall");
             repair.setAllCaps(false);
-            repair.setTextSize(13);
+            repair.setTextSize(15);
             repair.setTextColor(Color.rgb(140, 190, 185));
             repair.setGravity(Gravity.CENTER);
-            repair.setIncludeFontPadding(false);
-            repair.setMinWidth(0);
-            repair.setMinimumWidth(0);
-            repair.setMinHeight(0);
-            repair.setMinimumHeight(0);
-            repair.setPadding(5, 5, 5, 5);
+            repair.setMinWidth(dp(220));
+            repair.setMinimumWidth(dp(220));
+            repair.setMinHeight(dp(48));
+            repair.setMinimumHeight(dp(48));
+            repair.setPadding(dp(24), dp(12), dp(24), dp(12));
             GradientDrawable repairBox = new GradientDrawable();
             repairBox.setColor(Color.TRANSPARENT);
             repairBox.setCornerRadius(dp(16)); // matches Play button roundness
@@ -789,6 +904,7 @@ public class SetupActivity extends Activity {
             buttons.addView(repairRow, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT));
+            addUpdateCheckButton();
             return;
         }
 
@@ -803,6 +919,7 @@ public class SetupActivity extends Activity {
         addButton("Look in Download folder for installers", v -> scanDownloads());
         addButton("Re-check /sdcard/Creatures2", v -> refresh());
         addLogButton();
+        addUpdateCheckButton();
         addHelpRow();
     }
 

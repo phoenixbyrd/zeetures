@@ -1522,6 +1522,83 @@ int main() {
 		r.t.handle(Finger::up, 1, 700, 0, 2100);
 		r.drain();
 	}
+	// swipe lift never clicks (c2-android43, James: "Lifting finger
+	// off screen after swiping cursor to it triggers touch, it
+	// shouldn't do that"): a fast swipe's movement can arrive mostly
+	// in the lift coordinates, leaving the touch pending/pressed.
+	{
+		// quick swipe, motion coalesced: small motion, far lift
+		Rig r;
+		int swipes = 0;
+		r.t.onSwipeDrag = [&] { swipes++; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.drain();
+		r.t.handle(Finger::motion, 1, 110, 100, 30); // under slop
+		r.drain();
+		r.t.handle(Finger::up, 1, 220, 100, 50); // lift far from start
+		auto ev = r.drain();
+		check(!anyButton(ev, buttonleft) && !anyButton(ev, buttonright),
+			"swipe lift (coalesced motion): no click/touch on lift");
+		check(swipes == 1 && r.t.handx == 220,
+			"swipe lift (coalesced motion): hand ends at lift place, follow breaks");
+		check(r.t.mode == TouchTranslator::Mode::idle, "swipe lift: idle after");
+		// and it does not arm a double tap for the next tap
+		r.t.handle(Finger::down, 1, 220, 100, 200);
+		r.t.handle(Finger::up, 1, 220, 100, 250);
+		ev = r.drain();
+		bool single = false;
+		for (auto& e : ev)
+			if (is(e, eventmousebuttondown, buttonleft) && e.clicks == 1)
+				single = true;
+		check(single, "swipe lift: next tap is a single tap, not a double");
+	}
+	{
+		// press already landed, then lift far with no motion past
+		// slop: release only, no new press at the lift place
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(100); // press lands at the Hand
+		r.drain();
+		r.t.handle(Finger::up, 1, 240, 100, 150);
+		auto ev = r.drain();
+		bool pressed = false, released = false;
+		for (auto& e : ev) {
+			if (is(e, eventmousebuttondown, buttonleft))
+				pressed = true;
+			if (is(e, eventmousebuttonup, buttonleft))
+				released = true;
+		}
+		check(!pressed && released, "swipe lift after press landed: release only, no touch");
+	}
+	{
+		// carrying: swipe lift must not drop what the Hand holds
+		Rig r;
+		r.t.handCarrying = [] { return true; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.drain();
+		r.t.handle(Finger::up, 1, 240, 100, 50);
+		auto ev = r.drain();
+		check(!anyButton(ev, buttonright) && !anyButton(ev, buttonleft),
+			"swipe lift while carrying: no drop, no click");
+		// a still tap while carrying still drops (c2-android27)
+		r.t.handle(Finger::down, 1, 240, 100, 1000);
+		r.drain();
+		r.t.handle(Finger::up, 1, 240, 100, 1050);
+		ev = r.drain();
+		check(anyButton(ev, buttonright), "tap while carrying still drops");
+	}
+	{
+		// dragging lift: final segment moves the Hand, no click
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::motion, 1, 180, 100, 50); // past slop: dragging
+		r.drain();
+		r.t.handle(Finger::up, 1, 230, 100, 80);
+		auto ev = r.drain();
+		check(ev.size() == 1 && is(ev[0], eventmousemove) && ev[0].x == 230 &&
+				!anyButton(ev, buttonleft),
+			"dragging lift: final segment moves hand, no click");
+	}
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;
 }

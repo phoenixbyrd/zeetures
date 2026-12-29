@@ -11,7 +11,14 @@
 //                          like a trackpad. Dragging never pans the
 //                          camera (the joystick pad pans, like the
 //                          scrollbars did) and never clicks: a press
-//                          already sent is cancelled first. A swipe
+//                          already sent is cancelled first, and a
+//                          swipe whose movement only arrives in the
+//                          lift coordinates (motion coalesced on a
+//                          fast swipe) is still a swipe at lift,
+//                          never a tap click or a carrying drop
+//                          (c2-android43, James: lifting after
+//                          swiping the Hand to a creature triggered
+//                          touch on it). A swipe
 //                          past the slop breaks camera follow, so
 //                          follow-centring cannot snap the Hand back
 //                          onto the followed creature. Tap, long
@@ -470,16 +477,39 @@ struct TouchTranslator {
 					// final finger delta moves the Hand too, so a
 					// quick swipe's last step is not lost; a tap's
 					// tiny drift is mouse drift, click at the Hand
+					const float finaldx = x - lastx, finaldy = y - lasty;
 					if (mode == Mode::pending || mode == Mode::pressed ||
 						mode == Mode::grabbing || mode == Mode::dragging) {
-						handx += x - lastx;
-						handy += y - lasty;
+						handx += finaldx;
+						handy += finaldy;
 						clampHand();
 						lastx = x;
 						lasty = y;
 					}
 					imgui(0, handx, handy); // ImGui's mouse ends at the Hand
-					if (!canceled && (mode == Mode::pending || mode == Mode::pressed) &&
+					// Swipe lift never clicks (c2-android43): the
+					// motion handler turns a touch into a drag past
+					// the slop, but a fast swipe's movement can
+					// arrive mostly in the lift coordinates (motion
+					// coalesced), leaving the touch pending/pressed
+					// -- lift then sent the tap click (or the
+					// carrying drop) at the Hand's new place, on
+					// whatever James had just swiped it to. Total
+					// displacement past the slop at lift is a swipe:
+					// register the Hand's final place, cancel a
+					// press already sent, send no click and no drop.
+					if ((mode == Mode::pending || mode == Mode::pressed) &&
+						std::hypot(x - startx, y - starty) > kSlop) {
+						if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch) {
+							move(handx, handy, buttonleft);
+							release(buttonleft, handx, handy);
+						} else {
+							move(handx, handy);
+						}
+						if (onSwipeDrag)
+							onSwipeDrag(); // follow must not snap the Hand back
+						lastTapValid = false;
+					} else if (!canceled && (mode == Mode::pending || mode == Mode::pressed) &&
 						!dropSentThisTouch &&
 						(carryingAtDown || (handCarrying && handCarrying()))) {
 						// Tap while carrying drops (c2-android27),
@@ -511,7 +541,11 @@ struct TouchTranslator {
 						endGrab(handx, handy, now); // lift drops it at the Hand
 						lastTapValid = false;
 					} else {
-						lastTapValid = false; // a drag is not a tap
+						// a drag is not a tap: no click on lift, but
+						// the final segment still moves the Hand
+						if (mode == Mode::dragging && (finaldx != 0 || finaldy != 0))
+							move(handx, handy);
+						lastTapValid = false;
 					}
 					mode = Mode::idle;
 				}

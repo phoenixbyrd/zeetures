@@ -595,6 +595,18 @@ void Engine::drawWorld() {
 		// it is outside the view (a touch, or the floated hand riding
 		// a camera move, keeps it inside thereafter).
 		if (world.hand()) {
+			// c2-android34 (James): in follow mode the Hand is
+			// always centred on the followed creature, at every
+			// zoom. Pointer hotspot goes to the creature's
+			// centre each frame (not while carrying, so
+			// grab/carry/drop keeps its own hand position).
+			if (AgentRef tracked = camera->trackedAgent();
+				tracked && !world.hand()->carrying) {
+				const int cx = (int)tracked->x + (int)tracked->getWidth() / 2;
+				const int cy = (int)tracked->y + (int)tracked->getHeight() / 2;
+				world.hand()->moveTo(cx - (world.hand()->pointerX() - (int)world.hand()->x),
+					cy - (world.hand()->pointerY() - (int)world.hand()->y));
+			}
 			const int hx = handViewX(camera.get(), world.hand());
 			const int hy = world.hand()->pointerY() - (int)camera->getY();
 			if (hx < 0 || hy < 0 || hx >= (int)camera->getWidth() || hy >= (int)camera->getHeight())
@@ -613,13 +625,24 @@ void Engine::drawWorld() {
 			int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 			if (!zoomtarget || zoomtarget->getWidth() != zw || zoomtarget->getHeight() != zh)
 				zoomtarget = get_backend()->newRenderTarget(zw, zh);
+#ifdef __ANDROID__
+			// c2-android34 (James): the Hand scales along with
+			// zoom, so it stays centred on the followed
+			// creature at every scale. Draw it into the world
+			// target (world pixels) and let the zoom blit scale
+			// it, instead of drawing it unscaled on top with an
+			// unscaled hotspot offset.
+			world.drawWorld(camera.get(), zoomtarget.get(), overWindow);
+#else
 			world.drawWorld(camera.get(), zoomtarget.get(), true);
+#endif
 			main->renderClear();
 			// (a heatwave's shimmer copies it on in wavering rows: Weather.h)
 			if (Weather::shimmering())
 				Weather::shimmer(main, zoomtarget.get(), zoom, (int)camera->getX(), (int)camera->getY());
 			else
 				main->blitRenderTarget(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
+#ifndef __ANDROID__
 			PointerAgent* hand = world.hand();
 			if (hand && hand->visible && !overWindow) {
 				int mx = (int)std::lround(handViewX(camera.get(), hand) * zoom);
@@ -632,6 +655,7 @@ void Engine::drawWorld() {
 				if (CompoundPart* o = (CompoundPart*)hand->overlayPart())
 					o->render(main, mx - hand->pointerX(), my - hand->pointerY());
 			}
+#endif
 		}
 	}
 }

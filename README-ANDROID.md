@@ -365,3 +365,14 @@ with no words, still centred between "-" and the eye with a
 Diagnostic log is Download/zeetures.log (fallback
 /sdcard/Creatures2/zeetures.log) -- this is Zeetures, using
 the Creatures 2 assets.
+
+## c2-android34: Play screen tweak
+
+Play icon on the right side of the Play words. Repair/reinstall
+and the refresh update button are smaller and centred as a group
+under Play; the ? help button is smaller and all the way right
+on the same line.
+In follow mode the Hand stays centred on the followed creature
+at every zoom (25-100%), scaling along with the zoom instead of
+drawing unscaled on top. The banner stays; the line under it
+(its solid background band) is removed.

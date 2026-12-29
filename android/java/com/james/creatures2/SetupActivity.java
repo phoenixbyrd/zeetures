@@ -550,7 +550,10 @@ public class SetupActivity extends Activity {
             banner.setImageResource(logoId);
         banner.setAdjustViewBounds(true);
         banner.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        banner.setBackgroundColor(Color.rgb(8, 38, 36));
+        // No banner background: its solid band left a visible
+        // line under the banner (c2-android34, James). The
+        // banner itself stays, over the screen gradient.
+        banner.setBackgroundColor(Color.TRANSPARENT);
         banner.setContentDescription("Zeetures");
         root.addView(banner, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -743,8 +746,10 @@ public class SetupActivity extends Activity {
             b.setMinimumHeight(dp(64));
             b.setPadding(dp(28), dp(16), dp(28), dp(16));
             if (label.startsWith("Play") || label.startsWith("Continue")) {
+                // Play icon on the right side of the words
+                // (c2-android34, James).
                 b.setCompoundDrawablesWithIntrinsicBounds(
-                        makePlayIcon(), null, null, null);
+                        null, null, makePlayIcon(), null);
                 b.setCompoundDrawablePadding(dp(10));
             }
             lp = new LinearLayout.LayoutParams(
@@ -940,43 +945,52 @@ public class SetupActivity extends Activity {
                 addButton("Play Zeetures",
                         v -> launch(new File[] { data }, null), true);
             }
-            // Smaller Repair + refresh-only update + slightly
-            // smaller ? on one centred line under the bigger
-            // Play button (c2-android33).
-            LinearLayout actionRow = new LinearLayout(this);
-            actionRow.setOrientation(LinearLayout.HORIZONTAL);
-            actionRow.setGravity(Gravity.CENTER);
+            // Smaller Repair + refresh-only update centred as a
+            // group under Play, with a smaller ? all the way
+            // right on the same line (c2-android34, James).
+            // FrameLayout keeps the group truly centred while
+            // help pins to the right edge independently.
+            android.widget.FrameLayout actionRow =
+                    new android.widget.FrameLayout(this);
+            LinearLayout centreGroup = new LinearLayout(this);
+            centreGroup.setOrientation(LinearLayout.HORIZONTAL);
+            centreGroup.setGravity(Gravity.CENTER);
             Button repair = new Button(this);
             repair.setText("\u22ef  Repair / reinstall");
             repair.setAllCaps(false);
-            repair.setTextSize(14);
+            repair.setTextSize(13);
             repair.setTextColor(Color.rgb(140, 190, 185));
             repair.setGravity(Gravity.CENTER);
-            repair.setMinWidth(dp(168));
-            repair.setMinimumWidth(dp(168));
-            repair.setMinHeight(dp(44));
-            repair.setMinimumHeight(dp(44));
-            repair.setPadding(dp(16), dp(8), dp(16), dp(8));
+            repair.setMinWidth(dp(148));
+            repair.setMinimumWidth(dp(148));
+            repair.setMinHeight(dp(38));
+            repair.setMinimumHeight(dp(38));
+            repair.setPadding(dp(12), dp(6), dp(12), dp(6));
             GradientDrawable repairBox = new GradientDrawable();
             repairBox.setColor(Color.TRANSPARENT);
             repairBox.setCornerRadius(dp(16)); // matches Play button roundness
             repairBox.setStroke(Math.max(2, dp(1)), Color.rgb(220, 60, 60));
             repair.setBackground(repairBox);
             repair.setOnClickListener(v -> repairMenu(data, worlds));
-            actionRow.addView(repair, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, dp(44)));
+            centreGroup.addView(repair, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, dp(38)));
             LinearLayout.LayoutParams updateLp =
-                    new LinearLayout.LayoutParams(dp(44), dp(44));
+                    new LinearLayout.LayoutParams(dp(38), dp(38));
             updateLp.leftMargin = dp(8);
-            actionRow.addView(makeUpdateButton(), updateLp);
-            LinearLayout.LayoutParams helpLp =
-                    new LinearLayout.LayoutParams(dp(36), dp(36));
-            helpLp.leftMargin = dp(8);
-            helpLp.gravity = Gravity.CENTER_VERTICAL;
+            centreGroup.addView(makeUpdateButton(), updateLp);
+            android.widget.FrameLayout.LayoutParams centreLp =
+                    new android.widget.FrameLayout.LayoutParams(
+                            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
+            centreLp.gravity = Gravity.CENTER;
+            actionRow.addView(centreGroup, centreLp);
+            android.widget.FrameLayout.LayoutParams helpLp =
+                    new android.widget.FrameLayout.LayoutParams(dp(30), dp(30));
+            helpLp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+            helpLp.rightMargin = dp(8);
             actionRow.addView(makeHelpButton(), helpLp);
             buttons.addView(actionRow, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT));
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(44)));
             return;
         }
 

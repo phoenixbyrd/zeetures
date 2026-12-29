@@ -2429,7 +2429,7 @@ static bool TouchControlCovered(const TouchRect& r) {
 		if (w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Tooltip))
 			continue;
 		const std::string name = w->Name;
-		if (name == "##joystick" || name == "##creaturenav" || name == "##menuoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" || name == "##ticklespank" ||
+		if (name == "##joystick" || name == "##creaturenav" || name == "##menuoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" || name == "##actionpanel" ||
 			name == "MainMenuBar" || name == "Statusbar")
 			continue;
 		if (w->Pos.x < r.x + r.w && w->Pos.x + w->Size.x > r.x &&
@@ -2687,22 +2687,33 @@ void DrawC2TouchControls() {
 		}
 	}
 
-	// --- Hand actions, right side between zoom "-" and eye ---
-	// Tickle/spank (c2-android31/36, James): active when a
-	// creature is selected AND being followed, or when the Hand
-	// is hovering over a creature -- then that creature is the
-	// target. Press runs the original hand path: tickle =
-	// creature script 1 (pet) + pointer script 50, spank =
-	// creature script 0 (slap) + pointer script 52.
-	// Grab/drop/touch (c2-android39, James): second column just
-	// left of tickle/spank. Each press fires the original hand
-	// event at the Hand's position, exactly as a tap there
-	// would: grab and drop are the right-button press (pickup
-	// script 4 / drop script 5 through PointerAgent), touch is
-	// the left-button press (activate / select / tickle-slap by
-	// where the Hand is). Icon glyphs, no words, no tooltips.
+	// --- Hand action panel, right side between zoom "-" and eye ---
+	// Tickle/spank (c2-android31/36, James): active when a creature
+	// is selected AND being followed, or when the Hand is hovering
+	// over a creature -- then that creature is the target. Press
+	// runs the original hand path: tickle = creature script 1 (pet)
+	// + pointer script 50, spank = creature script 0 (slap) +
+	// pointer script 52. Grab/drop/touch (c2-android39): each press
+	// fires the original hand event at the Hand's position.
+	// c2-android41 (James): the five buttons live in an action
+	// panel centred between the eye and "-" icons; collapsed it is
+	// one toggle button whose chevron points left (tap extends the
+	// panel out to the left), expanded the chevron points right
+	// (tap retracts it back to the right). Icons are the game's own
+	// Hand sprite (syst.s16): carrying hand = grab, carrying hand
+	// with a down chevron = drop, pointing hand = touch, angel =
+	// tickle, devil = spank. No words, no tooltips.
 	{
-		TouchRect r = handActionsRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
+		static bool s_actionPanelOpen = false;
+		static float s_actionPanelProgress = 0.0f;
+		float target = s_actionPanelOpen ? 1.0f : 0.0f;
+		if (s_actionPanelProgress != target) {
+			float step = io.DeltaTime / 0.18f; // slide ~0.18s
+			s_actionPanelProgress += (target > s_actionPanelProgress ? step : -step);
+			if ((target > 0 && s_actionPanelProgress > 1) || (target == 0 && s_actionPanelProgress < 0))
+				s_actionPanelProgress = target;
+		}
+		TouchRect r = actionPanelRect(io.DisplaySize.x, io.DisplaySize.y, statusH, s_actionPanelProgress);
 		if (!TouchControlCovered(r)) {
 			std::shared_ptr<Agent> sel = world.selectedcreature.lock();
 			bool following = sel && engine.camera->trackedAgent().lock() == sel;
@@ -2736,14 +2747,14 @@ void DrawC2TouchControls() {
 			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
 			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
-			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4, 5));
+			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(5, 5));
 			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
 			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
 			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
 			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
 			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
 			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
-			if (ImGui::Begin("##ticklespank", nullptr,
+			if (ImGui::Begin("##actionpanel", nullptr,
 					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
 					ImGuiWindowFlags_NoBringToFrontOnFocus)) {
@@ -2895,28 +2906,87 @@ void DrawC2TouchControls() {
 					dl->PathStroke(col, 0, 1.8f);
 					dl->AddCircleFilled(tip, 1.8f, col, 12);
 				};
-				// Left column: grab / drop / touch. Right column:
-				// tickle / spank, centred on the same point.
-				struct Btn { const char* id; float x, y; bool on; };
-				auto button = [&](const Btn& b, auto draw, auto press) {
-					ImGui::SetCursorPos(ImVec2(b.x, b.y));
+				// The game's own Hand sprite frames (syst.s16) as
+				// button icons, fitted into the 44x44 button;
+				// drawn glyphs above are only the fallback if the
+				// sprite is missing. Disabled = faded.
+				const std::vector<Texture>& syst = KitSprites("Images/syst.s16");
+				auto drawSprite = [&](ImVec2 pos, int frame, bool on, auto fallback) {
+					if (frame >= 0 && frame < (int)syst.size() && syst[frame]) {
+						const Texture& t = syst[frame];
+						float box = 40.0f;
+						float scale = box / std::max(t.width, t.height);
+						ImVec2 size(t.width * scale, t.height * scale);
+						ImVec2 p(pos.x + (44 - size.x) / 2, pos.y + (44 - size.y) / 2);
+						ImGui::GetWindowDrawList()->AddImage(t.as<ImTextureID>(), p, p + size,
+							ImVec2(0, 0), ImVec2(1, 1),
+							IM_COL32(255, 255, 255, on ? 255 : 110));
+					} else {
+						fallback(ImVec2(pos.x + 4, pos.y + 4), on);
+					}
+				};
+				struct Btn { const char* id; int index; bool on; };
+				auto button = [&](const Btn& b, auto draw, auto pressFn) {
+					TouchRect lr = actionButtonLocal(r.w, b.index);
+					if (lr.x < kActionPad - 0.5f)
+						return; // not yet revealed by the slide
+					ImGui::SetCursorPos(ImVec2(lr.x, lr.y));
 					ImVec2 pos = ImGui::GetCursorScreenPos();
 					ImGui::BeginDisabled(!b.on);
-					if (ImGui::Button(b.id, ImVec2(36, 36)))
-						press();
+					if (ImGui::Button(b.id, ImVec2(kActionBtn, kActionBtn)))
+						pressFn();
 					ImGui::EndDisabled();
 					draw(pos, b.on);
 				};
-				button({"##grab", 4, 4, grabOn}, drawGrab,
+				button({"##grab", 0, grabOn},
+					[&](ImVec2 pos, bool on) { drawSprite(pos, 6, on, drawGrab); },
 					[&] { pressHand(buttonright, "grab", !pickable); });
-				button({"##drop", 4, 45, dropOn}, drawDrop,
+				button({"##drop", 1, dropOn},
+					[&](ImVec2 pos, bool on) {
+						drawSprite(pos, 6, on, drawDrop);
+						// down chevron badge: letting go
+						ImDrawList* dl = ImGui::GetWindowDrawList();
+						ImVec2 c(pos.x + 35, pos.y + 35);
+						dl->AddCircleFilled(c, 8.0f, IM_COL32(8, 28, 24, on ? 230 : 140), 20);
+						const ImU32 col = colFor(on);
+						dl->AddLine(ImVec2(c.x - 4, c.y - 2), ImVec2(c.x, c.y + 3), col, 2.4f);
+						dl->AddLine(ImVec2(c.x + 4, c.y - 2), ImVec2(c.x, c.y + 3), col, 2.4f);
+					},
 					[&] { pressHand(buttonright, "drop", false); });
-				button({"##touch", 4, 86, touchOn}, drawTouch,
+				button({"##touch", 2, touchOn},
+					[&](ImVec2 pos, bool on) { drawSprite(pos, 0, on, drawTouch); },
 					[&] { pressHand(buttonleft, "touch", !touchable); });
-				button({"##tickle", 45, 24.5f, tsEnabled}, drawTickle,
+				button({"##tickle", 3, tsEnabled},
+					[&](ImVec2 pos, bool on) { drawSprite(pos, 15, on, drawTickle); },
 					[&] { pressTickleSpank(true); });
-				button({"##spank", 45, 65.5f, tsEnabled}, drawSpank,
+				button({"##spank", 4, tsEnabled},
+					[&](ImVec2 pos, bool on) { drawSprite(pos, 16, on, drawSpank); },
 					[&] { pressTickleSpank(false); });
+				// Toggle: Hand sprite + direction chevron badge --
+				// pointing left while collapsed (tap extends the
+				// panel left), right while open (tap retracts).
+				{
+					TouchRect lr = actionPanelToggleLocal(r.w);
+					ImGui::SetCursorPos(ImVec2(lr.x, lr.y));
+					ImVec2 pos = ImGui::GetCursorScreenPos();
+					if (ImGui::Button("##actionpaneltoggle", ImVec2(kActionBtn, kActionBtn))) {
+						s_actionPanelOpen = !s_actionPanelOpen;
+						zlog::logf("action panel: %s", s_actionPanelOpen ? "extending left" : "retracting right");
+					}
+					drawSprite(pos, 0, true, drawTouch);
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					ImVec2 c(pos.x + 35, pos.y + 35);
+					dl->AddCircleFilled(c, 9.0f, IM_COL32(217, 158, 38, 255), 22);
+					dl->AddCircle(c, 9.0f, IM_COL32(255, 255, 255, 220), 22, 1.6f);
+					float dir = s_actionPanelOpen ? 1.0f : -1.0f;
+					const ImU32 col = IM_COL32(20, 26, 24, 255);
+					for (float off : {-2.5f, 2.5f}) {
+						dl->AddLine(ImVec2(c.x + off - dir * 2.5f, c.y - 4.5f),
+							ImVec2(c.x + off + dir * 2.5f, c.y), col, 2.4f);
+						dl->AddLine(ImVec2(c.x + off - dir * 2.5f, c.y + 4.5f),
+							ImVec2(c.x + off + dir * 2.5f, c.y), col, 2.4f);
+					}
+				}
 			}
 			ImGui::End();
 			ImGui::PopStyleColor(5);

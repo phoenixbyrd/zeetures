@@ -696,6 +696,7 @@ void touchInit() {
 			g_touch_window_name != "##joystick" &&
 			g_touch_window_name != "##creaturenav" &&
 			g_touch_window_name != "##menuoverlay" &&
+			g_touch_window_name != "##actionpanel" &&
 			// holding the scrollbar thumb still is a drag taking
 			// shape, not a context click (c2-android17)
 			!touchOnScrollbar(g_touch_down_x, g_touch_down_y);

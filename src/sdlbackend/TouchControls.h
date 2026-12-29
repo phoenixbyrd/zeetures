@@ -147,18 +147,30 @@ inline TouchRect zoomMinusRect(float displayW) { return {displayW - 48, 100, 44,
 inline TouchRect fullscreenKitRect(float displayW, float displayH) { return {0, 0, displayW, displayH}; }
 inline TouchRect kitCloseRect(float displayW) { return {displayW - 44, 0, 44, 38}; }
 
-// Hand action buttons (c2-android31 tickle/spank, James;
-// c2-android39 grab/drop/touch): tickle/spank keep their right
-// column, centred vertically between the zoom "-" button
-// (top-right) and the eye button (bottom-right creature nav);
-// grab/drop/touch form a second column just left of them,
-// centred on the same point. All 36x36 squares like the
-// hamburger/power/zoom buttons on the right, 5px gaps, icon
-// glyphs, no words, no tooltips.
-inline TouchRect handActionsRect(float displayW, float displayH, float statusH) {
-    const float btn = 36.0f, gap = 5.0f, pad = 4.0f;
-    const float w = pad * 2 + btn * 2 + gap; // two columns
-    const float h = pad * 2 + btn * 3 + gap * 2; // taller column: 3
+// Hand action panel (c2-android41, James: the grab/drop/touch/
+// tickle/spank cluster "really sucks" -- "place them in an action
+// panel that lives centered between eye and - icon, you tap the
+// action panel icon and it extends out to the left and retracts
+// back to the right when clicked again, show direction of action
+// panel button for each direction it will go when tapped").
+// Collapsed it is one 44x44 toggle (same square size as the
+// power/zoom buttons on the right) at the right edge, centred
+// vertically between the zoom "-" button and the eye button,
+// its chevron pointing left (tap: extends left). Expanded, the
+// five action buttons slide out to its left in one row -- grab,
+// drop, touch, tickle, spank -- and the toggle chevron points
+// right (tap: retracts right). progress 0..1 animates the slide;
+// action buttons are anchored to the toggle, so they are revealed
+// nearest-first as the panel extends.
+inline constexpr float kActionBtn = 44.0f, kActionGap = 5.0f, kActionPad = 4.0f;
+inline constexpr int kActionCount = 5; // grab drop touch tickle spank
+inline TouchRect actionPanelRect(float displayW, float displayH, float statusH, float progress) {
+    if (progress < 0) progress = 0;
+    if (progress > 1) progress = 1;
+    const float collapsedW = kActionPad * 2 + kActionBtn;
+    const float fullW = kActionPad * 2 + kActionBtn * (kActionCount + 1) + kActionGap * kActionCount;
+    const float w = collapsedW + progress * (fullW - collapsedW);
+    const float h = kActionPad * 2 + kActionBtn;
     TouchRect zm = zoomMinusRect(displayW);
     TouchRect nav = creatureNavRect(displayW, displayH, statusH);
     float minusCentre = zm.y + zm.h / 2.0f;
@@ -167,6 +179,18 @@ inline TouchRect handActionsRect(float displayW, float displayH, float statusH) 
     if (y < zm.y + zm.h) y = zm.y + zm.h;
     if (y + h > nav.y) y = nav.y - h;
     return {displayW - 4.0f - w, y, w, h};
+}
+// Toggle button position inside the panel (rightmost slot).
+inline TouchRect actionPanelToggleLocal(float panelW) {
+    return {panelW - kActionPad - kActionBtn, kActionPad, kActionBtn, kActionBtn};
+}
+// Action button i (0 grab .. 4 spank) inside the panel, anchored
+// to the toggle so the row slides out to the left. x < pad means
+// not yet revealed by the slide.
+inline TouchRect actionButtonLocal(float panelW, int i) {
+    float toggleX = panelW - kActionPad - kActionBtn;
+    return {toggleX - (kActionCount - i) * (kActionBtn + kActionGap),
+            kActionPad, kActionBtn, kActionBtn};
 }
 // Active when a creature is selected AND being followed, or when
 // the Hand is hovering over a creature (c2-android36, James).

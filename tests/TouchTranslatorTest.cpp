@@ -1363,15 +1363,38 @@ int main() {
 		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power right of hamburger, zoom +/- stacked under power, 44x44 squares");
 		IconRect hm = menuOverlayRect(832);
 		check(hm.x + hm.w + 4 == pw.x && hm.y == pw.y && hm.w == hm.h, "hamburger square left of power, aligned");
-		// hand actions: tickle/spank right column + grab/drop/touch
-		// left column (c2-android39), centred between zoom "-" and
-		// eye, 36x36 squares, 5px gaps
-		TouchRect ts = handActionsRect(832, 384, 35);
+		// action panel (c2-android41): collapsed one 44x44 toggle
+		// at the right edge centred between zoom "-" and eye; tap
+		// extends left revealing grab/drop/touch/tickle/spank in a
+		// row, tap again retracts right
 		TouchRect nav = creatureNavRect(832, 384, 35);
 		float minusC = zm.y + zm.h / 2, eyeC = nav.y + nav.h / 2;
-		check(ts.y + ts.h / 2 == (minusC + eyeC) / 2, "hand actions centred between minus and eye");
-		check(ts.h == 36 * 3 + 5 * 2 + 8 && ts.w == 36 * 2 + 5 + 8 && ts.x + ts.w == 832 - 4, "hand actions two columns of 36x36 squares, 5px gaps, right aligned");
-		check(ts.y >= zm.y + zm.h && ts.y + ts.h <= nav.y, "hand actions clear of minus and nav");
+		TouchRect collapsed = actionPanelRect(832, 384, 35, 0);
+		TouchRect expanded = actionPanelRect(832, 384, 35, 1);
+		TouchRect half = actionPanelRect(832, 384, 35, 0.5f);
+		check(collapsed.w == 52 && collapsed.h == 52 && collapsed.x + collapsed.w == 832 - 4,
+			"action panel collapsed is one 44x44 toggle at right edge");
+		check(collapsed.y + collapsed.h / 2 == (minusC + eyeC) / 2 &&
+			expanded.y == collapsed.y, "action panel centred between minus and eye");
+		check(expanded.w == 8 + 44 * 6 + 5 * 5 && expanded.x + expanded.w == 832 - 4 &&
+			expanded.x < collapsed.x, "action panel extends out to the left");
+		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == 832 - 4,
+			"action panel slide keeps right edge anchored");
+		check(collapsed.y >= zm.y + zm.h && collapsed.y + collapsed.h <= nav.y,
+			"action panel clear of minus and nav");
+		TouchRect tog = actionPanelToggleLocal(expanded.w);
+		check(tog.x + tog.w == expanded.w - 4 && tog.w == 44 && tog.h == 44,
+			"action panel toggle rightmost 44x44, matching zoom/power");
+		bool rowOk = true;
+		for (int i = 0; i < 5; i++) {
+			TouchRect b = actionButtonLocal(expanded.w, i);
+			rowOk &= b.w == 44 && b.h == 44 && b.y == tog.y &&
+				b.x == 4 + i * 49;
+		}
+		check(rowOk, "grab/drop/touch/tickle/spank row of 44x44 squares, 5px gaps");
+		check(actionButtonLocal(collapsed.w, 4).x < 4 &&
+			actionButtonLocal(expanded.w, 0).x == 4,
+			"action buttons hidden collapsed, revealed expanded");
 		check(grabEnabled(false, true, false) && grabEnabled(false, false, true) &&
 			!grabEnabled(true, true, true) && !grabEnabled(false, false, false),
 			"grab only empty-handed with pickable under hand or selected+following");

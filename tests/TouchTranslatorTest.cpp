@@ -1363,21 +1363,21 @@ int main() {
 		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power right of hamburger, zoom +/- stacked under power, 44x44 squares");
 		IconRect hm = menuOverlayRect(832);
 		check(hm.x + hm.w + 4 == pw.x && hm.y == pw.y && hm.w == hm.h, "hamburger square left of power, aligned");
-		// action bar (c2-android41/44/45): collapsed one 44x44
-		// toggle along the bottom left of the selector; tap extends
-		// left revealing grab/drop/touch/tickle/spank/eye in a row,
-		// tap again retracts right
+		// action bar (c2-android41/44/45/46): collapsed one 44x44
+		// toggle right above the selector, right-aligned with it;
+		// tap extends left revealing grab/drop/touch/tickle/spank/eye
+		// in a row, tap again retracts right
 		TouchRect nav = creatureNavRect(832, 384, 35);
 		TouchRect collapsed = actionPanelRect(832, 384, 35, 0);
 		TouchRect expanded = actionPanelRect(832, 384, 35, 1);
 		TouchRect half = actionPanelRect(832, 384, 35, 0.5f);
-		check(collapsed.w == 52 && collapsed.h == 52 && collapsed.x + collapsed.w == nav.x - 8,
-			"action bar collapsed is one 44x44 toggle left of selector");
-		check(collapsed.y + collapsed.h == nav.y + nav.h &&
-			expanded.y == collapsed.y, "action bar at bottom, aligned with selector");
-		check(expanded.w == 8 + 44 * 7 + 5 * 6 && expanded.x + expanded.w == nav.x - 8 &&
-			expanded.x < collapsed.x, "action bar extends out to the left along bottom");
-		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == nav.x - 8,
+		check(collapsed.w == 52 && collapsed.h == 52 && collapsed.x + collapsed.w == nav.x + nav.w,
+			"action bar collapsed is one 44x44 toggle right-aligned above selector");
+		check(collapsed.y + collapsed.h == nav.y - 8 &&
+			expanded.y == collapsed.y, "action bar right above creature selector");
+		check(expanded.w == 8 + 44 * 7 + 5 * 6 && expanded.x + expanded.w == nav.x + nav.w &&
+			expanded.x < collapsed.x, "action bar extends out to the left above selector");
+		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == nav.x + nav.w,
 			"action bar slide keeps right edge anchored");
 		check(expanded.x > joystickRect(832, 384, 35).x + joystickRect(832, 384, 35).w,
 			"action bar expanded clears joystick");

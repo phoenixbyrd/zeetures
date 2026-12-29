@@ -149,12 +149,12 @@ inline TouchRect zoomMinusRect(float displayW) { return {displayW - 48, 100, 44,
 inline TouchRect fullscreenKitRect(float displayW, float displayH) { return {0, 0, displayW, displayH}; }
 inline TouchRect kitCloseRect(float displayW) { return {displayW - 44, 0, 44, 38}; }
 
-// Hand action bar (c2-android41 panel; moved to the bottom
-// c2-android44, James: "Place action bar at bottom"). It lives
-// along the bottom, just left of the compact creature selector,
-// bottom-aligned with it. Collapsed it is one 44x44 toggle (same
-// square size as the power/zoom buttons), its chevron pointing
-// left (tap: extends left along the bottom). Expanded, the
+// Hand action bar (c2-android41 panel; bottom c2-android44;
+// c2-android46, James: "Move action bar right above creature
+// selector on right"). It lives right above the compact creature
+// selector, right-aligned with it. Collapsed it is one 44x44
+// toggle (same square size as the power/zoom buttons), its
+// chevron pointing left (tap: extends left). Expanded, the
 // six action buttons slide out to its left in one row -- grab,
 // drop, touch, tickle, spank, eye (c2-android45) -- and the toggle chevron points
 // right (tap: retracts right). progress 0..1 animates the slide;
@@ -170,8 +170,8 @@ inline TouchRect actionPanelRect(float displayW, float displayH, float statusH, 
     const float w = collapsedW + progress * (fullW - collapsedW);
     const float h = kActionPad * 2 + kActionBtn;
     TouchRect nav = creatureNavRect(displayW, displayH, statusH);
-    float right = nav.x - 8.0f; // bottom bar, left of the selector
-    float y = nav.y + nav.h - h; // bottom-aligned with selector
+    float right = nav.x + nav.w; // right-aligned with selector
+    float y = nav.y - 8.0f - h; // right above the selector
     if (y < 0) y = 0;
     float x = right - w;
     if (x < 0) x = 0;

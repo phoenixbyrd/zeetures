@@ -8,6 +8,9 @@
 //   ## A topic
 //   ### A heading in it
 //   - a bullet
+//   1. a numbered step
+//   @show Look > Head     (below a step of the Breed Builder's tutorial: what
+//                         it has the player press; BreedBuilderTutorial.cpp)
 //   any other line: a paragraph
 //   **words** in gold; [[A topic]] or [[A topic|words]] links to it
 //
@@ -23,6 +26,7 @@
 #include "common/devenv.h"
 
 #include <algorithm>
+#include <cctype>
 #include <fmt/core.h>
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -40,8 +44,10 @@ struct Run {
 	int link = -1; // a topic
 };
 struct Line {
-	enum Kind { paragraph, bullet, heading } kind = paragraph;
+	enum Kind { paragraph, bullet, step, heading } kind = paragraph;
+	std::string number; // (a step's, "1.")
 	std::vector<Run> runs;
+	std::string show; // (what the step has the player press: HelpWindow.h)
 };
 struct Topic {
 	std::string title;
@@ -131,6 +137,11 @@ void load() {
 	}
 	// (the links are read once every topic is known)
 	for (auto& [t, line] : raw) {
+		if (line.rfind("@show ", 0) == 0) {
+			if (!s_topics[t].lines.empty())
+				s_topics[t].lines.back().show = line.substr(6);
+			continue;
+		}
 		Line l;
 		std::string rest = line;
 		if (line.rfind("### ", 0) == 0) {
@@ -139,6 +150,10 @@ void load() {
 		} else if (line.rfind("- ", 0) == 0) {
 			l.kind = Line::bullet;
 			rest = line.substr(2);
+		} else if (const size_t dot = line.find(". "); dot > 0 && dot < 3 && std::all_of(line.begin(), line.begin() + dot, [](unsigned char c) { return std::isdigit(c); })) {
+			l.kind = Line::step;
+			l.number = line.substr(0, dot + 1);
+			rest = line.substr(dot + 2);
 		}
 		l.runs = runsOf(rest);
 		for (auto& r : l.runs)
@@ -188,8 +203,9 @@ const ImU32 LINK = IM_COL32(240, 190, 90, 255);
 
 // One paragraph, wrapped word by word in its own styles, with the words
 // searched for marked and the links clickable. Returns the topic of a link
-// that was clicked, or -1.
-int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks, ImU32 plainColour) {
+// that was clicked, or -1. (measure: how high it is at that width, and
+// nothing is drawn)
+int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks, ImU32 plainColour, float wide = 0, float* measure = nullptr) {
 	// the pieces between which a line may break: a word and what is joined to
 	// it ("[[Health Kit]]." is three: Health, Kit and the full stop, the last
 	// two without a break)
@@ -219,7 +235,7 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 		flush();
 	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	const float width = std::max(80.0f, ImGui::GetContentRegionAvail().x);
+	const float width = std::max(80.0f, wide > 0 ? wide : ImGui::GetContentRegionAvail().x);
 	const float row = ImGui::GetTextLineHeight() + 3.0f;
 	const float gap = ImGui::CalcTextSize(" ").x;
 	const ImVec2 origin = ImGui::GetCursorScreenPos();
@@ -246,6 +262,10 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 			const Piece& p = pieces[i];
 			ImVec2 size = ImGui::CalcTextSize(p.text.c_str());
 			ImVec2 at(origin.x + x, origin.y + y);
+			if (measure) {
+				x += size.x;
+				continue;
+			}
 			std::string low = marks.empty() ? std::string() : to_ascii_lowercase(p.text);
 			for (auto& m : marks)
 				for (size_t f = low.find(m); f != std::string::npos; f = low.find(m, f + m.size())) {
@@ -268,7 +288,39 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 			x += size.x;
 		}
 	}
-	ImGui::Dummy(ImVec2(width, y + row));
+	if (measure)
+		*measure = y + row;
+	else
+		ImGui::Dummy(ImVec2(width, y + row));
+	return clicked;
+}
+
+// a line of a topic; the topic of a link in it that was clicked, or -1
+int drawLine(const Line& l, const std::vector<std::string>& marks) {
+	const ImU32 text = ImGui::GetColorU32(ImGuiCol_Text);
+	int clicked = -1;
+	if (l.kind == Line::heading) {
+		ImGui::SetWindowFontScale(1.15f);
+		clicked = drawRuns(l.runs, marks, GOLD);
+		ImGui::SetWindowFontScale(1.0f);
+	} else if (l.kind == Line::bullet) {
+		const float indent = 16;
+		ImVec2 at = ImGui::GetCursorScreenPos();
+		ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(at.x + 6, at.y + ImGui::GetTextLineHeight() * 0.55f), 2.2f, GOLD);
+		ImGui::Indent(indent);
+		clicked = drawRuns(l.runs, marks, text);
+		ImGui::Unindent(indent);
+	} else if (l.kind == Line::step) {
+		const float indent = ImGui::CalcTextSize("0. ").x + 4;
+		ImGui::GetWindowDrawList()->AddText(ImGui::GetCursorScreenPos(), GOLD, l.number.c_str());
+		ImGui::Indent(indent);
+		clicked = drawRuns(l.runs, marks, text);
+		ImGui::Unindent(indent);
+		ImGui::Dummy(ImVec2(1, 1));
+	} else {
+		clicked = drawRuns(l.runs, marks, text);
+		ImGui::Dummy(ImVec2(1, 2));
+	}
 	return clicked;
 }
 
@@ -279,29 +331,12 @@ void drawTopic(const Topic& t, const std::vector<std::string>& marks) {
 	ImGui::TextDisabled("%s", t.group.c_str());
 	ImGui::Separator();
 	ImGui::Spacing();
-	const ImU32 text = ImGui::GetColorU32(ImGuiCol_Text);
 	int to = -1;
 	bool firstLine = true;
 	for (auto& l : t.lines) {
-		int clicked = -1;
-		if (l.kind == Line::heading) {
-			if (!firstLine)
-				ImGui::Dummy(ImVec2(1, 4));
-			ImGui::SetWindowFontScale(1.15f);
-			clicked = drawRuns(l.runs, marks, GOLD);
-			ImGui::SetWindowFontScale(1.0f);
-		} else if (l.kind == Line::bullet) {
-			const float indent = 16;
-			ImVec2 at = ImGui::GetCursorScreenPos();
-			ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(at.x + 6, at.y + ImGui::GetTextLineHeight() * 0.55f), 2.2f, GOLD);
-			ImGui::Indent(indent);
-			clicked = drawRuns(l.runs, marks, text);
-			ImGui::Unindent(indent);
-		} else {
-			clicked = drawRuns(l.runs, marks, text);
-			ImGui::Dummy(ImVec2(1, 2));
-		}
-		if (clicked >= 0)
+		if (l.kind == Line::heading && !firstLine)
+			ImGui::Dummy(ImVec2(1, 4));
+		if (const int clicked = drawLine(l, marks); clicked >= 0)
 			to = clicked;
 		firstLine = false;
 	}
@@ -309,7 +344,114 @@ void drawTopic(const Topic& t, const std::vector<std::string>& marks) {
 		goTo(to);
 }
 
+// the lines of a topic's section, its heading first: [from, to)
+std::pair<size_t, size_t> sectionOf(const Topic& t, int section) {
+	std::vector<size_t> at;
+	for (size_t i = 0; i < t.lines.size(); i++)
+		if (t.lines[i].kind == Line::heading)
+			at.push_back(i);
+	if (section < 0 || section >= (int)at.size())
+		return {0, 0};
+	return {at[section], section + 1 < (int)at.size() ? at[section + 1] : t.lines.size()};
+}
+
+// a section's steps: its numbered lines, then its bullets
+std::vector<const Line*> stepsOf(const Topic& t, int section) {
+	std::vector<const Line*> steps;
+	const auto [from, to] = sectionOf(t, section);
+	for (auto kind : {Line::step, Line::bullet})
+		for (size_t i = from; i < to; i++)
+			if (t.lines[i].kind == kind)
+				steps.push_back(&t.lines[i]);
+	return steps;
+}
+
 } // namespace
+
+int HelpSections(const std::string& topic) {
+	load();
+	const int t = findTopic(topic);
+	return t < 0 ? 0 : (int)std::count_if(s_topics[t].lines.begin(), s_topics[t].lines.end(), [](auto& l) { return l.kind == Line::heading; });
+}
+
+std::string HelpSectionTitle(const std::string& topic, int section) {
+	load();
+	std::string title;
+	if (const int t = findTopic(topic); t >= 0)
+		if (const auto [from, to] = sectionOf(s_topics[t], section); to > from)
+			for (auto& r : s_topics[t].lines[from].runs)
+				title += r.text;
+	return title;
+}
+
+void DrawHelpSection(const std::string& topic, int section) {
+	load();
+	const int t = findTopic(topic);
+	if (t < 0)
+		return;
+	int go = -1;
+	const auto [from, to] = sectionOf(s_topics[t], section);
+	for (size_t i = from + 1; i < to; i++)
+		if (const int clicked = drawLine(s_topics[t].lines[i], {}); clicked >= 0)
+			go = clicked;
+	if (go >= 0)
+		OpenHelpTopic(s_topics[go].title);
+}
+
+std::vector<HelpStep> HelpSteps(const std::string& topic, int section) {
+	load();
+	std::vector<HelpStep> all;
+	const int t = findTopic(topic);
+	if (t < 0)
+		return all;
+	bool numbered = false;
+	for (const Line* l : stepsOf(s_topics[t], section)) {
+		HelpStep s;
+		if (l->kind == Line::step)
+			numbered = true, s.number = l->number.substr(0, l->number.size() - 1);
+		else if (!numbered)
+			s.number = fmt::format("{}", all.size() + 1);
+		if (!l->runs.empty() && l->runs[0].strong)
+			s.name = l->runs[0].text;
+		if (!s.name.empty() && (s.name.back() == '.' || s.name.back() == ':'))
+			s.name.pop_back();
+		s.show = l->show;
+		all.push_back(std::move(s));
+	}
+	return all;
+}
+
+std::string HelpSectionIntro(const std::string& topic, int section) {
+	load();
+	std::string words;
+	if (const int t = findTopic(topic); t >= 0)
+		if (const auto [from, to] = sectionOf(s_topics[t], section); from + 1 < to && s_topics[t].lines[from + 1].kind == Line::paragraph)
+			for (auto& r : s_topics[t].lines[from + 1].runs)
+				words += r.text;
+	return words;
+}
+
+float HelpStepWords(const std::string& topic, int section, int step, float width, bool draw) {
+	load();
+	const int t = findTopic(topic);
+	if (t < 0)
+		return 0;
+	const auto steps = stepsOf(s_topics[t], section);
+	if (step < 0 || step >= (int)steps.size())
+		return 0;
+	std::vector<Run> runs = steps[step]->runs;
+	if (!runs.empty() && runs[0].strong)
+		runs.erase(runs.begin());
+	if (!runs.empty()) // (a sentence of its own: "Layers: draw on ...")
+		if (const size_t first = runs[0].text.find_first_not_of(' '); first != std::string::npos)
+			runs[0].text[first] = (char)std::toupper((unsigned char)runs[0].text[first]);
+	float high = 0;
+	drawRuns(runs, {}, 0, width, &high);
+	if (draw)
+		if (const int clicked = drawRuns(runs, {}, ImGui::GetColorU32(ImGuiCol_Text), width); clicked >= 0)
+			OpenHelpTopic(s_topics[clicked].title);
+	return high;
+}
 
 void SetHelpOpen(bool open) {
 	s_open = open;
@@ -329,6 +471,7 @@ static std::string topicInFront() {
 		return "";
 	std::string name = w->RootWindow->Name;
 	name = name.substr(0, name.find("##"));
+	name = name.substr(0, name.find("   -   ")); // ("Breed Builder   -   Sapphire Norns, step by step")
 	load();
 	return findTopic(name) >= 0 ? name : "";
 }

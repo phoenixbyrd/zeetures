@@ -98,6 +98,7 @@
 #include "SpritePart.h"
 #include "MapEdits.h"
 #include "World.h"
+#include "creatures/LookAhead.h"
 #include "caosScript.h" // for executeNetwork()
 #include "caosVM.h"
 #include "common/Ranges.h"
@@ -454,11 +455,39 @@ static int handViewX(Camera* cam, PointerAgent* hand) {
 	return dx;
 }
 
+// developer aid: OPENC2E_FRAMETIMES=s prints, every s seconds, the gaps
+// between drawn frames (ms): how long the picture stood still. For work on
+// saving, drawing, and thinking side by side (2026-12-28).
+namespace FrameGaps {
+static void frame() {
+	static const int every = devenv("OPENC2E_FRAMETIMES") ? std::max(1, atoi(devenv("OPENC2E_FRAMETIMES"))) : 0;
+	if (!every)
+		return;
+	using clock = std::chrono::steady_clock;
+	static clock::time_point last = clock::now(), since = last;
+	static std::vector<float> gaps;
+	const auto now = clock::now();
+	gaps.push_back(std::chrono::duration<float, std::milli>(now - last).count());
+	last = now;
+	const double secs = std::chrono::duration<double>(now - since).count();
+	if (secs < every)
+		return;
+	std::sort(gaps.begin(), gaps.end());
+	auto at = [&](double q) { return gaps[std::min(gaps.size() - 1, (size_t)(q * gaps.size()))]; };
+	const long over = std::count_if(gaps.begin(), gaps.end(), [](float g) { return g > 34.0f; });
+	fmt::print("* FRAMES {:.1f} a second; gaps: middle {:.1f} ms, 95% under {:.1f}, 99% under {:.1f}, longest {:.1f}; over 34 ms: {:.1f} a second\n",
+		gaps.size() / secs, at(0.5), at(0.95), at(0.99), gaps.back(), over / secs);
+	gaps.clear();
+	since = now;
+}
+} // namespace FrameGaps
+
 void Engine::drawWorld() {
 	// -k null: no window to draw in (the null backend's render targets draw
 	// nothing, and the world's drawing asserted on its missing surface)
 	if (get_backend() == NullBackend::get_instance())
 		return;
+	FrameGaps::frame();
 	PROFILE_SCOPE("draw: world and interface (per tick)");
 	if (Profile::enabled())
 		Profile::totals()["frames drawn (count, per tick)"] += 1.0;
@@ -819,13 +848,31 @@ void Engine::update() {
 	if (((version < 3 && worldready && !currentworlddir.empty()) || version >= 3) && autosave) {
 		static unsigned int s_last_autosave = tickdata;
 		int minutes = autosaveMinutes();
-		if (minutes > 0 && tickdata - s_last_autosave >= (unsigned int)minutes * 60000u) {
+		// (developer aid: OPENC2E_AUTOSAVE_SECONDS=s, to time saves)
+		static const int testSeconds = devenv("OPENC2E_AUTOSAVE_SECONDS") ? std::max(1, atoi(devenv("OPENC2E_AUTOSAVE_SECONDS"))) : 0;
+		const unsigned int due = testSeconds ? (unsigned int)testSeconds * 1000u : (unsigned int)minutes * 60000u;
+		if (minutes > 0 && tickdata - s_last_autosave >= due) {
 			s_last_autosave = tickdata;
 			std::string err;
 			hangphase::set("autosave");
-			bool saved = version >= 3 ? ExodusSave::saveNow(err, "autosave")
-				: WorldSave::SaveWorldState(currentworlddir, err);
+			// C1/C2: the files are written while the game goes on; how it
+			// went is told below. Exodus (version >= 3) keeps its own
+			// synchronous save, reported here.
+			bool started = true;
+			if (version >= 3) {
+				if (ExodusSave::saveNow(err, "autosave"))
+					fmt::print("* Autosaved world '{}' (every {} min)\n", currentworld, minutes);
+				else
+					started = false;
+			} else {
+				started = WorldSave::SaveWorldStateInBackground(currentworlddir, err);
+			}
 			hangphase::set("engine update after the world tick");
+			if (!started)
+				fmt::print(stderr, "Autosave failed: {}\n", err);
+		}
+		bool saved = false;
+		if (std::string err; WorldSave::BackgroundSaveResult(saved, err)) {
 			if (saved)
 				fmt::print("* Autosaved world '{}' (every {} min)\n", currentworld, minutes);
 			else
@@ -3366,6 +3413,11 @@ static void dumpRooms(int x0, int y0, int x1, int y1) {
 
 bool Engine::tick() {
 	runDirector();
+	// developer aid: OPENC2E_QUIT_AT=N quits (saving, as quitting does) once
+	// the world has run N ticks, so that worlds run for a comparison all stop
+	// at the same age
+	if (static const char* n = devenv("OPENC2E_QUIT_AT"); n && worldready && world.tickcount >= (unsigned int)atol(n))
+		done = true;
 	// developer aid: OPENC2E_SNAPSHOTS="x,y,file;x,y,file" moves the camera to
 	// each (x, y) in turn and saves a screenshot there (BMP), one every 40 ticks
 	// (-1,-1: where the view already is)
@@ -3551,6 +3603,13 @@ bool Engine::tick() {
 			update();
 		}
 	}
+
+	// the frames between ticks: creatures that think on the next one look
+	// about now, a few at a time, so the tick is short (creatures/LookAhead.h)
+	if (world.paused)
+		LookAhead::forget();
+	else if (!needupdate)
+		LookAhead::some(4.0f);
 
 	processEvents();
 	if (needupdate)
@@ -5088,6 +5147,9 @@ bool Engine::initialSetup() {
 }
 
 bool Engine::saveForQuit() {
+	// Wait for any background autosave before the quit save, so the
+	// two never write the same world at once.
+	WorldSave::FinishSaving();
 	if (version >= 3) {
 		std::string err;
 		return ExodusSave::saveNow(err, "saveForQuit");
@@ -5105,6 +5167,7 @@ bool Engine::saveForQuit() {
 }
 
 void Engine::shutdown() {
+	WorldSave::FinishSaving();
 	// Exodus: the world was saved at the quit gate / CAOS SAVE; if
 	// shutdown arrives by another path with a live world, save here
 	// too (but not after a confirmed quit-anyway past a failed save,

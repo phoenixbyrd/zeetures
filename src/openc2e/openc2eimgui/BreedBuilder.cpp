@@ -417,6 +417,13 @@ std::string JointsText(const std::vector<Pt>& j) {
 	return s;
 }
 
+// a slot, where a project file may say "none" instead: the slot of that name
+// goes in capitals, which are read as any others
+std::string SlotOrNone(int slot) {
+	const std::string name = breedSlotName(slot);
+	return slot == LEFT_OUT ? "none" : name == "none" ? "NONE" : name;
+}
+
 std::string Serialize(const Project& p) {
 	std::string s = "zeetures-breed-builder 1\n";
 	s += "name=" + p.name + "\n";
@@ -462,14 +469,14 @@ std::string Serialize(const Project& p) {
 		s += "trait " + line + "\n";
 	for (int i = 0; i < 14; i++) {
 		const Part& pt = p.parts[i];
-		s += fmt::format("part {} drawEach={} auto={} percent={:.1f} mirror={}{}\n", PARTS[i].letter, (int)pt.drawEach, (int)pt.autoSize, pt.percent, (int)pt.mirror, pt.from >= 0 ? " from=" + breedSlotName(pt.from) : pt.from == LEFT_OUT ? " from=none" : "");
+		s += fmt::format("part {} drawEach={} auto={} percent={:.1f} mirror={}{}\n", PARTS[i].letter, (int)pt.drawEach, (int)pt.autoSize, pt.percent, (int)pt.mirror, pt.from >= 0 || pt.from == LEFT_OUT ? " from=" + SlotOrNone(pt.from) : "");
 		for (auto& [age, vs] : pt.ages)
 			for (auto& [key, v] : vs)
 				s += fmt::format("view {} {} {} cut={} joints={} file={}\n", PARTS[i].letter, age, key, (int)v.cut, JointsText(v.joints), v.file);
 		// (what the females have of their own; nothing here, and they are as the males)
 		const Hers& h = p.hers[i];
 		if (h.taken || h.sized)
-			s += fmt::format("females {}{}{}\n", PARTS[i].letter, !h.taken ? "" : " from=" + (h.from >= 0 ? breedSlotName(h.from) : h.from == LEFT_OUT ? "none" : "drawn"), h.sized ? fmt::format(" auto={} percent={:.1f}", (int)h.autoSize, h.percent) : "");
+			s += fmt::format("females {}{}{}\n", PARTS[i].letter, !h.taken ? "" : " from=" + (h.from >= 0 || h.from == LEFT_OUT ? SlotOrNone(h.from) : "drawn"), h.sized ? fmt::format(" auto={} percent={:.1f}", (int)h.autoSize, h.percent) : "");
 		for (auto& [age, vs] : h.ages)
 			for (auto& [key, v] : vs)
 				s += fmt::format("view {} {} {} sex=female cut={} joints={} file={}\n", PARTS[i].letter, age, key, (int)v.cut, JointsText(v.joints), v.file);
@@ -997,15 +1004,18 @@ bool HasTail(int species, int slot) {
 }
 
 const PartSet& PartsOf(int slot, int pi, int age, bool female) {
+	return PartsOf(s_proj.species, slot, pi, age, female);
+}
+const PartSet& PartsOf(int species, int slot, int pi, int age, bool female) {
 	static std::map<std::string, PartSet> cache;
-	std::string key = fmt::format("{}/{}/{}/{}/{}", pi, s_proj.species, age, (int)female, slot);
+	std::string key = fmt::format("{}/{}/{}/{}/{}", pi, species, age, (int)female, slot);
 	auto it = cache.find(key);
 	if (it != cache.end())
 		return it->second;
 	PartSet found;
 	for (bool fem : {female, false}) {
 		for (int st = age; st >= 0 && !found.ok(); st--)
-			found = LoadPartFiles(Stem(pi, s_proj.species, fem, st, slot)), found.age = st, found.female = fem;
+			found = LoadPartFiles(Stem(pi, species, fem, st, slot)), found.age = st, found.female = fem;
 		if (found.ok() || !fem)
 			break;
 	}
@@ -2222,12 +2232,14 @@ bool TestButton(const std::string& missing) {
 	if (TestCreatureHere()) {
 		if (ImGui::Button("Remove from Game"))
 			RemoveFromGame(s_message);
+		PointTo("Remove from Game");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Take the test creature out of the world, wherever they are. You can then test another.");
 		return false;
 	}
 	ImGui::BeginDisabled(!missing.empty());
 	test = ImGui::Button("Test in Game");
+	PointTo("Test in Game");
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 		ImGuiUtils::SetTooltip("%s", missing.empty() ? "Try the breed out in this world, without installing them." : missing.c_str());
@@ -2466,6 +2478,7 @@ void ProjectBar() {
 	ImGui::SameLine();
 	if (ImGui::Button("Step by Step"))
 		OpenWizard(std::clamp(s_proj.step, 1, 7));
+	PointTo("to the steps");
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("This same breed in the seven simple steps.");
 	ImGui::SameLine();
@@ -2488,16 +2501,23 @@ void ProjectBar() {
 	ImGui::EndDisabled();
 	ImGui::SameLine();
 	double ago = s_savedAt < 0 ? -1 : ImGui::GetTime() - s_savedAt;
-	// (the buttons on the right; "Remove from Game" is the longer)
-	const float right = 570 + (TestCreatureHere() ? ImGui::CalcTextSize("Remove from Game").x - ImGui::CalcTextSize("Test in Game").x : 0);
+	// (the buttons on the right, to the edge: the Tutorial button is under
+	// them there: owner, 2026-12-28)
+	auto missing = MissingParts();
+	const auto [done, of] = ChecklistCount();
+	const std::string checklist = fmt::format("Checklist: {} of {}###checklist", done, of);
+	const float edge = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x;
+	float right = ButtonWidth(checklist.c_str()) + 4 * ImGui::GetStyle().ItemSpacing.x;
+	for (const char* label : {TestCreatureHere() ? "Remove from Game" : "Test in Game", "Install in Game", "Lay an Egg", "Export Zip..."})
+		right += ButtonWidth(label);
 	bool below = false;
 	{
 		// (as much of it as leaves the buttons on the right their room)
 		const std::string saved = ago < 0 ? "saved" : ago < 60 ? "saved just now" : fmt::format("saved {} min ago", (int)(ago / 60));
 		const std::string what = fmt::format("{}, slot {}", SpeciesWord(s_proj.species), s_proj.slot >= 0 ? breedSlotName(s_proj.slot) : "chosen when installed");
 		// (in a narrow window those buttons are a line of their own)
-		below = ImGui::GetCursorPosX() + TextWidth(saved.c_str()) + 18 + right > ImGui::GetWindowWidth();
-		const float room = ImGui::GetWindowWidth() - (below ? 0 : right) - ImGui::GetCursorPosX() - 18;
+		below = ImGui::GetCursorPosX() + TextWidth(saved.c_str()) + 18 + right > edge;
+		const float room = edge - (below ? 0 : right) - ImGui::GetCursorPosX() - 18;
 		std::string shown = what + "   |   " + saved + "   |   undo kept between sessions";
 		if (ImGui::CalcTextSize(shown.c_str()).x > room)
 			shown = what + "   |   " + saved;
@@ -2505,13 +2525,10 @@ void ProjectBar() {
 			shown = saved;
 		ImGui::TextDisabled("%s", shown.c_str());
 	}
-	if (!below) {
+	if (!below)
 		ImGui::SameLine();
-		ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - right));
-	}
-	auto missing = MissingParts();
-	const auto [done, of] = ChecklistCount();
-	if (ImGui::Button(fmt::format("Checklist: {} of {}###checklist", done, of).c_str()))
+	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX(), edge - right));
+	if (ImGui::Button(checklist.c_str()))
 		OpenChecklist();
 	Along(ButtonWidth(TestCreatureHere() ? "Remove from Game" : "Test in Game"));
 	if (TestButton(missing.empty() ? "" : MissingText(missing)) || s_showTestPopup) {
@@ -2578,6 +2595,7 @@ void TakenMenu(int part) {
 }
 
 void PartsColumn() {
+	const ImVec2 parts = ImGui::GetCursorScreenPos();
 	ImGui::TextColored(ImColor(GOLD), "Body parts");
 	for (int li = 0; li < 14; li++) {
 		int pi = LIST[li];
@@ -2603,6 +2621,7 @@ void PartsColumn() {
 				s_key = 0;
 		}
 		ImGui::PopStyleColor();
+		PointTo(PARTS[pi].name, s_part == pi);
 		ImGui::SameLine(170);
 		if (from == NOT_TAKEN)
 			ImGui::TextDisabled("%d of %d", n, of);
@@ -2611,6 +2630,7 @@ void PartsColumn() {
 		if (from >= 0 && ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Taken from %s.", TakenName(s_proj.species, from).c_str());
 	}
+	PointAt("Body parts", parts, ImVec2(parts.x + 220, ImGui::GetItemRectMax().y));
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 220);
 	ImGui::TextDisabled("Drawings for the age shown (the head: each view of each feeling). A letter: taken from that breed of the game's. Red: neither (needed before the breed can go into the game).");
 	ImGui::PopTextWrapPos();
@@ -2620,6 +2640,7 @@ void PartsColumn() {
 	const Part pt = PartOf(s_part, s_previewFemale);
 	ImGui::TextColored(ImColor(GOLD), "This part: %s", PARTS[s_part].name);
 	TakenMenu(s_part);
+	PointTo("This part");
 	ImGui::TextColored(ImColor(GOLD), "Joints");
 	for (int k = 0; k < JointCount(s_part); k++) {
 		const char* what = k == 0 ? (s_part == 0 ? "the body's place for the head" : PARTS[s_part].parent == 0 ? "on the body" : "on the part above") : s_part == 0 ? "" : "the next part hangs here";
@@ -2645,6 +2666,7 @@ void PartsColumn() {
 		s_proj.parts[s_part].drawEach = mode; // (both sexes')
 		Changed();
 	}
+	PointTo("Draw each bend", mode);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Rotate: one side view, turned to each of the four angles.\nDraw each bend: a drawing for each angle, never turned (feet bend as they walk).");
 	ImGui::TextColored(ImColor(GOLD), "Size in the game");
@@ -2908,9 +2930,11 @@ void SpritesTab() {
 	TakePicked();
 	if (Choice("One part", !s_whole))
 		s_whole = false;
+	PointTo("One part", !s_whole);
 	ImGui::SameLine(0, 2);
 	if (Choice("Whole creature", s_whole))
 		s_whole = true;
+	PointTo("Whole creature", s_whole);
 	ImGui::SameLine();
 	ImGui::TextDisabled(s_whole ? "No new drawings needed: the game swims and flies with the same pictures, turned by quarters. A joint a little off shows here first."
 								: "Draw or bring in each part, and place its joints.");
@@ -2948,6 +2972,7 @@ void SpritesTab() {
 	BeginPanel("middle", ImVec2(narrow ? 0 : std::min(716.f, all - side - 220 - 2 * gap), 0), ImGuiChildFlags_None);
 	const float room = ImGui::GetContentRegionAvail().x; // (all below is fitted to it)
 	// age
+	const ImVec2 ages = ImGui::GetCursorScreenPos();
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "Age ");
 	for (int age = 0; age < 7; age++) {
@@ -2957,7 +2982,9 @@ void SpritesTab() {
 		if (ImGui::Button(fmt::format("{}##age", AGES[age]).c_str()))
 			s_age = age;
 		ImGui::PopStyleColor();
+		PointTo(AGES[age], age == s_age);
 	}
+	PointAt("Age", ages, ImGui::GetItemRectMax());
 	ImGui::TextDisabled("%s", pt.from == NOT_TAKEN ? "Green: drawn for that age; the others are the nearest one, sized to grow evenly." : pt.from == LEFT_OUT ? "They have no tail." : "Taken from one of the game's breeds, at every age.");
 	// the body: with its wings closed, or open
 	if (s_part == 0 && s_proj.traits.flight == Flight::BODY_WINGS) {
@@ -3012,6 +3039,7 @@ void SpritesTab() {
 			s_joint = 0;
 		}
 		ImGui::PopStyleColor();
+		PointTo(std::string(label).c_str(), key == s_key);
 	}
 	Along(CheckWidth("Mirror facing left"));
 	bool mirror = pt.mirror;
@@ -3022,6 +3050,7 @@ void SpritesTab() {
 		if (mirror && s_key >= 4 && s_key < 8)
 			s_key -= 4;
 	}
+	PointTo("Mirror facing left", !mirror);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Facing left made from facing right, flipped. Untick to draw facing left yourself.");
 	if (s_part == 1) {
@@ -3057,6 +3086,7 @@ void SpritesTab() {
 			if (ImGui::Button(fmt::format("{} {}##eyes{}", done ? "+" : "o", sh ? "Shut" : "Open", sh).c_str()))
 				s_shut = sh, s_joint = 0;
 			ImGui::PopStyleColor();
+			PointTo(sh ? "Shut" : "Open", sh == s_shut);
 		}
 	}
 
@@ -3076,7 +3106,11 @@ void SpritesTab() {
 		ImGui::TextColored(ImColor(GOLD), "%s", full.c_str());
 	else
 		ImGui::TextColored(ImColor(GOLD), "%s", whose);
-	DrawingBox(ImVec2(boxW, boxH));
+	{
+		const ImVec2 corner = ImGui::GetCursorScreenPos();
+		DrawingBox(ImVec2(boxW, boxH));
+		PointAt("Your drawing", corner, corner + ImVec2(boxW, boxH));
+	}
 	// (what is under it stays under it, or the reference would be pushed away)
 	auto under = [&](float width) {
 		if (ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + gap + width <= boxLeft + boxW)
@@ -3087,6 +3121,8 @@ void SpritesTab() {
 		static const SDL_DialogFileFilter filters[] = {{"Pictures (PNG, BMP, the game's own)", "png;bmp;s16;c16"}, {"All files", "*"}};
 		FileDialogs::open("pictures", PicturePicked, nullptr, filters, 2);
 	}
+	PointTo("Choose PNG...");
+	PointTo("a drawing", cur);
 	if (cur) {
 		under(CheckWidth("Remove background"));
 		bool cut = cur->cut;
@@ -3095,6 +3131,7 @@ void SpritesTab() {
 			OwnView(s_part, s_previewFemale, s_age, CurKey()).cut = cut;
 			Changed();
 		}
+		PointTo("Remove background", cut);
 		if (!s_previewFemale || own) {
 			under(ButtonWidth("Remove"));
 			if (ImGui::Button("Remove")) {
@@ -3111,6 +3148,7 @@ void SpritesTab() {
 			v.joints = GuessJoints(s_part, ViewPic(v), CurKey());
 			Changed();
 		}
+		PointTo("Guess the joints");
 		under(TextWidth("Place:"));
 		ImGui::TextDisabled("Place:");
 		// (a body has six: on to further rows, never wider than the drawing,
@@ -3310,6 +3348,7 @@ void SexToggle(Section what) {
 	ImGui::SameLine(0, 2);
 	if (Choice("Female", s_previewFemale))
 		s_previewFemale = true;
+	PointTo("Female", s_previewFemale);
 	const bool own = what == LOOKS ? std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) : what == COLOURS && (!s_proj.paint[FEMALES].empty() || s_proj.tint[FEMALES].on);
 	ImGui::SameLine(0, 10);
 	if (own && s_previewFemale) {
@@ -3326,8 +3365,17 @@ void SexToggle(Section what) {
 			ImGuiUtils::SetTooltip(what == LOOKS ? "Take away every picture, piece, and size the females have of their own." : "Take away every colour the females have of their own.");
 		ImGui::SameLine(0, 10);
 	}
+	// (the tutorial at the end of the row, the words wrapped short of it)
+	const float left = ImGui::GetCursorPosX(), end = left + ImGui::GetContentRegionAvail().x - ButtonWidth("Tutorial") - 12, top = ImGui::GetCursorPosY();
+	TutorialButton();
+	ImGui::SameLine();
+	ImGui::SetCursorPos(ImVec2(left, top));
+	ImGui::BeginGroup();
 	ImGui::AlignTextToFramePadding();
-	Hint(what == VOICES ? "This only chooses who you hear. How much deeper or higher the males are is the Males slider." : what == ALIKE ? "Males and females share everything here: this only chooses who you see, hear, and test." : s_previewFemale ? "What you change now is the females' alone. In all else they follow the males." : own ? "Females follow the males, but for what they have of their own." : "Females are the same, until you change something with Female on.");
+	ImGui::PushTextWrapPos(end);
+	ImGui::TextDisabled("%s", what == VOICES ? "This only chooses who you hear. How much deeper or higher the males are is the Males slider." : what == ALIKE ? "Males and females share everything here: this only chooses who you see, hear, and test." : s_previewFemale ? "What you change now is the females' alone. In all else they follow the males." : own ? "Females follow the males, but for what they have of their own." : "Females are the same, until you change something with Female on.");
+	ImGui::PopTextWrapPos();
+	ImGui::EndGroup();
 }
 
 void Heading(const char* text) {
@@ -3421,6 +3469,60 @@ bool BreedBuilderHasKey(int key, bool ctrl) {
 void ToggleBreedBuilder() {
 	s_open = !s_open;
 }
+
+// what the window shows, drawn; which other windows may go with it
+enum Shown { NOTHING_OPEN,
+	STEPS_SHOWN,
+	WORK };
+static Shown Contents() {
+	if (WizardShown()) { // (the opening screen and the seven steps: BreedBuilderWizard.cpp)
+		Wizard();
+		return STEPS_SHOWN;
+	}
+	ProjectBar();
+	if (WizardShown()) // (just gone to the main screen, or to the steps: shown from the next frame on)
+		return NOTHING_OPEN;
+	if (!s_message.empty()) {
+		ImGui::PushTextWrapPos(0);
+		ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str());
+		ImGui::PopTextWrapPos();
+	}
+	if (!s_haveProject) {
+		ImGui::Spacing();
+		ImGui::TextWrapped("Make a new breed: Project > New breed, with a name and a species. Each breed is a project of its own, saved as you go.");
+		return NOTHING_OPEN;
+	}
+	struct TabDef {
+		const char* name;
+		void (*draw)();
+		Section sexes = ALIKE;
+	};
+	static const TabDef tabs[] = {
+		{"Sprites", SpritesTab, LOOKS},
+		{"Genome", GenomeTab},
+		{"Rules", RulesTab},
+		{"Colour", ColourTab, COLOURS},
+		{"Egg", EggTab},
+		{"Voice", VoiceTab, VOICES},
+		{"Description", DescriptionTab},
+	};
+	if (ImGui::BeginTabBar("builder")) {
+		for (auto& t : tabs) {
+			const bool open = ImGui::BeginTabItem(t.name, nullptr, s_goTab == t.name ? ImGuiTabItemFlags_SetSelected : 0);
+			PointTo(t.name, open);
+			if (open) {
+				if (s_goTab == t.name)
+					s_goTab.clear();
+				SexToggle(t.sexes);
+				t.draw();
+				ImGui::EndTabItem();
+			}
+		}
+		ImGui::EndTabBar();
+	}
+	return WORK;
+}
+
 
 void DrawBreedBuilder() {
 	if (engine.version != 2)
@@ -3595,6 +3697,7 @@ void DrawBreedBuilder() {
 			if (const size_t at = steps.find("wings:"); at != std::string::npos)
 				s_wings = std::clamp(std::atoi(steps.c_str() + at + 6) - 1, 0, BreedTraits::WING_POSITIONS - 1);
 			s_whole = steps.find("whole") != std::string::npos;
+			const size_t lesson = steps.find("lesson:"); // ("lesson:3": the tutorial, open there; "lesson:3/2": at that step; "all": all of it)
 			if (const size_t at = steps.find("move:"); at != std::string::npos) {
 				std::stringstream names(steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5));
 				s_animations.clear();
@@ -3614,11 +3717,25 @@ void DrawBreedBuilder() {
 			}
 			// (the drawing sheet written, and one brought in)
 			if (const char* sheet = devenv("OPENC2E_TEST_SHEET_OUT"))
-				fmt::print("* Breed Builder: sheet {}\n", SaveSheet(sheet) ? "saved" : "FAILED");
-			if (const char* sheet = devenv("OPENC2E_TEST_SHEET_IN")) {
-				TakeSheet(LoadPic(sheet), s_message);
-				fmt::print("* Breed Builder: {}\n", s_message);
+				for (int view : SHEET_VIEWS) // (with -8 and -9 after the name for the front and back)
+					fmt::print("* Breed Builder: sheet {}\n", SaveSheet(view ? fmt::format("{}-{}.png", std::string(sheet).substr(0, std::string(sheet).rfind('.')), view) : sheet, view) ? "saved" : "FAILED");
+			// ("0,h;/tmp/a.png": that breed's pictures on them, likewise)
+			if (const char* sheet = devenv("OPENC2E_TEST_SHEET_FILLED")) {
+				char slot[8] = {}, to[512] = {};
+				int species = 0;
+				if (sscanf(sheet, "%d,%7[a-z];%511s", &species, slot, to) == 3)
+					for (int view : SHEET_VIEWS)
+						fmt::print("* Breed Builder: filled sheet {}\n", SaveSheet(view ? fmt::format("{}-{}.png", std::string(to).substr(0, std::string(to).rfind('.')), view) : to, SheetMark{species, breedSlotFromName(slot), view, false}) ? "saved" : "FAILED");
 			}
+			if (const char* sheet = devenv("OPENC2E_TEST_SHEET_IN")) {
+				std::stringstream files(sheet); // ("side.png;front.png")
+				for (std::string file; std::getline(files, file, ';');) {
+					int view = 0;
+					TakeSheet(LoadPic(file), view, s_message);
+					fmt::print("* Breed Builder: {} ({})\n", s_message, view);
+				}
+			}
+			s_drawView = steps.find("front") != std::string::npos ? 8 : steps.find("away") != std::string::npos ? 9 : 0; // (the sheet at Look)
 			if (steps.find("film") != std::string::npos)
 				PrintWalks(), PrintHops();
 			if (steps.find("dials") != std::string::npos)
@@ -3649,6 +3766,11 @@ void DrawBreedBuilder() {
 				OpenWizard(std::atoi(steps.c_str() + at + 7), steps.find("fresh") != std::string::npos);
 			else
 				OpenAdvanced(s_goTab);
+			if (lesson != std::string::npos) {
+				int which = 1, step = 1;
+				std::sscanf(steps.c_str() + lesson + 7, "%d/%d", &which, &step);
+				OpenTutorial(which - 1, step - 1, steps.find("all", lesson) != std::string::npos);
+			}
 			s_open = true;
 		}
 	}
@@ -3669,56 +3791,23 @@ void DrawBreedBuilder() {
 	}
 	ImGui::PushTextWrapPos(0); // (all the kit's text wraps: see BeginPanel)
 	UndoKeys();
-	if (WizardShown()) { // (the opening screen and the seven steps: BreedBuilderWizard.cpp)
-		Wizard();
-		ImGuiUtils::EndWindow();
-		ExportWindow();
-		return;
+	// (the tutorial below the work; in the seven steps, over what is at the
+	// foot: BreedBuilderWizard.cpp)
+	const ImVec2 room = ImGui::GetContentRegionAvail();
+	const float lesson = PageNow() > 0 && s_haveProject ? 0 : TutorialHeight(room);
+	if (lesson > 0)
+		BeginPanel("work", ImVec2(0, room.y - lesson - ImGui::GetStyle().ItemSpacing.y));
+	const Shown shown = Contents();
+	if (lesson > 0) {
+		ImGui::EndChild();
+		TutorialStrip(room);
 	}
-	ProjectBar();
-	if (WizardShown()) { // (just gone to the main screen, or to the steps: shown from the next frame on)
-		ImGuiUtils::EndWindow();
-		return;
-	}
-	if (!s_message.empty()) {
-		ImGui::PushTextWrapPos(0);
-		ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str());
-		ImGui::PopTextWrapPos();
-	}
-	if (!s_haveProject) {
-		ImGui::Spacing();
-		ImGui::TextWrapped("Make a new breed: Project > New breed, with a name and a species. Each breed is a project of its own, saved as you go.");
-		ImGuiUtils::EndWindow();
-		return;
-	}
-	struct TabDef {
-		const char* name;
-		void (*draw)();
-		Section sexes = ALIKE;
-	};
-	static const TabDef tabs[] = {
-		{"Sprites", SpritesTab, LOOKS},
-		{"Genome", GenomeTab},
-		{"Rules", RulesTab},
-		{"Colour", ColourTab, COLOURS},
-		{"Egg", EggTab},
-		{"Voice", VoiceTab, VOICES},
-		{"Description", DescriptionTab},
-	};
-	if (ImGui::BeginTabBar("builder")) {
-		for (auto& t : tabs)
-			if (ImGui::BeginTabItem(t.name, nullptr, s_goTab == t.name ? ImGuiTabItemFlags_SetSelected : 0)) {
-				if (s_goTab == t.name)
-					s_goTab.clear();
-				SexToggle(t.sexes);
-				t.draw();
-				ImGui::EndTabItem();
-			}
-		ImGui::EndTabBar();
-	}
+	TutorialEnd();
 	ImGuiUtils::EndWindow();
-	ChecklistWindow();
-	ExportWindow();
+	if (shown == WORK)
+		ChecklistWindow();
+	if (shown != NOTHING_OPEN)
+		ExportWindow();
 }
 
 } // namespace Openc2eImgui

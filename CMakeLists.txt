@@ -390,6 +390,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Medicine.cpp
 	src/openc2e/creatures/BrainOrgan.cpp
 	src/openc2e/creatures/Dreams.cpp
+	src/openc2e/creatures/LookAhead.cpp
 	src/openc2e/creatures/Exposure.cpp
 	src/openc2e/creatures/Lightning.cpp
 	src/openc2e/creatures/Achievements.cpp
@@ -474,6 +475,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/Vehicle.cpp
 	src/openc2e/VoiceData.cpp
 	src/openc2e/World.cpp
+	src/openc2e/Workers.cpp
 	src/openc2e/WorldSave.cpp
 	src/openc2e/ExodusSave.cpp
 	src/openc2e/openc2eimgui/AgentInjector.cpp
@@ -483,9 +485,11 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/BreedBuilder.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWhole.cpp
 	src/openc2e/openc2eimgui/BreedPictures.cpp
+	src/openc2e/openc2eimgui/SlotBox.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWalk.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWizard.cpp
 	src/openc2e/openc2eimgui/BreedBuilderSheet.cpp
+	src/openc2e/openc2eimgui/BreedBuilderTutorial.cpp
 	src/openc2e/openc2eimgui/BreedBuilderGenome.cpp
 	src/openc2e/openc2eimgui/BreedBuilderColour.cpp
 	src/openc2e/openc2eimgui/BreedBuilderRules.cpp
@@ -585,6 +589,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/KindSoundsTest.cpp
 	src/openc2e/tests/SoundManagerTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
+	src/openc2e/tests/SlotBoxTest.cpp
 	src/openc2e/tests/WordWrapTest.cpp
 	src/openc2e/tests/TextMenuTest.cpp
 	src/openc2e/tests/KeptWidthTest.cpp
@@ -621,6 +626,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/AttFileTest.cpp
 	src/openc2e/tests/TextWrapTest.cpp
 	src/openc2e/tests/BreedImportTest.cpp
+	src/openc2e/tests/BreedSlotsTest.cpp
 	src/openc2e/tests/WindowFitTest.cpp
 	src/openc2e/tests/BreedBuilderTest.cpp
 	src/openc2e/tests/BreedTraitsTest.cpp

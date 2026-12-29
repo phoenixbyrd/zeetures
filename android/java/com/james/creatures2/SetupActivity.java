@@ -8,6 +8,10 @@ import android.content.res.AssetManager;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -61,7 +65,7 @@ import java.util.TimeZone;
  *   /sdcard/Creatures2/Creatures2/   game data (Eden.sfc, Images)
  *   /sdcard/Creatures2/zeetures-art/ engine's own art (from the APK)
  *   /sdcard/Creatures2/.openc2e/     settings; worlds in My Worlds
- *   /sdcard/Download/creatures2.log  diagnostic log
+ *   /sdcard/Download/zeetures.log  diagnostic log
  * HOME is /sdcard/Creatures2 so engine storage lands there.
  */
 public class SetupActivity extends Activity {
@@ -70,13 +74,13 @@ public class SetupActivity extends Activity {
     static final File C2_DIR = new File(BASE, "Creatures2");
     // Diagnostic log (android12): saved automatically to the public
     // Downloads folder so it can be attached like any downloaded
-    // file; /sdcard/Creatures2/creatures2.log is the fallback if
+    // file; /sdcard/Creatures2/zeetures.log is the fallback if
     // Downloads was unwritable. Must match zlog::primaryPath() /
     // fallbackPath() in zeetures-src/src/sdlbackend/ZLog.h.
     static final File LOG_FILE = new File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-            "creatures2.log");
-    static final File LOG_FALLBACK = new File(BASE, "creatures2.log");
+            "zeetures.log");
+    static final File LOG_FALLBACK = new File(BASE, "zeetures.log");
 
     private static final int REQ_PICK_INSTALLER = 1;
 
@@ -531,11 +535,13 @@ public class SetupActivity extends Activity {
                 ScrollView.LayoutParams.MATCH_PARENT,
                 ScrollView.LayoutParams.WRAP_CONTENT));
 
-        // Banner in the upper area (c2-android32): small weighted
-        // spacer above, larger below; buttons stay at the bottom.
+        // Banner dropped to about halfway between its
+        // c2-android32 upper position and screen centre
+        // (c2-android33): 3:5 spacers put its centre near 34%
+        // of a 412x915dp phone screen; buttons stay bottom.
         View topSpacer = new View(this);
         root.addView(topSpacer, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f));
 
         ImageView banner = new ImageView(this);
         int logoId = getResources().getIdentifier(
@@ -579,7 +585,7 @@ public class SetupActivity extends Activity {
         // behind a small offwhite line-drawn ? in a circle.
         View spacer = new View(this);
         root.addView(spacer, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 6f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 5f));
         scroll.post(() -> root.setMinimumHeight(scroll.getHeight()));
 
         buttons = new LinearLayout(this);
@@ -712,7 +718,7 @@ public class SetupActivity extends Activity {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(primary ? 18 : 15);
+        b.setTextSize(primary ? 20 : 15);
         if (primary)
             b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setTextColor(primary ? Color.WHITE : Color.rgb(220, 245, 238));
@@ -729,13 +735,18 @@ public class SetupActivity extends Activity {
         b.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lp;
         if (primary) {
-            // Correctly sized finger-friendly Play button
-            // (c2-android32), centred.
-            b.setMinWidth(dp(220));
-            b.setMinimumWidth(dp(220));
-            b.setMinHeight(dp(56));
-            b.setMinimumHeight(dp(56));
-            b.setPadding(dp(32), dp(14), dp(32), dp(14));
+            // Bigger Play button (c2-android33), centred, with
+            // a theme-matched play icon beside the words.
+            b.setMinWidth(dp(280));
+            b.setMinimumWidth(dp(280));
+            b.setMinHeight(dp(64));
+            b.setMinimumHeight(dp(64));
+            b.setPadding(dp(28), dp(16), dp(28), dp(16));
+            if (label.startsWith("Play") || label.startsWith("Continue")) {
+                b.setCompoundDrawablesWithIntrinsicBounds(
+                        makePlayIcon(), null, null, null);
+                b.setCompoundDrawablePadding(dp(10));
+            }
             lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -776,31 +787,87 @@ public class SetupActivity extends Activity {
         return b;
     }
 
-    /** Manual update check, matching Play-screen buttons. */
-    private void addUpdateCheckButton() {
-        Button b = new Button(this);
-        b.setText("Check for update");
-        b.setAllCaps(false);
-        b.setTextSize(15);
-        b.setTextColor(Color.rgb(220, 245, 238));
-        b.setGravity(Gravity.CENTER);
-        b.setMinWidth(dp(220));
-        b.setMinimumWidth(dp(220));
-        b.setMinHeight(dp(48));
-        b.setMinimumHeight(dp(48));
-        b.setPadding(dp(24), dp(12), dp(24), dp(12));
+    /** Theme-matched filled play triangle beside Play words. */
+    private Drawable makePlayIcon() {
+        return new Drawable() {
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+            @Override
+            public void draw(Canvas canvas) {
+                android.graphics.Rect b = getBounds();
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.rgb(244, 241, 232)); // offwhite
+                Path tri = new Path();
+                float insetX = b.width() * 0.22f;
+                float insetY = b.height() * 0.14f;
+                tri.moveTo(b.left + insetX, b.top + insetY);
+                tri.lineTo(b.left + insetX, b.bottom - insetY);
+                tri.lineTo(b.right - insetX * 0.55f, b.centerY());
+                tri.close();
+                canvas.drawPath(tri, paint);
+            }
+
+            @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+            @Override public void setColorFilter(android.graphics.ColorFilter cf) {
+                paint.setColorFilter(cf);
+            }
+            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+            @Override public int getIntrinsicWidth() { return dp(24); }
+            @Override public int getIntrinsicHeight() { return dp(24); }
+        };
+    }
+
+    /** Refresh-icon-only manual update button, no words. */
+    private View makeUpdateButton() {
+        View v = new View(this) {
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+            @Override
+            protected void onDraw(Canvas canvas) {
+                super.onDraw(canvas);
+                float cx = getWidth() / 2f;
+                float cy = getHeight() / 2f;
+                float r = Math.min(cx, cy) - dp(11);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(2f, dp(2)));
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                paint.setColor(Color.rgb(220, 245, 238));
+                RectF arc = new RectF(cx - r, cy - r, cx + r, cy + r);
+                canvas.drawArc(arc, -35f, 300f, false, paint);
+                // Arrowhead at the arc's open end (upper right).
+                float ax = cx + r * 0.82f;
+                float ay = cy - r * 0.57f;
+                paint.setStyle(Paint.Style.FILL);
+                Path head = new Path();
+                head.moveTo(ax + dp(5), ay - dp(2));
+                head.lineTo(ax - dp(4), ay - dp(5));
+                head.lineTo(ax - dp(1), ay + dp(5));
+                head.close();
+                canvas.drawPath(head, paint);
+            }
+        };
         GradientDrawable box = new GradientDrawable();
         box.setColor(Color.argb(180, 16, 52, 56));
         box.setCornerRadius(dp(16)); // matches Play button roundness
         box.setStroke(Math.max(2, dp(1)), Color.rgb(64, 150, 140));
-        b.setBackground(box);
-        b.setOnClickListener(v -> checkForUpdateManually());
+        v.setBackground(box);
+        v.setContentDescription("Check for update");
+        v.setOnClickListener(x -> checkForUpdateManually());
+        return v;
+    }
+
+    /** Manual update check on its own centred line (other states). */
+    private void addUpdateCheckButton() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        row.addView(makeUpdateButton(),
+                new LinearLayout.LayoutParams(dp(44), dp(44)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.gravity = Gravity.CENTER_HORIZONTAL;
         lp.topMargin = dp(10);
-        buttons.addView(b, lp);
+        buttons.addView(row, lp);
     }
 
     /** ? button on its own right-aligned line (non-installed states). */
@@ -808,7 +875,7 @@ public class SetupActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.RIGHT);
-        row.addView(makeHelpButton(), new LinearLayout.LayoutParams(dp(40), dp(40)));
+        row.addView(makeHelpButton(), new LinearLayout.LayoutParams(dp(36), dp(36)));
         buttons.addView(row, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -873,38 +940,43 @@ public class SetupActivity extends Activity {
                 addButton("Play Zeetures",
                         v -> launch(new File[] { data }, null), true);
             }
-            // Repair centred under Play, correctly sized; ? on
-            // the same line, all the way right.
-            FrameLayout repairRow = new FrameLayout(this);
+            // Smaller Repair + refresh-only update + slightly
+            // smaller ? on one centred line under the bigger
+            // Play button (c2-android33).
+            LinearLayout actionRow = new LinearLayout(this);
+            actionRow.setOrientation(LinearLayout.HORIZONTAL);
+            actionRow.setGravity(Gravity.CENTER);
             Button repair = new Button(this);
             repair.setText("\u22ef  Repair / reinstall");
             repair.setAllCaps(false);
-            repair.setTextSize(15);
+            repair.setTextSize(14);
             repair.setTextColor(Color.rgb(140, 190, 185));
             repair.setGravity(Gravity.CENTER);
-            repair.setMinWidth(dp(220));
-            repair.setMinimumWidth(dp(220));
-            repair.setMinHeight(dp(48));
-            repair.setMinimumHeight(dp(48));
-            repair.setPadding(dp(24), dp(12), dp(24), dp(12));
+            repair.setMinWidth(dp(168));
+            repair.setMinimumWidth(dp(168));
+            repair.setMinHeight(dp(44));
+            repair.setMinimumHeight(dp(44));
+            repair.setPadding(dp(16), dp(8), dp(16), dp(8));
             GradientDrawable repairBox = new GradientDrawable();
             repairBox.setColor(Color.TRANSPARENT);
             repairBox.setCornerRadius(dp(16)); // matches Play button roundness
             repairBox.setStroke(Math.max(2, dp(1)), Color.rgb(220, 60, 60));
             repair.setBackground(repairBox);
             repair.setOnClickListener(v -> repairMenu(data, worlds));
-            FrameLayout.LayoutParams repairLp = new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT);
-            repairLp.gravity = Gravity.CENTER;
-            repairRow.addView(repair, repairLp);
-            FrameLayout.LayoutParams helpLp = new FrameLayout.LayoutParams(dp(40), dp(40));
-            helpLp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-            repairRow.addView(makeHelpButton(), helpLp);
-            buttons.addView(repairRow, new LinearLayout.LayoutParams(
+            actionRow.addView(repair, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, dp(44)));
+            LinearLayout.LayoutParams updateLp =
+                    new LinearLayout.LayoutParams(dp(44), dp(44));
+            updateLp.leftMargin = dp(8);
+            actionRow.addView(makeUpdateButton(), updateLp);
+            LinearLayout.LayoutParams helpLp =
+                    new LinearLayout.LayoutParams(dp(36), dp(36));
+            helpLp.leftMargin = dp(8);
+            helpLp.gravity = Gravity.CENTER_VERTICAL;
+            actionRow.addView(makeHelpButton(), helpLp);
+            buttons.addView(actionRow, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT));
-            addUpdateCheckButton();
             return;
         }
 
@@ -924,7 +996,7 @@ public class SetupActivity extends Activity {
     }
 
     // Diagnostic log (android11, Downloads path android12): the game
-    // writes quit/script events to Download/creatures2.log automatically;
+    // writes quit/script events to Download/zeetures.log automatically;
     // view it from here, or attach that file directly.
     private File logFile() {
         if (LOG_FILE.exists())
@@ -973,9 +1045,9 @@ public class SetupActivity extends Activity {
     private void showLog() {
         File log = logFile();
         String header = log.equals(LOG_FILE)
-                ? "Log: Download/creatures2.log\n\n"
+                ? "Log: Download/zeetures.log\n\n"
                 : "Log: " + log.getAbsolutePath()
-                        + " (Download/creatures2.log was not writable)\n\n";
+                        + " (Download/zeetures.log was not writable)\n\n";
         String text = header + readLogTail(48 * 1024);
         TextView tv = new TextView(this);
         tv.setText(text);
@@ -988,7 +1060,7 @@ public class SetupActivity extends Activity {
         scroll.addView(tv);
         new AlertDialog.Builder(this)
                 .setTitle(log.equals(LOG_FILE)
-                        ? "Log: Download/creatures2.log"
+                        ? "Log: Download/zeetures.log"
                         : "Log: " + log.getAbsolutePath())
                 .setView(scroll)
                 .setPositiveButton("Share", (d, w) -> {

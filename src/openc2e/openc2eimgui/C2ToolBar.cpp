@@ -2726,13 +2726,50 @@ void DrawC2TouchControls() {
 						given.empty() ? "(unnamed)" : given.c_str(),
 						GenusName(sel->genus), scriptid);
 				};
+				// c2-android33 (James): same square size as the
+				// hamburger/power/zoom buttons, drawn hand icons,
+				// no words. Tickle = open hand + sparkles;
+				// spank = hand + impact lines.
+				auto drawHand = [&](ImVec2 pos, bool tickle) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = enabled ? IM_COL32(255, 255, 255, 245)
+						: IM_COL32(255, 255, 255, 110);
+					ImVec2 c(pos.x + 18, pos.y + 19);
+					// palm
+					dl->AddRect(ImVec2(c.x - 6, c.y - 2), ImVec2(c.x + 6, c.y + 10),
+						col, 5.0f, 0, 2.0f);
+					// fingers
+					for (int i = 0; i < 4; i++) {
+						float fx = c.x - 4.5f + i * 3.0f;
+						dl->AddLine(ImVec2(fx, c.y - 2),
+							ImVec2(fx, c.y - 9 - (i == 1 || i == 2 ? 2 : 0)), col, 2.0f);
+					}
+					// thumb
+					dl->AddLine(ImVec2(c.x + 6, c.y + 3), ImVec2(c.x + 10, c.y - 2), col, 2.0f);
+					if (tickle) {
+						// sparkles either side of the hand
+						for (float sx : {c.x - 12.0f, c.x + 12.0f}) {
+							dl->AddLine(ImVec2(sx, c.y - 10), ImVec2(sx, c.y - 4), col, 1.8f);
+							dl->AddLine(ImVec2(sx - 3, c.y - 7), ImVec2(sx + 3, c.y - 7), col, 1.8f);
+						}
+					} else {
+						// impact lines under the hand
+						for (int i = -1; i <= 1; i++)
+							dl->AddLine(ImVec2(c.x + i * 6, c.y + 12),
+								ImVec2(c.x + i * 8, c.y + 15), col, 1.8f);
+					}
+				};
 				ImGui::BeginDisabled(!enabled);
-				if (ImGui::Button("Tickle", ImVec2(72, 44)))
+				ImVec2 tpos = ImGui::GetCursorScreenPos();
+				if (ImGui::Button("##tickle", ImVec2(36, 36)))
 					press(true);
+				drawHand(tpos, true);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip(enabled ? "Tickle the followed creature" : "Select and follow a creature to tickle");
-				if (ImGui::Button("Spank", ImVec2(72, 44)))
+				ImVec2 spos = ImGui::GetCursorScreenPos();
+				if (ImGui::Button("##spank", ImVec2(36, 36)))
 					press(false);
+				drawHand(spos, false);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip(enabled ? "Spank the followed creature" : "Select and follow a creature to spank");
 				ImGui::EndDisabled();

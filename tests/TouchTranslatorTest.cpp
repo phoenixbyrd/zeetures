@@ -735,19 +735,19 @@ int main() {
 	// android12: log saved automatically to Downloads, with the
 	// android11 app-folder path as fallback if Downloads is unwritable
 	{
-		check(std::string(zlog::primaryPath()) == "/sdcard/Download/creatures2.log",
-			"zlog primary path is Download/creatures2.log");
-		check(std::string(zlog::fallbackPath()) == "/sdcard/Creatures2/creatures2.log",
-			"zlog fallback path is Zeetures/creatures2.log");
+		check(std::string(zlog::primaryPath()) == "/sdcard/Download/zeetures.log",
+			"zlog primary path is Download/zeetures.log");
+		check(std::string(zlog::fallbackPath()) == "/sdcard/Creatures2/zeetures.log",
+			"zlog fallback path is Zeetures/zeetures.log");
 		// writable primary wins, parent folder created as needed
-		std::remove("/tmp/zeetures-zlog-primary/creatures2.log");
+		std::remove("/tmp/zeetures-zlog-primary/zeetures.log");
 		std::remove("/tmp/zeetures-zlog-primary");
 		std::string chosen = zlog::chooseWritablePath(
-			"/tmp/zeetures-zlog-primary/creatures2.log",
+			"/tmp/zeetures-zlog-primary/zeetures.log",
 			"/tmp/zeetures-zlog-fallback.log");
-		check(chosen == "/tmp/zeetures-zlog-primary/creatures2.log",
+		check(chosen == "/tmp/zeetures-zlog-primary/zeetures.log",
 			"zlog chooses writable primary and creates its folder");
-		std::remove("/tmp/zeetures-zlog-primary/creatures2.log");
+		std::remove("/tmp/zeetures-zlog-primary/zeetures.log");
 		std::remove("/tmp/zeetures-zlog-primary");
 		// primary under a regular file can never be created -> fallback
 		{
@@ -756,15 +756,15 @@ int main() {
 		}
 		std::remove("/tmp/zeetures-zlog-fallback.log");
 		chosen = zlog::chooseWritablePath(
-			"/tmp/zeetures-zlog-blocker/creatures2.log",
+			"/tmp/zeetures-zlog-blocker/zeetures.log",
 			"/tmp/zeetures-zlog-fallback.log");
 		check(chosen == "/tmp/zeetures-zlog-fallback.log",
 			"zlog falls back when primary is unwritable");
 		std::remove("/tmp/zeetures-zlog-fallback.log");
 		// neither writable -> no log, no crash
 		chosen = zlog::chooseWritablePath(
-			"/tmp/zeetures-zlog-blocker/creatures2.log",
-			"/tmp/zeetures-zlog-blocker/also-creatures2.log");
+			"/tmp/zeetures-zlog-blocker/zeetures.log",
+			"/tmp/zeetures-zlog-blocker/also-zeetures.log");
 		check(chosen.empty(), "zlog gives up cleanly when neither path is writable");
 		std::remove("/tmp/zeetures-zlog-blocker");
 	}
@@ -1368,7 +1368,7 @@ int main() {
 		TouchRect nav = creatureNavRect(832, 384, 35);
 		float minusC = zm.y + zm.h / 2, eyeC = nav.y + nav.h / 2;
 		check(ts.y + ts.h / 2 == (minusC + eyeC) / 2, "tickle/spank centred between minus and eye");
-		check(ts.h == 44 * 2 + 5 + 8 && ts.x + ts.w == 832 - 4, "tickle/spank 5px gap, right aligned");
+		check(ts.h == 36 * 2 + 5 + 8 && ts.w == 44 && ts.x == pw.x && ts.x + ts.w == 832 - 4, "tickle/spank 36x36 squares like right buttons, 5px gap, right aligned");
 		check(ts.y >= zm.y + zm.h && ts.y + ts.h <= nav.y, "tickle/spank clear of minus and nav");
 		check(tickleSpankEnabled(true, true) && !tickleSpankEnabled(true, false) &&
 			!tickleSpankEnabled(false, true) && !tickleSpankEnabled(false, false),

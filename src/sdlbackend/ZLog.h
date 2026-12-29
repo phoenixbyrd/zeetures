@@ -10,9 +10,9 @@
 //
 // android12: James could not share the log from the setup screen, so
 // it is saved automatically to the public Downloads folder --
-// /sdcard/Download/creatures2.log -- where he can attach it like any
+// /sdcard/Download/zeetures.log -- where he can attach it like any
 // other downloaded file. If Downloads is unwritable for any reason it
-// falls back to /sdcard/Creatures2/creatures2.log (the android11 path);
+// falls back to /sdcard/Creatures2/zeetures.log (the android11 path);
 // the setup screen's log view says which file it found. The parent
 // folder is created if needed (the app already holds all-files
 // access for its game data).
@@ -38,11 +38,11 @@ namespace zlog {
 // folder as fallback. Kept as named constants (not #ifdef'd away) so
 // host tests can pin them.
 inline const char* primaryPath() {
-	return "/sdcard/Download/creatures2.log";
+	return "/sdcard/Download/zeetures.log";
 }
 
 inline const char* fallbackPath() {
-	return "/sdcard/Creatures2/creatures2.log";
+	return "/sdcard/Creatures2/zeetures.log";
 }
 
 // mkdir -p for the file's parent folder; best effort.

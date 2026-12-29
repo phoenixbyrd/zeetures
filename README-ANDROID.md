@@ -15,7 +15,7 @@ moniker/born registration, CFG quoting/repair, silent save-on-quit).
   must sign with it). APK `~/workspace/your_files/creatures2/creatures2.apk`.
 - Data in `/sdcard/Creatures2/` (separate from `/sdcard/Zeetures`):
   game in `Creatures2/` (Eden.sfc, Images), worlds in
-  `Creatures2/My Worlds`, log `Download/creatures2.log`.
+  `Creatures2/My Worlds`, log `Download/zeetures.log`.
 - Import: GOG Albian Years Windows .exe (Inno Setup, own pure-Java
   extractor) or Linux .sh (MojoSetup), unpacked never run; C1+C2
   installers extract the C2 part; Exodus installers are refused
@@ -39,7 +39,7 @@ moniker/born registration, CFG quoting/repair, silent save-on-quit).
   interface click. World double tap (no original C2 world
   double-click exists): creature = select + camera follow,
   object/egg = activate. Native crash handler logs signal +
-  fault address to Download/creatures2.log.
+  fault address to Download/zeetures.log.
 - Breed-pack download / update checks disabled (no system curl).
 - No game data in the APK. Nothing published; Drive not mirrored.
 
@@ -65,7 +65,7 @@ android21; the Exodus project is untouched.
   edge/corner, every floating window clamped on-screen.
 - Play screen respects system insets; footer documents gestures;
   quiet text actions are 48dp targets. Log share intent already
-  present; storage /sdcard/Creatures2 + Download/creatures2.log.
+  present; storage /sdcard/Creatures2 + Download/zeetures.log.
 
 ## c2-android8: vertical world scrollbar + Breeder's Kit bars
 - Breeder's Kit bars verified implemented: fill = chemical/255,
@@ -81,7 +81,7 @@ android21; the Exodus project is untouched.
   the long-press right click cancelling the drag. Now 28pt
   finger-sized bars both ways, windows exactly bar-thick and
   fully on-screen, BAR-square arrow buttons, no long-press on
-  scroll bars, interactions logged to Download/creatures2.log.
+  scroll bars, interactions logged to Download/zeetures.log.
 
 ## c2-android9: no scroll bars, menu overlay
 - World scroll bars removed entirely (James): no vertical/horizontal
@@ -187,7 +187,7 @@ no longer becomes a long-press right click. Dragging kit content
 scrolls it 1:1 (vertical drags; horizontal drags keep sliders and
 the Hatchery egg strip unless nothing interactive is under the
 finger); scrollbar thumb drag and track tap still work natively.
-Scroll interactions log to Download/creatures2.log.
+Scroll interactions log to Download/zeetures.log.
 Play screen (same build): dark teal/purple theme matching the
 banner, concise footer (tap to expand touch help). When the game
 is installed there is no install prompt in the main UI; reinstall,
@@ -349,3 +349,19 @@ into the upper area, and Play / Repair / Check for update are
 properly sized finger-friendly centred buttons.
 Guide popup has a thin line outline around the whole popup
 element and around its Close button.
+
+## c2-android33: Play screen layout
+
+Banner dropped to about halfway between its c2-android32 upper
+position and screen centre. Play button bigger (280x64dp) with a
+theme-matched play icon beside the words. Repair/reinstall and
+the update button are smaller on one centred line under Play;
+update is a refresh icon only, no words, and the ? button is a
+tad smaller on that same line.
+Tickle/Spank are the same 36x36 square size as the
+hamburger/power/zoom buttons on the right, drawn hand icons
+with no words, still centred between "-" and the eye with a
+5px gap and active only while selected and following.
+Diagnostic log is Download/zeetures.log (fallback
+/sdcard/Creatures2/zeetures.log) -- this is Zeetures, using
+the Creatures 2 assets.

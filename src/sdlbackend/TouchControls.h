@@ -150,9 +150,11 @@ inline TouchRect kitCloseRect(float displayW) { return {displayW - 44, 0, 44, 38
 // Tickle / spank buttons (c2-android31, James): pair centred
 // vertically between the zoom "-" button (top-right) and the eye
 // button (bottom-right creature nav), about 5px between the two
-// buttons. Each 72x44, right-aligned with the zoom stack.
+// buttons. c2-android33: same 36x36 square size as the
+// hamburger/power/zoom buttons on the right (44-wide window
+// with 4px padding), icon glyphs, no words.
 inline TouchRect tickleSpankRect(float displayW, float displayH, float statusH) {
-    const float w = 80.0f, btnH = 44.0f, gap = 5.0f;
+    const float w = 44.0f, btnH = 36.0f, gap = 5.0f;
     const float h = btnH * 2 + gap + 8.0f; // window padding 4 top/bottom
     TouchRect zm = zoomMinusRect(displayW);
     TouchRect nav = creatureNavRect(displayW, displayH, statusH);

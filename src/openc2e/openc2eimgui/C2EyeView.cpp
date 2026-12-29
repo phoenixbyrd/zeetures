@@ -64,6 +64,7 @@ class EyeViewCamera : public Camera {
 };
 
 static bool s_eye_view_open = false;
+static bool s_eye_view_reset_pos = false; // opens at the default position (c2-android53)
 static float s_eye_view_resize = 0; // (Preferences: a size asked for)
 static int s_blinking = -1;
 static std::unique_ptr<EyeViewCamera> s_camera;
@@ -113,6 +114,8 @@ bool IsEyeViewOpen() {
 }
 
 void SetEyeViewOpen(bool open) {
+	if (open && !s_eye_view_open)
+		s_eye_view_reset_pos = true; // opens where asked, then movable anywhere
 	s_eye_view_open = open;
 }
 
@@ -918,12 +921,15 @@ void DrawEyeView() {
 	// make it larger, being able to move window itself and resize
 	// is also ok"): larger default moved right, clear of the
 	// settings gear/joystick and below the selector. Dragging the
-	// title bar moves it and dragging an edge/corner resizes it
-	// (keeping the picture's 4:3 shape); the chosen rect is
-	// persisted in settings and clamped on-screen every frame, so
-	// it can never be stranded off the phone display. The rect is
-	// fed back through SetNextWindowPos/Size each frame and the
-	// drag/resize result captured after Begin below.
+	// title bar moves it anywhere on the usable screen and
+	// dragging an edge/corner resizes it (keeping the picture's
+	// 4:3 shape). c2-android53 (James: "can be moved anywhere,
+	// just opens where asked"): every open starts at the default
+	// position -- only the chosen size is remembered -- and the
+	// clamp only keeps the whole window on the display above the
+	// status bar, nothing tighter. The rect is fed back through
+	// SetNextWindowPos/Size each frame and the drag/resize result
+	// captured after Begin below.
 	static bool androidRectLoaded = false;
 	static TouchRect androidRect{};
 	static TouchRect androidPersisted{};
@@ -932,14 +938,19 @@ void DrawEyeView() {
 		float statusH = (float)GetC2StatusBarHeight();
 		if (!androidRectLoaded) {
 			androidRectLoaded = true;
+			androidRect = eyeViewRect(disp.x, disp.y, statusH);
 			float x = 0, y = 0, w = 0;
 			if (std::sscanf(readPlayerSetting("eye-view-android-rect").c_str(),
 					"%f %f %f", &x, &y, &w) == 3 && w > 0)
-				androidRect = {x, y, w, eyeViewHeightForWidth(w)};
-			else
-				androidRect = eyeViewRect(disp.x, disp.y, statusH);
+				androidRect.w = w; // size remembered, position not
 			androidRect = clampEyeViewRect(androidRect, disp.x, disp.y, statusH);
 			androidPersisted = androidRect;
+		}
+		if (s_eye_view_reset_pos) {
+			s_eye_view_reset_pos = false;
+			TouchRect def = eyeViewRect(disp.x, disp.y, statusH);
+			androidRect.x = def.x;
+			androidRect.y = def.y;
 		}
 		if (s_eye_view_resize > 0) {
 			androidRect.w = s_eye_view_resize + padW;

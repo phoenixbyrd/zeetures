@@ -2553,6 +2553,10 @@ void DrawC2TouchControls() {
 		return; // fullscreen kit covers the world (c2-android16)
 	ImGuiIO& io = ImGui::GetIO();
 	const float statusH = (float)GetC2StatusBarHeight();
+	// Action bar and kit bar are mutually exclusive
+	// (c2-android53, James): opening one closes the other.
+	static bool s_kitPanelOpen = false;
+	static bool s_actionPanelOpen = false;
 
 	// --- Joystick pad, above the kit bar (c2-android12; back
 	// c2-android49, James: "Actually add joystick back in
@@ -2688,7 +2692,6 @@ void DrawC2TouchControls() {
 			kits.push_back({"##kitcryolab", "Cryolab", TextureRect{CryolabIcon(), 0, 0, 22, 21},
 				IsC2KitOpen("cryolab"), IsC2KitAvailable("cryolab"),
 				[] { ToggleC2Kit("cryolab"); }});
-		static bool s_kitPanelOpen = false;
 		static float s_kitPanelProgress = 0.0f;
 		float target = s_kitPanelOpen ? 1.0f : 0.0f;
 		if (s_kitPanelProgress != target) {
@@ -2723,8 +2726,10 @@ void DrawC2TouchControls() {
 					ImGui::SetCursorPos(ImVec2(lr.x, lr.y));
 					ImVec2 pos = ImGui::GetCursorScreenPos();
 					if (ImGui::Button("##kitpaneltoggle", ImVec2(kActionBtn, kActionBtn))) {
-						s_kitPanelOpen = !s_kitPanelOpen;
-						zlog::logf("kit bar: %s", s_kitPanelOpen ? "extending right" : "retracting left");
+						bool wasActionOpen = s_actionPanelOpen;
+						toggleBarExclusive(s_kitPanelOpen, s_actionPanelOpen);
+						zlog::logf("kit bar: %s%s", s_kitPanelOpen ? "extending right" : "retracting left",
+							s_kitPanelOpen && wasActionOpen ? " (action bar closed)" : "");
 					}
 					const ImU32 col = IM_COL32(255, 255, 255, 245);
 					ImVec2 c(pos.x + 22, pos.y + 24);
@@ -2910,7 +2915,6 @@ void DrawC2TouchControls() {
 	// eye (c2-android45, moved here from the creature selector).
 	// No words, no tooltips.
 	{
-		static bool s_actionPanelOpen = false;
 		static float s_actionPanelProgress = 0.0f;
 		float target = s_actionPanelOpen ? 1.0f : 0.0f;
 		if (s_actionPanelProgress != target) {
@@ -3222,8 +3226,10 @@ void DrawC2TouchControls() {
 					ImGui::SetCursorPos(ImVec2(lr.x, lr.y));
 					ImVec2 pos = ImGui::GetCursorScreenPos();
 					if (ImGui::Button("##actionpaneltoggle", ImVec2(kActionBtn, kActionBtn))) {
-						s_actionPanelOpen = !s_actionPanelOpen;
-						zlog::logf("action panel: %s", s_actionPanelOpen ? "extending left" : "retracting right");
+						bool wasKitOpen = s_kitPanelOpen;
+						toggleBarExclusive(s_actionPanelOpen, s_kitPanelOpen);
+						zlog::logf("action panel: %s%s", s_actionPanelOpen ? "extending left" : "retracting right",
+							s_actionPanelOpen && wasKitOpen ? " (kit bar closed)" : "");
 					}
 					drawSprite(pos, 0, true, drawTouch);
 					ImDrawList* dl = ImGui::GetWindowDrawList();

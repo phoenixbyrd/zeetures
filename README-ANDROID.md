@@ -497,3 +497,14 @@ so banner and Install sit in the same area as banner and
 Play; the empty space held for the removed Download-scan /
 Re-check buttons is gone, and Diagnostic log / refresh /
 links stay anchored at the bottom.
+
+## c2-android53: Eye View opens at default, bars exclusive
+
+James: Eye View "can be moved anywhere, just opens where
+asked" -- every open now starts at the default position
+(right of the gear/joystick, below the selector; only the
+chosen size is remembered), and it can then be dragged
+anywhere on the usable screen; the clamp only keeps the
+whole window on the display above the status bar. The
+action bar and kit bar are mutually exclusive: opening one
+closes the other if it is open.

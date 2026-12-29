@@ -1405,6 +1405,26 @@ int main() {
 		check(e2.x >= 0 && e2.y >= 0 && e2.x + e2.w <= 640 &&
 				e2.y + e2.h <= 300 - 35,
 			"eye view default fits shorter display");
+		// movable anywhere on the usable screen (c2-android53):
+		// corners and edges are reachable, clamp only keeps the
+		// whole window on the display above the status bar
+		TouchRect corner = clampEyeViewRect({0, 0, 292, 0}, 832, 384, 35);
+		check(corner.x == 0 && corner.y == 0,
+			"eye view can move to the top-left corner");
+		TouchRect far = clampEyeViewRect({832 - 292, 384 - 35 - e.h, 292, 0},
+			832, 384, 35);
+		check(far.x == 832 - 292 && far.y + far.h == 384 - 35,
+			"eye view can move to the bottom-right of the usable screen");
+		// action/kit bars mutually exclusive (c2-android53)
+		bool kitOpen = false, actionOpen = false;
+		toggleBarExclusive(kitOpen, actionOpen);
+		check(kitOpen && !actionOpen, "kit bar opens");
+		toggleBarExclusive(actionOpen, kitOpen);
+		check(actionOpen && !kitOpen, "opening action bar closes kit bar");
+		toggleBarExclusive(kitOpen, actionOpen);
+		check(kitOpen && !actionOpen, "opening kit bar closes action bar");
+		toggleBarExclusive(kitOpen, actionOpen);
+		check(!kitOpen && !actionOpen, "toggling open bar closes it, other stays closed");
 		// routing: pad and nav are interface, world between is world
 		using W = TouchWindowRect;
 		std::vector<W> stack = {

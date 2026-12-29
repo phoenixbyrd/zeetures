@@ -125,11 +125,14 @@ inline TouchRect creatureListRect(float displayW, float displayH, float statusH,
 // over more so we can make it larger, being able to move window
 // itself and resize is also ok"): the default is moved right,
 // clear of the settings gear and joystick, below the creature
-// selector, and larger than the old 176pt fixed box. The window
-// itself can then be dragged by its title bar and resized from
-// its edges/corner; C2EyeView persists the chosen rect and
-// clamps it through these helpers. Height is always title +
-// 4:3 picture + caption, so resizing keeps the picture's shape.
+// selector, and larger than the old 176pt fixed box. It opens
+// at that default position every time (c2-android53, James:
+// "can be moved anywhere, just opens where asked") and can
+// then be dragged by its title bar anywhere on the usable
+// screen and resized from its edges/corner; the clamp below
+// only keeps the whole window on the display above the status
+// bar, nothing tighter. Height is always title + 4:3 picture
+// + caption, so resizing keeps the picture's shape.
 inline constexpr float kEyeViewPadW = 16.0f;
 inline constexpr float kEyeViewPadH = 62.0f;
 inline constexpr float kEyeViewMinW = 176.0f;
@@ -340,4 +343,12 @@ inline TouchRect kitButtonLocal(int i) {
 inline bool kitButtonRevealed(float panelW, int i) {
     TouchRect b = kitButtonLocal(i);
     return b.x + b.w <= panelW - kActionPad + 0.5f;
+}
+// Action bar and kit bar are mutually exclusive (c2-android53,
+// James): opening one closes the other if it is open, so the
+// two expanded bars never overlap in the middle.
+inline void toggleBarExclusive(bool& thisOpen, bool& otherOpen) {
+    thisOpen = !thisOpen;
+    if (thisOpen)
+        otherOpen = false;
 }

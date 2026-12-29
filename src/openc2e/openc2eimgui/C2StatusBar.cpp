@@ -215,19 +215,11 @@ void DrawC2StatusBar() {
 			}
 		}
 
-		// total day (c2-android26): day-of-season alone cycles every
-		// season and looked like the day reset when leaving/returning.
-		// Both numbers (c2-android28): the tree scroll in the world shows
-		// CAOS DATE (season day 0-3), so "Day 8" beside a tree reading
-		// "3" looked wrong; now e.g. "Day 8 (Summer day 3) Year 000".
+		// total day (c2-android26). The "(Autumn day 0)" season-day
+		// text area is removed (c2-android44, James: "remove autum
+		// day text area, I get how time works now"); Day and Year stay.
 		if (StatusBarPartShown(SB_DATE)) {
-			static const char* const s_season_names[4] = {"Spring", "Summer", "Autumn", "Winter"};
-			ImGui::Text("Day %u (%s day %u)", calendarTotalDay(world.year, world.season, world.dayofseason),
-				s_season_names[world.season % 4], calendarSeasonDay(world.dayofseason));
-			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Day %u of the world; the tree scroll shows the season day (%u of 0-3)",
-					calendarTotalDay(world.year, world.season, world.dayofseason),
-					calendarSeasonDay(world.dayofseason));
+			ImGui::Text("Day %u", calendarTotalDay(world.year, world.season, world.dayofseason));
 			ImGui::Text("Year %03i", world.year); // (no colon: owner, 2026-11-14)
 		}
 

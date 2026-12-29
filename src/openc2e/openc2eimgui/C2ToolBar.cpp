@@ -2648,16 +2648,16 @@ void DrawC2TouchControls() {
 				}
 				{
 					ImVec2 pos = ImGui::GetCursorScreenPos();
-					if (ImGui::Button("##prevcreature", ImVec2(44, 40)))
+					if (ImGui::Button("##prevcreature", ImVec2(32, 32)))
 						CycleCreatureOverlay(-1);
 					ImDrawList* dl = ImGui::GetWindowDrawList();
-					ImVec2 c(pos.x + 22, pos.y + 20);
+					ImVec2 c(pos.x + 16, pos.y + 16);
 					const ImU32 col = IM_COL32(255, 255, 255, 245);
 					dl->AddLine(ImVec2(c.x + 5, c.y - 8), ImVec2(c.x - 5, c.y), col, 2.6f);
 					dl->AddLine(ImVec2(c.x - 5, c.y), ImVec2(c.x + 5, c.y + 8), col, 2.6f);
 				}
 				ImGui::SameLine(0, 4);
-				bool nameTapped = ImGui::Button(label.c_str(), ImVec2(96, 40));
+				bool nameTapped = ImGui::Button(label.c_str(), ImVec2(80, 32));
 				if (ImGui::IsItemActive() && io.MouseDownDuration[0] > 0.5f && !s_creatureListLongHeld) {
 					s_creatureListLongHeld = true;
 					s_creatureListOpen = true;
@@ -2670,10 +2670,10 @@ void DrawC2TouchControls() {
 				ImGui::SameLine(0, 4);
 				{
 					ImVec2 pos = ImGui::GetCursorScreenPos();
-					if (ImGui::Button("##nextcreature", ImVec2(44, 40)))
+					if (ImGui::Button("##nextcreature", ImVec2(32, 32)))
 						CycleCreatureOverlay(+1);
 					ImDrawList* dl = ImGui::GetWindowDrawList();
-					ImVec2 c(pos.x + 22, pos.y + 20);
+					ImVec2 c(pos.x + 16, pos.y + 16);
 					const ImU32 col = IM_COL32(255, 255, 255, 245);
 					dl->AddLine(ImVec2(c.x - 5, c.y - 8), ImVec2(c.x + 5, c.y), col, 2.6f);
 					dl->AddLine(ImVec2(c.x + 5, c.y), ImVec2(c.x - 5, c.y + 8), col, 2.6f);
@@ -2690,7 +2690,7 @@ void DrawC2TouchControls() {
 					if (eyeOpen)
 						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.62f, 0.15f, 0.85f));
 					ImGui::BeginDisabled(!world.selectedcreature && !eyeOpen);
-					if (ImGui::Button("##eyeviewtoggle", ImVec2(44, 40))) {
+					if (ImGui::Button("##eyeviewtoggle", ImVec2(32, 32))) {
 						SetEyeViewOpen(!eyeOpen);
 						zlog::logf("creature nav: eye view %s", eyeOpen ? "closed" : "opened");
 					}
@@ -2699,7 +2699,7 @@ void DrawC2TouchControls() {
 						ImGui::PopStyleColor();
 					// drawn eye: almond outline + iris + pupil
 					ImDrawList* dl = ImGui::GetWindowDrawList();
-					ImVec2 c(epos.x + 22, epos.y + 20);
+					ImVec2 c(epos.x + 16, epos.y + 16);
 					const ImU32 col = IM_COL32(255, 255, 255, 235);
 					dl->PathClear();
 					dl->PathLineTo(ImVec2(c.x - 15, c.y));
@@ -2718,7 +2718,7 @@ void DrawC2TouchControls() {
 		}
 	}
 
-	// --- Hand action panel, right side between zoom "-" and eye ---
+	// --- Hand action bar, along the bottom left of the selector ---
 	// Tickle/spank (c2-android31/36, James): active when a creature
 	// is selected AND being followed, or when the Hand is hovering
 	// over a creature -- then that creature is the target. Press
@@ -2726,8 +2726,8 @@ void DrawC2TouchControls() {
 	// + pointer script 50, spank = creature script 0 (slap) +
 	// pointer script 52. Grab/drop/touch (c2-android39): each press
 	// fires the original hand event at the Hand's position.
-	// c2-android41 (James): the five buttons live in an action
-	// panel centred between the eye and "-" icons; collapsed it is
+	// c2-android41/44 (James): the five buttons live in an action
+	// bar along the bottom, left of the creature selector; collapsed it is
 	// one toggle button whose chevron points left (tap extends the
 	// panel out to the left), expanded the chevron points right
 	// (tap retracts it back to the right). Icons are the game's own

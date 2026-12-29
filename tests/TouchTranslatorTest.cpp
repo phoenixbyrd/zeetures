@@ -56,23 +56,24 @@ static bool anyButton(const std::vector<BackendEvent>& ev, unsigned int button) 
 }
 
 int main() {
-	// tap with a normal press duration: down lands while finger is down,
-	// up on lift (not down+up in one batch)
+	// tap (c2-android44): touch-down alone never clicks -- no press
+	// while the finger is down, however long before the long-hold
+	// threshold; a genuine tap clicks on release only
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 200, 0);
 		auto ev = r.drain();
 		check(ev.size() == 1 && is(ev[0], eventmousemove), "finger down moves hand only");
-		r.t.tick(50);
-		check(r.drain().empty(), "no press before press delay");
 		r.t.tick(100);
+		check(r.drain().empty(), "touch-down alone: no press at 100ms (no touch action)");
+		r.t.tick(300);
+		check(r.drain().empty(), "touch-down alone: still no press before long-hold threshold");
+		r.t.handle(Finger::up, 1, 100, 200, 320);
 		ev = r.drain();
-		check(ev.size() == 2 && is(ev[0], eventmousemove) && ev[0].x == 100 && ev[0].y == 200 &&
-				is(ev[1], eventmousebuttondown, buttonleft) && ev[1].x == 100 && ev[1].y == 200,
-			"press lands while finger down, hand moved to finger first (android6)");
-		r.t.handle(Finger::up, 1, 100, 200, 180);
-		ev = r.drain();
-		check(ev.size() == 2 && is(ev[0], eventmousemove, buttonleft) && is(ev[1], eventmousebuttonup, buttonleft), "lift releases");
+		check(ev.size() == 3 && is(ev[0], eventmousemove) && ev[0].x == 100 && ev[0].y == 200 &&
+				is(ev[1], eventmousebuttondown, buttonleft) && ev[1].x == 100 && ev[1].y == 200 &&
+				is(ev[2], eventmousebuttonup, buttonleft),
+			"genuine tap clicks at the hand on release only");
 		check(r.t.mode == TouchTranslator::Mode::idle, "idle after tap");
 	}
 	// very quick tap: click on lift
@@ -84,8 +85,8 @@ int main() {
 		auto ev = r.drain();
 		check(ev.size() == 3 && is(ev[1], eventmousebuttondown, buttonleft) && is(ev[2], eventmousebuttonup, buttonleft), "quick tap clicks on lift");
 	}
-	// long hold still (android17): at the grab threshold the left press
-	// is released and a right press picks up (engine pickup is a right
+	// long hold still (android17): at the grab threshold a right
+	// press picks up, with no left touch before it (engine pickup is a right
 	// press, PointerAgent script 4); drag carries with right-button
 	// motion; lift drops with a second right press (script 5)
 	{
@@ -93,15 +94,15 @@ int main() {
 		bool carrying = false;
 		r.t.handCarrying = [&] { return carrying; };
 		r.t.handle(Finger::down, 1, 100, 100, 0);
-		r.t.tick(100); // left press lands
-		r.drain();
+		r.t.tick(100);
+		check(!anyButton(r.drain(), buttonleft), "long hold: no left touch before grab");
 		r.t.tick(399);
 		check(r.drain().empty(), "no grab before long-hold threshold");
 		r.t.tick(400);
 		auto ev = r.drain();
-		check(ev.size() == 3 && is(ev[0], eventmousebuttonup, buttonleft) &&
-				is(ev[1], eventmousemove) && is(ev[2], eventmousebuttondown, buttonright),
-			"long hold grabs: left up, hand at finger, right down (pickup)");
+		check(ev.size() == 2 && is(ev[0], eventmousemove) &&
+				is(ev[1], eventmousebuttondown, buttonright),
+			"long hold grabs: hand at finger, right down (pickup), no left touch");
 		check(r.t.mode == TouchTranslator::Mode::grabbing, "grabbing mode after long hold");
 		carrying = true; // pickup script ran
 		r.t.handle(Finger::motion, 1, 220, 180, 600); // drag far past slop
@@ -139,46 +140,41 @@ int main() {
 		r.drain();
 		r.t.handle(Finger::up, 1, 100, 100, 300);
 		auto ev = r.drain();
-		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonleft) &&
-				!anyButton(ev, buttonright), "tap before threshold: left click only");
+		check(ev.size() == 3 && is(ev[1], eventmousebuttondown, buttonleft) &&
+				is(ev[2], eventmousebuttonup, buttonleft) &&
+				!anyButton(ev, buttonright), "tap before threshold: left click on release only");
 	}
 	// double tap (android17): two quick taps near the same spot, second
 	// press marked clicks=2, no delay added to the first tap
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
-		r.t.tick(100);
+		r.t.handle(Finger::up, 1, 100, 100, 100);
 		auto ev = r.drain();
-		check(ev.size() == 3 && ev[2].clicks == 1, "first tap press clicks=1, immediate");
-		r.t.handle(Finger::up, 1, 100, 100, 150);
-		r.drain();
+		check(ev.size() == 4 && ev[2].clicks == 1, "first tap press clicks=1, on release");
 		r.t.handle(Finger::down, 1, 108, 104, 300); // within 450ms, near
-		r.t.tick(400);
+		r.t.tick(380);
+		check(!anyButton(r.drain(), buttonleft), "second tap down: no touch before release");
+		r.t.handle(Finger::up, 1, 108, 104, 400);
 		ev = r.drain();
-		check(ev.size() == 3 && is(ev[2], eventmousebuttondown, buttonleft) && ev[2].clicks == 2,
+		check(ev.size() == 3 && is(ev[1], eventmousebuttondown, buttonleft) && ev[1].clicks == 2,
 			"second quick tap press clicks=2 (double click)");
-		r.t.handle(Finger::up, 1, 108, 104, 450);
-		r.drain();
 		// third tap starts a new pair
 		r.t.handle(Finger::down, 1, 100, 100, 550);
-		r.t.tick(650);
+		r.t.handle(Finger::up, 1, 100, 100, 650);
 		ev = r.drain();
-		check(ev.size() == 3 && ev[2].clicks == 1, "third tap clicks=1 (new pair)");
-		r.t.handle(Finger::up, 1, 100, 100, 700);
+		check(ev.size() == 4 && ev[2].clicks == 1, "third tap clicks=1 (new pair)");
 	}
 	// two slow taps are two singles
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
-		r.t.tick(100);
-		r.drain();
 		r.t.handle(Finger::up, 1, 100, 100, 150);
 		r.drain();
 		r.t.handle(Finger::down, 1, 100, 100, 800); // past double window
-		r.t.tick(900);
+		r.t.handle(Finger::up, 1, 100, 100, 900);
 		auto ev = r.drain();
-		check(ev.size() == 3 && ev[2].clicks == 1, "slow second tap clicks=1");
-		r.t.handle(Finger::up, 1, 100, 100, 950);
+		check(ev.size() == 4 && ev[2].clicks == 1, "slow second tap clicks=1");
 	}
 	// quick taps far apart are two singles
 	{
@@ -189,10 +185,9 @@ int main() {
 		r.t.handle(Finger::up, 1, 100, 100, 150);
 		r.drain();
 		r.t.handle(Finger::down, 1, 400, 300, 300);
-		r.t.tick(400);
+		r.t.handle(Finger::up, 1, 400, 300, 400);
 		auto ev = r.drain();
-		check(ev.size() == 3 && ev[2].clicks == 1, "far second tap clicks=1");
-		r.t.handle(Finger::up, 1, 400, 300, 450);
+		check(ev.size() == 4 && ev[2].clicks == 1, "far second tap clicks=1");
 	}
 	// double tap then long hold still grabs; two-finger tap still right
 	{
@@ -217,6 +212,8 @@ int main() {
 		r.t.handle(Finger::down, 1, 100, 100, 1000);
 		r.t.handle(Finger::down, 2, 200, 100, 1050);
 		r.t.tick(1200);
+		check(!anyButton(r.drain(), buttonright), "two-finger down alone: no right touch");
+		r.t.handle(Finger::up, 2, 200, 100, 1250);
 		ev = r.drain();
 		bool righted = false;
 		for (auto& e : ev)
@@ -234,9 +231,9 @@ int main() {
 		r.t.handle(Finger::up, 1, 100, 100, 80);
 		r.drain();
 		r.t.handle(Finger::down, 1, 140, 130, 550); // 550ms, 50pt away
-		r.t.tick(650);
+		r.t.handle(Finger::up, 1, 140, 130, 650);
 		auto ev = r.drain();
-		check(doubles == 1 && ev.back().clicks == 2,
+		check(doubles == 1 && ev.size() >= 2 && ev[ev.size()-2].clicks == 2,
 			"finger double tap 550ms/50pt is double click");
 		check(menuOverlayRect(832).w >= 44 && collapsedToolbarHeight() == 0,
 			"menu overlay touch target, collapsed world full height");
@@ -320,7 +317,7 @@ int main() {
 		bool carrying = false;
 		r.t.handCarrying = [&] { return carrying; };
 		r.t.handle(Finger::down, 1, 100, 100, 0);
-		r.t.tick(100); // left press lands
+		r.t.tick(100); // no press lands (release-only click)
 		r.drain();
 		carrying = true;
 		r.t.handle(Finger::up, 1, 100, 100, 200);
@@ -393,33 +390,36 @@ int main() {
 		check(r.drain().empty(), "drag lift sends nothing (no click)");
 		check(r.t.mode == TouchTranslator::Mode::idle, "idle after drag");
 	}
-	// drag after press landed: press cancelled, then cursor moves
+	// tap down then swipe (c2-android44, James): starting a swipe
+	// must not touch whatever is under the Hand -- no press at
+	// touch-down, none when the swipe begins, none on lift
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
-		r.t.tick(100);
-		r.drain();
-		r.t.handle(Finger::motion, 1, 140, 100, 150);
+		r.t.tick(200); // finger down, not yet moved
+		check(!anyButton(r.drain(), buttonleft), "swipe start: touch-down alone sends no touch");
+		r.t.handle(Finger::motion, 1, 140, 100, 250);
 		auto ev = r.drain();
-		check(ev.size() == 2 && is(ev[0], eventmousebuttonup, buttonleft) && is(ev[1], eventmousemove), "drag cancels press then moves cursor");
-		check(!anyButton(ev, buttonmiddle), "press-cancel drag does not pan");
+		check(ev.size() == 1 && is(ev[0], eventmousemove) && !anyButton(ev, buttonleft),
+			"swipe moves cursor, no touch action");
+		check(!anyButton(ev, buttonmiddle), "swipe drag does not pan");
+		r.t.handle(Finger::up, 1, 140, 100, 300);
+		check(!anyButton(r.drain(), buttonleft), "swipe lift: no touch");
 	}
-	// two-finger tap, normal duration: right press lands while both
-	// fingers are down, lifts when a finger lifts
+	// two-finger tap, normal duration: no press while both fingers
+	// are down (touch-down alone never clicks); right click on lift
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
 		r.t.handle(Finger::down, 2, 200, 100, 50);
 		auto ev = r.drain();
 		check(ev.size() == 2 && ev[1].x == 100 && is(ev[1], eventmousemove), "second finger: hand stays put (virtual mouse, c2-android42)");
-		r.t.tick(100); // 50 ms after second finger: too soon
-		check(r.drain().empty(), "no right press before press delay");
-		r.t.tick(150); // 100 ms after: press lands, held
-		ev = r.drain();
-		check(ev.size() == 2 && is(ev[1], eventmousebuttondown, buttonright) && ev[1].x == 100, "right press lands at the hand while fingers down");
+		r.t.tick(200);
+		check(r.drain().empty(), "two fingers down alone: no right press");
 		r.t.handle(Finger::up, 2, 200, 100, 250);
 		ev = r.drain();
-		check(ev.size() == 2 && is(ev[0], eventmousemove, buttonright) && is(ev[1], eventmousebuttonup, buttonright), "lift releases right press");
+		check(ev.size() == 3 && is(ev[1], eventmousebuttondown, buttonright) && ev[1].x == 100 &&
+				is(ev[2], eventmousebuttonup, buttonright), "two-finger tap right-clicks at the hand on lift");
 		r.t.handle(Finger::motion, 1, 300, 100, 300);
 		check(r.drain().empty(), "remaining finger ignored");
 		r.t.handle(Finger::up, 1, 300, 100, 350);
@@ -467,18 +467,18 @@ int main() {
 		r.t.handle(Finger::up, 2, 244, 100, 400);
 		check(r.drain().empty(), "two-finger drag lift sends nothing");
 	}
-	// two-finger drag after the right press landed: press cancelled,
-	// then nothing (no pan)
+	// two-finger drag: no press ever landed (release-only click),
+	// drag sends nothing (no pan, no touch)
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
 		r.t.handle(Finger::down, 2, 200, 100, 10);
 		r.t.tick(110);
-		r.drain(); // right press landed
+		check(!anyButton(r.drain(), buttonright), "two-finger down alone: no right touch");
 		r.t.handle(Finger::motion, 1, 160, 100, 200);
 		r.t.handle(Finger::motion, 2, 260, 100, 205);
 		auto ev = r.drain();
-		check(ev.size() == 1 && is(ev[0], eventmousebuttonup, buttonright), "two-finger drag cancels right press, nothing else");
+		check(ev.empty(), "two-finger drag: nothing at all, no touch");
 		bool panned = false;
 		for (auto& e : ev)
 			if (is(e, eventmousemove, buttonmiddle))
@@ -508,16 +508,16 @@ int main() {
 		r.t.handle(Finger::up, 2, 300, 100, 600);
 		check(r.drain().empty(), "pinch lift is not a tap");
 	}
-	// pinch after the right press landed: press cancelled, no zoom
+	// pinch after fingers held down: no press landed, no zoom, no touch
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
 		r.t.handle(Finger::down, 2, 200, 100, 10);
 		r.t.tick(110);
-		r.drain(); // right press landed
+		check(!anyButton(r.drain(), buttonright), "pinch start: fingers down alone send no touch");
 		r.t.handle(Finger::motion, 2, 300, 100, 200); // spread 100 -> 200
 		auto ev = r.drain();
-		check(ev.size() == 1 && is(ev[0], eventmousebuttonup, buttonright), "pinch cancels right press, no zoom event");
+		check(ev.empty(), "pinch: nothing at all, no zoom event, no touch");
 	}
 	// second finger during a cursor drag: becomes two-finger, no click
 	{
@@ -540,7 +540,7 @@ int main() {
 		check(r.drain().empty(), "interface touch sends no world events");
 		check(r.imgui.size() == 5 && r.imgui[1] == "down" && r.imgui[4] == "up", "interface touch feeds ImGui press");
 	}
-	// canceled press releases cleanly
+	// canceled touch: no press ever landed, nothing to release, no click
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
@@ -548,10 +548,10 @@ int main() {
 		r.drain();
 		r.t.handle(Finger::canceled, 1, 100, 100, 150);
 		auto ev = r.drain();
-		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonleft), "cancel releases press");
+		check(!anyButton(ev, buttonleft), "cancel sends no touch");
 		check(r.t.mode == TouchTranslator::Mode::idle, "idle after cancel");
 	}
-	// canceled two-finger right press releases, no click
+	// canceled two-finger touch: no press landed, no click
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
@@ -560,7 +560,7 @@ int main() {
 		r.drain();
 		r.t.handle(Finger::canceled, 2, 200, 100, 150);
 		auto ev = r.drain();
-		check(ev.size() == 2 && is(ev[1], eventmousebuttonup, buttonright), "cancel releases right press");
+		check(!anyButton(ev, buttonright), "cancel two-finger sends no touch");
 	}
 	// window routing (android7): WasActive windows count, Active-only
 	// ones do not (Active is reset in NewFrame, before touch is polled);
@@ -1311,8 +1311,8 @@ int main() {
 		check(j.x == 10 && j.w == 124 && j.y + j.h == 384 - 35 - 10,
 			"joystick pad bottom-left above status bar");
 		TouchRect n = creatureNavRect(832, 384, 35);
-		check(n.x + n.w == 832 - 10 && n.y + n.h == 384 - 35 - 10 && n.h == 48,
-			"creature nav bottom-right above status bar");
+		check(n.x + n.w == 832 - 10 && n.y + n.h == 384 - 35 - 10 && n.w == 196 && n.h == 40,
+			"compact creature selector bottom-right above status bar (c2-android44)");
 		check(j.x + j.w < n.x, "joystick and creature nav do not overlap");
 		// eye view small box above joystick (c2-android24)
 		TouchRect e = eyeViewRect(832, 384, 35);
@@ -1334,7 +1334,7 @@ int main() {
 		int which = -1;
 		check(touchOverAnyWindow(stack, j.x + 62, j.y + 62, 832, 384, &which) && which == 0,
 			"joystick pad routes to interface, not world/Hand");
-		check(touchOverAnyWindow(stack, n.x + 170, n.y + 24, 832, 384, &which) && which == 1,
+		check(touchOverAnyWindow(stack, n.x + 170, n.y + 20, 832, 384, &which) && which == 1,
 			"creature nav routes to interface");
 		check(!touchOverAnyWindow(stack, 416, 300, 832, 384),
 			"world between pad and nav stays world");
@@ -1368,20 +1368,19 @@ int main() {
 		// extends left revealing grab/drop/touch/tickle/spank in a
 		// row, tap again retracts right
 		TouchRect nav = creatureNavRect(832, 384, 35);
-		float minusC = zm.y + zm.h / 2, eyeC = nav.y + nav.h / 2;
 		TouchRect collapsed = actionPanelRect(832, 384, 35, 0);
 		TouchRect expanded = actionPanelRect(832, 384, 35, 1);
 		TouchRect half = actionPanelRect(832, 384, 35, 0.5f);
-		check(collapsed.w == 52 && collapsed.h == 52 && collapsed.x + collapsed.w == 832 - 4,
-			"action panel collapsed is one 44x44 toggle at right edge");
-		check(collapsed.y + collapsed.h / 2 == (minusC + eyeC) / 2 &&
-			expanded.y == collapsed.y, "action panel centred between minus and eye");
-		check(expanded.w == 8 + 44 * 6 + 5 * 5 && expanded.x + expanded.w == 832 - 4 &&
-			expanded.x < collapsed.x, "action panel extends out to the left");
-		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == 832 - 4,
-			"action panel slide keeps right edge anchored");
-		check(collapsed.y >= zm.y + zm.h && collapsed.y + collapsed.h <= nav.y,
-			"action panel clear of minus and nav");
+		check(collapsed.w == 52 && collapsed.h == 52 && collapsed.x + collapsed.w == nav.x - 8,
+			"action bar collapsed is one 44x44 toggle left of selector");
+		check(collapsed.y + collapsed.h == nav.y + nav.h &&
+			expanded.y == collapsed.y, "action bar at bottom, aligned with selector");
+		check(expanded.w == 8 + 44 * 6 + 5 * 5 && expanded.x + expanded.w == nav.x - 8 &&
+			expanded.x < collapsed.x, "action bar extends out to the left along bottom");
+		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == nav.x - 8,
+			"action bar slide keeps right edge anchored");
+		check(expanded.x > joystickRect(832, 384, 35).x + joystickRect(832, 384, 35).w,
+			"action bar expanded clears joystick");
 		TouchRect tog = actionPanelToggleLocal(expanded.w);
 		check(tog.x + tog.w == expanded.w - 4 && tog.w == 44 && tog.h == 44,
 			"action panel toggle rightmost 44x44, matching zoom/power");
@@ -1505,14 +1504,14 @@ int main() {
 		hx = 500; hy = 160;
 		r.t.handle(Finger::down, 1, 50, 50, 1000);
 		r.t.tick(1100);
+		check(!anyButton(r.drain(), buttonleft), "virtual mouse: tap down alone no touch at hand");
+		r.t.handle(Finger::up, 1, 50, 50, 1150);
 		ev = r.drain();
 		bool clickedHand = false;
 		for (auto& e : ev)
 			if (is(e, eventmousebuttondown, buttonleft) && e.x == 500 && e.y == 160)
 				clickedHand = true;
-		check(clickedHand, "virtual mouse: tap clicks at hand, not finger");
-		r.t.handle(Finger::up, 1, 50, 50, 1150);
-		r.drain();
+		check(clickedHand, "virtual mouse: tap clicks at hand on release, not finger");
 		// clamp at screen edges
 		hx = 820; hy = 10;
 		r.t.handle(Finger::down, 1, 400, 200, 2000);
@@ -1553,22 +1552,15 @@ int main() {
 		check(single, "swipe lift: next tap is a single tap, not a double");
 	}
 	{
-		// press already landed, then lift far with no motion past
-		// slop: release only, no new press at the lift place
+		// finger held down a while, then lift far with no motion
+		// past slop: no press ever landed, no touch at lift place
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
-		r.t.tick(100); // press lands at the Hand
-		r.drain();
-		r.t.handle(Finger::up, 1, 240, 100, 150);
+		r.t.tick(300);
+		check(!anyButton(r.drain(), buttonleft), "held touch-down: no touch before swipe lift");
+		r.t.handle(Finger::up, 1, 240, 100, 350);
 		auto ev = r.drain();
-		bool pressed = false, released = false;
-		for (auto& e : ev) {
-			if (is(e, eventmousebuttondown, buttonleft))
-				pressed = true;
-			if (is(e, eventmousebuttonup, buttonleft))
-				released = true;
-		}
-		check(!pressed && released, "swipe lift after press landed: release only, no touch");
+		check(!anyButton(ev, buttonleft), "swipe lift after held down: no touch at all");
 	}
 	{
 		// carrying: swipe lift must not drop what the Hand holds

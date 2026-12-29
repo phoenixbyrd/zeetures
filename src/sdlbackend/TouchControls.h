@@ -21,10 +21,11 @@ inline TouchRect joystickRect(float displayW, float displayH, float statusH) {
 	return {margin, y, size, size};
 }
 
-// Prev / name / Next / eye creature bar: bottom-right, above
-// status bar (eye button right of Next, c2-android23).
+// Prev / name / Next / eye creature selector: bottom-right, above
+// status bar (eye button right of Next, c2-android23). Compact
+// remake (c2-android44, James): 196x40 instead of 248x48.
 inline TouchRect creatureNavRect(float displayW, float displayH, float statusH) {
-	const float w = 248.0f, h = 48.0f, margin = 10.0f;
+	const float w = 196.0f, h = 40.0f, margin = 10.0f;
 	float x = displayW - margin - w;
 	if (x < 0)
 		x = 0;
@@ -147,16 +148,12 @@ inline TouchRect zoomMinusRect(float displayW) { return {displayW - 48, 100, 44,
 inline TouchRect fullscreenKitRect(float displayW, float displayH) { return {0, 0, displayW, displayH}; }
 inline TouchRect kitCloseRect(float displayW) { return {displayW - 44, 0, 44, 38}; }
 
-// Hand action panel (c2-android41, James: the grab/drop/touch/
-// tickle/spank cluster "really sucks" -- "place them in an action
-// panel that lives centered between eye and - icon, you tap the
-// action panel icon and it extends out to the left and retracts
-// back to the right when clicked again, show direction of action
-// panel button for each direction it will go when tapped").
-// Collapsed it is one 44x44 toggle (same square size as the
-// power/zoom buttons on the right) at the right edge, centred
-// vertically between the zoom "-" button and the eye button,
-// its chevron pointing left (tap: extends left). Expanded, the
+// Hand action bar (c2-android41 panel; moved to the bottom
+// c2-android44, James: "Place action bar at bottom"). It lives
+// along the bottom, just left of the compact creature selector,
+// bottom-aligned with it. Collapsed it is one 44x44 toggle (same
+// square size as the power/zoom buttons), its chevron pointing
+// left (tap: extends left along the bottom). Expanded, the
 // five action buttons slide out to its left in one row -- grab,
 // drop, touch, tickle, spank -- and the toggle chevron points
 // right (tap: retracts right). progress 0..1 animates the slide;
@@ -171,14 +168,13 @@ inline TouchRect actionPanelRect(float displayW, float displayH, float statusH, 
     const float fullW = kActionPad * 2 + kActionBtn * (kActionCount + 1) + kActionGap * kActionCount;
     const float w = collapsedW + progress * (fullW - collapsedW);
     const float h = kActionPad * 2 + kActionBtn;
-    TouchRect zm = zoomMinusRect(displayW);
     TouchRect nav = creatureNavRect(displayW, displayH, statusH);
-    float minusCentre = zm.y + zm.h / 2.0f;
-    float eyeCentre = nav.y + nav.h / 2.0f;
-    float y = (minusCentre + eyeCentre) / 2.0f - h / 2.0f;
-    if (y < zm.y + zm.h) y = zm.y + zm.h;
-    if (y + h > nav.y) y = nav.y - h;
-    return {displayW - 4.0f - w, y, w, h};
+    float right = nav.x - 8.0f; // bottom bar, left of the selector
+    float y = nav.y + nav.h - h; // bottom-aligned with selector
+    if (y < 0) y = 0;
+    float x = right - w;
+    if (x < 0) x = 0;
+    return {x, y, w, h};
 }
 // Toggle button position inside the panel (rightmost slot).
 inline TouchRect actionPanelToggleLocal(float panelW) {

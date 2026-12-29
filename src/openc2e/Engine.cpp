@@ -33,6 +33,7 @@
 #include <chrono>
 #include "Engine.h"
 #include "sdlbackend/ZLog.h"
+#include "sdlbackend/LoadingEgg.h"
 #include "creatures/GenomeTraits.h"
 #include <ctime>
 
@@ -4808,6 +4809,7 @@ bool Engine::initialSetup() {
 			return false;
 		}
 		currentworld = w->name;
+		loadingegg::show(currentworld); // hatching egg until gameplay (c2-android44)
 		currentworlddir = w->dir;
 		// its own preferences and layout (CreatureSpeech.h)
 		if (version == 2)

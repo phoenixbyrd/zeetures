@@ -50,17 +50,19 @@
 //                          press marked clicks=2; scripts and raw
 //                          mouse down/up see the timing. No tap delay
 //                          is added waiting for a second tap.
-//   tap                    left click (down after a short press delay,
-//                          up on lift; a very quick tap clicks on lift.
-//                          The press must exist across world ticks:
-//                          Docking Station's interface is script driven
-//                          raw mouse down/up, so down+up in one event
-//                          batch can be missed)
-//   two-finger tap         right click at the midpoint (pick up / drop),
-//                          same press timing: the right press lands
-//                          while both fingers are still down and lifts
-//                          when a finger lifts; a very quick two-finger
-//                          tap clicks on lift
+//   tap                    left click on lift only (c2-android44,
+//                          James: tap down to start swiping the Hand
+//                          also caused a touch action on whatever
+//                          was under it). Touch-down alone never
+//                          clicks: the old press landing 70 ms after
+//                          touch-down fired before a swipe could be
+//                          known. A genuine tap (still, lifted before
+//                          the long-hold threshold) clicks at the
+//                          Hand on release; a still long hold grabs
+//                          (below), unchanged.
+//   two-finger tap         right click at the Hand on lift (pick up /
+//                          drop), same rule: no press while the
+//                          fingers are still down
 //   two-finger drag        nothing (c2-android12: James replaced
 //                          two-finger pan with the translucent left
 //                          joystick pad, TouchControls.h); movement
@@ -203,7 +205,6 @@ struct TouchTranslator {
 	float displayW = 0, displayH = 0;
 
 	static constexpr float kSlop = 18; // render points before a touch is a drag
-	static constexpr uint64_t kPressMs = 70; // press lands while finger is down
 	static constexpr uint64_t kTwoFingerTapMs = 400;
 	static constexpr uint64_t kGrabMs = 400; // still this long: grab/pickup
 	static constexpr uint64_t kDoubleTapMs = 600; // second tap down within this of the first
@@ -240,28 +241,18 @@ struct TouchTranslator {
 			imgui(3, lastx, lasty); // right down
 			imgui(4, lastx, lasty); // right up
 		}
-		if (mode == Mode::pending && now - starttime >= kPressMs) {
-			mode = Mode::pressed;
-			move(handx, handy); // press lands at the Hand (virtual mouse)
-			// Carrying at touch-down: this tap is a drop, sent on
-			// lift (or at the long-hold threshold); no left press
-			// lands on the held thing meanwhile.
-			if (!carryingAtDown)
-				press(buttonleft, handx, handy, thisDouble ? 2 : 1);
-		}
-		if (mode == Mode::pressed && !grabchecked && now - starttime >= kGrabMs &&
+		if (mode == Mode::pending && !grabchecked && now - starttime >= kGrabMs &&
 			std::hypot(lastx - startx, lasty - starty) <= kSlop) {
 			// long hold, roughly still: grab what is under the Hand.
 			// Pickup is a right-button press in this engine (see the
-			// header comment); the left press that already landed is
-			// released first. Already carrying: a still long hold
+			// header comment); no left press has landed (tap clicks
+			// on lift only), so nothing to release first and no
+			// touch action precedes the grab. Already carrying: a still long hold
 			// drops it (c2-android27) -- the right press is the
 			// engine's drop; dragging still moves the Hand and
 			// what it carries, two-finger tap still drops too.
 			grabchecked = true;
 			if (handCarrying && handCarrying()) {
-				if (!carryingAtDown)
-					release(buttonleft, handx, handy);
 				move(handx, handy);
 				press(buttonright, handx, handy); // drop (script 5)
 				release(buttonright, handx, handy);
@@ -270,17 +261,9 @@ struct TouchTranslator {
 			} else {
 				mode = Mode::grabbing;
 				grabtime = now;
-				release(buttonleft, handx, handy);
 				move(handx, handy);
 				press(buttonright, handx, handy); // pickup (script 4)
 			}
-		} else if (mode == Mode::twofinger && !rightpressed && !twofingermoved &&
-			now - pinchtime >= kPressMs && stillTap()) {
-			// a two-finger tap taking shape: the right press lands now,
-			// held until a finger lifts (or a drag/pinch cancels it)
-			rightpressed = true;
-			move(handx, handy);
-			press(buttonright, handx, handy);
 		}
 	}
 
@@ -525,8 +508,13 @@ struct TouchTranslator {
 						press(buttonright, handx, handy); // drop (script 5)
 						release(buttonright, handx, handy);
 						lastTapValid = false;
+					} else if (!canceled && mode == Mode::pending && dropSentThisTouch) {
+						// still long hold already dropped it; lift
+						// sends nothing more (no tap click)
+						lastTapValid = false;
 					} else if (!canceled && mode == Mode::pending) {
-						// a very quick tap: the press never landed, click at the Hand now
+						// genuine tap: click at the Hand on release
+						// only (touch-down alone never clicks)
 						move(handx, handy);
 						press(buttonleft, handx, handy, thisDouble ? 2 : 1);
 						release(buttonleft, handx, handy);

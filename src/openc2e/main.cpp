@@ -27,6 +27,7 @@
 #include "common/Exception.h"
 #include "sdlbackend/SDLBackend.h"
 #include "sdlbackend/ZLog.h"
+#include "sdlbackend/LoadingEgg.h"
 #include "sdlbackend/SDLMixerBackend.h"
 #include "version.h"
 #include "openc2eimgui/Updater.h"
@@ -345,6 +346,7 @@ int main(int argc, char* argv[]) {
 		if (!engine.initialSetup())
 			return 0;
 	} catch (const std::exception& e) {
+		loadingegg::hide();
 		fatalError(e.what());
 		return 1;
 	}
@@ -359,6 +361,12 @@ int main(int argc, char* argv[]) {
 		}
 		hangphase::set("drawing");
 		engine.drawWorld();
+		// gameplay's first frame is drawn: the hatching egg goes
+		static bool loadingEggHidden = false;
+		if (!loadingEggHidden) {
+			loadingEggHidden = true;
+			loadingegg::hide();
+		}
 		hangphase::set("between frames");
 		return true;
 	});

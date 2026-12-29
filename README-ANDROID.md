@@ -20,9 +20,11 @@ moniker/born registration, CFG quoting/repair, silent save-on-quit).
   extractor) or Linux .sh (MojoSetup), unpacked never run; C1+C2
   installers extract the C2 part; Exodus installers are refused
   plainly (they belong in the Zeetures app). Manual folder copy works.
-- Touch: swipe moves cursor, tap left, double tap double-click,
-  long hold grab/carry (lift drops), two-finger tap right
-  (pick up/drop), joystick pad pan/travel, zoom +/- overlay. Hand always
+- Touch: right-side swipe moves the Hand cursor, left-side swipe
+  pans the camera (c2-android48; joystick pad removed), tap left,
+  double tap double-click, long hold grab/carry (lift drops),
+  two-finger tap right (pick up/drop), zoom +/- overlay. Kit bar
+  bottom-left opposite the action bar, one icon per kit. Hand always
   drawn; File > Exit in the menu (c2-android6: menu popups are
   height-clamped to the screen with compact rows so Exit is
   reachable on a phone render; the c2-android5 Exit button was
@@ -404,3 +406,22 @@ progress bar's track, shown while a world loaded / an update
 checked and never hidden again on return to the Play screen.
 refresh() now hides it; it still shows during actual loading,
 update checks, and downloads. The banner itself is unchanged.
+
+## c2-android48: left pan / right cursor, kit bar, no joystick
+
+James: "left side screen pan and right side control cursor, so
+we remove joystick pad and at bottom on left side opposite
+action bar, make a similar bar extending to the right that
+opens the kits, so each kit gets its own icon on the bar".
+The side is decided where the touch starts (left half pans
+grab-the-world style, right half moves the Hand like a virtual
+mouse) and kept for the whole touch. Tap, long hold and
+two-finger tap click/grab at the Hand on either side; a grab
+drag still carries. The kit bar mirrors the action bar at the
+bottom left: collapsed one toolbox toggle, tap extends right
+with one toolbar applet icon per kit (Hatchery, Owner's,
+Health, Graveyard, Breeder's, Science, Mind, Observation,
+Agent Injector, Chronicles, Ecology, Breed Builder,
+Achievements, and Cryolab once unlocked), lit amber while its
+kit is open; tap again retracts. Eye View now anchors above
+the kit bar.

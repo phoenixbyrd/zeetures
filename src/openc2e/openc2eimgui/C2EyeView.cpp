@@ -913,8 +913,8 @@ void DrawEyeView() {
 	}
 #ifdef __ANDROID__
 	// c2-android24 (James: "Make eye view show like this when
-	// clicking eye button, small box above joystick"): compact
-	// fixed box anchored just above the bottom-left joystick,
+	// clicking eye button, small box above joystick"; c2-android48 joystick gone):
+	// compact fixed box anchored just above the bottom-left kit bar,
 	// clear of the creature selector and top-right overlays.
 	// Re-anchored every frame so a saved desktop position/size
 	// can never strand it large in a corner again.
@@ -962,7 +962,7 @@ void DrawEyeView() {
 		title = (ImGui::CalcTextSize(full.c_str()).x <= room ? full : name) + "###Creature's View";
 	}
 #ifdef __ANDROID__
-	// fixed small box above the joystick: no drag/resize on a
+	// fixed small box above the kit bar: no drag/resize on a
 	// phone, X in the title bar closes (eye button toggles too)
 	const ImGuiWindowFlags eyeFlags = ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;

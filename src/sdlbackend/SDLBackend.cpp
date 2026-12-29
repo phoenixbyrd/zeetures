@@ -689,13 +689,11 @@ void touchInit() {
 	g_touch.onUiPinch = [](float ratio, float dx, float dy, float cx, float cy) {
 		UiPinch::AddGesture(ratio, dx, dy, cx, cy);
 	};
-	// Overlay controls (c2-android12): holding the joystick still
-	// at a deflection, or resting on Prev/Next, must not become a
-	// long-press right click -- that sent left-up and cancelled
-	// the joystick drag (same class as the scroll bars, android8).
+	// Overlay controls: holding a bar button or resting on
+	// Prev/Next must not become a long-press right click.
 	g_touch.uiLongPressAllowed = [] {
 		return g_touch_window_name != "Brain Viewer" &&
-			g_touch_window_name != "##joystick" &&
+			g_touch_window_name != "##kitpanel" &&
 			g_touch_window_name != "##creaturenav" &&
 			g_touch_window_name != "##menuoverlay" &&
 			g_touch_window_name != "##actionpanel" &&
@@ -731,14 +729,14 @@ void touchInit() {
 	g_touch.handCarrying = [] {
 		return world.hand() && (Agent*)world.hand()->carrying != nullptr;
 	};
-	// Virtual mouse (c2-android42, James: "have swiping across
-	// screen move the hand icon itself, like a virtual mouse,
-	// joystick is for panning around the screen"): a swipe moves
+	// Virtual mouse (c2-android42; c2-android48 right side
+	// controls the cursor, left side pans, joystick removed):
+	// a right-side swipe moves
 	// the Hand by the finger delta from wherever it is -- it
 	// never jumps to the finger, and tap/long-hold/two-finger
 	// click at the Hand. Sync its real screen place on every
-	// world touch-down (follow-centring, action buttons, joystick
-	// pan and zoom all move it between touches); x wraps at the
+	// world touch-down (follow-centring, action buttons, pan
+	// and zoom all move it between touches); x wraps at the
 	// metaroom seam exactly as Engine's handViewX does.
 	g_touch.handScreenPos = [](float& hx, float& hy) {
 		if (!world.hand() || !engine.camera)
@@ -756,13 +754,36 @@ void touchInit() {
 	};
 	// A swipe past the slop is the player taking the Hand: break
 	// camera follow, or follow-centring snaps the Hand back onto
-	// the followed creature every frame (same rule as joystick
-	// pan and world tap unfollow). Selection is untouched.
+	// the followed creature every frame. Selection is untouched.
 	g_touch.onSwipeDrag = [] {
 		if (engine.camera && engine.camera->trackedAgent()) {
 			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 			zlog::logf("swipe: virtual-mouse Hand move, camera follow broken");
 		}
+	};
+	// Left-side pan (c2-android48, James): drag the world with
+	// the finger -- camera moves opposite the finger delta, in
+	// world pixels (render delta / zoom), fractional travel
+	// kept. moveTo clamps/wraps at Albia's ends. A deliberate
+	// pan breaks camera follow, like the joystick did.
+	g_touch.onPanDrag = [] {
+		if (engine.camera && engine.camera->trackedAgent()) {
+			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+			zlog::logf("left-side pan: camera follow broken");
+		}
+	};
+	g_touch.onPanDelta = [](float dx, float dy) {
+		if (!engine.camera || engine.zoom <= 0)
+			return;
+		static float remx = 0, remy = 0;
+		remx += -dx / engine.zoom;
+		remy += -dy / engine.zoom;
+		int ix = (int)std::trunc(remx), iy = (int)std::trunc(remy);
+		remx -= ix;
+		remy -= iy;
+		if (ix != 0 || iy != 0)
+			engine.camera->moveTo((int)engine.camera->getX() + ix,
+				(int)engine.camera->getY() + iy, jump);
 	};
 	g_touch.onDoubleTap = [](float x, float y) {
 		// Only interface double taps arm ImGui delivery. A world

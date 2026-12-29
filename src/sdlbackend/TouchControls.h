@@ -1,8 +1,9 @@
-// TouchControls.h -- Android touch overlay controls (c2-android12,
-// James 2026-12-27): a translucent left joystick pad pans/travels
-// the map instead of two-finger drag, and Prev/Next buttons select
-// and go to the next creature. Header-only pure math/geometry so
-// the host test exercises exactly what C2ToolBar draws and uses.
+// TouchControls.h -- Android touch overlay controls: creature
+// selector, hand action bar (bottom right) and kit bar (bottom
+// left, c2-android48 -- the joystick pad is gone; the left side
+// of the screen pans, the right side controls the cursor).
+// Header-only pure math/geometry so the host test exercises
+// exactly what C2ToolBar draws and uses.
 #pragma once
 
 #include <cmath>
@@ -10,16 +11,6 @@
 struct TouchRect {
 	float x, y, w, h;
 };
-
-// Joystick pad: bottom-left, above the status bar, finger-sized.
-inline TouchRect joystickRect(float displayW, float displayH, float statusH) {
-	(void)displayW;
-	const float size = 124.0f, margin = 10.0f;
-	float y = displayH - statusH - margin - size;
-	if (y < 0)
-		y = 0;
-	return {margin, y, size, size};
-}
 
 // Prev / name / Next creature selector: top center
 // (c2-android47, James: "move creature selector to top center").
@@ -74,18 +65,22 @@ inline TouchRect creatureListRect(float displayW, float displayH, float statusH,
 }
 
 // Creature's Eye View (c2-android24, James: "small box above
-// joystick"): compact fixed box anchored just above the joystick
-// pad, clear of the creature selector (bottom-right) and the
-// hamburger/power/zoom overlays (top-right). Width 176pt
+// joystick"; c2-android48 the joystick is gone): compact fixed
+// box anchored just above the bottom-left kit bar, clear of the
+// action bar (bottom-right) and the hamburger/power/zoom
+// overlays (top-right). Width 176pt
 // (160pt picture + padding); height is title + 4:3 picture +
 // caption. Shrinks to fit shorter displays.
 inline TouchRect eyeViewRect(float displayW, float displayH, float statusH) {
-	TouchRect joy = joystickRect(displayW, displayH, statusH);
+	// anchor: the collapsed kit bar at bottom left (52 tall)
+	TouchRect joy{10.0f, displayH - statusH - 10.0f - 52.0f, 52.0f, 52.0f};
+	if (joy.y < 0)
+		joy.y = 0;
 	const float gap = 8.0f, padW = 16.0f, padH = 62.0f;
 	float w = 176.0f;
 	if (w > displayW - 20.0f)
 		w = displayW - 20.0f;
-	// height available above the joystick (4pt top margin)
+	// height available above the kit bar (4pt top margin)
 	float availH = joy.y - gap - 4.0f;
 	float picW = w - padW;
 	if (picW * 3.0f / 4.0f + padH > availH) {
@@ -99,46 +94,6 @@ inline TouchRect eyeViewRect(float displayW, float displayH, float statusH) {
 	if (y < 0)
 		y = 0;
 	return {joy.x, y, w, h};
-}
-
-struct JoyVec {
-	float x, y;
-};
-
-// Analog deflection from pad centre: dx/dy in render points,
-// radius is the pad's travel radius. Inside the deadzone the stick
-// is centred; past it deflection rescales 0..1 and the magnitude
-// clamps at 1 (dragging beyond the pad still means full tilt).
-inline JoyVec joystickDeflection(float dx, float dy, float radius) {
-	if (radius <= 0)
-		return {0, 0};
-	const float dead = 0.18f; // fraction of radius
-	float mag = std::hypot(dx, dy) / radius;
-	if (mag <= dead)
-		return {0, 0};
-	float scaled = (mag - dead) / (1.0f - dead);
-	if (scaled > 1.0f)
-		scaled = 1.0f;
-	float ux = dx / (mag * radius), uy = dy / (mag * radius);
-	return {ux * scaled, uy * scaled};
-}
-
-// Camera travel for one frame: full tilt moves about one view
-// width/height per second (so it feels the same at every zoom --
-// fast across Albia zoomed out, precise zoomed in), capped so a
-// very wide view cannot fling the camera. Returns world pixels.
-inline JoyVec joystickPanDelta(JoyVec defl, float viewW, float viewH, float dtSec) {
-	if (dtSec <= 0)
-		return {0, 0};
-	if (dtSec > 0.1f)
-		dtSec = 0.1f; // a stalled frame must not jump the camera
-	float speedX = viewW * 0.95f, speedY = viewH * 0.95f;
-	const float cap = 3200.0f;
-	if (speedX > cap)
-		speedX = cap;
-	if (speedY > cap)
-		speedY = cap;
-	return {defl.x * speedX * dtSec, defl.y * speedY * dtSec};
 }
 
 // Next/Prev creature cycling: current is the selected creature's
@@ -241,4 +196,41 @@ inline bool dropEnabled(bool carrying) { return carrying; }
 // touchable under it, or a selected+followed creature.
 inline bool touchEnabled(bool carrying, bool touchableUnderHand, bool selectedFollowing) {
     return !carrying && (touchableUnderHand || selectedFollowing);
+}
+
+// Kit bar (c2-android48, James: "at bottom on left side opposite
+// action bar, make a similar bar extending to the right that
+// opens the kits, so each kit gets its own icon on the bar"):
+// mirror of the action bar. Collapsed it is one 44x44 toggle at
+// the bottom left, chevron pointing right (tap: extends right);
+// expanded, one 44x44 icon per kit slides out to its right and
+// the chevron points left (tap: retracts left). count is the
+// number of kit icons (Cryolab joins once unlocked).
+inline TouchRect kitPanelRect(float displayW, float displayH, float statusH, float progress, int count) {
+    (void)displayW;
+    if (progress < 0) progress = 0;
+    if (progress > 1) progress = 1;
+    if (count < 0) count = 0;
+    const float collapsedW = kActionPad * 2 + kActionBtn;
+    const float fullW = kActionPad * 2 + kActionBtn * (count + 1) + kActionGap * count;
+    const float w = collapsedW + progress * (fullW - collapsedW);
+    const float h = kActionPad * 2 + kActionBtn;
+    float y = displayH - statusH - 10.0f - h;
+    if (y < 0) y = 0;
+    return {10.0f, y, w, h};
+}
+// Toggle button position inside the kit panel (leftmost slot).
+inline TouchRect kitPanelToggleLocal() {
+    return {kActionPad, kActionPad, kActionBtn, kActionBtn};
+}
+// Kit button i inside the panel, anchored to the toggle so the
+// row slides out to the right; revealed once the slide uncovers
+// it (kitButtonRevealed).
+inline TouchRect kitButtonLocal(int i) {
+    return {kActionPad + (i + 1) * (kActionBtn + kActionGap),
+            kActionPad, kActionBtn, kActionBtn};
+}
+inline bool kitButtonRevealed(float panelW, int i) {
+    TouchRect b = kitButtonLocal(i);
+    return b.x + b.w <= panelW - kActionPad + 0.5f;
 }

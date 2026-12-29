@@ -5,7 +5,7 @@
 #include "C2ToolBar.h"
 #include "sdlbackend/ZLog.h"
 #include "sdlbackend/MenuGeometry.h"
-#include "sdlbackend/TouchControls.h" // joystick + creature nav (c2-android12)
+#include "sdlbackend/TouchControls.h" // kit/action bars + creature nav
 #include "C1Layer.h"
 #include "HandMovable.h"
 
@@ -2428,14 +2428,14 @@ void DrawC2MenuOverlay() {
 
 
 
-// Android touch controls (c2-android12, James 2026-12-27): "Instead
-// of two finger pan, let's add translucent left joystick pad to pan
-// and travel the map, also can we have a better way to select and
-// goto next norn". Translucent so the world shows through; drawn
-// before the kits, and hidden while a kit/popup covers its corner
-// so it never steals a kit tap. Joystick touch is interface touch
-// (routing names ##joystick), so it never moves the Hand or clicks
-// the world; two-finger tap right-click unchanged; pinch does nothing (zoom +/- overlay, c2-android13).
+// Android touch controls: translucent so the world shows
+// through; drawn before the kits, and hidden while a kit/popup
+// covers their corner so they never steal a kit tap. Overlay
+// touch is interface touch (routing names ##kitpanel etc), so it
+// never moves the Hand or clicks the world. c2-android48
+// (James): left side of the screen pans, right side controls
+// the cursor, joystick pad removed, kit bar bottom-left
+// opposite the action bar.
 #ifdef __ANDROID__
 static bool TouchControlCovered(const TouchRect& r) {
 	for (ImGuiWindow* w : GImGui->Windows) {
@@ -2444,7 +2444,7 @@ static bool TouchControlCovered(const TouchRect& r) {
 		if (w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Tooltip))
 			continue;
 		const std::string name = w->Name;
-		if (name == "##joystick" || name == "##creaturenav" || name == "##menuoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" || name == "##actionpanel" ||
+		if (name == "##kitpanel" || name == "##creaturenav" || name == "##menuoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" || name == "##actionpanel" ||
 			name == "MainMenuBar" || name == "Statusbar")
 			continue;
 		if (w->Pos.x < r.x + r.w && w->Pos.x + w->Size.x > r.x &&
@@ -2575,76 +2575,154 @@ void DrawC2TouchControls() {
 	ImGuiIO& io = ImGui::GetIO();
 	const float statusH = (float)GetC2StatusBarHeight();
 
-	// --- joystick pad, bottom-left ---
+	// --- Kit bar, bottom left (c2-android48, James: "at bottom
+	// on left side opposite action bar, make a similar bar
+	// extending to the right that opens the kits, so each kit
+	// gets its own icon on the bar"; the joystick pad that lived
+	// here is gone -- the left side of the screen pans now).
+	// Mirror of the action bar: collapsed one toggle, chevron
+	// pointing right (tap extends right), expanded one icon per
+	// kit -- the toolbar's own applet icons -- chevron pointing
+	// left (tap retracts). Lit amber while its kit is open.
+	// No words, no tooltips.
 	{
-		TouchRect r = joystickRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
+		struct KitBtn {
+			const char* id;
+			const char* name;
+			TextureRect icon;
+			bool open;
+			bool enabled;
+			std::function<void()> toggle;
+		};
+		static Texture s_kiticons_tex;
+		if (!s_kiticons_tex)
+			s_kiticons_tex = GetTextureFromExeFileWithTransparentTopLeft(0xe6);
+		auto appletIcon = [](int x) {
+			return TextureRect{s_kiticons_tex, x, 0, 22, 21};
+		};
+		std::vector<KitBtn> kits = {
+			{"##kithatchery", "Hatchery", appletIcon(0), IsHatcheryOpen(), IsHatcheryEnabled(),
+				[] { ToggleHatchery(); }},
+			{"##kitowners", "Owner's Kit", appletIcon(44), IsC2KitOpen("owners"), IsC2KitAvailable("owners"),
+				[] { ToggleC2Kit("owners"); }},
+			{"##kithealth", "Health Kit", appletIcon(66), IsC2KitOpen("health"), IsC2KitAvailable("health"),
+				[] { ToggleC2Kit("health"); }},
+			{"##kitgraveyard", "Graveyard Kit", appletIcon(198), IsC2KitOpen("graveyard"), IsC2KitAvailable("graveyard"),
+				[] { ToggleC2Kit("graveyard"); }},
+			{"##kitbreeders", "Breeder's Kit", appletIcon(110), IsC2KitOpen("breeders"), IsC2KitAvailable("breeders"),
+				[] { ToggleC2Kit("breeders"); }},
+			{"##kitscience", "Science Kit", appletIcon(88), IsC2KitOpen("science"), IsC2KitAvailable("science"),
+				[] { ToggleC2Kit("science"); }},
+			{"##kitmind", "Mind Kit", appletIcon(264), IsC2KitOpen("mind"), IsC2KitAvailable("mind"),
+				[] { ToggleC2Kit("mind"); }},
+			{"##kitobservation", "Observation Kit", appletIcon(132), IsC2KitOpen("observation"), IsC2KitAvailable("observation"),
+				[] { ToggleC2Kit("observation"); }},
+			{"##kitinjector", "Agent Injector", appletIcon(154), IsAgentInjectorOpen(), IsAgentInjectorEnabled(),
+				[] { ToggleAgentInjector(); }},
+			{"##kitchronicles", "Chronicles Kit", appletIcon(176), IsC2KitOpen("chronicles"), IsC2KitAvailable("chronicles"),
+				[] { ToggleC2Kit("chronicles"); }},
+			{"##kitecology", "Ecology Kit", appletIcon(22), IsC2KitOpen("ecology"), IsC2KitAvailable("ecology"),
+				[] { ToggleC2Kit("ecology"); }},
+			{"##kitbreedbuilder", "Breed Builder", TextureRect{BuilderIcon(0), 0, 0, 22, 21},
+				IsBreedBuilderOpen(), IsBreedBuilderEnabled(), [] { ToggleBreedBuilder(); }},
+			{"##kitachievements", "Achievements Kit", TextureRect{AchievementsIcon(), 0, 0, 22, 21},
+				IsC2KitOpen("achievements"), IsC2KitAvailable("achievements"),
+				[] { ToggleC2Kit("achievements"); }},
+		};
+		if (IsCryolabUnlocked())
+			kits.push_back({"##kitcryolab", "Cryolab", TextureRect{CryolabIcon(), 0, 0, 22, 21},
+				IsC2KitOpen("cryolab"), IsC2KitAvailable("cryolab"),
+				[] { ToggleC2Kit("cryolab"); }});
+		static bool s_kitPanelOpen = false;
+		static float s_kitPanelProgress = 0.0f;
+		float target = s_kitPanelOpen ? 1.0f : 0.0f;
+		if (s_kitPanelProgress != target) {
+			float step = io.DeltaTime / 0.18f; // slide ~0.18s, as the action bar
+			s_kitPanelProgress += (target > s_kitPanelProgress ? step : -step);
+			if ((target > 0 && s_kitPanelProgress > 1) || (target == 0 && s_kitPanelProgress < 0))
+				s_kitPanelProgress = target;
+		}
+		TouchRect r = kitPanelRect(io.DisplaySize.x, io.DisplaySize.y, statusH,
+			s_kitPanelProgress, (int)kits.size());
 		if (!TouchControlCovered(r)) {
 			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
-			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0, 0, 0, 0));
-			if (ImGui::Begin("##joystick", nullptr,
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(5, 5));
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
+			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
+			if (ImGui::Begin("##kitpanel", nullptr,
 					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
-						ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoBackground)) {
-				ImGui::InvisibleButton("##joypad", ImVec2(r.w, r.h));
-				const bool active = ImGui::IsItemActive();
-				const ImVec2 centre(r.x + r.w / 2, r.y + r.h / 2);
-				const float radius = r.w / 2 - 4;
-				JoyVec defl{0, 0};
-				float knobDx = 0, knobDy = 0;
-				static float remx = 0, remy = 0; // fractional travel kept
-				static bool brokeFollow = false;
-				if (active) {
-					float dx = io.MousePos.x - centre.x, dy = io.MousePos.y - centre.y;
-					defl = joystickDeflection(dx, dy, radius);
-					float mag = std::hypot(dx, dy);
-					float travel = radius * 0.58f;
-					if (mag > travel) {
-						dx *= travel / mag;
-						dy *= travel / mag;
-					}
-					knobDx = dx;
-					knobDy = dy;
-					if (defl.x != 0 || defl.y != 0) {
-						// a deliberate pan means "let me look
-						// elsewhere": stop following, like the
-						// old two-finger pan did
-						if (!brokeFollow && engine.camera->trackedAgent()) {
-							engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
-							zlog::logf("joystick pan: camera follow broken");
-						}
-						brokeFollow = true;
-						JoyVec delta = joystickPanDelta(defl,
-							(float)engine.camera->getWidth(), (float)engine.camera->getHeight(),
-							io.DeltaTime);
-						remx += delta.x;
-						remy += delta.y;
-						int ix = (int)std::trunc(remx), iy = (int)std::trunc(remy);
-						remx -= ix;
-						remy -= iy;
-						if (ix != 0 || iy != 0)
-							// moveTo clamps at Albia's ends
-							// (c2-android10), so travel stops there
-							engine.camera->moveTo((int)engine.camera->getX() + ix,
-								(int)engine.camera->getY() + iy, jump);
-					}
-				} else {
-					remx = remy = 0;
-					brokeFollow = false;
-				}
+						ImGuiWindowFlags_NoBringToFrontOnFocus)) {
 				ImDrawList* dl = ImGui::GetWindowDrawList();
-				dl->AddCircleFilled(centre, radius, IM_COL32(13, 26, 23, 115), 48); // action-panel bg
-				dl->AddCircle(centre, radius, IM_COL32(255, 255, 255, 120), 48, 2.0f);
-				dl->AddCircle(centre, radius * 0.58f, IM_COL32(255, 255, 255, 42), 48, 1.0f);
-				const ImVec2 knob(centre.x + knobDx, centre.y + knobDy);
-				dl->AddCircleFilled(knob, 26.0f,
-					active ? IM_COL32(36, 115, 97, 204) : IM_COL32(26, 89, 77, 140), 40); // panel button/active
-				dl->AddCircle(knob, 26.0f, IM_COL32(255, 255, 255, 170), 40, 2.0f);
+				// Toggle: drawn toolbox + direction chevron badge --
+				// pointing right while collapsed (tap extends the
+				// bar right), left while open (tap retracts).
+				{
+					TouchRect lr = kitPanelToggleLocal();
+					ImGui::SetCursorPos(ImVec2(lr.x, lr.y));
+					ImVec2 pos = ImGui::GetCursorScreenPos();
+					if (ImGui::Button("##kitpaneltoggle", ImVec2(kActionBtn, kActionBtn))) {
+						s_kitPanelOpen = !s_kitPanelOpen;
+						zlog::logf("kit bar: %s", s_kitPanelOpen ? "extending right" : "retracting left");
+					}
+					const ImU32 col = IM_COL32(255, 255, 255, 245);
+					ImVec2 c(pos.x + 22, pos.y + 24);
+					dl->AddRect(ImVec2(c.x - 13, c.y - 7), ImVec2(c.x + 13, c.y + 11), col, 4.0f, 0, 2.2f);
+					dl->AddLine(ImVec2(c.x - 13, c.y + 1), ImVec2(c.x + 13, c.y + 1), col, 2.0f);
+					dl->PathClear();
+					dl->PathArcTo(ImVec2(c.x, c.y - 7), 7.0f, 3.14f, 6.28f, 16);
+					dl->PathStroke(col, 0, 2.2f); // handle
+					dl->AddRectFilled(ImVec2(c.x - 3, c.y - 1), ImVec2(c.x + 3, c.y + 4), col, 1.5f); // latch
+					ImVec2 bc(pos.x + 35, pos.y + 35);
+					dl->AddCircleFilled(bc, 9.0f, IM_COL32(217, 158, 38, 255), 22);
+					dl->AddCircle(bc, 9.0f, IM_COL32(255, 255, 255, 220), 22, 1.6f);
+					float dir = s_kitPanelOpen ? -1.0f : 1.0f;
+					const ImU32 bcol = IM_COL32(20, 26, 24, 255);
+					for (float off : {-2.5f, 2.5f}) {
+						dl->AddLine(ImVec2(bc.x + off - dir * 2.5f, bc.y - 4.5f),
+							ImVec2(bc.x + off + dir * 2.5f, bc.y), bcol, 2.4f);
+						dl->AddLine(ImVec2(bc.x + off - dir * 2.5f, bc.y + 4.5f),
+							ImVec2(bc.x + off + dir * 2.5f, bc.y), bcol, 2.4f);
+					}
+				}
+				for (int i = 0; i < (int)kits.size(); i++) {
+					if (!kitButtonRevealed(r.w, i))
+						continue; // not yet revealed by the slide
+					const KitBtn& k = kits[i];
+					TouchRect lr = kitButtonLocal(i);
+					ImGui::SetCursorPos(ImVec2(lr.x, lr.y));
+					ImVec2 pos = ImGui::GetCursorScreenPos();
+					if (k.open)
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.62f, 0.15f, 0.85f));
+					ImGui::BeginDisabled(!k.enabled);
+					if (ImGui::Button(k.id, ImVec2(kActionBtn, kActionBtn))) {
+						k.toggle();
+						zlog::logf("kit bar: %s toggled", k.name);
+					}
+					ImGui::EndDisabled();
+					if (k.open)
+						ImGui::PopStyleColor();
+					if (k.icon.parent) {
+						ImVec2 size(38, 36);
+						ImVec2 p(pos.x + (44 - size.x) / 2, pos.y + (44 - size.y) / 2);
+						ImVec2 uv0((float)k.icon.x / k.icon.parent.width,
+							(float)k.icon.y / k.icon.parent.height);
+						ImVec2 uv1((float)(k.icon.x + k.icon.w) / k.icon.parent.width,
+							(float)(k.icon.y + k.icon.h) / k.icon.parent.height);
+						dl->AddImage(k.icon.parent.as<ImTextureID>(), p, p + size, uv0, uv1,
+							IM_COL32(255, 255, 255, k.enabled ? 255 : 110));
+					}
+				}
 			}
 			ImGui::End();
-			ImGui::PopStyleColor();
-			ImGui::PopStyleVar();
+			ImGui::PopStyleColor(5);
+			ImGui::PopStyleVar(3);
 		}
 	}
 

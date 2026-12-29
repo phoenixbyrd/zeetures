@@ -2,7 +2,7 @@
 // zeetures-src/src/sdlbackend/TouchTranslator.h): finger sequences in,
 // synthesized mouse events out. James's scheme (android5): one finger
 // moves the cursor, tap left-clicks, two-finger tap right-clicks,
-// joystick pad pans (c2-android12), two-finger tap right-clicks,
+// left side pans / right side cursor (c2-android48), two-finger tap right-clicks,
 // pinch zooms where applicable. Build:
 //   g++ -std=c++17 -I zeetures-src/src tests/TouchTranslatorTest.cpp -o /tmp/touchtest
 #include "sdlbackend/TouchTranslator.h"
@@ -453,7 +453,7 @@ int main() {
 			if (e.button & buttonright)
 				righted = true;
 		}
-		check(!panned, "two-finger drag does not pan (joystick does)");
+		check(!panned, "two-finger drag does not pan");
 		check(!righted, "two-finger drag is not a right click");
 		int total = 0;
 		for (int i = 1; i <= 10; i++) {
@@ -1275,41 +1275,36 @@ int main() {
 		check(clampCameraX(99999, 1000, W, 832) == 1000 + W - 832, "offset room right end");
 	}
 
-	// c2-android12: joystick deflection / travel / geometry and
-	// Prev/Next creature cycling (TouchControls.h, exact math the
-	// overlay uses)
+	// c2-android48: kit bar geometry (joystick gone) and
+	// Prev/Next creature cycling (TouchControls.h, exact math
+	// the overlay uses)
 	{
-		// deadzone: small offsets are centred
-		JoyVec d0 = joystickDeflection(5, -5, 58);
-		check(d0.x == 0 && d0.y == 0, "joystick deadzone centres");
-		// full right tilt = +1, full up = -1 y
-		JoyVec dr = joystickDeflection(58, 0, 58);
-		check(dr.x > 0.99f && dr.y == 0, "joystick full right deflection");
-		JoyVec du = joystickDeflection(0, -58, 58);
-		check(du.y < -0.99f && du.x == 0, "joystick full up deflection");
-		// beyond the pad clamps to magnitude 1, direction kept
-		JoyVec db = joystickDeflection(200, 200, 58);
-		check(std::hypot(db.x, db.y) < 1.001f && db.x > 0.7f && db.y > 0.7f,
-			"joystick beyond pad clamps magnitude");
-		// half tilt is analog: between deadzone and full
-		JoyVec dh = joystickDeflection(29, 0, 58);
-		check(dh.x > 0.2f && dh.x < 0.6f, "joystick half tilt is analog");
-		// travel: full tilt ~one view width per second at 100%,
-		// slower in world pixels zoomed in, capped zoomed out
-		JoyVec full{1, 0};
-		JoyVec t100 = joystickPanDelta(full, 832, 384, 1.0f);
-		// dt clamps to 0.1s per frame, so 10 frames = the second
-		check(t100.x > 70 && t100.x < 85, "joystick travel dt-clamped per frame");
-		JoyVec t300 = joystickPanDelta(full, 277, 128, 0.016f);
-		JoyVec t100f = joystickPanDelta(full, 832, 384, 0.016f);
-		check(t300.x < t100f.x * 0.5f, "joystick travel slower zoomed in");
-		JoyVec t25 = joystickPanDelta(full, 3328, 1536, 0.016f);
-		check(t25.x <= 3200 * 0.016f + 0.01f, "joystick travel capped zoomed out");
-		check(joystickPanDelta(full, 832, 384, 0).x == 0, "joystick no dt no travel");
-		// geometry: pad bottom-left above status bar, nav top center
-		TouchRect j = joystickRect(832, 384, 35);
-		check(j.x == 10 && j.w == 124 && j.y + j.h == 384 - 35 - 10,
-			"joystick pad bottom-left above status bar");
+		// kit bar: collapsed one toggle bottom-left opposite the
+		// action bar; extends right, one 44x44 icon per kit
+		TouchRect kc = kitPanelRect(832, 384, 35, 0, 13);
+		TouchRect ke = kitPanelRect(832, 384, 35, 1, 13);
+		TouchRect kh = kitPanelRect(832, 384, 35, 0.5f, 13);
+		check(kc.x == 10 && kc.w == 52 && kc.h == 52 && kc.y + kc.h == 384 - 35 - 10,
+			"kit bar collapsed is one 44x44 toggle at bottom left");
+		check(ke.x == 10 && ke.w == 8 + 44 * 14 + 5 * 13 && ke.y == kc.y &&
+			ke.x + ke.w < 832 - 10,
+			"kit bar extends right with an icon per kit, clear of action toggle");
+		check(kh.w > kc.w && kh.w < ke.w && kh.x == 10,
+			"kit bar slide keeps left edge anchored");
+		TouchRect ktog = kitPanelToggleLocal();
+		check(ktog.x == 4 && ktog.w == 44 && ktog.h == 44,
+			"kit bar toggle leftmost 44x44, matching action bar");
+		bool krowOk = true;
+		for (int i = 0; i < 13; i++) {
+			TouchRect b = kitButtonLocal(i);
+			krowOk &= b.w == 44 && b.h == 44 && b.y == ktog.y &&
+				b.x == 4 + (i + 1) * 49 && kitButtonRevealed(ke.w, i);
+		}
+		check(krowOk, "kit icons row of 44x44 squares right of toggle, 5px gaps");
+		check(!kitButtonRevealed(kc.w, 0) && kitButtonRevealed(ke.w, 12),
+			"kit icons hidden collapsed, revealed expanded");
+		check(kitPanelRect(832, 384, 35, 1, 14).x + kitPanelRect(832, 384, 35, 1, 14).w < 832 - 62,
+			"kit bar with Cryolab still clear of collapsed action toggle");
 		TouchRect n = creatureNavRect(832, 384, 35);
 		check(n.x == (832 - 172) / 2 && n.y == 4 && n.w == 172 && n.h == 40,
 			"compact creature selector top center (c2-android47)");
@@ -1329,31 +1324,31 @@ int main() {
 		check(!creatureListScrollable(384, 35, 0) &&
 			creatureListRect(832, 384, 35, 0).h == creatureListNeededH(0),
 			"creature list empty fits, not scrollable");
-		check(j.x + j.w < n.x, "joystick and creature nav do not overlap");
-		// eye view small box above joystick (c2-android24)
+		check(kc.y > n.y + n.h, "kit bar and creature nav do not overlap");
+		// eye view small box above kit bar (c2-android24/48)
 		TouchRect e = eyeViewRect(832, 384, 35);
-		check(e.x == j.x && e.y + e.h == j.y - 8 && e.w == 176,
-			"eye view box anchored just above joystick");
-		check(e.y >= 0 && e.y + e.h <= j.y,
-			"eye view clears joystick");
+		check(e.x == kc.x && e.y + e.h == kc.y - 8 && e.w == 176,
+			"eye view box anchored just above kit bar");
+		check(e.y >= 0 && e.y + e.h <= kc.y,
+			"eye view clears kit bar");
 		check(e.x + e.w < 832 - 96 && e.h < 200,
 			"eye view small, clear of top-right overlays");
 		TouchRect e2 = eyeViewRect(640, 300, 35);
-		TouchRect j2 = joystickRect(640, 300, 35);
+		TouchRect j2 = kitPanelRect(640, 300, 35, 0, 13);
 		check(e2.y >= 0 && e2.y + e2.h <= j2.y && e2.w <= 176,
 			"eye view shrinks to fit shorter display");
 		// routing: pad and nav are interface, world between is world
 		using W = TouchWindowRect;
 		std::vector<W> stack = {
-			W{j.x, j.y, j.w, j.h, true, false, false, false, true, "##joystick"},
+			W{kc.x, kc.y, kc.w, kc.h, true, false, false, false, true, "##kitpanel"},
 			W{n.x, n.y, n.w, n.h, true, false, false, false, true, "##creaturenav"}};
 		int which = -1;
-		check(touchOverAnyWindow(stack, j.x + 62, j.y + 62, 832, 384, &which) && which == 0,
-			"joystick pad routes to interface, not world/Hand");
+		check(touchOverAnyWindow(stack, kc.x + 26, kc.y + 26, 832, 384, &which) && which == 0,
+			"kit bar routes to interface, not world/Hand");
 		check(touchOverAnyWindow(stack, n.x + 150, n.y + 20, 832, 384, &which) && which == 1,
 			"creature nav routes to interface");
 		check(!touchOverAnyWindow(stack, 416, 300, 832, 384),
-			"world between pad and nav stays world");
+			"world between kit bar and nav stays world");
 		// cycling: wrap both ways, none-selected, empty, single
 		check(creatureCycleIndex(0, 3, +1) == 1, "next creature advances");
 		check(creatureCycleIndex(2, 3, +1) == 0, "next creature wraps to first");
@@ -1395,8 +1390,8 @@ int main() {
 			expanded.x < collapsed.x, "action bar extends out to the left at bottom right");
 		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == 832 - 10,
 			"action bar slide keeps right edge anchored");
-		check(expanded.x > joystickRect(832, 384, 35).x + joystickRect(832, 384, 35).w,
-			"action bar expanded clears joystick");
+		check(expanded.x > kitPanelRect(832, 384, 35, 0, 13).x + kitPanelRect(832, 384, 35, 0, 13).w,
+			"action bar expanded clears collapsed kit bar");
 		TouchRect tog = actionPanelToggleLocal(expanded.w);
 		check(tog.x + tog.w == expanded.w - 4 && tog.w == 44 && tog.h == 44,
 			"action panel toggle rightmost 44x44, matching zoom/power");
@@ -1491,7 +1486,7 @@ int main() {
 	check(calendarTotalDay(0, 2, 0) == 9 && calendarSeasonDay(0) == 0, "total day stays monotonic when season day wraps");
 	// virtual mouse (c2-android42, James: "have swiping across
 	// screen move the hand icon itself, like a virtual mouse,
-	// joystick is for panning"): swipe delta moves the Hand from
+	// right side controls cursor, c2-android48): swipe delta moves the Hand from
 	// wherever it is, no jump to the finger; tap clicks at the
 	// Hand; swipe past slop breaks follow (onSwipeDrag) once.
 	{
@@ -1501,19 +1496,19 @@ int main() {
 		int swipes = 0;
 		r.t.onSwipeDrag = [&] { swipes++; };
 		r.t.displayW = 832; r.t.displayH = 384;
-		r.t.handle(Finger::down, 1, 100, 300, 0);
+		r.t.handle(Finger::down, 1, 500, 300, 0);
 		auto ev = r.drain();
 		check(ev.size() == 1 && ev[0].x == 400 && ev[0].y == 200,
 			"virtual mouse: finger down does not move hand to finger");
-		r.t.handle(Finger::motion, 1, 160, 260, 50); // delta +60,-40
+		r.t.handle(Finger::motion, 1, 560, 260, 50); // delta +60,-40
 		ev = r.drain();
 		check(ev.size() >= 1 && ev.back().x == 460 && ev.back().y == 160,
 			"virtual mouse: swipe delta moves hand itself");
 		check(swipes == 1, "virtual mouse: swipe past slop breaks follow once");
-		r.t.handle(Finger::motion, 1, 200, 260, 80);
+		r.t.handle(Finger::motion, 1, 600, 260, 80);
 		r.drain();
 		check(swipes == 1 && r.t.handx == 500, "virtual mouse: follow-break only at swipe start");
-		r.t.handle(Finger::up, 1, 200, 260, 100);
+		r.t.handle(Finger::up, 1, 600, 260, 100);
 		r.drain();
 		// tap elsewhere clicks at the Hand, not the finger; sync
 		// takes the caller place (follow/pan moved it meanwhile)
@@ -1530,7 +1525,7 @@ int main() {
 		check(clickedHand, "virtual mouse: tap clicks at hand on release, not finger");
 		// clamp at screen edges
 		hx = 820; hy = 10;
-		r.t.handle(Finger::down, 1, 400, 200, 2000);
+		r.t.handle(Finger::down, 1, 500, 200, 2000);
 		r.t.handle(Finger::motion, 1, 700, 0, 2050);
 		r.drain();
 		check(r.t.handx == 831 && r.t.handy == 0, "virtual mouse: hand clamps on screen");
@@ -1606,6 +1601,83 @@ int main() {
 		check(ev.size() == 1 && is(ev[0], eventmousemove) && ev[0].x == 230 &&
 				!anyButton(ev, buttonleft),
 			"dragging lift: final segment moves hand, no click");
+	}
+	// left-side pan / right-side cursor (c2-android48, James:
+	// "left side screen pan and right side control cursor, so
+	// we remove joystick pad"): side decided at touch-down.
+	{
+		Rig r;
+		float panx = 0, pany = 0;
+		int panStarts = 0;
+		r.t.onPanDelta = [&](float dx, float dy) { panx += dx; pany += dy; };
+		r.t.onPanDrag = [&] { panStarts++; };
+		r.t.displayW = 832; r.t.displayH = 384;
+		float hx = 400, hy = 200;
+		r.t.handScreenPos = [&](float& x, float& y) { x = hx; y = hy; return true; };
+		r.t.handle(Finger::down, 1, 100, 300, 0);
+		r.drain();
+		r.t.handle(Finger::motion, 1, 160, 260, 50); // past slop: pan starts
+		auto ev = r.drain();
+		check(panx == 60 && pany == -40 && panStarts == 1,
+			"left swipe pans by finger delta, follow-break once");
+		check(!anyButton(ev, buttonleft) && r.t.handx == 460 && r.t.handy == 160,
+			"left pan: no click, hand rides with world");
+		r.t.handle(Finger::motion, 1, 600, 260, 80); // crosses middle: still pan
+		r.drain();
+		check(panx == 500 && panStarts == 1,
+			"pan touch crossing middle keeps panning");
+		r.t.handle(Finger::up, 1, 650, 260, 100);
+		ev = r.drain();
+		check(panx == 550 && !anyButton(ev, buttonleft),
+			"pan lift: final segment pans, no click");
+		// left tap still clicks at the Hand
+		hx = 400; hy = 200;
+		r.t.handle(Finger::down, 1, 100, 100, 1000);
+		r.t.handle(Finger::up, 1, 100, 100, 1050);
+		ev = r.drain();
+		bool clicked = false;
+		for (auto& e : ev)
+			if (is(e, eventmousebuttondown, buttonleft) && e.x == 400 && e.y == 200)
+				clicked = true;
+		check(clicked, "left tap still clicks at hand");
+		// left long hold still grabs at the Hand
+		r.t.handle(Finger::down, 1, 100, 100, 2000);
+		r.t.tick(2500);
+		ev = r.drain();
+		check(anyButton(ev, buttonright), "left long hold still grabs");
+		r.t.handle(Finger::up, 1, 100, 100, 2600);
+		r.drain();
+	}
+	{
+		// boundary: exactly middle is cursor, just left is pan;
+		// coalesced left lift pans whole displacement, no click
+		Rig r;
+		float panx = 0;
+		r.t.onPanDelta = [&](float dx, float) { panx += dx; };
+		r.t.displayW = 832; r.t.displayH = 384;
+		r.t.handle(Finger::down, 1, 416, 100, 0);
+		r.t.handle(Finger::motion, 1, 476, 100, 50);
+		r.drain();
+		check(panx == 0 && r.t.handx == 476, "touch at exact middle controls cursor");
+		r.t.handle(Finger::up, 1, 476, 100, 80);
+		r.drain();
+		r.t.handle(Finger::down, 1, 415, 100, 1000);
+		r.t.handle(Finger::up, 1, 300, 100, 1050); // coalesced swipe lift
+		auto ev = r.drain();
+		check(panx == -115 && !anyButton(ev, buttonleft),
+			"coalesced left swipe lift pans, no click");
+	}
+	{
+		// pan while carrying: no drop on swipe lift
+		Rig r;
+		r.t.handCarrying = [] { return true; };
+		r.t.displayW = 832; r.t.displayH = 384;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::motion, 1, 200, 100, 50);
+		r.t.handle(Finger::up, 1, 260, 100, 80);
+		auto ev = r.drain();
+		check(!anyButton(ev, buttonright) && !anyButton(ev, buttonleft),
+			"left pan while carrying: no drop, no click");
 	}
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;

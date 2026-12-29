@@ -147,25 +147,41 @@ inline TouchRect zoomMinusRect(float displayW) { return {displayW - 48, 100, 44,
 inline TouchRect fullscreenKitRect(float displayW, float displayH) { return {0, 0, displayW, displayH}; }
 inline TouchRect kitCloseRect(float displayW) { return {displayW - 44, 0, 44, 38}; }
 
-// Tickle / spank buttons (c2-android31, James): pair centred
-// vertically between the zoom "-" button (top-right) and the eye
-// button (bottom-right creature nav), about 5px between the two
-// buttons. c2-android33: same 36x36 square size as the
-// hamburger/power/zoom buttons on the right (44-wide window
-// with 4px padding), icon glyphs, no words.
-inline TouchRect tickleSpankRect(float displayW, float displayH, float statusH) {
-    const float w = 44.0f, btnH = 36.0f, gap = 5.0f;
-    const float h = btnH * 2 + gap + 8.0f; // window padding 4 top/bottom
+// Hand action buttons (c2-android31 tickle/spank, James;
+// c2-android39 grab/drop/touch): tickle/spank keep their right
+// column, centred vertically between the zoom "-" button
+// (top-right) and the eye button (bottom-right creature nav);
+// grab/drop/touch form a second column just left of them,
+// centred on the same point. All 36x36 squares like the
+// hamburger/power/zoom buttons on the right, 5px gaps, icon
+// glyphs, no words, no tooltips.
+inline TouchRect handActionsRect(float displayW, float displayH, float statusH) {
+    const float btn = 36.0f, gap = 5.0f, pad = 4.0f;
+    const float w = pad * 2 + btn * 2 + gap; // two columns
+    const float h = pad * 2 + btn * 3 + gap * 2; // taller column: 3
     TouchRect zm = zoomMinusRect(displayW);
     TouchRect nav = creatureNavRect(displayW, displayH, statusH);
     float minusCentre = zm.y + zm.h / 2.0f;
     float eyeCentre = nav.y + nav.h / 2.0f;
     float y = (minusCentre + eyeCentre) / 2.0f - h / 2.0f;
     if (y < zm.y + zm.h) y = zm.y + zm.h;
+    if (y + h > nav.y) y = nav.y - h;
     return {displayW - 4.0f - w, y, w, h};
 }
 // Active when a creature is selected AND being followed, or when
 // the Hand is hovering over a creature (c2-android36, James).
 inline bool tickleSpankEnabled(bool selected, bool following, bool hovering) {
     return hovering || (selected && following);
+}
+// Grab (c2-android39): only with an empty Hand and something
+// pickable under it, or a selected+followed creature to pick up.
+inline bool grabEnabled(bool carrying, bool pickableUnderHand, bool selectedFollowing) {
+    return !carrying && (pickableUnderHand || selectedFollowing);
+}
+// Drop (c2-android39): only while the Hand is carrying something.
+inline bool dropEnabled(bool carrying) { return carrying; }
+// Touch (c2-android39): only with an empty Hand and something
+// touchable under it, or a selected+followed creature.
+inline bool touchEnabled(bool carrying, bool touchableUnderHand, bool selectedFollowing) {
+    return !carrying && (touchableUnderHand || selectedFollowing);
 }

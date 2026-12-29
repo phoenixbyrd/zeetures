@@ -1363,13 +1363,22 @@ int main() {
 		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power right of hamburger, zoom +/- stacked under power, 44x44 squares");
 		IconRect hm = menuOverlayRect(832);
 		check(hm.x + hm.w + 4 == pw.x && hm.y == pw.y && hm.w == hm.h, "hamburger square left of power, aligned");
-		// tickle/spank pair centred between zoom "-" and eye, 5px gap
-		TouchRect ts = tickleSpankRect(832, 384, 35);
+		// hand actions: tickle/spank right column + grab/drop/touch
+		// left column (c2-android39), centred between zoom "-" and
+		// eye, 36x36 squares, 5px gaps
+		TouchRect ts = handActionsRect(832, 384, 35);
 		TouchRect nav = creatureNavRect(832, 384, 35);
 		float minusC = zm.y + zm.h / 2, eyeC = nav.y + nav.h / 2;
-		check(ts.y + ts.h / 2 == (minusC + eyeC) / 2, "tickle/spank centred between minus and eye");
-		check(ts.h == 36 * 2 + 5 + 8 && ts.w == 44 && ts.x == pw.x && ts.x + ts.w == 832 - 4, "tickle/spank 36x36 squares like right buttons, 5px gap, right aligned");
-		check(ts.y >= zm.y + zm.h && ts.y + ts.h <= nav.y, "tickle/spank clear of minus and nav");
+		check(ts.y + ts.h / 2 == (minusC + eyeC) / 2, "hand actions centred between minus and eye");
+		check(ts.h == 36 * 3 + 5 * 2 + 8 && ts.w == 36 * 2 + 5 + 8 && ts.x + ts.w == 832 - 4, "hand actions two columns of 36x36 squares, 5px gaps, right aligned");
+		check(ts.y >= zm.y + zm.h && ts.y + ts.h <= nav.y, "hand actions clear of minus and nav");
+		check(grabEnabled(false, true, false) && grabEnabled(false, false, true) &&
+			!grabEnabled(true, true, true) && !grabEnabled(false, false, false),
+			"grab only empty-handed with pickable under hand or selected+following");
+		check(dropEnabled(true) && !dropEnabled(false), "drop only while carrying");
+		check(touchEnabled(false, true, false) && touchEnabled(false, false, true) &&
+			!touchEnabled(true, true, true) && !touchEnabled(false, false, false),
+			"touch only empty-handed with touchable under hand or selected+following");
 		check(tickleSpankEnabled(true, true, false) && !tickleSpankEnabled(true, false, false) &&
 			!tickleSpankEnabled(false, true, false) && !tickleSpankEnabled(false, false, false),
 			"tickle/spank when selected and following");

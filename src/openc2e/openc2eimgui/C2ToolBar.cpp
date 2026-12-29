@@ -2687,34 +2687,52 @@ void DrawC2TouchControls() {
 		}
 	}
 
-	// --- Tickle / spank, right side between zoom "-" and eye ---
-	// (c2-android31, James): active when a creature is selected
-	// AND being followed, or (c2-android36) when the Hand is
-	// hovering over a creature -- then that creature is the
-	// target. Press runs the original hand
-	// path: tickle = creature script 1 (pet) + pointer script 50,
-	// spank = creature script 0 (slap) + pointer script 52, the
-	// same scripts a hand click on head / bottom fires.
+	// --- Hand actions, right side between zoom "-" and eye ---
+	// Tickle/spank (c2-android31/36, James): active when a
+	// creature is selected AND being followed, or when the Hand
+	// is hovering over a creature -- then that creature is the
+	// target. Press runs the original hand path: tickle =
+	// creature script 1 (pet) + pointer script 50, spank =
+	// creature script 0 (slap) + pointer script 52.
+	// Grab/drop/touch (c2-android39, James): second column just
+	// left of tickle/spank. Each press fires the original hand
+	// event at the Hand's position, exactly as a tap there
+	// would: grab and drop are the right-button press (pickup
+	// script 4 / drop script 5 through PointerAgent), touch is
+	// the left-button press (activate / select / tickle-slap by
+	// where the Hand is). Icon glyphs, no words, no tooltips.
 	{
-		TouchRect r = tickleSpankRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
+		TouchRect r = handActionsRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
 		if (!TouchControlCovered(r)) {
 			std::shared_ptr<Agent> sel = world.selectedcreature.lock();
 			bool following = sel && engine.camera->trackedAgent().lock() == sel;
+			PointerAgent* hand = world.hand();
+			bool carrying = hand && hand->carrying;
 			// Hand hovering over a living creature (same lookup
 			// a hand click uses to find the creature under it).
 			std::shared_ptr<Agent> hovered;
-			if (world.hand()) {
-				Agent* h = world.creatureAt(world.hand()->pointerX(),
-					world.hand()->pointerY());
-				if (h && h != world.hand()) {
+			Agent* pickable = nullptr;
+			bool touchable = false;
+			if (hand) {
+				Agent* h = world.creatureAt(hand->pointerX(), hand->pointerY());
+				if (h && h != hand) {
 					CreatureAgent* ca = dynamic_cast<CreatureAgent*>(h);
 					if (ca && ca->getCreature() && ca->getCreature()->isAlive())
 						hovered = AgentRef(h).lock();
 				}
+				// same lookup the right-button pickup uses
+				pickable = world.agentAt(hand->pointerX(), hand->pointerY(), false, true);
+				if (pickable == hand)
+					pickable = nullptr;
+				// same lookup the left-button touch uses
+				touchable = hovered || world.partAt(hand->pointerX(), hand->pointerY(), true, false, true);
 			}
 			std::shared_ptr<Agent> target = hovered ? hovered
 				: (following ? sel : std::shared_ptr<Agent>());
-			bool enabled = tickleSpankEnabled((bool)sel, following, (bool)hovered);
+			bool tsEnabled = tickleSpankEnabled((bool)sel, following, (bool)hovered);
+			bool grabOn = grabEnabled(carrying, pickable != nullptr, following);
+			bool dropOn = dropEnabled(carrying);
+			bool touchOn = touchEnabled(carrying, touchable, following);
 			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
 			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
@@ -2727,15 +2745,15 @@ void DrawC2TouchControls() {
 			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
 			if (ImGui::Begin("##ticklespank", nullptr,
 					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
-						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
-						ImGuiWindowFlags_NoBringToFrontOnFocus)) {
-				auto press = [&](bool tickle) {
-					if (!enabled || !target || target->paused)
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoBringToFrontOnFocus)) {
+				auto pressTickleSpank = [&](bool tickle) {
+					if (!tsEnabled || !target || target->paused)
 						return;
 					int scriptid = tickle ? 1 : 0;
-					target->queueScript(scriptid, world.hand());
-					if (world.hand())
-						world.hand()->firePointerScript(tickle ? 50 : 52, target.get());
+					target->queueScript(scriptid, hand);
+					if (hand)
+						hand->firePointerScript(tickle ? 50 : 52, target.get());
 					std::string given = KitGivenName(target.get());
 					zlog::logf("tickle/spank overlay: %s %s (%s) script %d (%s)",
 						tickle ? "tickle" : "spank",
@@ -2743,53 +2761,162 @@ void DrawC2TouchControls() {
 						GenusName(target->genus), scriptid,
 						hovered ? "hand hovering" : "selected+following");
 				};
-				// c2-android33 (James): same square size as the
-				// hamburger/power/zoom buttons, drawn hand icons,
-				// no words. Tickle = open hand + sparkles;
-				// spank = hand + impact lines.
-				auto drawHand = [&](ImVec2 pos, bool tickle) {
+				// Grab/drop/touch: the original hand event at the
+				// Hand's position. With nothing under the Hand but
+				// a selected+followed creature, centre the Hand on
+				// it first (follow already centres it; this keeps
+				// the press on the creature at any zoom).
+				auto pressHand = [&](unsigned int button, const char* what, bool centreOnSelected) {
+					if (!hand)
+						return;
+					if (centreOnSelected && following && sel) {
+						float cx = sel->x + sel->getWidth() / 2.0f;
+						float cy = sel->y + sel->getHeight() / 2.0f;
+						hand->moveTo(cx - (hand->pointerX() - hand->x),
+							cy - (hand->pointerY() - hand->y));
+					}
+					AgentRef tracked = engine.camera->trackedAgent();
+					BackendEvent e{};
+					e.type = eventmousebuttondown;
+					e.button = button;
+					e.clicks = 1;
+					hand->handleEvent(e);
+					// a left press is a world tap, which unfollows
+					// (c2-android15); the touch button is not a tap
+					// elsewhere, so following stays as it was
+					if (button == buttonleft && tracked && !engine.camera->trackedAgent())
+						engine.camera->trackAgent(tracked, 0, 0, flexible, none);
+					zlog::logf("hand action overlay: %s at hand %d,%d (carrying now=%d)",
+						what, hand->pointerX(), hand->pointerY(), hand->carrying ? 1 : 0);
+				};
+				// Drawn icons, no words (c2-android33/39).
+				auto colFor = [](bool on) {
+					return on ? IM_COL32(255, 255, 255, 245) : IM_COL32(255, 255, 255, 110);
+				};
+				// Tickle: wiggling fingers over a giggling face
+				// (c2-android39, James: "look more like a tickle
+				// action" -- not just a hand with sparkles).
+				auto drawTickle = [&](ImVec2 pos, bool on) {
 					ImDrawList* dl = ImGui::GetWindowDrawList();
-					const ImU32 col = enabled ? IM_COL32(255, 255, 255, 245)
-						: IM_COL32(255, 255, 255, 110);
+					const ImU32 col = colFor(on);
+					ImVec2 c(pos.x + 18, pos.y + 23);
+					// giggling face
+					dl->AddCircle(c, 9.0f, col, 28, 2.0f);
+					dl->AddCircleFilled(ImVec2(c.x - 3.5f, c.y - 2), 1.4f, col, 10);
+					dl->AddCircleFilled(ImVec2(c.x + 3.5f, c.y - 2), 1.4f, col, 10);
+					dl->PathClear();
+					dl->PathArcTo(ImVec2(c.x, c.y + 1), 5.0f, 0.25f, 2.89f, 16);
+					dl->PathStroke(col, 0, 2.0f);
+					// three wiggling fingers tickling from above
+					for (int i = -1; i <= 1; i++) {
+						float fx = c.x + i * 8.0f;
+						dl->AddLine(ImVec2(fx - 2, pos.y + 3), ImVec2(fx + 2, pos.y + 7), col, 2.0f);
+						dl->AddLine(ImVec2(fx + 2, pos.y + 7), ImVec2(fx - 2, pos.y + 11), col, 2.0f);
+						dl->AddLine(ImVec2(fx - 2, pos.y + 11), ImVec2(fx, pos.y + 14), col, 2.0f);
+					}
+					// motion ticks either side of the face
+					for (float sx : {c.x - 13.0f, c.x + 13.0f}) {
+						dl->AddLine(ImVec2(sx, c.y - 4), ImVec2(sx + (sx < c.x ? -2.0f : 2.0f), c.y - 7), col, 1.8f);
+						dl->AddLine(ImVec2(sx, c.y + 2), ImVec2(sx + (sx < c.x ? -2.0f : 2.0f), c.y + 5), col, 1.8f);
+					}
+				};
+				// Spank: hand + impact lines (c2-android33).
+				auto drawSpank = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
 					ImVec2 c(pos.x + 18, pos.y + 19);
-					// palm
 					dl->AddRect(ImVec2(c.x - 6, c.y - 2), ImVec2(c.x + 6, c.y + 10),
 						col, 5.0f, 0, 2.0f);
-					// fingers
 					for (int i = 0; i < 4; i++) {
 						float fx = c.x - 4.5f + i * 3.0f;
 						dl->AddLine(ImVec2(fx, c.y - 2),
 							ImVec2(fx, c.y - 9 - (i == 1 || i == 2 ? 2 : 0)), col, 2.0f);
 					}
-					// thumb
 					dl->AddLine(ImVec2(c.x + 6, c.y + 3), ImVec2(c.x + 10, c.y - 2), col, 2.0f);
-					if (tickle) {
-						// sparkles either side of the hand
-						for (float sx : {c.x - 12.0f, c.x + 12.0f}) {
-							dl->AddLine(ImVec2(sx, c.y - 10), ImVec2(sx, c.y - 4), col, 1.8f);
-							dl->AddLine(ImVec2(sx - 3, c.y - 7), ImVec2(sx + 3, c.y - 7), col, 1.8f);
-						}
-					} else {
-						// impact lines under the hand
-						for (int i = -1; i <= 1; i++)
-							dl->AddLine(ImVec2(c.x + i * 6, c.y + 12),
-								ImVec2(c.x + i * 8, c.y + 15), col, 1.8f);
-					}
+					for (int i = -1; i <= 1; i++)
+						dl->AddLine(ImVec2(c.x + i * 6, c.y + 12),
+							ImVec2(c.x + i * 8, c.y + 15), col, 1.8f);
 				};
-				ImGui::BeginDisabled(!enabled);
-				ImVec2 tpos = ImGui::GetCursorScreenPos();
-				if (ImGui::Button("##tickle", ImVec2(36, 36)))
-					press(true);
-				drawHand(tpos, true);
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip(enabled ? "Tickle the creature" : "Follow a creature or hover the hand over one to tickle");
-				ImVec2 spos = ImGui::GetCursorScreenPos();
-				if (ImGui::Button("##spank", ImVec2(36, 36)))
-					press(false);
-				drawHand(spos, false);
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip(enabled ? "Spank the creature" : "Follow a creature or hover the hand over one to spank");
-				ImGui::EndDisabled();
+				// Grab: fingers closing around a ball.
+				auto drawGrab = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					ImVec2 c(pos.x + 18, pos.y + 20);
+					dl->AddCircle(c, 6.0f, col, 24, 2.0f);
+					// three fingers curling over the top
+					for (int i = -1; i <= 1; i++) {
+						float fx = c.x + i * 8.0f;
+						dl->PathClear();
+						dl->PathArcTo(ImVec2(fx, c.y - 4), 6.0f, 3.4f, 6.0f, 14);
+						dl->PathStroke(col, 0, 2.2f);
+						dl->AddLine(ImVec2(fx, c.y - 10), ImVec2(fx, pos.y + 3), col, 2.0f);
+					}
+					// thumb and palm under the ball
+					dl->PathClear();
+					dl->PathArcTo(c, 11.0f, 0.5f, 2.6f, 20);
+					dl->PathStroke(col, 0, 2.2f);
+				};
+				// Drop: open hand letting a ball fall, chevron down.
+				auto drawDrop = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					ImVec2 c(pos.x + 18, pos.y + 10);
+					// open palm + fingers at the top
+					dl->AddRect(ImVec2(c.x - 7, c.y - 1), ImVec2(c.x + 7, c.y + 6),
+						col, 4.0f, 0, 2.0f);
+					for (int i = 0; i < 4; i++) {
+						float fx = c.x - 5.0f + i * 3.4f;
+						dl->AddLine(ImVec2(fx, c.y - 1), ImVec2(fx, c.y - 6), col, 2.0f);
+					}
+					// falling ball + motion lines
+					ImVec2 b(pos.x + 18, pos.y + 24);
+					dl->AddCircle(b, 5.0f, col, 22, 2.0f);
+					for (float sx : {b.x - 8.0f, b.x + 8.0f})
+						dl->AddLine(ImVec2(sx, b.y - 6), ImVec2(sx, b.y - 1), col, 1.8f);
+					// down chevron under the ball
+					dl->AddLine(ImVec2(b.x - 5, pos.y + 31), ImVec2(b.x, pos.y + 34), col, 2.0f);
+					dl->AddLine(ImVec2(b.x + 5, pos.y + 31), ImVec2(b.x, pos.y + 34), col, 2.0f);
+				};
+				// Touch: fingertip pressing, ripple rings.
+				auto drawTouch = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					ImVec2 tip(pos.x + 18, pos.y + 21);
+					// finger coming down to the touch point
+					dl->AddRect(ImVec2(tip.x - 4, pos.y + 3), ImVec2(tip.x + 4, tip.y),
+						col, 4.0f, 0, 2.0f);
+					dl->PathClear();
+					dl->PathArcTo(ImVec2(tip.x, tip.y - 5), 2.6f, 0.0f, 3.14f, 12);
+					dl->PathStroke(col, 0, 1.8f); // nail
+					// ripple rings round the touch point
+					dl->AddCircle(tip, 6.0f, col, 26, 1.8f);
+					dl->PathClear();
+					dl->PathArcTo(tip, 10.0f, 0.3f, 2.84f, 20);
+					dl->PathStroke(col, 0, 1.8f);
+					dl->AddCircleFilled(tip, 1.8f, col, 12);
+				};
+				// Left column: grab / drop / touch. Right column:
+				// tickle / spank, centred on the same point.
+				struct Btn { const char* id; float x, y; bool on; };
+				auto button = [&](const Btn& b, auto draw, auto press) {
+					ImGui::SetCursorPos(ImVec2(b.x, b.y));
+					ImVec2 pos = ImGui::GetCursorScreenPos();
+					ImGui::BeginDisabled(!b.on);
+					if (ImGui::Button(b.id, ImVec2(36, 36)))
+						press();
+					ImGui::EndDisabled();
+					draw(pos, b.on);
+				};
+				button({"##grab", 4, 4, grabOn}, drawGrab,
+					[&] { pressHand(buttonright, "grab", !pickable); });
+				button({"##drop", 4, 45, dropOn}, drawDrop,
+					[&] { pressHand(buttonright, "drop", false); });
+				button({"##touch", 4, 86, touchOn}, drawTouch,
+					[&] { pressHand(buttonleft, "touch", !touchable); });
+				button({"##tickle", 45, 24.5f, tsEnabled}, drawTickle,
+					[&] { pressTickleSpank(true); });
+				button({"##spank", 45, 65.5f, tsEnabled}, drawSpank,
+					[&] { pressTickleSpank(false); });
 			}
 			ImGui::End();
 			ImGui::PopStyleColor(5);

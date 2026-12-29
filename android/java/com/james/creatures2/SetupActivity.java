@@ -583,9 +583,7 @@ public class SetupActivity extends Activity {
         root.addView(progress);
 
         // Play / repair sit at the bottom (c2-android30, James):
-        // a weighted spacer pushes them down; the big instructions
-        // block is gone from the screen -- it lives in a popup
-        // behind a small offwhite line-drawn ? in a circle.
+        // a weighted spacer pushes them down.
         View spacer = new View(this);
         root.addView(spacer, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 5f));
@@ -601,14 +599,17 @@ public class SetupActivity extends Activity {
 
         // Upstream Zeetures version (from the official repo,
         // e.g. v0.105.0), centred at the very bottom of the
-        // Play screen (c2-android37, James), with the ? help
-        // icon at the bottom right on that same line
-        // (c2-android38, James). Derived from the
+        // Play screen (c2-android37, James), with repo links
+        // on that same line (c2-android40, James): "Zeetures
+        // Repo" left, "Android Port Repo" right, labels only
+        // (not full URLs), opening in the browser. The ?
+        // help button and guide popup were removed entirely
+        // (c2-android40, James). Derived from the
         // versionName's upstream part, before the -c2-androidNN
         // build suffix, so daily upstream syncs update it.
         // FrameLayout keeps the version truly centred while
-        // help pins to the right edge independently; the short
-        // version text never reaches the help icon.
+        // the links pin to the edges independently; at phone
+        // width the three texts do not reach each other.
         android.widget.FrameLayout versionRow =
                 new android.widget.FrameLayout(this);
         TextView version = new TextView(this);
@@ -616,16 +617,28 @@ public class SetupActivity extends Activity {
         version.setTextColor(Color.rgb(140, 190, 185));
         version.setTextSize(12);
         version.setGravity(Gravity.CENTER);
+        version.setPadding(0, dp(8), 0, dp(8));
         versionRow.addView(version,
                 new android.widget.FrameLayout.LayoutParams(
                         android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
                         android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                         Gravity.CENTER));
-        android.widget.FrameLayout.LayoutParams helpLp =
-                new android.widget.FrameLayout.LayoutParams(dp(30), dp(30));
-        helpLp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-        helpLp.rightMargin = dp(8);
-        versionRow.addView(makeHelpButton(), helpLp);
+        android.widget.FrameLayout.LayoutParams leftLp =
+                new android.widget.FrameLayout.LayoutParams(
+                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        leftLp.leftMargin = dp(8);
+        versionRow.addView(makeRepoLink("Zeetures Repo",
+                "https://github.com/DotairZee/zeetures"), leftLp);
+        android.widget.FrameLayout.LayoutParams rightLp =
+                new android.widget.FrameLayout.LayoutParams(
+                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        rightLp.rightMargin = dp(8);
+        versionRow.addView(makeRepoLink("Android Port Repo",
+                "https://github.com/phoenixbyrd/zeetures"), rightLp);
         LinearLayout.LayoutParams versionLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -636,109 +649,25 @@ public class SetupActivity extends Activity {
     }
 
 
-    private static final String HELP_TEXT =
-            "Joystick bottom-left pans / travels the map\n"
-            + "Tap = left click\n"
-            + "Double tap = double click\n"
-            + "Long hold = grab and carry (lift to drop)\n"
-            + "Tap while carrying = drop\n"
-            + "Two-finger tap = right click\n"
-            + "Hamburger = menu\n"
-            + "Power = save & quit (asks first)\n"
-            + "+ / - zoom 25-100%\n"
-            + "< name > cycles creatures\n"
-            + "Tap the name to follow it\n"
-            + "Long-hold the name for a list to pick from\n"
-            + "Eye button = what the creature is looking at\n"
-            + "Tap the world to unfollow\n"
-            + "Kits open fullscreen; X or Back closes\n"
-            + "Long-press in a kit = right click\n"
-            + "Drag kit content or its scrollbar to scroll\n"
-            + "Back closes a menu or kit first; otherwise saves and quits";
-
-    /** Small offwhite line-drawn ? in a circle (c2-android30). */
-    private View makeHelpButton() {
-        View v = new View(this) {
-            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-            @Override
-            protected void onDraw(Canvas canvas) {
-                super.onDraw(canvas);
-                float cx = getWidth() / 2f;
-                float cy = getHeight() / 2f;
-                float r = Math.min(cx, cy) - dp(3);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(Math.max(2f, dp(2)));
-                paint.setColor(Color.rgb(244, 241, 232)); // offwhite
-                canvas.drawCircle(cx, cy, r, paint);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setTextAlign(Paint.Align.CENTER);
-                paint.setTextSize(r * 1.25f);
-                Paint.FontMetrics fm = paint.getFontMetrics();
-                canvas.drawText("?", cx, cy - (fm.ascent + fm.descent) / 2f, paint);
-            }
-        };
-        v.setContentDescription("Help");
-        v.setOnClickListener(x -> showHelpPopup());
-        return v;
-    }
-
-    /** Guide popup: translucent black rounded box, thin line
-     *  outline around the whole element and around Close. */
-    private void showHelpPopup() {
+    /** Repo link on the version line (c2-android40, James):
+     *  label only, underlined, opens the URL in the browser. */
+    private TextView makeRepoLink(String label, String url) {
         TextView tv = new TextView(this);
-        tv.setText(HELP_TEXT);
-        tv.setTextColor(Color.rgb(220, 240, 235));
-        tv.setTextSize(13);
-        tv.setLineSpacing(0, 1.35f);
-        tv.setGravity(Gravity.CENTER);
-        tv.setPadding(dp(16), dp(14), dp(16), dp(14));
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(tv);
-
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable box = new GradientDrawable();
-        box.setColor(Color.argb(170, 0, 0, 0));
-        box.setCornerRadius(dp(14));
-        box.setStroke(Math.max(2, dp(1)), Color.rgb(244, 241, 232));
-        root.setBackground(box);
-        root.setPadding(dp(8), dp(8), dp(8), dp(8));
-        root.addView(scroll, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        Button close = new Button(this);
-        close.setText("Close");
-        close.setAllCaps(false);
-        close.setTextSize(15);
-        close.setTextColor(Color.rgb(244, 241, 232));
-        close.setGravity(Gravity.CENTER);
-        close.setMinWidth(dp(140));
-        close.setMinimumWidth(dp(140));
-        close.setMinHeight(dp(48));
-        close.setMinimumHeight(dp(48));
-        close.setPadding(dp(24), dp(12), dp(24), dp(12));
-        GradientDrawable closeBox = new GradientDrawable();
-        closeBox.setColor(Color.TRANSPARENT);
-        closeBox.setCornerRadius(dp(14));
-        closeBox.setStroke(Math.max(2, dp(1)), Color.rgb(244, 241, 232));
-        close.setBackground(closeBox);
-        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        closeLp.gravity = Gravity.CENTER_HORIZONTAL;
-        closeLp.topMargin = dp(8);
-        root.addView(close, closeLp);
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(root)
-                .create();
-        close.setOnClickListener(v -> dialog.dismiss());
-        if (dialog.getWindow() != null)
-            dialog.getWindow().setBackgroundDrawable(
-                    new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        dialog.show();
+        tv.setText(label);
+        tv.setTextColor(Color.rgb(110, 220, 196));
+        tv.setTextSize(12);
+        tv.setPaintFlags(tv.getPaintFlags()
+                | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        tv.setPadding(dp(4), dp(8), dp(4), dp(8));
+        tv.setContentDescription(label);
+        tv.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Exception ignored) {
+                // no browser: stay on the Play screen
+            }
+        });
+        return tv;
     }
 
     private int dp(int v) {
@@ -990,9 +919,7 @@ public class SetupActivity extends Activity {
                         v -> launch(new File[] { data }, null), true);
             }
             // Smaller Repair + refresh-only update centred as a
-            // group under Play (c2-android34, James). The ?
-            // help icon lives at the bottom right on the
-            // version line (c2-android38).
+            // group under Play (c2-android34, James).
             android.widget.FrameLayout actionRow =
                     new android.widget.FrameLayout(this);
             LinearLayout centreGroup = new LinearLayout(this);

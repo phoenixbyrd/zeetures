@@ -2,7 +2,7 @@
 // zeetures-src/src/sdlbackend/TouchTranslator.h): finger sequences in,
 // synthesized mouse events out. James's scheme (android5): one finger
 // moves the cursor, tap left-clicks, two-finger tap right-clicks,
-// left side pans / right side cursor (c2-android48), two-finger tap right-clicks,
+// joystick pans (back c2-android49), two-finger tap right-clicks,
 // pinch zooms where applicable. Build:
 //   g++ -std=c++17 -I zeetures-src/src tests/TouchTranslatorTest.cpp -o /tmp/touchtest
 #include "sdlbackend/TouchTranslator.h"
@@ -235,8 +235,8 @@ int main() {
 		auto ev = r.drain();
 		check(doubles == 1 && ev.size() >= 2 && ev[ev.size()-2].clicks == 2,
 			"finger double tap 550ms/50pt is double click");
-		check(menuOverlayRect(832).w >= 44 && collapsedToolbarHeight() == 0,
-			"menu overlay touch target, collapsed world full height");
+		check(settingsOverlayRect().w >= 44 && collapsedToolbarHeight() == 0,
+			"settings gear touch target, collapsed world full height");
 	}
 	// c2-android3: double-tap delivery to ImGui. Detection worked
 	// (27 in James's log) but ImGui re-deriving it from trickled
@@ -689,14 +689,13 @@ int main() {
 		save.request();
 		check(save.completeAtTick() && !save.pending, "repeated save requests complete together");
 	}
-	// c2-android9: menu overlay geometry pinned top-right,
-	// and a double tap armed on a kit delivers to its child window
+	// c2-android49: settings gear pinned top-left (hamburger
+	// menu button removed), and a double tap armed on a kit
+	// delivers to its child window
 	{
-		IconRect m = menuOverlayRect(832);
-		check(m.x == 736 && m.y == 4 && m.w == 44 && m.h == 44,
-			"hamburger menu overlay rect top-right 44x44 square");
-		check(menuOverlayArrow(false) == '^' && menuOverlayArrow(true) == 'v',
-			"menu overlay arrow up open, down closed");
+		TouchRect m = settingsOverlayRect();
+		check(m.x == 4 && m.y == 4 && m.w == 44 && m.h == 44,
+			"settings gear rect top-left 44x44 square");
 		DoubleTapDelivery d;
 		d.arm(325, 141, 1000, "Hatchery");
 		check(d.apply(true, 1100, 324, 141, "Hatchery/nursery_814CB4A6") == 1,
@@ -1232,18 +1231,17 @@ int main() {
 		for (auto& s : r2.imgui) rd2 |= s == "rdown";
 		check(!rd2, "scroll drag in kit is not a long-press");
 	}
-	// c2-android9: world scroll bars removed -- screen edges are
-	// world (no dead touch zones); the top-right menu overlay
-	// routes to the interface in both menu states.
+	// world scroll bars removed -- screen edges are world (no
+	// dead touch zones); the top-left settings gear routes to
+	// the interface.
 	{
 		using W = TouchWindowRect;
-		IconRect m = menuOverlayRect(832);
+		TouchRect m = settingsOverlayRect();
 		std::vector<W> stack = {
-			W{0, 0, 832, 126, true, false, false, false, true, "MainMenuBar"},
-			W{m.x, m.y, m.w, m.h, true, false, false, false, true, "##menuoverlay"}};
+			W{m.x, m.y, m.w, m.h, true, false, false, false, true, "##settingsoverlay"}};
 		int which = -1;
-		check(touchOverAnyWindow(stack, m.x + 22, m.y + 22, 832, 384, &which) && which == 1,
-			"menu overlay routes to interface over toolbar");
+		check(touchOverAnyWindow(stack, m.x + 22, m.y + 22, 832, 384, &which) && which == 0,
+			"settings gear routes to interface");
 		check(!touchOverAnyWindow(stack, 818, 220, 832, 384),
 			"right edge below overlay is world (no vertical scroll bar)");
 		check(!touchOverAnyWindow(stack, 400, 370, 832, 384),
@@ -1275,7 +1273,7 @@ int main() {
 		check(clampCameraX(99999, 1000, W, 832) == 1000 + W - 832, "offset room right end");
 	}
 
-	// c2-android48: kit bar geometry (joystick gone) and
+	// c2-android48 kit bar + c2-android49 joystick-back geometry and
 	// Prev/Next creature cycling (TouchControls.h, exact math
 	// the overlay uses)
 	{
@@ -1325,16 +1323,35 @@ int main() {
 			creatureListRect(832, 384, 35, 0).h == creatureListNeededH(0),
 			"creature list empty fits, not scrollable");
 		check(kc.y > n.y + n.h, "kit bar and creature nav do not overlap");
-		// eye view small box above kit bar (c2-android24/48)
+		// joystick back above kit bar (c2-android49): pad clear
+		// of kit bar and action bar, direction up=up etc.
+		TouchRect joy = joystickRect(832, 384, 35);
+		check(joy.x == 10 && joy.w == 124 && joy.h == 124 && joy.y + joy.h == kc.y - 8,
+			"joystick pad above kit bar, no overlap");
+		check(joy.x + joy.w < 832 - 62, "joystick clear of action bar");
+		JoyVec d0 = joystickDeflection(5, -5, 58);
+		check(d0.x == 0 && d0.y == 0, "joystick deadzone centres");
+		check(joystickDeflection(58, 0, 58).x > 0.99f, "joystick push right deflects right");
+		check(joystickDeflection(-58, 0, 58).x < -0.99f, "joystick push left deflects left");
+		check(joystickDeflection(0, -58, 58).y < -0.99f, "joystick push up deflects up");
+		check(joystickDeflection(0, 58, 58).y > 0.99f, "joystick push down deflects down");
+		JoyVec up = joystickPanDelta(joystickDeflection(0, -58, 58), 832, 384, 0.016f);
+		JoyVec down = joystickPanDelta(joystickDeflection(0, 58, 58), 832, 384, 0.016f);
+		JoyVec left = joystickPanDelta(joystickDeflection(-58, 0, 58), 832, 384, 0.016f);
+		JoyVec right = joystickPanDelta(joystickDeflection(58, 0, 58), 832, 384, 0.016f);
+		check(up.y < 0 && down.y > 0 && left.x < 0 && right.x > 0,
+			"joystick camera travel up=up down=down left=left right=right");
+		check(joystickPanDelta(right, 832, 384, 0).x == 0, "joystick no dt no travel");
+		// eye view small box above joystick (c2-android24/49)
 		TouchRect e = eyeViewRect(832, 384, 35);
-		check(e.x == kc.x && e.y + e.h == kc.y - 8 && e.w == 176,
-			"eye view box anchored just above kit bar");
-		check(e.y >= 0 && e.y + e.h <= kc.y,
-			"eye view clears kit bar");
+		check(e.x == joy.x && e.y + e.h == joy.y - 8,
+			"eye view box anchored just above joystick");
+		check(e.y >= 0 && e.y + e.h <= joy.y,
+			"eye view clears joystick and kit bar");
 		check(e.x + e.w < 832 - 96 && e.h < 200,
 			"eye view small, clear of top-right overlays");
 		TouchRect e2 = eyeViewRect(640, 300, 35);
-		TouchRect j2 = kitPanelRect(640, 300, 35, 0, 13);
+		TouchRect j2 = joystickRect(640, 300, 35);
 		check(e2.y >= 0 && e2.y + e2.h <= j2.y && e2.w <= 176,
 			"eye view shrinks to fit shorter display");
 		// routing: pad and nav are interface, world between is world
@@ -1371,9 +1388,9 @@ int main() {
 		check(clampZoomLevel(3.0f) == 1.0f && clampZoomLevel(0.1f) == 0.25f, "saved zoom clamps 25-100");
 		TouchRect zp = zoomPlusRect(832), zm = zoomMinusRect(832);
 		TouchRect pw = powerOverlayRect(832);
-		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power right of hamburger, zoom +/- stacked under power, 44x44 squares");
-		IconRect hm = menuOverlayRect(832);
-		check(hm.x + hm.w + 4 == pw.x && hm.y == pw.y && hm.w == hm.h, "hamburger square left of power, aligned");
+		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power top-right, zoom +/- stacked under power, 44x44 squares");
+		TouchRect sg = settingsOverlayRect();
+		check(sg.x == 4 && sg.y == pw.y && sg.w == sg.h && sg.x + sg.w < pw.x, "settings gear square top-left, clear of power");
 		// action bar (c2-android41/44/45/47): collapsed one 44x44
 		// toggle at bottom right where the selector lived;
 		// tap extends left revealing grab/drop/touch/tickle/spank/eye
@@ -1602,35 +1619,26 @@ int main() {
 				!anyButton(ev, buttonleft),
 			"dragging lift: final segment moves hand, no click");
 	}
-	// left-side pan / right-side cursor (c2-android48, James:
-	// "left side screen pan and right side control cursor, so
-	// we remove joystick pad"): side decided at touch-down.
+	// c2-android49 (James: "Actually add joystick back in
+	// preferred it"): left-side pan is gone -- a left swipe
+	// moves the Hand like a right swipe (virtual mouse), the
+	// joystick pad pans. No click on swipe lift either side.
 	{
 		Rig r;
-		float panx = 0, pany = 0;
-		int panStarts = 0;
-		r.t.onPanDelta = [&](float dx, float dy) { panx += dx; pany += dy; };
-		r.t.onPanDrag = [&] { panStarts++; };
 		r.t.displayW = 832; r.t.displayH = 384;
 		float hx = 400, hy = 200;
 		r.t.handScreenPos = [&](float& x, float& y) { x = hx; y = hy; return true; };
 		r.t.handle(Finger::down, 1, 100, 300, 0);
 		r.drain();
-		r.t.handle(Finger::motion, 1, 160, 260, 50); // past slop: pan starts
+		r.t.handle(Finger::motion, 1, 160, 260, 50); // left swipe past slop
 		auto ev = r.drain();
-		check(panx == 60 && pany == -40 && panStarts == 1,
-			"left swipe pans by finger delta, follow-break once");
-		check(!anyButton(ev, buttonleft) && r.t.handx == 460 && r.t.handy == 160,
-			"left pan: no click, hand rides with world");
-		r.t.handle(Finger::motion, 1, 600, 260, 80); // crosses middle: still pan
-		r.drain();
-		check(panx == 500 && panStarts == 1,
-			"pan touch crossing middle keeps panning");
-		r.t.handle(Finger::up, 1, 650, 260, 100);
+		check(r.t.handx == 460 && r.t.handy == 160 && !anyButton(ev, buttonleft),
+			"left swipe moves hand by finger delta, no pan, no click");
+		r.t.handle(Finger::up, 1, 210, 260, 80);
 		ev = r.drain();
-		check(panx == 550 && !anyButton(ev, buttonleft),
-			"pan lift: final segment pans, no click");
-		// left tap still clicks at the Hand
+		check(r.t.handx == 510 && !anyButton(ev, buttonleft),
+			"left swipe lift: final segment moves hand, no click");
+		// left tap still clicks at the Hand; long hold grabs
 		hx = 400; hy = 200;
 		r.t.handle(Finger::down, 1, 100, 100, 1000);
 		r.t.handle(Finger::up, 1, 100, 100, 1050);
@@ -1640,44 +1648,12 @@ int main() {
 			if (is(e, eventmousebuttondown, buttonleft) && e.x == 400 && e.y == 200)
 				clicked = true;
 		check(clicked, "left tap still clicks at hand");
-		// left long hold still grabs at the Hand
 		r.t.handle(Finger::down, 1, 100, 100, 2000);
 		r.t.tick(2500);
 		ev = r.drain();
 		check(anyButton(ev, buttonright), "left long hold still grabs");
 		r.t.handle(Finger::up, 1, 100, 100, 2600);
 		r.drain();
-	}
-	{
-		// boundary: exactly middle is cursor, just left is pan;
-		// coalesced left lift pans whole displacement, no click
-		Rig r;
-		float panx = 0;
-		r.t.onPanDelta = [&](float dx, float) { panx += dx; };
-		r.t.displayW = 832; r.t.displayH = 384;
-		r.t.handle(Finger::down, 1, 416, 100, 0);
-		r.t.handle(Finger::motion, 1, 476, 100, 50);
-		r.drain();
-		check(panx == 0 && r.t.handx == 476, "touch at exact middle controls cursor");
-		r.t.handle(Finger::up, 1, 476, 100, 80);
-		r.drain();
-		r.t.handle(Finger::down, 1, 415, 100, 1000);
-		r.t.handle(Finger::up, 1, 300, 100, 1050); // coalesced swipe lift
-		auto ev = r.drain();
-		check(panx == -115 && !anyButton(ev, buttonleft),
-			"coalesced left swipe lift pans, no click");
-	}
-	{
-		// pan while carrying: no drop on swipe lift
-		Rig r;
-		r.t.handCarrying = [] { return true; };
-		r.t.displayW = 832; r.t.displayH = 384;
-		r.t.handle(Finger::down, 1, 100, 100, 0);
-		r.t.handle(Finger::motion, 1, 200, 100, 50);
-		r.t.handle(Finger::up, 1, 260, 100, 80);
-		auto ev = r.drain();
-		check(!anyButton(ev, buttonright) && !anyButton(ev, buttonleft),
-			"left pan while carrying: no drop, no click");
 	}
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;

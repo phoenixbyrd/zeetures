@@ -20,8 +20,8 @@ moniker/born registration, CFG quoting/repair, silent save-on-quit).
   extractor) or Linux .sh (MojoSetup), unpacked never run; C1+C2
   installers extract the C2 part; Exodus installers are refused
   plainly (they belong in the Zeetures app). Manual folder copy works.
-- Touch: right-side swipe moves the Hand cursor, left-side swipe
-  pans the camera (c2-android48; joystick pad removed), tap left,
+- Touch: swipe moves the Hand cursor, joystick pad above the
+  kit bar pans (back c2-android49), tap left,
   double tap double-click, long hold grab/carry (lift drops),
   two-finger tap right (pick up/drop), zoom +/- overlay. Kit bar
   bottom-left opposite the action bar, one icon per kit. Hand always
@@ -425,3 +425,34 @@ Agent Injector, Chronicles, Ecology, Breed Builder,
 Achievements, and Cryolab once unlocked), lit amber while its
 kit is open; tap again retracts. Eye View now anchors above
 the kit bar.
+
+## c2-android49: joystick back, menu button gone, settings gear
+
+James: "Invert controls, up is up, down is down, left is left
+and right is right. I think we can also remove the menu button
+with the down arrow next to the quit button, only needed it to
+access the kits... Top left add a setting icon that opens
+preferences", then "Actually add joystick back in preferred
+it". The joystick pad is back above the kit bar (bottom left,
+clear of both bars; Eye View anchors above the joystick
+again) and pans in the direction pushed -- up is up, down is
+down, left is left, right is right. Left-side pan is gone; a
+swipe on either side moves the Hand like a virtual mouse. The
+hamburger menu button next to the power/quit button is
+removed and the top toolbar/menu bar stays collapsed on
+Android; kits live on the kit bar. A settings gear top-left
+opens Preferences (drawn from the overlay now that the menu
+bar no longer draws). Menu-only items with no other route:
+File New/Open/Save/Save As/Base World/World Picker, creature
+export/import, Sound toggles; View speech/thought bubbles,
+Show Map, Fast Speed, Autokill; Camera halo and favourite
+places; Tools Brain Viewer and Creature Grapher (not on the
+kit bar); Creatures random egg / debug norn; Help topics,
+tip, crash/sound reports, About; toolbar bands (play/pause,
+speed, places, say, hand invisible/teach/push).
+Play/install screen: no top text box (banner, buttons,
+version/links only); the install button reads plain
+"Install from GOG installer" (James: "Just needs a button
+saying install from gog installer", no "( ... )" stuff,
+"No top box with text"). Transient progress/error status
+still shows while installing or checking updates.

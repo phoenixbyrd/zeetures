@@ -4,14 +4,15 @@
 // the engine already understands, with a real mouse's timing. James's
 // scheme (2026-12-26, replacing android4's one-finger-drag pan):
 //
-//   right-side swipe       move the Hand itself like a virtual mouse
-//                          (c2-android42; c2-android48, James: "left
-//                          side screen pan and right side control
-//                          cursor"): the Hand does NOT
+//   one-finger swipe       move the Hand itself like a virtual mouse
+//                          (c2-android42, James): the Hand does NOT
 //                          jump to the finger; finger movement moves
 //                          it by the same delta from wherever it is,
-//                          like a trackpad. It never pans the
-//                          camera and never clicks: a press
+//                          like a trackpad. Dragging never pans the
+//                          camera (the joystick pad pans -- back
+//                          c2-android49, James preferred it over
+//                          left-side pan -- like the
+//                          scrollbars did) and never clicks: a press
 //                          already sent is cancelled first, and a
 //                          swipe whose movement only arrives in the
 //                          lift coordinates (motion coalesced on a
@@ -64,21 +65,9 @@
 //   two-finger tap         right click at the Hand on lift (pick up /
 //                          drop), same rule: no press while the
 //                          fingers are still down
-//   left-side swipe        pan the camera, grab-the-world style
-//                          (c2-android48, James; the joystick pad is
-//                          gone): finger movement drags the world
-//                          with it, the Hand stays where it is in
-//                          the world, and camera follow breaks. The
-//                          side is decided where the touch starts
-//                          (left half pans, right half is the
-//                          cursor) and kept for the whole touch, so
-//                          crossing the middle never switches job.
-//                          Tap, long hold and two-finger tap on the
-//                          left still click/grab at the Hand exactly
-//                          as on the right; only the swipe differs,
-//                          and a grab drag still carries with the
-//                          Hand whichever side it started on.
-//   two-finger drag        nothing; movement
+//   two-finger drag        nothing (c2-android12: James replaced
+//                          two-finger pan with the translucent left
+//                          joystick pad, TouchControls.h); movement
 //                          past the slop still distinguishes it from
 //                          a two-finger tap, and a right press
 //                          already sent is cancelled first
@@ -183,19 +172,13 @@ struct TouchTranslator {
 	// caller-provided: the Hand's current place in render
 	// coordinates (virtual mouse, c2-android42). Synced on every
 	// world touch-down, because follow-centring, the action
-	// buttons, panning and zoom can all move the Hand
+	// buttons, joystick panning and zoom can all move the Hand
 	// on screen between touches. False: keep the last known
 	// place (first touch ever: the finger's place).
 	std::function<bool(float&, float&)> handScreenPos;
 	// caller-provided: a world swipe past the slop started --
 	// break camera follow (see header). Unset means nothing.
 	std::function<void()> onSwipeDrag;
-	// caller-provided: a left-side pan swipe past the slop
-	// started (break camera follow), and its finger deltas in
-	// render points (grab-the-world: the caller moves the
-	// camera opposite the finger). Unset means no pan.
-	std::function<void()> onPanDrag;
-	std::function<void(float, float)> onPanDelta;
 	// caller-provided: may a still hold on the interface become a
 	// long-press right click? Unset means allowed.
 	std::function<bool()> uiLongPressAllowed;
@@ -311,10 +294,6 @@ struct TouchTranslator {
 						imgui(1, x, y, 0, 0, thisDouble ? 2 : 1);
 					} else {
 						mode = Mode::pending;
-						// c2-android48: left half pans, right
-						// half controls the cursor; decided at
-						// touch-down, kept for the whole touch
-						panTouch = displayW > 0 && x < displayW / 2.0f;
 						syncHand(x, y);
 						imgui(0, handx, handy);
 						move(handx, handy); // virtual mouse: no jump to the finger
@@ -337,7 +316,7 @@ struct TouchTranslator {
 				} else if ((mode == Mode::pending || mode == Mode::pressed || mode == Mode::grabbing || mode == Mode::dragging) && id != finger) {
 					// a second finger: two-finger tap (right click) or
 					// pinch (does nothing, c2-android13); plain two-finger
-					// drag does not pan
+					// drag no longer pans (joystick does, c2-android12)
 					lastTapValid = false; // two fingers: not a double tap
 					if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch)
 						release(buttonleft, handx, handy);
@@ -384,31 +363,9 @@ struct TouchTranslator {
 					const float dx = x - lastx, dy = y - lasty;
 					lastx = x;
 					lasty = y;
-					if (panTouch && (mode == Mode::pending || mode == Mode::dragging)) {
-						// left-side pan (c2-android48): drag the
-						// world with the finger; the Hand keeps
-						// its world place, so on screen it rides
-						// along by the same delta. No click, no
-						// Hand move event.
-						if (mode == Mode::pending && std::hypot(x - startx, y - starty) > kSlop) {
-							mode = Mode::dragging;
-							if (onPanDrag)
-								onPanDrag(); // follow must not fight the pan
-							handx += x - startx;
-							handy += y - starty;
-							if (onPanDelta)
-								onPanDelta(x - startx, y - starty);
-						} else if (mode == Mode::dragging) {
-							handx += dx;
-							handy += dy;
-							if (onPanDelta)
-								onPanDelta(dx, dy);
-						}
-						imgui(0, handx, handy);
-					} else {
 					// virtual mouse (c2-android42): the swipe delta
 					// moves the Hand itself from wherever it is;
-					// the left side, not this swipe, pans the camera
+					// the joystick, not the swipe, pans the camera
 					handx += dx;
 					handy += dy;
 					clampHand();
@@ -426,7 +383,6 @@ struct TouchTranslator {
 					// swipe has no button and no pan
 					move(handx, handy, mode == Mode::pressed ? buttonleft :
 						mode == Mode::grabbing ? buttonright : 0);
-					}
 				} else if (mode == Mode::uipinch && (id == finger || id == finger2)) {
 					if (id == finger) { x1 = x; y1 = y; } else { x2 = x; y2 = y; }
 					const float dist = std::hypot(x2 - x1, y2 - y1);
@@ -459,7 +415,7 @@ struct TouchTranslator {
 					if (twofingermoved) {
 						// pinch does nothing (c2-android13: zoom is
 						// the +/- overlay buttons); midpoint movement
-						// does not pan (the left side pans)
+						// does not pan (joystick pad pans, c2-android12)
 					} else if (rightpressed) {
 						move(handx, handy, buttonright);
 					}
@@ -511,10 +467,7 @@ struct TouchTranslator {
 						mode == Mode::grabbing || mode == Mode::dragging) {
 						handx += finaldx;
 						handy += finaldy;
-						if (panTouch && mode == Mode::dragging && onPanDelta)
-							onPanDelta(finaldx, finaldy); // last pan segment
-						if (!panTouch)
-							clampHand();
+						clampHand();
 						lastx = x;
 						lasty = y;
 					}
@@ -532,22 +485,13 @@ struct TouchTranslator {
 					// press already sent, send no click and no drop.
 					if ((mode == Mode::pending || mode == Mode::pressed) &&
 						std::hypot(x - startx, y - starty) > kSlop) {
-						if (panTouch && mode == Mode::pending) {
-							// coalesced left swipe: pan the whole
-							// displacement, click nothing
-							if (onPanDrag)
-								onPanDrag();
-							handx += (x - startx) - finaldx; // ride with the world
-							handy += (y - starty) - finaldy;
-							if (onPanDelta)
-								onPanDelta(x - startx, y - starty);
-						} else if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch) {
+						if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch) {
 							move(handx, handy, buttonleft);
 							release(buttonleft, handx, handy);
 						} else {
 							move(handx, handy);
 						}
-						if (!panTouch && onSwipeDrag)
+						if (onSwipeDrag)
 							onSwipeDrag(); // follow must not snap the Hand back
 						lastTapValid = false;
 					} else if (!canceled && (mode == Mode::pending || mode == Mode::pressed) &&
@@ -589,7 +533,7 @@ struct TouchTranslator {
 					} else {
 						// a drag is not a tap: no click on lift, but
 						// the final segment still moves the Hand
-						if (!panTouch && mode == Mode::dragging && (finaldx != 0 || finaldy != 0))
+						if (mode == Mode::dragging && (finaldx != 0 || finaldy != 0))
 							move(handx, handy);
 						lastTapValid = false;
 					}
@@ -606,7 +550,6 @@ struct TouchTranslator {
 	uint64_t starttime = 0;
 	uint64_t grabtime = 0;
 	bool grabchecked = false; // long-hold grab decided for this touch
-	bool panTouch = false; // this touch started on the left half: swipe pans
 	bool carryingAtDown = false; // Hand was carrying at touch-down: tap drops
 	bool dropSentThisTouch = false; // long-hold drop already sent this touch
 	uint64_t pendingDropUntil = 0; // deferred drop deadline after a grab lift
@@ -943,16 +886,9 @@ inline BackAction androidBackAction(bool popupOpen, bool textInput, bool kitOpen
 }
 
 struct IconRect { float x, y, w, h; };
-// C2 menu overlay button (c2-android9, James: "move menu button to
-// top right as an overlay that stays out with an up/down arrow"):
-// always visible top-right in both states; up arrow while the menu
-// is open (tap collapses), down arrow while closed (tap opens).
-// Collapsed, it floats over the world -- toolbar height 0, world
-// gets the full height.
-// c2-android13: power button sits to its right, zoom under power.
-// c2-android15: smaller square buttons (44x44); hamburger menu
-// button left of the power button.
-inline IconRect menuOverlayRect(float displayw) { return {displayw - 96, 4, 44, 44}; }
-inline char menuOverlayArrow(bool collapsed) { return collapsed ? 'v' : '^'; }
+// c2-android49 (James): the hamburger menu button is gone (kits
+// live on the kit bar, Preferences behind the top-left settings
+// gear, TouchControls.h settingsOverlayRect); the toolbar stays
+// collapsed on Android -- height 0, world gets the full height.
 inline int collapsedToolbarHeight() { return 0; }
 

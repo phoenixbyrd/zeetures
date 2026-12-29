@@ -1653,14 +1653,15 @@ void DrawC2Toolbar() {
 	(void)s_view_aid;
 	ImGuiIO& io = ImGui::GetIO();
 #ifdef __ANDROID__
-	if (s_toolbar_collapsed) {
-		// collapsed: no toolbar at all; the menu overlay button
-		// (DrawC2MenuOverlay, top-right, always out) floats over
-		// the world and the viewport offset top is 0, so the
-		// world gets the full height (c2-android9).
-		s_last_c2toolbar_height = collapsedToolbarHeight();
-		return;
-	}
+	// c2-android49 (James: remove the menu button next to the
+	// quit button, "only needed it to access the kits"; kits
+	// live on the kit bar, Preferences behind the top-left
+	// settings gear): the toolbar/menu bar stays collapsed on
+	// Android whatever was saved, viewport offset top 0, world
+	// gets the full height.
+	s_toolbar_collapsed = true;
+	s_last_c2toolbar_height = collapsedToolbarHeight();
+	return;
 #endif
 	// developer aid: OPENC2E_TEST_TOOLBAR_DRAG="band,x,y" drags that band's
 	// grip to (x, y) in the window with the mouse, a few seconds in, and
@@ -2202,97 +2203,75 @@ void DrawC2Toolbar() {
 }
 
 
-// Android menu overlay (c2-android9, James: "move menu button to
-// top right as an overlay that stays out with an up/down arrow
-// indicating open/closed"). Drawn last each frame so it stays out
-// over toolbar, world and kits; finger-sized; up arrow while the
-// menu is open (tap collapses), down arrow while closed (opens).
+// Android overlays (DrawC2MenuOverlay, drawn last each frame so
+// they stay out over the world; finger-sized). c2-android49
+// (James): the hamburger menu button next to the quit/power
+// button is removed -- "only needed it to access the kits" --
+// and a settings gear sits top left opening Preferences.
+// Preferences itself is drawn here too: its old home, the menu
+// bar, no longer draws on Android (toolbar forced collapsed).
 #ifdef __ANDROID__
 static bool s_powerConfirmAsk = false;
 static bool s_powerConfirmShown = false;
 #endif
 void DrawC2MenuOverlay() {
 #ifdef __ANDROID__
+	DrawPreferences();
 	// Fullscreen kit open (c2-android16): overlays hide so the
 	// kit's X top-right is never covered; Back/X closes the kit.
 	if (ImGuiUtils::FullscreenKitOpen())
 		return;
 	ImGuiIO& io = ImGui::GetIO();
-	IconRect r = menuOverlayRect(io.DisplaySize.x);
-	ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
-	ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
-	// c2-android11: quitting with the menu open and relaunching left
-	// the overlay behind the toolbar (saved focus/display order), so
-	// it rendered dim under the toolbar and taps on it routed to
-	// MainMenuBar. Force it to the display front every frame and
-	// render fully opaque, whatever the saved window order/alpha.
-	// c2-android42 (James: "change all icons to match action
-	// panel"): every overlay icon uses the action panel's exact
-	// treatment -- translucent teal panel, same button colours
-	// and alphas, 8pt frame rounding, white drawn glyph.
-	ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0f);
-	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
-	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
-	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
-	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
-	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
-	if (ImGui::Begin("##menuoverlay", nullptr,
-			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
-				ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
-				ImGuiWindowFlags_NoBringToFrontOnFocus)) {
-		// c2-android19: never claim the front over an open popup
-		// (combo/menu/modal) -- it buried popups behind overlays/kits.
-		if (!ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup))
-			ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
-		static bool s_overlay_logged = false;
-		if (!s_overlay_logged) {
-			s_overlay_logged = true;
-			zlog::logf("menu overlay: collapsed=%d rect %.0f,%.0f %.0fx%.0f alpha=1 display-front",
-				s_toolbar_collapsed ? 1 : 0, r.x, r.y, r.w, r.h);
-		}
-		// c2-android15: hamburger button (James: "turn menu button
-		// into hamburger menu too") -- three drawn lines, small
-		// chevron under them showing open (^) / closed (v), button
-		// highlighted while the menu is open.
-		ImVec2 pos = ImGui::GetCursorScreenPos();
-		if (ImGui::Button("##hamburger", ImVec2(r.w - 8, r.h - 8))) {
-			s_toolbar_collapsed = !s_toolbar_collapsed;
-			writeFlag("toolbar-collapsed", s_toolbar_collapsed);
-			zlog::logf("menu overlay: hamburger tapped, collapsed=%d",
-				s_toolbar_collapsed ? 1 : 0);
-		}
-		{
+	// Settings gear, top left (c2-android49): drawn gear, same
+	// action-panel treatment as every overlay icon
+	// (c2-android42) -- translucent teal panel, same button
+	// colours and alphas, 8pt frame rounding, white glyph.
+	// Tap opens Preferences (fullscreen, X/Back closes).
+	{
+		TouchRect r = settingsOverlayRect();
+		ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
+		ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0f);
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+		if (ImGui::Begin("##settingsoverlay", nullptr,
+				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoBringToFrontOnFocus)) {
+			// c2-android19: never claim the front over an open popup
+			if (!ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup))
+				ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+			ImVec2 pos = ImGui::GetCursorScreenPos();
+			if (ImGui::Button("##settingsgear", ImVec2(r.w - 8, r.h - 8))) {
+				s_prefs_open = true;
+				zlog::logf("settings gear tapped: opening Preferences");
+			}
+			// drawn gear: eight teeth, ring, hub hole
 			ImDrawList* dl = ImGui::GetWindowDrawList();
-			const float bw = r.w - 8, bh = r.h - 8;
-			const ImU32 lineCol = s_toolbar_collapsed
-				? IM_COL32(255, 255, 255, 255) : IM_COL32(255, 214, 120, 255);
-			for (int i = 0; i < 3; i++) {
-				float ly = pos.y + 8 + i * 6;
-				dl->AddLine(ImVec2(pos.x + 9, ly), ImVec2(pos.x + bw - 9, ly), lineCol, 2.5f);
+			ImVec2 c(pos.x + (r.w - 8) / 2, pos.y + (r.h - 8) / 2);
+			const ImU32 col = IM_COL32(255, 255, 255, 255);
+			for (int i = 0; i < 8; i++) {
+				float a = i * 0.78539816f;
+				ImVec2 dir(std::cos(a), std::sin(a));
+				dl->AddLine(ImVec2(c.x + dir.x * 8.0f, c.y + dir.y * 8.0f),
+					ImVec2(c.x + dir.x * 13.0f, c.y + dir.y * 13.0f), col, 4.0f);
 			}
-			// state chevron: up while open, down while closed
-			float cx = pos.x + bw / 2, cy = pos.y + bh - 7;
-			if (s_toolbar_collapsed) {
-				dl->AddLine(ImVec2(cx - 5, cy - 3), ImVec2(cx, cy + 2), lineCol, 2.0f);
-				dl->AddLine(ImVec2(cx, cy + 2), ImVec2(cx + 5, cy - 3), lineCol, 2.0f);
-			} else {
-				dl->AddLine(ImVec2(cx - 5, cy + 2), ImVec2(cx, cy - 3), lineCol, 2.0f);
-				dl->AddLine(ImVec2(cx, cy - 3), ImVec2(cx + 5, cy + 2), lineCol, 2.0f);
-			}
+			dl->AddCircle(c, 9.0f, col, 32, 3.0f);
+			dl->AddCircle(c, 3.5f, col, 24, 2.5f);
 		}
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip(s_toolbar_collapsed ? "Open the top menu" : "Hide the top menu");
+		ImGui::End();
+		ImGui::PopStyleVar(3);
+		ImGui::PopStyleColor(5);
 	}
-	ImGui::End();
-	ImGui::PopStyleVar(3);
-	ImGui::PopStyleColor(5);
 	// Power overlay (c2-android13, James: "Hardwire an exit/power
-	// button icon that saves and exits the game to the right of
-	// menu button, zoom buttons will go under that"): drawn power
-	// symbol, always out/front; tap = File > Exit path (engine.done,
-	// save-on-quit to Play screen). File > Exit remains in the menu.
+	// button icon that saves and exits the game, zoom buttons
+	// under it): drawn power symbol, always out/front; tap asks
+	// to save & exit (c2-android23).
 	{
 		TouchRect pw = powerOverlayRect(io.DisplaySize.x);
 		ImGui::SetNextWindowPos(ImVec2(pw.x, pw.y), ImGuiCond_Always);
@@ -2432,10 +2411,10 @@ void DrawC2MenuOverlay() {
 // through; drawn before the kits, and hidden while a kit/popup
 // covers their corner so they never steal a kit tap. Overlay
 // touch is interface touch (routing names ##kitpanel etc), so it
-// never moves the Hand or clicks the world. c2-android48
-// (James): left side of the screen pans, right side controls
-// the cursor, joystick pad removed, kit bar bottom-left
-// opposite the action bar.
+// never moves the Hand or clicks the world. Kit bar bottom-left
+// opposite the action bar (c2-android48); joystick pad above
+// the kit bar pans (back c2-android49, James preferred it over
+// left-side pan); swiping moves the Hand.
 #ifdef __ANDROID__
 static bool TouchControlCovered(const TouchRect& r) {
 	for (ImGuiWindow* w : GImGui->Windows) {
@@ -2444,7 +2423,7 @@ static bool TouchControlCovered(const TouchRect& r) {
 		if (w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Tooltip))
 			continue;
 		const std::string name = w->Name;
-		if (name == "##kitpanel" || name == "##creaturenav" || name == "##menuoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" || name == "##actionpanel" ||
+		if (name == "##kitpanel" || name == "##joystick" || name == "##creaturenav" || name == "##settingsoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" || name == "##actionpanel" ||
 			name == "MainMenuBar" || name == "Statusbar")
 			continue;
 		if (w->Pos.x < r.x + r.w && w->Pos.x + w->Size.x > r.x &&
@@ -2575,11 +2554,87 @@ void DrawC2TouchControls() {
 	ImGuiIO& io = ImGui::GetIO();
 	const float statusH = (float)GetC2StatusBarHeight();
 
+	// --- Joystick pad, above the kit bar (c2-android12; back
+	// c2-android49, James: "Actually add joystick back in
+	// preferred it" -- left-side pan is gone, swiping moves the
+	// Hand again). Push up, camera goes up; down, down; left,
+	// left; right, right. Interface touch (##joystick), so it
+	// never moves the Hand or clicks; holding it still never
+	// becomes a long-press (SDLBackend uiLongPressAllowed).
+	{
+		TouchRect r = joystickRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
+		if (!TouchControlCovered(r)) {
+			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
+			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0, 0, 0, 0));
+			if (ImGui::Begin("##joystick", nullptr,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+						ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoBackground)) {
+				ImGui::InvisibleButton("##joypad", ImVec2(r.w, r.h));
+				const bool active = ImGui::IsItemActive();
+				const ImVec2 centre(r.x + r.w / 2, r.y + r.h / 2);
+				const float radius = r.w / 2 - 4;
+				JoyVec defl{0, 0};
+				float knobDx = 0, knobDy = 0;
+				static float remx = 0, remy = 0; // fractional travel kept
+				static bool brokeFollow = false;
+				if (active) {
+					float dx = io.MousePos.x - centre.x, dy = io.MousePos.y - centre.y;
+					defl = joystickDeflection(dx, dy, radius);
+					float mag = std::hypot(dx, dy);
+					float travel = radius * 0.58f;
+					if (mag > travel) {
+						dx *= travel / mag;
+						dy *= travel / mag;
+					}
+					knobDx = dx;
+					knobDy = dy;
+					if ((defl.x != 0 || defl.y != 0) && engine.camera) {
+						// a deliberate pan means "let me look
+						// elsewhere": stop following
+						if (!brokeFollow && engine.camera->trackedAgent()) {
+							engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+							zlog::logf("joystick pan: camera follow broken");
+						}
+						brokeFollow = true;
+						JoyVec delta = joystickPanDelta(defl,
+							(float)engine.camera->getWidth(), (float)engine.camera->getHeight(),
+							io.DeltaTime);
+						remx += delta.x;
+						remy += delta.y;
+						int ix = (int)std::trunc(remx), iy = (int)std::trunc(remy);
+						remx -= ix;
+						remy -= iy;
+						if (ix != 0 || iy != 0)
+							// moveTo clamps/wraps at Albia's ends
+							engine.camera->moveTo((int)engine.camera->getX() + ix,
+								(int)engine.camera->getY() + iy, jump);
+					}
+				} else {
+					remx = remy = 0;
+					brokeFollow = false;
+				}
+				ImDrawList* dl = ImGui::GetWindowDrawList();
+				dl->AddCircleFilled(centre, radius, IM_COL32(13, 26, 23, 115), 48); // action-panel bg
+				dl->AddCircle(centre, radius, IM_COL32(255, 255, 255, 120), 48, 2.0f);
+				dl->AddCircle(centre, radius * 0.58f, IM_COL32(255, 255, 255, 42), 48, 1.0f);
+				const ImVec2 knob(centre.x + knobDx, centre.y + knobDy);
+				dl->AddCircleFilled(knob, 26.0f,
+					active ? IM_COL32(36, 115, 97, 204) : IM_COL32(26, 89, 77, 140), 40); // panel button/active
+				dl->AddCircle(knob, 26.0f, IM_COL32(255, 255, 255, 170), 40, 2.0f);
+			}
+			ImGui::End();
+			ImGui::PopStyleColor();
+			ImGui::PopStyleVar();
+		}
+	}
+
 	// --- Kit bar, bottom left (c2-android48, James: "at bottom
 	// on left side opposite action bar, make a similar bar
 	// extending to the right that opens the kits, so each kit
-	// gets its own icon on the bar"; the joystick pad that lived
-	// here is gone -- the left side of the screen pans now).
+	// gets its own icon on the bar").
 	// Mirror of the action bar: collapsed one toggle, chevron
 	// pointing right (tap extends right), expanded one icon per
 	// kit -- the toolbar's own applet icons -- chevron pointing

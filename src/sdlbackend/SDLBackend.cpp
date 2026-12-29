@@ -695,7 +695,8 @@ void touchInit() {
 		return g_touch_window_name != "Brain Viewer" &&
 			g_touch_window_name != "##kitpanel" &&
 			g_touch_window_name != "##creaturenav" &&
-			g_touch_window_name != "##menuoverlay" &&
+			g_touch_window_name != "##joystick" &&
+			g_touch_window_name != "##settingsoverlay" &&
 			g_touch_window_name != "##actionpanel" &&
 			// holding the scrollbar thumb still is a drag taking
 			// shape, not a context click (c2-android17)
@@ -729,14 +730,14 @@ void touchInit() {
 	g_touch.handCarrying = [] {
 		return world.hand() && (Agent*)world.hand()->carrying != nullptr;
 	};
-	// Virtual mouse (c2-android42; c2-android48 right side
-	// controls the cursor, left side pans, joystick removed):
-	// a right-side swipe moves
+	// Virtual mouse (c2-android42; joystick back c2-android49
+	// for panning, left-side pan gone): a swipe moves
 	// the Hand by the finger delta from wherever it is -- it
 	// never jumps to the finger, and tap/long-hold/two-finger
 	// click at the Hand. Sync its real screen place on every
-	// world touch-down (follow-centring, action buttons, pan
-	// and zoom all move it between touches); x wraps at the
+	// world touch-down (follow-centring, action buttons,
+	// joystick pan and zoom all move it between touches); x
+	// wraps at the
 	// metaroom seam exactly as Engine's handViewX does.
 	g_touch.handScreenPos = [](float& hx, float& hy) {
 		if (!world.hand() || !engine.camera)
@@ -760,30 +761,6 @@ void touchInit() {
 			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 			zlog::logf("swipe: virtual-mouse Hand move, camera follow broken");
 		}
-	};
-	// Left-side pan (c2-android48, James): drag the world with
-	// the finger -- camera moves opposite the finger delta, in
-	// world pixels (render delta / zoom), fractional travel
-	// kept. moveTo clamps/wraps at Albia's ends. A deliberate
-	// pan breaks camera follow, like the joystick did.
-	g_touch.onPanDrag = [] {
-		if (engine.camera && engine.camera->trackedAgent()) {
-			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
-			zlog::logf("left-side pan: camera follow broken");
-		}
-	};
-	g_touch.onPanDelta = [](float dx, float dy) {
-		if (!engine.camera || engine.zoom <= 0)
-			return;
-		static float remx = 0, remy = 0;
-		remx += -dx / engine.zoom;
-		remy += -dy / engine.zoom;
-		int ix = (int)std::trunc(remx), iy = (int)std::trunc(remy);
-		remx -= ix;
-		remy -= iy;
-		if (ix != 0 || iy != 0)
-			engine.camera->moveTo((int)engine.camera->getX() + ix,
-				(int)engine.camera->getY() + iy, jump);
 	};
 	g_touch.onDoubleTap = [](float x, float y) {
 		// Only interface double taps arm ImGui delivery. A world

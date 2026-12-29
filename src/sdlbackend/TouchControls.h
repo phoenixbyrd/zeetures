@@ -1,7 +1,8 @@
 // TouchControls.h -- Android touch overlay controls: creature
-// selector, hand action bar (bottom right) and kit bar (bottom
-// left, c2-android48 -- the joystick pad is gone; the left side
-// of the screen pans, the right side controls the cursor).
+// selector, hand action bar (bottom right), kit bar (bottom
+// left, c2-android48) and the joystick pad above the kit bar
+// (back c2-android49, James: "Actually add joystick back in
+// preferred it" -- it pans; swiping moves the Hand).
 // Header-only pure math/geometry so the host test exercises
 // exactly what C2ToolBar draws and uses.
 #pragma once
@@ -11,6 +12,62 @@
 struct TouchRect {
 	float x, y, w, h;
 };
+
+// Joystick pad (c2-android12; back c2-android49 above the kit
+// bar so the two never overlap): translucent, finger-sized,
+// pans/travels the map -- push up, camera goes up; down, down;
+// left, left; right, right. Kit bar is 52 tall at the bottom
+// left (kitPanelRect); the pad sits 8pt above it.
+inline TouchRect joystickRect(float displayW, float displayH, float statusH) {
+	(void)displayW;
+	const float size = 124.0f, margin = 10.0f;
+	float y = displayH - statusH - margin - 52.0f - 8.0f - size;
+	if (y < 0)
+		y = 0;
+	return {margin, y, size, size};
+}
+
+struct JoyVec {
+	float x, y;
+};
+
+// Analog deflection from pad centre: dx/dy in render points,
+// radius is the pad's travel radius. Inside the deadzone the
+// stick is centred; past it deflection rescales 0..1 and the
+// magnitude clamps at 1 (dragging beyond the pad still means
+// full tilt). Sign is the push direction: up is negative y,
+// and the camera travels that way (up is up).
+inline JoyVec joystickDeflection(float dx, float dy, float radius) {
+	if (radius <= 0)
+		return {0, 0};
+	const float dead = 0.18f; // fraction of radius
+	float mag = std::hypot(dx, dy) / radius;
+	if (mag <= dead)
+		return {0, 0};
+	float scaled = (mag - dead) / (1.0f - dead);
+	if (scaled > 1.0f)
+		scaled = 1.0f;
+	float ux = dx / (mag * radius), uy = dy / (mag * radius);
+	return {ux * scaled, uy * scaled};
+}
+
+// Camera travel for one frame: full tilt moves about one view
+// width/height per second (same feel at every zoom), capped so
+// a very wide view cannot fling the camera. World pixels, in
+// the direction pushed.
+inline JoyVec joystickPanDelta(JoyVec defl, float viewW, float viewH, float dtSec) {
+	if (dtSec <= 0)
+		return {0, 0};
+	if (dtSec > 0.1f)
+		dtSec = 0.1f; // a stalled frame must not jump the camera
+	float speedX = viewW * 0.95f, speedY = viewH * 0.95f;
+	const float cap = 3200.0f;
+	if (speedX > cap)
+		speedX = cap;
+	if (speedY > cap)
+		speedY = cap;
+	return {defl.x * speedX * dtSec, defl.y * speedY * dtSec};
+}
 
 // Prev / name / Next creature selector: top center
 // (c2-android47, James: "move creature selector to top center").
@@ -65,28 +122,28 @@ inline TouchRect creatureListRect(float displayW, float displayH, float statusH,
 }
 
 // Creature's Eye View (c2-android24, James: "small box above
-// joystick"; c2-android48 the joystick is gone): compact fixed
-// box anchored just above the bottom-left kit bar, clear of the
-// action bar (bottom-right) and the hamburger/power/zoom
-// overlays (top-right). Width 176pt
+// joystick"): compact fixed box anchored just above the
+// joystick pad (which sits above the kit bar), clear of the
+// action bar (bottom-right) and the power/zoom overlays
+// (top-right). Width 176pt
 // (160pt picture + padding); height is title + 4:3 picture +
 // caption. Shrinks to fit shorter displays.
 inline TouchRect eyeViewRect(float displayW, float displayH, float statusH) {
-	// anchor: the collapsed kit bar at bottom left (52 tall)
-	TouchRect joy{10.0f, displayH - statusH - 10.0f - 52.0f, 52.0f, 52.0f};
-	if (joy.y < 0)
-		joy.y = 0;
-	const float gap = 8.0f, padW = 16.0f, padH = 62.0f;
+	TouchRect joy = joystickRect(displayW, displayH, statusH);
+	const float gap = 8.0f, padW = 16.0f;
+	float padH = 62.0f; // title + caption; shrinks on short displays
 	float w = 176.0f;
 	if (w > displayW - 20.0f)
 		w = displayW - 20.0f;
-	// height available above the kit bar (4pt top margin)
+	// height available above the joystick (4pt top margin)
 	float availH = joy.y - gap - 4.0f;
+	if (padH > availH * 0.45f)
+		padH = availH * 0.45f;
 	float picW = w - padW;
 	if (picW * 3.0f / 4.0f + padH > availH) {
 		picW = (availH - padH) * 4.0f / 3.0f;
-		if (picW < 80.0f)
-			picW = 80.0f;
+		if (picW < 40.0f)
+			picW = 40.0f;
 		w = picW + padW;
 	}
 	float h = picW * 3.0f / 4.0f + padH;
@@ -127,7 +184,11 @@ inline float clampZoomLevel(float z) {
     if (z > 1.0f) return 1.0f;
     return z;
 }
-// Power button right of menu overlay; + / - stack under power.
+// Settings gear top-left (c2-android49, James: "Top left add a
+// setting icon that opens preferences"; the hamburger menu
+// button next to power is gone -- kits live on the kit bar).
+inline TouchRect settingsOverlayRect() { return {4, 4, 44, 44}; }
+// Power button top-right; + / - stack under power.
 // c2-android15 (James: "make the power button and zoom buttons
 // a bit smaller and more square"): 44x44 squares, right-aligned.
 inline TouchRect powerOverlayRect(float displayW) { return {displayW - 48, 4, 44, 44}; }

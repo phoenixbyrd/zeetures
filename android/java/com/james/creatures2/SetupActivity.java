@@ -866,9 +866,7 @@ public class SetupActivity extends Activity {
         buttons.removeAllViews();
 
         if (!hasAllFilesAccess()) {
-            status.setVisibility(View.VISIBLE);
-            status.setText("Creatures 2 keeps your game data and worlds in "
-                    + "/sdcard/Creatures2, so it needs all-files access first.");
+            status.setVisibility(View.GONE); // no top text box (James)
             addButton("Grant all-files access", v -> {
                 Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
                         Uri.parse("package:" + getPackageName()));
@@ -959,14 +957,11 @@ public class SetupActivity extends Activity {
             return;
         }
 
-        status.setVisibility(View.VISIBLE);
-        status.setText("No Creatures 2 data found in /sdcard/Creatures2 yet.\n\n"
-                + "Install it from your GOG installer for Creatures: "
-                + "The Albian Years \u2014 the Windows .exe or the Linux .sh. "
-                + "The app unpacks it, it never runs it. Or copy an installed "
-                + "Creatures 2 folder into /sdcard/Creatures2 yourself "
-                + "(Eden.sfc beside an Images folder), then tap Re-check.");
-        addButton("Install from GOG installer (.exe or .sh)", v -> pickInstaller(), true);
+        // No top text box (James, c2-android49): banner,
+        // buttons, version/links only. Plain button label,
+        // no parenthetical.
+        status.setVisibility(View.GONE);
+        addButton("Install from GOG installer", v -> pickInstaller(), true);
         addButton("Look in Download folder for installers", v -> scanDownloads());
         addButton("Re-check /sdcard/Creatures2", v -> refresh());
         addLogButton();
@@ -1056,7 +1051,7 @@ public class SetupActivity extends Activity {
     /** Quiet overflow: reinstall, fresh start, diagnostic log. */
     private void repairMenu(File data, List<WorldInfo> worlds) {
         List<String> items = new ArrayList<>();
-        items.add("Reinstall from GOG installer (.exe or .sh)");
+        items.add("Reinstall from GOG installer");
         if (!worlds.isEmpty())
             items.add("Start fresh (delete saved worlds)");
         if (logFile().exists())
@@ -1147,6 +1142,7 @@ public class SetupActivity extends Activity {
                     found.add(k);
             }
         }
+        status.setVisibility(View.VISIBLE);
         if (found.isEmpty()) {
             status.setText("No installers in the Download folder or /sdcard/Creatures2. "
                     + "Download the Windows (.exe) or Linux (.sh) Albian Years "
@@ -1247,12 +1243,14 @@ public class SetupActivity extends Activity {
     private void refreshKeepStatus() {
         String keep = status.getText().toString();
         refresh();
-        status.setText(keep + "\n\n" + status.getText());
+        status.setVisibility(View.VISIBLE);
+        status.setText(keep);
     }
 
     private void setBusy(boolean on, String message) {
         busy = on;
         runOnUiThread(() -> {
+            status.setVisibility(View.VISIBLE);
             status.setText(message);
             buttons.removeAllViews();
             progress.setVisibility(on ? View.VISIBLE : View.GONE);
@@ -1264,6 +1262,7 @@ public class SetupActivity extends Activity {
         runOnUiThread(() -> {
             busy = false;
             progress.setVisibility(View.GONE);
+            status.setVisibility(View.VISIBLE);
             status.setText("That didn't work: " + e.getMessage());
             buttons.removeAllViews();
             addButton("Try another installer", v -> pickInstaller());

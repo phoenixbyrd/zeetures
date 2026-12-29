@@ -71,12 +71,12 @@ $BT/d8 --release --lib "$ANDROID_JAR" --output build/dex \
   $(find build/classes -name '*.class')
 
 # Assemble: base.apk + classes.dex + native libs (stored, page-aligned)
-cp build/base.apk build/creatures2-unsigned.apk
-(cd build/dex && zip -q ../creatures2-unsigned.apk classes.dex)
-zip -q -0 build/creatures2-unsigned.apk \
+cp build/base.apk build/Zeetures-unsigned.apk
+(cd build/dex && zip -q ../Zeetures-unsigned.apk classes.dex)
+zip -q -0 build/Zeetures-unsigned.apk \
   lib/arm64-v8a/libmain.so lib/arm64-v8a/libSDL3.so lib/arm64-v8a/libc++_shared.so
 
-$BT/zipalign -f -p 4 build/creatures2-unsigned.apk build/creatures2-aligned.apk
+$BT/zipalign -f -p 4 build/Zeetures-unsigned.apk build/Zeetures-aligned.apk
 
 # Own release keystore (created once, load-bearing: keep it with the
 # project; updates must be signed with the same key to install over)
@@ -86,10 +86,10 @@ if [ ! -f creatures2.keystore ]; then
     -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
     -dname "CN=Creatures 2 Android, O=James, C=US"
 fi
-OUT=${OUT:-$ROOT/creatures2.apk}
+OUT=${OUT:-$ROOT/Zeetures.apk}
 : "${KEYSTORE_PASS:?Set KEYSTORE_PASS to your keystore password}"
 $BT/apksigner sign --v2-signing-enabled true --v3-signing-enabled true --ks creatures2.keystore --ks-key-alias creatures2 \
   --ks-pass "pass:$KEYSTORE_PASS" --key-pass "pass:$KEYSTORE_PASS" \
-  --out "$OUT" build/creatures2-aligned.apk
+  --out "$OUT" build/Zeetures-aligned.apk
 echo "built $OUT"
 ls -la "$OUT"

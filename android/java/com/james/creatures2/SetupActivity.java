@@ -3,6 +3,7 @@ package com.james.creatures2;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -32,11 +33,14 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 import java.util.List;
+import java.util.TimeZone;
 
 /**
  * First-run setup and launcher for Creatures 2.
@@ -77,6 +81,10 @@ public class SetupActivity extends Activity {
     private ProgressBar progress;
     private LinearLayout buttons;
     private boolean busy = false;
+    // Daily update check (c2-android30): once per open of this
+    // screen; pendingInstallApk waits out the unknown-apps grant.
+    private boolean updateCheckStarted = false;
+    private File pendingInstallApk = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,6 +99,202 @@ public class SetupActivity extends Activity {
         super.onResume();
         if (!busy)
             refresh();
+        maybeCheckForUpdate();
+    }
+
+    // ---- daily update check (c2-android30) ----
+    // Source: James's fork releases only
+    // (phoenixbyrd/zeetures, Zeetures.apk asset, changelog from
+    // the release notes). Trigger: first open after 1:00 AM on
+    // the day following the last-play baseline, or any later day.
+    // Offline/failure is silent; the game opens as usual.
+
+    private SharedPreferences updatePrefs() {
+        return getSharedPreferences("zeetures_update", MODE_PRIVATE);
+    }
+
+    private void maybeCheckForUpdate() {
+        // Returning from the unknown-apps settings with a
+        // downloaded update waiting: install it now if allowed.
+        if (pendingInstallApk != null && pendingInstallApk.exists()
+                && canInstallPackages()) {
+            File apk = pendingInstallApk;
+            pendingInstallApk = null;
+            launchInstaller(apk);
+            return;
+        }
+        if (updateCheckStarted || busy)
+            return;
+        long now = System.currentTimeMillis();
+        SharedPreferences prefs = updatePrefs();
+        long baseline = prefs.getLong("update_baseline_millis", 0);
+        prefs.edit().putLong("last_play_millis", now).apply();
+        if (baseline <= 0) {
+            // First open of this version: start the clock, no prompt.
+            prefs.edit().putLong("update_baseline_millis", now).apply();
+            return;
+        }
+        if (!UpdateChecker.isDue(baseline, now, TimeZone.getDefault()))
+            return;
+        updateCheckStarted = true;
+        final String installed;
+        try {
+            installed = getPackageManager()
+                    .getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return;
+        }
+        new Thread(() -> {
+            try {
+                UpdateChecker.Release latest = UpdateChecker.fetchLatest();
+                if (!UpdateChecker.isNewer(installed, latest)) {
+                    // Checked, nothing newer: next check tomorrow.
+                    updatePrefs().edit()
+                            .putLong("update_baseline_millis",
+                                    System.currentTimeMillis())
+                            .apply();
+                    return;
+                }
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed())
+                        showUpdatePrompt(installed, latest);
+                });
+            } catch (Exception ignored) {
+                // Offline or GitHub unreachable: silent, baseline
+                // untouched so the next open retries.
+                updateCheckStarted = false;
+            }
+        }, "zeetures-update-check").start();
+    }
+
+    private void showUpdatePrompt(String installed,
+                                  UpdateChecker.Release latest) {
+        TextView tv = new TextView(this);
+        tv.setText("Installed: " + installed + "\nLatest: " + latest.tag
+                + "\n\nChangelog\n\n" + latest.changelog);
+        tv.setTextSize(14);
+        tv.setTextIsSelectable(true);
+        int pad = dp(16);
+        tv.setPadding(pad, pad, pad, pad);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(tv);
+        new AlertDialog.Builder(this)
+                .setTitle("Zeetures update available")
+                .setView(scroll)
+                .setPositiveButton("Update", (d, w) -> downloadUpdate(latest))
+                .setNegativeButton("Later", (d, w) -> {
+                    // Dismissed for this open; next qualifying open
+                    // (after 1 AM tomorrow or later) asks again.
+                    updatePrefs().edit()
+                            .putLong("update_baseline_millis",
+                                    System.currentTimeMillis())
+                            .apply();
+                })
+                .setCancelable(false)
+                .show();
+    }
+
+    private void downloadUpdate(UpdateChecker.Release latest) {
+        setBusy(true, "Downloading Zeetures update\u2026");
+        new Thread(() -> {
+            try {
+                File dest = UpdateApkProvider.updateFile(this);
+                dest.getParentFile().mkdirs();
+                File tmp = new File(dest.getParentFile(), "Zeetures.apk.part");
+                HttpURLConnection conn = (HttpURLConnection)
+                        new URL(latest.apkUrl).openConnection();
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(60000);
+                conn.setRequestProperty("User-Agent", "Zeetures-Android");
+                int code = conn.getResponseCode();
+                if (code != 200)
+                    throw new java.io.IOException("download HTTP " + code);
+                long total = conn.getContentLengthLong();
+                long done = 0;
+                try (InputStream in = new BufferedInputStream(conn.getInputStream());
+                     OutputStream out = new BufferedOutputStream(
+                             new FileOutputStream(tmp))) {
+                    byte[] buf = new byte[64 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        done += n;
+                        if (total > 0) {
+                            final int pct = (int) (done * 100 / total);
+                            runOnUiThread(() -> {
+                                progress.setVisibility(View.VISIBLE);
+                                progress.setIndeterminate(false);
+                                progress.setMax(100);
+                                progress.setProgress(pct);
+                                status.setText("Downloading Zeetures update\u2026 "
+                                        + pct + "%");
+                            });
+                        }
+                    }
+                } finally {
+                    conn.disconnect();
+                }
+                if (dest.exists())
+                    dest.delete();
+                if (!tmp.renameTo(dest))
+                    throw new java.io.IOException("could not save the update");
+                runOnUiThread(() -> {
+                    busy = false;
+                    progress.setVisibility(View.GONE);
+                    refresh();
+                    if (canInstallPackages()) {
+                        launchInstaller(dest);
+                    } else {
+                        pendingInstallApk = dest;
+                        new AlertDialog.Builder(this)
+                                .setTitle("Allow Zeetures to install updates")
+                                .setMessage("The update is downloaded. Android "
+                                        + "needs your permission for Zeetures to "
+                                        + "install it \u2014 allow it on the next "
+                                        + "screen, then come back and the "
+                                        + "installer opens.")
+                                .setPositiveButton("Open settings", (d, w) -> {
+                                    Intent intent = new Intent(
+                                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                            Uri.parse("package:" + getPackageName()));
+                                    startActivity(intent);
+                                })
+                                .setNegativeButton("Later", (d, w) ->
+                                        pendingInstallApk = null)
+                                .show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    busy = false;
+                    progress.setVisibility(View.GONE);
+                    refresh();
+                    status.setVisibility(View.VISIBLE);
+                    status.setText("Update download didn't work: "
+                            + e.getMessage()
+                            + "\nYou can keep playing this version.");
+                });
+            }
+        }, "zeetures-update-download").start();
+    }
+
+    private boolean canInstallPackages() {
+        return Build.VERSION.SDK_INT < 26
+                || getPackageManager().canRequestPackageInstalls();
+    }
+
+    private void launchInstaller(File apk) {
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(UpdateApkProvider.uriFor(this),
+                "application/vnd.android.package-archive");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            status.setVisibility(View.VISIBLE);
+            status.setText("Could not open the installer: " + e.getMessage());
+        }
     }
 
     // ---- environment the native side expects ----

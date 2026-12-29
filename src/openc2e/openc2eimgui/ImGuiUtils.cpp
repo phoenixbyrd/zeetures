@@ -30,6 +30,12 @@ void Image(Texture texture) {
 }
 
 void SetTooltip(const char* fmt, ...) {
+#ifdef __ANDROID__
+	// Touch has no hover: a tap leaves the pointer over the button, so
+	// its tooltip would linger over the controls (c2-android35, James).
+	(void)fmt;
+	return;
+#endif
 	char buf[4096];
 	va_list args;
 	va_start(args, fmt);

@@ -376,3 +376,12 @@ In follow mode the Hand stays centred on the followed creature
 at every zoom (25-100%), scaling along with the zoom instead of
 drawing unscaled on top. The banner stays; the line under it
 (its solid background band) is removed.
+
+## c2-android35: no tap tooltips, themed world chooser
+
+Button tooltips no longer appear on Android: touch has no hover,
+so a tap left the tooltip lingering over the controls. Buttons
+work exactly as before.
+The Choose a World window sits over a Zeetures backdrop -- the
+Play screen's teal-to-purple gradient with the Zeetures banner
+art behind the window, which stays dark and readable over it.

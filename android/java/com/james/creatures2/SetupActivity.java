@@ -380,7 +380,7 @@ public class SetupActivity extends Activity {
         // (re)try until the marker is there: the first attempt may have
         // run before all-files access was granted
         if ((artThread == null || !artThread.isAlive())
-                && !new File(BASE, "zeetures-art/.android-extracted-v1").exists()) {
+                && !new File(BASE, "zeetures-art/.android-extracted-v2").exists()) {
             artThread = new Thread(this::extractArtIfNeeded, "creatures2-art");
             artThread.start();
         }
@@ -389,7 +389,7 @@ public class SetupActivity extends Activity {
     /** Zeetures's own sprites, from APK assets to beside the game data. */
     private void extractArtIfNeeded() {
         try {
-            File marker = new File(BASE, "zeetures-art/.android-extracted-v1");
+            File marker = new File(BASE, "zeetures-art/.android-extracted-v2");
             if (marker.exists())
                 return;
             extractAssetTree(getAssets(), "zeetures-art", new File(BASE, "zeetures-art"));

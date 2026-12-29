@@ -13,6 +13,7 @@
 #include "common/Ascii.h"
 #include "common/backend/Backend.h"
 #include "common/backend/BackendEvent.h"
+#include "fileformats/ImageUtils.h"
 
 #include <algorithm>
 #include <fmt/core.h>
@@ -1017,10 +1018,52 @@ std::string RunWorldChooser() {
 		get_backend()->getMainRenderTarget()->renderClear();
 
 		ImGuiIO& io = ImGui::GetIO();
+#ifdef __ANDROID__
+		// Zeetures backdrop behind the chooser (c2-android35, James):
+		// the Play screen's teal-to-purple gradient and banner art,
+		// with the chooser window kept dark and readable over it.
+		{
+			ImDrawList* bg = ImGui::GetBackgroundDrawList();
+			const ImVec2 origin = ImGuiUtils::GameWindowPos();
+			const ImVec2 corner = origin + io.DisplaySize;
+			bg->AddRectFilledMultiColor(origin, corner,
+				IM_COL32(8, 38, 36, 255), IM_COL32(8, 38, 36, 255),
+				IM_COL32(24, 22, 44, 255), IM_COL32(24, 22, 44, 255));
+			bg->AddCircleFilled(origin + ImVec2(io.DisplaySize.x * 0.12f, io.DisplaySize.y * 0.82f),
+				io.DisplaySize.y * 0.34f, IM_COL32(20, 120, 110, 42), 48);
+			bg->AddCircleFilled(origin + ImVec2(io.DisplaySize.x * 0.90f, io.DisplaySize.y * 0.18f),
+				io.DisplaySize.y * 0.30f, IM_COL32(90, 70, 160, 38), 48);
+			static Texture banner;
+			static bool bannerTried = false;
+			if (!bannerTried) {
+				fs::path path = findZeeturesArtFile("zeetures-banner.png");
+				if (!path.empty()) {
+					bannerTried = true;
+					MultiImage images = ImageUtils::ReadImage(path);
+					if (!images.empty() && images[0].width > 0 && images[0].height > 0)
+						banner = get_backend()->createTextureFromImage(images[0]);
+				}
+			}
+			if (banner.width > 0 && banner.height > 0) {
+				const float w = std::min(io.DisplaySize.x * 0.88f, 680.0f);
+				const float h = w * (float)banner.height / (float)banner.width;
+				const ImVec2 a(origin.x + (io.DisplaySize.x - w) / 2, origin.y + 14.0f);
+				bg->AddImage(banner.as<ImTextureID>(), a, a + ImVec2(w, h),
+					ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 238));
+			}
+		}
+#endif
 		ImGui::SetNextFrameWantCaptureMouse(true); // (the pointer shows everywhere: there is no hand yet)
 		ImGui::SetNextWindowPos(ImGuiUtils::GameWindowPos() + ImVec2(io.DisplaySize.x / 2, io.DisplaySize.y / 2), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 		ImGui::SetNextWindowSize(ImVec2(360, 0));
 		ImGuiUtils::KeepInGameWindow();
+#ifdef __ANDROID__
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.03f, 0.10f, 0.11f, 0.94f));
+		ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.20f, 0.55f, 0.52f, 0.90f));
+		ImGui::PushStyleColor(ImGuiCol_TitleBg, ImVec4(0.04f, 0.20f, 0.20f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_TitleBgActive, ImVec4(0.05f, 0.28f, 0.27f, 1.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 12.0f);
+#endif
 		ImGui::Begin("Choose a World", nullptr, ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
 		static int s_selected = 0;
 		static char s_password[128] = "";
@@ -1115,6 +1158,10 @@ std::string RunWorldChooser() {
 				quit = true;
 		}
 		ImGui::End();
+#ifdef __ANDROID__
+		ImGui::PopStyleVar();
+		ImGui::PopStyleColor(4);
+#endif
 		return chosen.empty() && !quit;
 	});
 

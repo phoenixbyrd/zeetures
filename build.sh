@@ -45,6 +45,7 @@ python3 android/check_undefined.py
 rm -rf android/assets
 mkdir -p android/assets/zeetures-art
 cp -r art/sprites/. android/assets/zeetures-art/
+cp art/logo/zeetures.png android/assets/zeetures-art/zeetures-banner.png
 cp COPYING android/assets/COPYING.txt
 cp externals/SDL3/LICENSE.txt android/assets/SDL3-LICENSE.txt
 cp README.md android/assets/README-Zeetures.md

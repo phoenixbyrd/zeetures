@@ -962,8 +962,18 @@ public class SetupActivity extends Activity {
         // no parenthetical.
         status.setVisibility(View.GONE);
         addButton("Install from GOG installer", v -> pickInstaller(), true);
-        addButton("Look in Download folder for installers", v -> scanDownloads());
-        addButton("Re-check /sdcard/Creatures2", v -> refresh());
+        // The two buttons that sat under Install ("Look in
+        // Download folder for installers", "Re-check
+        // /sdcard/Creatures2") were removed (James,
+        // c2-android50). Buttons are bottom-anchored by the
+        // weighted spacer, so hold their exact height
+        // (2 x (52dp button + 10dp margin)) as empty space:
+        // Install stays exactly where it was on screen, and
+        // Diagnostic log / refresh / links stay put too.
+        View removedButtonsSpace = new View(this);
+        buttons.addView(removedButtonsSpace,
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, dp(124)));
         addLogButton();
         addUpdateCheckButton();
     }
@@ -1123,40 +1133,6 @@ public class SetupActivity extends Activity {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
         startActivityForResult(intent, REQ_PICK_INSTALLER);
-    }
-
-    private void scanDownloads() {
-        buttons.removeAllViews();
-        List<File> found = new ArrayList<>();
-        for (File dir : new File[] {
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                BASE,
-        }) {
-            File[] kids = dir.listFiles();
-            if (kids == null)
-                continue;
-            for (File k : kids) {
-                String name = k.getName().toLowerCase();
-                if (k.isFile() && (name.endsWith(".sh")
-                        || (name.startsWith("setup_") && name.endsWith(".exe"))))
-                    found.add(k);
-            }
-        }
-        status.setVisibility(View.VISIBLE);
-        if (found.isEmpty()) {
-            status.setText("No installers in the Download folder or /sdcard/Creatures2. "
-                    + "Download the Windows (.exe) or Linux (.sh) Albian Years "
-                    + "installer from your GOG library, or pick the file yourself.");
-            addButton("Pick installer file", v -> pickInstaller());
-            addButton("Back", v -> refresh());
-            return;
-        }
-        status.setText("Installers found. Tap one to unpack it into /sdcard/Creatures2:");
-        for (File f : found) {
-            addButton(f.getName() + "  (" + (f.length() / (1024 * 1024)) + " MB)",
-                    v -> installFromFile(f));
-        }
-        addButton("Back", v -> refresh());
     }
 
     @Override

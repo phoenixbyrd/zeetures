@@ -146,6 +146,14 @@ class World {
 
 	Agent* agentAt(unsigned int x, unsigned int y, bool obey_all_transparency = true, bool needs_mouseable = false);
 	Agent* creatureAt(int x, int y);
+	// Finger tap (c2-android56): topmost creature by its drawn
+	// pixels (partUnder), not the 50px physics box creatureAt
+	// uses -- a head/arm/leg drawn outside that box was missed.
+	// Misses within tolerance world px of a creature's drawn
+	// bounds take the nearest such creature (finger-sized
+	// target at low zoom). how: 0 drawn pixel, 1 tolerance,
+	// 2 box fallback (no drawn picture), -1 miss.
+	Agent* creatureTapAt(int x, int y, int tolerance, int& how);
 	// (developer aid: hit C1/C2 objects by their boxes alone, as before
 	// partAt looked at what is drawn first; OPENC2E_CLICK_BOXES=1, and the
 	// hit grid's comparison)

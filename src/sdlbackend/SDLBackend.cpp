@@ -771,45 +771,38 @@ void touchInit() {
 			zlog::logf("swipe: virtual-mouse Hand move, camera follow broken");
 		}
 	};
-	// Finger tap directly on a creature selects it wherever the
-	// Hand is (c2-android51, James). Select only on a single tap
-	// (no Hand click/tickle lands elsewhere); a double tap keeps
-	// the existing world double-tap meaning, select + follow.
-	// Tapping anywhere else returns false and the Hand click
-	// happens exactly as before.
+	// Finger tap directly on a creature selects AND follows it
+	// wherever the Hand is (c2-android51; single tap follows too,
+	// James c2-android56: "tap creature where it is -> selected
+	// AND followed"). No Hand click/tickle lands elsewhere.
+	// Hit test is the drawn creature (World::creatureTapAt),
+	// not the 50px physics box: head/arms/legs drawn outside
+	// that box were missed, the tap clicking at the Hand and
+	// unfollowing instead. Tolerance keeps the target about
+	// 24 render points at any zoom. Tapping anywhere else
+	// returns false and the Hand click happens as before.
 	g_touch.onWorldTap = [](float x, float y, bool doubleTap) {
 		if (engine.version >= 3 || !engine.camera || engine.zoom <= 0)
 			return false;
 		int wx = (int)engine.camera->getX() + (int)std::lround(x / engine.zoom);
 		int wy = (int)engine.camera->getY() +
 			(int)std::lround((y - g_touch.yoffset) / engine.zoom);
-		Agent* c = world.creatureAt(wx, wy);
+		int tol = (int)std::lround(24.0f / engine.zoom);
+		if (tol < 12) tol = 12;
+		if (tol > 64) tol = 64;
+		int how = -1;
+		Agent* c = world.creatureTapAt(wx, wy, tol, how);
 		if (!c) {
-			// Albia wraps: the same screen place can be one
-			// metaroom width either side in world coordinates.
-			if (MetaRoom* m = engine.camera->getMetaRoom();
-					m && m->wraparound() && m->width() > 0) {
-				c = world.creatureAt(wx - (int)m->width(), wy);
-				if (!c)
-					c = world.creatureAt(wx + (int)m->width(), wy);
-			}
-		}
-		if (!c)
+			zlog::logf("finger %stap at %.0f,%.0f world %d,%d zoom %.2f tol %d: no creature (Hand click)",
+				doubleTap ? "double " : "", x, y, wx, wy, engine.zoom, tol);
 			return false;
-		world.selectCreature(AgentRef(c).lock());
-		if (doubleTap) {
-			engine.camera->trackAgent(AgentRef(c), 0, 0, flexible, none);
-			zlog::logf("finger double tap at %.0f,%.0f: creature %d %d %d selected + camera follow (Hand elsewhere)",
-				x, y, (int)c->family, (int)c->genus, c->species);
-		} else {
-			// A single world tap unfollows (c2-android15), except
-			// tapping the creature already being followed.
-			if (engine.camera->trackedAgent() &&
-					engine.camera->trackedAgent() != AgentRef(c))
-				engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
-			zlog::logf("finger tap at %.0f,%.0f: creature %d %d %d selected (Hand elsewhere)",
-				x, y, (int)c->family, (int)c->genus, c->species);
 		}
+		world.selectCreature(AgentRef(c).lock());
+		engine.camera->trackAgent(AgentRef(c), 0, 0, flexible, none);
+		zlog::logf("finger %stap at %.0f,%.0f world %d,%d zoom %.2f: creature %d %d %d at %.0f,%.0f selected + camera follow (%s)",
+			doubleTap ? "double " : "", x, y, wx, wy, engine.zoom,
+			(int)c->family, (int)c->genus, c->species, c->x, c->y,
+			how == 0 ? "drawn pixel" : how == 1 ? "near miss" : "box");
 		return true;
 	};
 	g_touch.onDoubleTap = [](float x, float y) {

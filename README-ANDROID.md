@@ -526,3 +526,16 @@ no longer pulls Repair left of centre -- and the two repo
 links sit in equal-width boxes with text pinned outward,
 symmetric around the centred version. Nothing moved
 vertically; banner and Play untouched.
+
+## c2-android56: tap a creature selects and follows it
+
+James: "Touching creatures does not select them properly",
+then "tap creature where it is -> selected AND followed
+(single tap)". Root cause: the finger-tap hit test used the
+creature's 50px physics box, so tapping the head, arms or
+legs drawn outside that box missed and the tap clicked at
+the Hand (unfollowing) instead. The tap now tests the drawn
+creature (opaque pixels, as the Hand's own click does), with
+a finger-sized near-miss tolerance at any zoom, wrap-aware.
+Single tap selects and follows; double tap same. Hit/miss,
+world coordinates and zoom log to Download/zeetures.log.

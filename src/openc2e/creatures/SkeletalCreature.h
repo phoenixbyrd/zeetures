@@ -653,6 +653,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// how wide its picture is in this pose, from its x (its box is a fixed
 	// 50 wide; a big grendel is drawn much wider)
 	int drawnWidth() const { return drawnwidth; }
+	int drawnHeight() const { return drawnheight; }
 	// developer aid: its parts' pictures, frames and growth scales
 	std::string describeParts();
 	// walks pushed back by a wall so far, and the way of the last (10 west, 11 east)

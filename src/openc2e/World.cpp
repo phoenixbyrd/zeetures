@@ -1100,6 +1100,74 @@ Agent* World::creatureAt(int x, int y) {
 	return nullptr;
 }
 
+
+// Finger tap on a creature (c2-android56, James: "touching
+// creatures does not select them properly"). creatureAt tests
+// the physics box (fixed 50 wide from the agent's x): the head,
+// arms and legs are drawn outside it, so tapping the visible
+// creature often missed and the tap clicked at the Hand instead
+// (and unfollowed). This tests what is drawn, like partAt does
+// for the Hand (SkeletalCreature::partUnder, opaque pixels in
+// draw order), whatever is drawn over it. A near miss within
+// tolerance of the drawn bounds takes the nearest creature, so
+// the target stays finger-sized at 25% zoom.
+Agent* World::creatureTapAt(int x, int y, int tolerance, int& how) {
+	how = -1;
+	MetaRoom* m = world.map->metaRoomAt(x, y);
+	const int wrapw = (m && m->wraparound() && m->width() > 0) ? (int)m->width() : 0;
+	// exact: drawn pixels, topmost first (zorder order)
+	for (auto p : zorder) {
+		Agent* parent = p->getParent();
+		if (!parent || parent == theHand || parent->family != 4 || !dynamic_cast<CreatureAgent*>(parent))
+			continue;
+		if (auto* sk = dynamic_cast<SkeletalCreature*>(parent)) {
+			float wx = (float)x;
+			if (wrapw && std::fabs(wx - sk->x) > wrapw / 2.0f)
+				wx += wx < sk->x ? (float)wrapw : -(float)wrapw;
+			if (sk->partUnder(wx, (float)y) >= 0) {
+				how = 0;
+				return parent;
+			}
+		}
+	}
+	// near miss: nearest drawn bounds within tolerance; creatures
+	// with no drawn picture fall back to their box (how 2)
+	Agent* best = nullptr;
+	float bestdist = (float)tolerance;
+	int besthow = -1;
+	for (auto p : zorder) {
+		Agent* parent = p->getParent();
+		if (!parent || parent == theHand || parent->family != 4 || !dynamic_cast<CreatureAgent*>(parent))
+			continue;
+		float left, top, w, h;
+		int thishow = 1;
+		if (auto* sk = dynamic_cast<SkeletalCreature*>(parent)) {
+			// drawn bounds: left/top are the agent's x/y (the
+			// adjust offsets cancel), lifted by any hop
+			left = sk->x; top = sk->y - sk->hopLift();
+			w = (float)sk->drawnWidth(); h = (float)sk->drawnHeight();
+		} else {
+			left = parent->x + p->x; top = parent->y + p->y;
+			w = (float)p->getWidth(); h = (float)p->getHeight();
+			thishow = 2;
+		}
+		float px = (float)x;
+		if (wrapw && std::fabs(px - (left + w / 2.0f)) > wrapw / 2.0f)
+			px += px < left + w / 2.0f ? (float)wrapw : -(float)wrapw;
+		float dx = px < left ? left - px : (px > left + w ? px - (left + w) : 0.0f);
+		float dy = y < top ? top - y : (y > top + h ? y - (top + h) : 0.0f);
+		float dist = std::sqrt(dx * dx + dy * dy);
+		if (dist <= bestdist) {
+			bestdist = dist;
+			best = parent;
+			besthow = thishow;
+		}
+	}
+	if (best)
+		how = besthow;
+	return best;
+}
+
 CompoundPart* World::partAt(unsigned int x, unsigned int y, bool obey_all_transparency, bool needs_mouseable, bool needs_clickable) {
 	Agent* transagent = 0;
 	if (!obey_all_transparency)

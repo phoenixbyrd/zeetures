@@ -1023,10 +1023,20 @@ public class SetupActivity extends Activity {
         // weighted spacers grow and banner + Install land
         // in the same area as banner + Play (near-exact
         // when no diagnostic log button shows), while
-        // Diagnostic log / refresh / links stay put --
-        // they are anchored to the bottom of the stack.
+        // Diagnostic log / links stay put -- they are
+        // anchored to the bottom of the stack.
         addLogButton();
-        addUpdateCheckButton();
+        // No update/refresh button on the install screen
+        // (James, c2-android59); the Play screen keeps its
+        // refresh beside Repair. The removed row's exact
+        // height (10dp margin + 44dp button) is held as
+        // empty space so banner, Install, Diagnostic log
+        // and the version/links line keep their places.
+        View updateGap = new View(this);
+        LinearLayout.LayoutParams gapLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(44));
+        gapLp.topMargin = dp(10);
+        buttons.addView(updateGap, gapLp);
     }
 
     // Diagnostic log (android11, Downloads path android12): the game

@@ -545,3 +545,11 @@ world coordinates and zoom log to Download/zeetures.log.
 The Repair / reinstall button no longer carries the "..."
 marker. Repair + refresh stay centred as one group on their
 line, exactly as in c2-android57; nothing else changed.
+
+## c2-android59: no update button on the install screen
+
+The refresh/update button is removed from the install screen
+only; the Play screen keeps its refresh beside Repair. The
+removed row's height is held as empty space, so banner,
+Install, Diagnostic log and the version/links line keep
+their places. Nothing else changed.

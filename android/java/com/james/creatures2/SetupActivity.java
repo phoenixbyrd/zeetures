@@ -981,15 +981,13 @@ public class SetupActivity extends Activity {
             repairBox.setStroke(Math.max(2, dp(1)), Color.rgb(220, 60, 60));
             repair.setBackground(repairBox);
             repair.setOnClickListener(v -> repairMenu(data, worlds));
-            // c2-android55: an invisible spacer the width of
-            // refresh + its gap balances the group, so the
-            // Repair button itself is centred on the screen
-            // (under Play and over the version) instead of
-            // sitting left of centre with refresh hanging
-            // off its right. Heights unchanged: nothing
-            // moves vertically.
-            centreGroup.addView(new View(this),
-                    new LinearLayout.LayoutParams(dp(46), dp(38)));
+            // c2-android57 (James): Repair + refresh centred
+            // as one group on their line -- the group's outer
+            // button edges are equidistant from the screen
+            // edges (centreGroup is wrap-content and centred
+            // in the full-width row). This undoes the
+            // c2-android55 spacer that centred Repair alone.
+            // Heights unchanged: nothing moves vertically.
             centreGroup.addView(repair, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, dp(38)));
             LinearLayout.LayoutParams updateLp =

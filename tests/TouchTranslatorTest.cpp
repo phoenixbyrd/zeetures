@@ -411,12 +411,12 @@ int main() {
 		r.t.handle(Finger::down, 1, 100, 100, 0);
 		r.t.handle(Finger::down, 2, 200, 100, 50);
 		auto ev = r.drain();
-		check(ev.size() == 2 && ev[1].x == 150 && is(ev[1], eventmousemove), "second finger moves hand to midpoint");
+		check(ev.size() == 2 && ev[1].x == 100 && is(ev[1], eventmousemove), "second finger: hand stays put (virtual mouse, c2-android42)");
 		r.t.tick(100); // 50 ms after second finger: too soon
 		check(r.drain().empty(), "no right press before press delay");
 		r.t.tick(150); // 100 ms after: press lands, held
 		ev = r.drain();
-		check(ev.size() == 2 && is(ev[1], eventmousebuttondown, buttonright) && ev[1].x == 150, "right press lands while fingers down");
+		check(ev.size() == 2 && is(ev[1], eventmousebuttondown, buttonright) && ev[1].x == 100, "right press lands at the hand while fingers down");
 		r.t.handle(Finger::up, 2, 200, 100, 250);
 		ev = r.drain();
 		check(ev.size() == 2 && is(ev[0], eventmousemove, buttonright) && is(ev[1], eventmousebuttonup, buttonright), "lift releases right press");
@@ -433,7 +433,7 @@ int main() {
 		r.drain();
 		r.t.handle(Finger::up, 2, 200, 100, 60);
 		auto ev = r.drain();
-		check(ev.size() == 3 && ev[0].x == 150 && is(ev[1], eventmousebuttondown, buttonright) && is(ev[2], eventmousebuttonup, buttonright), "quick two-finger tap right-clicks midpoint on lift");
+		check(ev.size() == 3 && ev[0].x == 100 && is(ev[1], eventmousebuttondown, buttonright) && is(ev[2], eventmousebuttonup, buttonright), "quick two-finger tap right-clicks at the hand on lift");
 	}
 	// two-finger drag: no pan (joystick pad pans, c2-android12),
 	// no right click
@@ -527,7 +527,7 @@ int main() {
 		r.drain();
 		r.t.handle(Finger::down, 2, 260, 100, 60);
 		auto ev = r.drain();
-		check(ev.size() == 1 && is(ev[0], eventmousemove) && ev[0].x == 210, "second finger during drag moves hand to midpoint, no click");
+		check(ev.size() == 1 && is(ev[0], eventmousemove) && ev[0].x == 160, "second finger during swipe: hand stays where swipe put it, no click");
 		r.t.handle(Finger::up, 2, 260, 100, 600); // 540 ms: too slow for a tap
 		check(r.drain().empty(), "slow second-finger lift is not a tap");
 	}
@@ -1474,6 +1474,54 @@ int main() {
 	check(calendarTotalDay(0, 1, 3) == 8 && calendarSeasonDay(3) == 3, "Day 8 total is Summer day 3 on the tree");
 	check(calendarSeasonDay(0) == 0 && calendarSeasonDay(4) == 0, "season day wraps 0-3 like the tree scroll");
 	check(calendarTotalDay(0, 2, 0) == 9 && calendarSeasonDay(0) == 0, "total day stays monotonic when season day wraps");
+	// virtual mouse (c2-android42, James: "have swiping across
+	// screen move the hand icon itself, like a virtual mouse,
+	// joystick is for panning"): swipe delta moves the Hand from
+	// wherever it is, no jump to the finger; tap clicks at the
+	// Hand; swipe past slop breaks follow (onSwipeDrag) once.
+	{
+		Rig r;
+		float hx = 400, hy = 200;
+		r.t.handScreenPos = [&](float& x, float& y) { x = hx; y = hy; return true; };
+		int swipes = 0;
+		r.t.onSwipeDrag = [&] { swipes++; };
+		r.t.displayW = 832; r.t.displayH = 384;
+		r.t.handle(Finger::down, 1, 100, 300, 0);
+		auto ev = r.drain();
+		check(ev.size() == 1 && ev[0].x == 400 && ev[0].y == 200,
+			"virtual mouse: finger down does not move hand to finger");
+		r.t.handle(Finger::motion, 1, 160, 260, 50); // delta +60,-40
+		ev = r.drain();
+		check(ev.size() >= 1 && ev.back().x == 460 && ev.back().y == 160,
+			"virtual mouse: swipe delta moves hand itself");
+		check(swipes == 1, "virtual mouse: swipe past slop breaks follow once");
+		r.t.handle(Finger::motion, 1, 200, 260, 80);
+		r.drain();
+		check(swipes == 1 && r.t.handx == 500, "virtual mouse: follow-break only at swipe start");
+		r.t.handle(Finger::up, 1, 200, 260, 100);
+		r.drain();
+		// tap elsewhere clicks at the Hand, not the finger; sync
+		// takes the caller place (follow/pan moved it meanwhile)
+		hx = 500; hy = 160;
+		r.t.handle(Finger::down, 1, 50, 50, 1000);
+		r.t.tick(1100);
+		ev = r.drain();
+		bool clickedHand = false;
+		for (auto& e : ev)
+			if (is(e, eventmousebuttondown, buttonleft) && e.x == 500 && e.y == 160)
+				clickedHand = true;
+		check(clickedHand, "virtual mouse: tap clicks at hand, not finger");
+		r.t.handle(Finger::up, 1, 50, 50, 1150);
+		r.drain();
+		// clamp at screen edges
+		hx = 820; hy = 10;
+		r.t.handle(Finger::down, 1, 400, 200, 2000);
+		r.t.handle(Finger::motion, 1, 700, 0, 2050);
+		r.drain();
+		check(r.t.handx == 831 && r.t.handy == 0, "virtual mouse: hand clamps on screen");
+		r.t.handle(Finger::up, 1, 700, 0, 2100);
+		r.drain();
+	}
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;
 }

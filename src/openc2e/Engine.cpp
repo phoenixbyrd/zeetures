@@ -4823,6 +4823,20 @@ bool Engine::initialSetup() {
 
 	MapEdits::setRecording(false); // (nothing a load does is noted: MapEdits.h)
 	fmt::print("* Executing initial scripts...\n");
+	// Load timing (c2-android42, James: improve load time between
+	// Choose a World and gameplay): phase times in the log, so the
+	// next optimisation aims at the measured cost, not a guess.
+	auto loadT0 = std::chrono::steady_clock::now();
+	auto loadPhase = [&loadT0](const char* phase) {
+		auto now = std::chrono::steady_clock::now();
+		long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - loadT0).count();
+#ifdef __ANDROID__
+		zlog::logf("world load: %s %lld ms", phase, ms);
+#else
+		fmt::print("* World load: {} {} ms\n", phase, ms);
+#endif
+		loadT0 = now;
+	};
 	if (cmdline_bootstrap.size() == 0) {
 		world.executeBootstrap(false);
 	} else {
@@ -4880,6 +4894,7 @@ bool Engine::initialSetup() {
 		throw Exception("No metarooms found in given bootstrap directories or files");
 	}
 
+	loadPhase("world file (SFC/bootstrap)");
 	// C1/C2 worlds: apply the world folder's saved state, if any
 	if (version < 3 && !currentworlddir.empty()) {
 		Disease::reset(); // (the save, if any, then fills it)
@@ -4927,6 +4942,7 @@ bool Engine::initialSetup() {
 		}
 	}
 
+	loadPhase("saved state");
 	// C2: the scents and their rules (pheromones.txt), read again for each world
 	if (version == 2) {
 		Pheromones::load();
@@ -4992,6 +5008,7 @@ bool Engine::initialSetup() {
 		}
 	}
 
+	loadPhase("built-in COBs");
 	// C2: a COB Zeetures has its own version of, in this world, swapped for
 	// that version (CobManager.h; owner, 2026-12-16), before the additions,
 	// which may build on it
@@ -5054,6 +5071,7 @@ bool Engine::initialSetup() {
 		}
 	}
 
+	loadPhase("additions");
 	// the rooms as they are without what was added in play (MapEdits.h)
 	if (version == 2)
 		MapEdits::noteOriginals(*world.map);
@@ -5141,6 +5159,7 @@ bool Engine::initialSetup() {
 		world.scriptorium->dumpScripts(dump);
 		fmt::print("* Dumped world scripts to {}\n", dumppath);
 	}
+	loadPhase("watchers/patches/rest");
 	MadeArt::dumpIfAsked();
 	GenomeTraits::dumpIfAsked();
 	fmt::print("* Done startup.\n");

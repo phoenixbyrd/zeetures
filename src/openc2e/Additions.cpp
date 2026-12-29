@@ -41,7 +41,13 @@ static bool readFile(const fs::path& p, std::string& out) {
 // the first of our sprites or sounds (four letters starting with z, outside
 // comment lines) that a script uses and no image or sound file is installed
 // for, or empty
-static std::string missingArtIn(const std::string& script) {
+// artExistence: word -> installed?, shared across every script in
+// one scripts() call (c2-android42 load time): the same z-words
+// recur across the built-in additions, and each check was four
+// filesystem lookups. Per-call only, so art installed between
+// loads is always seen fresh.
+static std::string missingArtIn(const std::string& script,
+	std::map<std::string, bool>& artExistence) {
 	std::istringstream in(script);
 	std::string line;
 	while (std::getline(in, line)) {
@@ -55,8 +61,14 @@ static std::string missingArtIn(const std::string& script) {
 				continue;
 			if (!std::all_of(w.begin(), w.end(), [](char c) { return std::islower((unsigned char)c) || std::isdigit((unsigned char)c); }))
 				continue;
-			if (findImageFile(w + ".s16").empty() && findImageFile(w + ".c16").empty() && findImageFile(w + ".png").empty() && !MadeArt::canMake(w) &&
-				findSoundFile(w + ".wav").empty()) // (or our sound: the temple bell's zbel)
+			auto known = artExistence.find(w);
+			if (known == artExistence.end()) {
+				bool installed = !findImageFile(w + ".s16").empty() || !findImageFile(w + ".c16").empty() ||
+					!findImageFile(w + ".png").empty() || MadeArt::canMake(w) ||
+					!findSoundFile(w + ".wav").empty(); // (or our sound: the temple bell's zbel)
+				known = artExistence.emplace(w, installed).first;
+			}
+			if (!known->second)
 				return w;
 		}
 	}
@@ -96,9 +108,10 @@ std::vector<Script> scripts() {
 					byName[s.name] = s;
 			}
 	std::vector<Script> out;
+	std::map<std::string, bool> artExistence;
 	for (auto& [n, s] : byName) {
 		if (!s.fromPlayer)
-			s.missingArt = missingArtIn(s.text);
+			s.missingArt = missingArtIn(s.text, artExistence);
 		out.push_back(s);
 	}
 	return out;

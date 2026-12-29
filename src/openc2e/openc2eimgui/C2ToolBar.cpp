@@ -2226,13 +2226,18 @@ void DrawC2MenuOverlay() {
 	// it rendered dim under the toolbar and taps on it routed to
 	// MainMenuBar. Force it to the display front every frame and
 	// render fully opaque, whatever the saved window order/alpha.
+	// c2-android42 (James: "change all icons to match action
+	// panel"): every overlay icon uses the action panel's exact
+	// treatment -- translucent teal panel, same button colours
+	// and alphas, 8pt frame rounding, white drawn glyph.
 	ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0f);
-	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.08f, 0.10f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
+	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
+	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
+	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
 	if (ImGui::Begin("##menuoverlay", nullptr,
 			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 				ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
@@ -2281,7 +2286,7 @@ void DrawC2MenuOverlay() {
 			ImGuiUtils::SetTooltip(s_toolbar_collapsed ? "Open the top menu" : "Hide the top menu");
 	}
 	ImGui::End();
-	ImGui::PopStyleVar(2);
+	ImGui::PopStyleVar(3);
 	ImGui::PopStyleColor(5);
 	// Power overlay (c2-android13, James: "Hardwire an exit/power
 	// button icon that saves and exits the game to the right of
@@ -2293,12 +2298,14 @@ void DrawC2MenuOverlay() {
 		ImGui::SetNextWindowPos(ImVec2(pw.x, pw.y), ImGuiCond_Always);
 		ImGui::SetNextWindowSize(ImVec2(pw.w, pw.h), ImGuiCond_Always);
 		ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0f);
-		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.08f, 0.10f, 1.0f));
-		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.45f, 0.12f, 0.12f, 1.0f));
-		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.58f, 0.16f, 0.16f, 1.0f));
-		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.36f, 0.09f, 0.09f, 1.0f));
-		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
+		// action-panel alphas/rounding; red hue kept (power)
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.45f, 0.12f, 0.12f, 0.55f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.58f, 0.16f, 0.16f, 0.70f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.36f, 0.09f, 0.09f, 0.80f));
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
 		if (ImGui::Begin("##poweroverlay", nullptr,
 				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
@@ -2325,7 +2332,7 @@ void DrawC2MenuOverlay() {
 				ImGuiUtils::SetTooltip("Save and exit (asks first)");
 		}
 		ImGui::End();
-		ImGui::PopStyleVar(2);
+		ImGui::PopStyleVar(3);
 		ImGui::PopStyleColor(5);
 	}
 	// Zoom +/- overlay (c2-android13, James: "Under menu add a +
@@ -2340,13 +2347,14 @@ void DrawC2MenuOverlay() {
 		ImGui::SetNextWindowPos(ImVec2(zp.x, zp.y), ImGuiCond_Always);
 		ImGui::SetNextWindowSize(ImVec2(zp.w, zm.y + zm.h - zp.y), ImGuiCond_Always);
 		ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0f);
-		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.08f, 0.10f, 0.72f));
-		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.85f));
-		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.9f));
-		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.9f));
-		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
 		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4, 4));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
 		if (ImGui::Begin("##zoomoverlay", nullptr,
 				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
@@ -2355,21 +2363,28 @@ void DrawC2MenuOverlay() {
 		// (combo/menu/modal) -- it buried popups behind overlays/kits.
 		if (!ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup))
 			ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
-			ImGui::BeginDisabled(engine.zoom >= 1.0f - 0.001f);
-			if (ImGui::Button("+", ImVec2(zp.w - 8, zp.h - 8))) {
-				engine.setZoom(zoomStepLevel(engine.zoom, 1));
-				zlog::logf("zoom overlay: + to %.0f%%", engine.zoom * 100);
-			}
-			ImGui::EndDisabled();
-			ImGui::BeginDisabled(engine.zoom <= 0.25f + 0.001f);
-			if (ImGui::Button("-", ImVec2(zm.w - 8, zm.h - 8))) {
-				engine.setZoom(zoomStepLevel(engine.zoom, -1));
-				zlog::logf("zoom overlay: - to %.0f%%", engine.zoom * 100);
-			}
-			ImGui::EndDisabled();
+			// drawn + / - glyphs, white like every overlay icon
+			// (c2-android42); faded at the 25/100% limits
+			auto zoomButton = [&](const char* id, bool plus, bool atLimit, int dir) {
+				ImVec2 pos = ImGui::GetCursorScreenPos();
+				ImGui::BeginDisabled(atLimit);
+				if (ImGui::Button(id, ImVec2(zp.w - 8, zp.h - 8))) {
+					engine.setZoom(zoomStepLevel(engine.zoom, dir));
+					zlog::logf("zoom overlay: %s to %.0f%%", plus ? "+" : "-", engine.zoom * 100);
+				}
+				ImGui::EndDisabled();
+				ImDrawList* dl = ImGui::GetWindowDrawList();
+				ImVec2 c(pos.x + (zp.w - 8) / 2, pos.y + (zp.h - 8) / 2);
+				const ImU32 col = IM_COL32(255, 255, 255, atLimit ? 110 : 245);
+				dl->AddLine(ImVec2(c.x - 8, c.y), ImVec2(c.x + 8, c.y), col, 2.6f);
+				if (plus)
+					dl->AddLine(ImVec2(c.x, c.y - 8), ImVec2(c.x, c.y + 8), col, 2.6f);
+			};
+			zoomButton("##zoomplus", true, engine.zoom >= 1.0f - 0.001f, 1);
+			zoomButton("##zoomminus", false, engine.zoom <= 0.25f + 0.001f, -1);
 		}
 		ImGui::End();
-		ImGui::PopStyleVar(3);
+		ImGui::PopStyleVar(4);
 		ImGui::PopStyleColor(5);
 	}
 	// Power confirm dialog (c2-android23): modal, finger-sized
@@ -2587,12 +2602,12 @@ void DrawC2TouchControls() {
 					brokeFollow = false;
 				}
 				ImDrawList* dl = ImGui::GetWindowDrawList();
-				dl->AddCircleFilled(centre, radius, IM_COL32(16, 36, 34, 88), 48);
+				dl->AddCircleFilled(centre, radius, IM_COL32(13, 26, 23, 115), 48); // action-panel bg
 				dl->AddCircle(centre, radius, IM_COL32(255, 255, 255, 120), 48, 2.0f);
 				dl->AddCircle(centre, radius * 0.58f, IM_COL32(255, 255, 255, 42), 48, 1.0f);
 				const ImVec2 knob(centre.x + knobDx, centre.y + knobDy);
 				dl->AddCircleFilled(knob, 26.0f,
-					active ? IM_COL32(110, 220, 196, 170) : IM_COL32(110, 220, 196, 120), 40);
+					active ? IM_COL32(36, 115, 97, 204) : IM_COL32(26, 89, 77, 140), 40); // panel button/active
 				dl->AddCircle(knob, 26.0f, IM_COL32(255, 255, 255, 170), 40, 2.0f);
 			}
 			ImGui::End();
@@ -2631,8 +2646,16 @@ void DrawC2TouchControls() {
 						given.empty() ? GenusName(creatures[idx]->genus) : given,
 						idx + 1, creatures.size());
 				}
-				if (ImGui::Button("<", ImVec2(44, 40)))
-					CycleCreatureOverlay(-1);
+				{
+					ImVec2 pos = ImGui::GetCursorScreenPos();
+					if (ImGui::Button("##prevcreature", ImVec2(44, 40)))
+						CycleCreatureOverlay(-1);
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					ImVec2 c(pos.x + 22, pos.y + 20);
+					const ImU32 col = IM_COL32(255, 255, 255, 245);
+					dl->AddLine(ImVec2(c.x + 5, c.y - 8), ImVec2(c.x - 5, c.y), col, 2.6f);
+					dl->AddLine(ImVec2(c.x - 5, c.y), ImVec2(c.x + 5, c.y + 8), col, 2.6f);
+				}
 				ImGui::SameLine(0, 4);
 				bool nameTapped = ImGui::Button(label.c_str(), ImVec2(96, 40));
 				if (ImGui::IsItemActive() && io.MouseDownDuration[0] > 0.5f && !s_creatureListLongHeld) {
@@ -2645,8 +2668,16 @@ void DrawC2TouchControls() {
 				if (nameTapped && !s_creatureListOpen)
 					GotoSelectedCreature();
 				ImGui::SameLine(0, 4);
-				if (ImGui::Button(">", ImVec2(44, 40)))
-					CycleCreatureOverlay(+1);
+				{
+					ImVec2 pos = ImGui::GetCursorScreenPos();
+					if (ImGui::Button("##nextcreature", ImVec2(44, 40)))
+						CycleCreatureOverlay(+1);
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					ImVec2 c(pos.x + 22, pos.y + 20);
+					const ImU32 col = IM_COL32(255, 255, 255, 245);
+					dl->AddLine(ImVec2(c.x - 5, c.y - 8), ImVec2(c.x + 5, c.y), col, 2.6f);
+					dl->AddLine(ImVec2(c.x + 5, c.y), ImVec2(c.x - 5, c.y + 8), col, 2.6f);
+				}
 				// Eye button (c2-android23, James: "add an eye icon
 				// to the right of the creature selector at the
 				// bottom that opens what the creature is looking

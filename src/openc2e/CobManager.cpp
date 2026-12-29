@@ -27,6 +27,7 @@
 #include <optional>
 #include <regex>
 #include <sstream>
+#include <map>
 #include <set>
 #include <fmt/format.h>
 
@@ -327,14 +328,40 @@ int CobManager::adoptHandAdded(const std::string& name) {
 void CobManager::update() {
 	objects.clear();
 
+	// Parse cache (c2-android42, James: improve load time between
+	// Choose a World and gameplay): update() runs at world load
+	// (built-in COBs, then again for replaced COBs) and at every
+	// Agent Injector open, and parsing a .cob means reading every
+	// block and scanning its install script. A file whose size
+	// and modification time are unchanged parses to the same
+	// entries, so keep them; a changed or new file parses fresh.
+	// No behaviour change: same entries, same order, same sort.
+	struct CachedCob {
+		std::string key;
+		std::vector<CobFileInfo> entries;
+	};
+	static std::map<std::string, CachedCob> parseCache;
+
 	for (auto cob : findCobFiles("*.cob")) {
+		std::error_code statEc;
+		auto cobSize = fs::file_size(cob, statEc);
+		auto cobTime = fs::last_write_time(cob, statEc);
+		std::string cacheKey = fmt::format("{}|{}|{}", engine.version,
+			statEc ? -1 : (long long)cobSize,
+			statEc ? -1 : (long long)cobTime.time_since_epoch().count());
+		auto cached = parseCache.find(cob.string());
+		if (!statEc && cached != parseCache.end() && cached->second.key == cacheKey) {
+			objects.insert(objects.end(), cached->second.entries.begin(), cached->second.entries.end());
+			continue;
+		}
+		std::vector<CobFileInfo> fileObjects;
 		if (engine.version == 1) {
 			c1cobfile cobfile = read_c1cobfile(cob);
-			objects.emplace_back(cobfile.name, cob);
+			fileObjects.emplace_back(cobfile.name, cob);
 			auto rcb = cob;
 			rcb.replace_extension("rcb");
 			if (!findCobFile(rcb).empty()) {
-				objects.back().is_removable = true;
+				fileObjects.back().is_removable = true;
 			}
 		} else if (engine.version == 2) {
 			// (one unreadable file in the folder is passed over, not the end
@@ -352,8 +379,8 @@ void CobManager::update() {
 				if (b->type != "agnt")
 					continue;
 				cobAgentBlock a(b);
-				objects.emplace_back(a.name, cob);
-				auto& o = objects.back();
+				fileObjects.emplace_back(a.name, cob);
+				auto& o = fileObjects.back();
 				if (a.removescript.size() > 0) {
 					o.is_removable = true;
 				}
@@ -396,6 +423,9 @@ void CobManager::update() {
 				}
 			}
 		}
+		if (!statEc)
+			parseCache[cob.string()] = {cacheKey, fileObjects};
+		objects.insert(objects.end(), fileObjects.begin(), fileObjects.end());
 	}
 
 	std::sort(objects.begin(), objects.end(), [](auto& a, auto& b) { return a.name < b.name; });

@@ -37,6 +37,8 @@
 #include "openc2e/ExodusSave.h" // Android quit icon/dialog (android9)
 #include "openc2e/PathResolver.h"
 #include "openc2e/PointerAgent.h" // hand carrying, for long-hold grab (android17)
+#include "openc2e/Camera.h" // virtual-mouse Hand sync (c2-android42)
+#include "openc2e/MetaRoom.h"
 #include "openc2e/openc2eimgui/C2Kits.h"
 #include "openc2e/openc2eimgui/ImGuiUtils.h" // Android Back closes topmost kit (c2-android7)
 #include "openc2e/World.h"
@@ -729,6 +731,39 @@ void touchInit() {
 	g_touch.handCarrying = [] {
 		return world.hand() && (Agent*)world.hand()->carrying != nullptr;
 	};
+	// Virtual mouse (c2-android42, James: "have swiping across
+	// screen move the hand icon itself, like a virtual mouse,
+	// joystick is for panning around the screen"): a swipe moves
+	// the Hand by the finger delta from wherever it is -- it
+	// never jumps to the finger, and tap/long-hold/two-finger
+	// click at the Hand. Sync its real screen place on every
+	// world touch-down (follow-centring, action buttons, joystick
+	// pan and zoom all move it between touches); x wraps at the
+	// metaroom seam exactly as Engine's handViewX does.
+	g_touch.handScreenPos = [](float& hx, float& hy) {
+		if (!world.hand() || !engine.camera)
+			return false;
+		int dx = world.hand()->pointerX() - (int)engine.camera->getX();
+		if (MetaRoom* m = engine.camera->getMetaRoom(); m && m->wraparound() && m->width() > 0) {
+			int w = (int)m->width();
+			dx = ((dx % w) + w) % w;
+			if (dx > w / 2)
+				dx -= w;
+		}
+		hx = dx * engine.zoom;
+		hy = (world.hand()->pointerY() - (int)engine.camera->getY()) * engine.zoom + g_touch.yoffset;
+		return true;
+	};
+	// A swipe past the slop is the player taking the Hand: break
+	// camera follow, or follow-centring snaps the Hand back onto
+	// the followed creature every frame (same rule as joystick
+	// pan and world tap unfollow). Selection is untouched.
+	g_touch.onSwipeDrag = [] {
+		if (engine.camera && engine.camera->trackedAgent()) {
+			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+			zlog::logf("swipe: virtual-mouse Hand move, camera follow broken");
+		}
+	};
 	g_touch.onDoubleTap = [](float x, float y) {
 		// Only interface double taps arm ImGui delivery. A world
 		// double tap is the Hand's clicks=2 press (PointerAgent:
@@ -757,6 +792,8 @@ void touchHandle(const SDL_Event& event, SDL_Window* window, int yoffset, int re
 	g_touch_window = window;
 	g_touch.window_id = window ? SDL_GetWindowID(window) : 0;
 	g_touch.yoffset = yoffset;
+	g_touch.displayW = (float)renderw;
+	g_touch.displayH = (float)renderh;
 	using Finger = TouchTranslator::Finger;
 	const Finger type = event.type == SDL_EVENT_FINGER_DOWN ? Finger::down
 		: event.type == SDL_EVENT_FINGER_MOTION ? Finger::motion
@@ -782,7 +819,17 @@ void touchHandle(const SDL_Event& event, SDL_Window* window, int yoffset, int re
 	if (window && type != Finger::up && type != Finger::canceled) {
 		int windoww = 0, windowh = 0;
 		SDL_GetWindowSize(window, &windoww, &windowh);
-		SDL_WarpMouseInWindow(window, event.tfinger.x * windoww, event.tfinger.y * windowh);
+		// SDL's mouse state must agree with the virtual mouse:
+		// on the world it sits at the Hand, not the finger
+		// (c2-android42); interface touches keep the finger.
+		using Mode = TouchTranslator::Mode;
+		if ((g_touch.mode == Mode::pending || g_touch.mode == Mode::pressed ||
+				g_touch.mode == Mode::grabbing || g_touch.mode == Mode::dragging ||
+				g_touch.mode == Mode::twofinger) && renderw > 0 && renderh > 0)
+			SDL_WarpMouseInWindow(window, g_touch.handx / renderw * windoww,
+				g_touch.handy / renderh * windowh);
+		else
+			SDL_WarpMouseInWindow(window, event.tfinger.x * windoww, event.tfinger.y * windowh);
 	}
 }
 

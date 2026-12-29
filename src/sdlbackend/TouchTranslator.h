@@ -4,10 +4,19 @@
 // the engine already understands, with a real mouse's timing. James's
 // scheme (2026-12-26, replacing android4's one-finger-drag pan):
 //
-//   one-finger touch/drag  move the cursor (the Hand follows the finger;
-//                          dragging never pans the camera and never
-//                          clicks: a press already sent is cancelled
-//                          first, then the hand just moves)
+//   one-finger swipe       move the Hand itself like a virtual mouse
+//                          (c2-android42, James): the Hand does NOT
+//                          jump to the finger; finger movement moves
+//                          it by the same delta from wherever it is,
+//                          like a trackpad. Dragging never pans the
+//                          camera (the joystick pad pans, like the
+//                          scrollbars did) and never clicks: a press
+//                          already sent is cancelled first. A swipe
+//                          past the slop breaks camera follow, so
+//                          follow-centring cannot snap the Hand back
+//                          onto the followed creature. Tap, long
+//                          hold and two-finger tap click at the
+//                          Hand's place, as a mouse click does.
 //   tap / long hold while  drop: if the Hand is already carrying
 //     carrying               (picked up by two-finger tap, or the
 //                          pickup script landed after a grab lift),
@@ -149,6 +158,16 @@ struct TouchTranslator {
 	// thing), and a grab that picked up nothing must not end with a
 	// right press that picks up whatever the drag ended over.
 	std::function<bool()> handCarrying;
+	// caller-provided: the Hand's current place in render
+	// coordinates (virtual mouse, c2-android42). Synced on every
+	// world touch-down, because follow-centring, the action
+	// buttons, joystick panning and zoom can all move the Hand
+	// on screen between touches. False: keep the last known
+	// place (first touch ever: the finger's place).
+	std::function<bool(float&, float&)> handScreenPos;
+	// caller-provided: a world swipe past the slop started --
+	// break camera follow (see header). Unset means nothing.
+	std::function<void()> onSwipeDrag;
 	// caller-provided: may a still hold on the interface become a
 	// long-press right click? Unset means allowed.
 	std::function<bool()> uiLongPressAllowed;
@@ -170,6 +189,11 @@ struct TouchTranslator {
 	Mode mode = Mode::idle;
 	uint32_t window_id = 0;
 	int yoffset = 0;
+	// Virtual-mouse Hand place, render coordinates. displayW/H
+	// clamp it on screen when set (caller, each touch).
+	float handx = 0, handy = 0;
+	bool handKnown = false;
+	float displayW = 0, displayH = 0;
 
 	static constexpr float kSlop = 18; // render points before a touch is a drag
 	static constexpr uint64_t kPressMs = 70; // press lands while finger is down
@@ -191,6 +215,7 @@ struct TouchTranslator {
 				move(pendingDropX, pendingDropY);
 				press(buttonright, pendingDropX, pendingDropY); // drop (script 5)
 				release(buttonright, pendingDropX, pendingDropY);
+				handx = pendingDropX; handy = pendingDropY; handKnown = true;
 				pendingDropUntil = 0;
 			} else if (now > pendingDropUntil) {
 				pendingDropUntil = 0;
@@ -210,12 +235,12 @@ struct TouchTranslator {
 		}
 		if (mode == Mode::pending && now - starttime >= kPressMs) {
 			mode = Mode::pressed;
-			move(lastx, lasty); // hand at the finger before the press lands
+			move(handx, handy); // press lands at the Hand (virtual mouse)
 			// Carrying at touch-down: this tap is a drop, sent on
 			// lift (or at the long-hold threshold); no left press
 			// lands on the held thing meanwhile.
 			if (!carryingAtDown)
-				press(buttonleft, lastx, lasty, thisDouble ? 2 : 1);
+				press(buttonleft, handx, handy, thisDouble ? 2 : 1);
 		}
 		if (mode == Mode::pressed && !grabchecked && now - starttime >= kGrabMs &&
 			std::hypot(lastx - startx, lasty - starty) <= kSlop) {
@@ -229,26 +254,26 @@ struct TouchTranslator {
 			grabchecked = true;
 			if (handCarrying && handCarrying()) {
 				if (!carryingAtDown)
-					release(buttonleft, lastx, lasty);
-				move(lastx, lasty);
-				press(buttonright, lastx, lasty); // drop (script 5)
-				release(buttonright, lastx, lasty);
+					release(buttonleft, handx, handy);
+				move(handx, handy);
+				press(buttonright, handx, handy); // drop (script 5)
+				release(buttonright, handx, handy);
 				dropSentThisTouch = true;
 				carryingAtDown = false;
 			} else {
 				mode = Mode::grabbing;
 				grabtime = now;
-				release(buttonleft, lastx, lasty);
-				move(lastx, lasty);
-				press(buttonright, lastx, lasty); // pickup (script 4)
+				release(buttonleft, handx, handy);
+				move(handx, handy);
+				press(buttonright, handx, handy); // pickup (script 4)
 			}
 		} else if (mode == Mode::twofinger && !rightpressed && !twofingermoved &&
 			now - pinchtime >= kPressMs && stillTap()) {
 			// a two-finger tap taking shape: the right press lands now,
 			// held until a finger lifts (or a drag/pinch cancels it)
 			rightpressed = true;
-			move(midx, midy);
-			press(buttonright, midx, midy);
+			move(handx, handy);
+			press(buttonright, handx, handy);
 		}
 	}
 
@@ -277,8 +302,9 @@ struct TouchTranslator {
 						imgui(1, x, y, 0, 0, thisDouble ? 2 : 1);
 					} else {
 						mode = Mode::pending;
-						imgui(0, x, y);
-						move(x, y); // the hand goes to the finger
+						syncHand(x, y);
+						imgui(0, handx, handy);
+						move(handx, handy); // virtual mouse: no jump to the finger
 					}
 				} else if (mode == Mode::ui && id != finger) {
 					// second finger on a kit: pinch zoom/pan the
@@ -301,9 +327,9 @@ struct TouchTranslator {
 					// drag no longer pans (joystick does, c2-android12)
 					lastTapValid = false; // two fingers: not a double tap
 					if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch)
-						release(buttonleft, lastx, lasty);
+						release(buttonleft, handx, handy);
 					else if (mode == Mode::grabbing)
-						endGrab(lastx, lasty, now); // drop, then two-finger gesture
+						endGrab(handx, handy, now); // drop, then two-finger gesture
 					mode = Mode::twofinger;
 					finger2 = id;
 					x1 = lastx;
@@ -316,7 +342,7 @@ struct TouchTranslator {
 					pinchtime = now;
 					rightpressed = false;
 					twofingermoved = false;
-					move(midx, midy);
+					move(handx, handy);
 				}
 				break;
 			case Finger::motion:
@@ -345,17 +371,25 @@ struct TouchTranslator {
 					const float dx = x - lastx, dy = y - lasty;
 					lastx = x;
 					lasty = y;
-					imgui(0, x, y, dx, dy);
+					// virtual mouse (c2-android42): the swipe delta
+					// moves the Hand itself from wherever it is;
+					// the joystick, not the swipe, pans the camera
+					handx += dx;
+					handy += dy;
+					clampHand();
+					imgui(0, handx, handy, dx, dy);
 					if ((mode == Mode::pending || mode == Mode::pressed) && std::hypot(x - startx, y - starty) > kSlop) {
 						if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch)
-							release(buttonleft, x, y); // the press was a cursor drag after all
+							release(buttonleft, handx, handy); // the press was a swipe after all
 						mode = Mode::dragging;
+						if (onSwipeDrag)
+							onSwipeDrag(); // follow must not snap the Hand back
 					}
-					// the hand follows the finger; while grabbing the
-					// motion carries the right-button state and the
-					// carried thing follows the Hand (PointerAgent
-					// tick); a plain drag has no button and no pan
-					move(x, y, mode == Mode::pressed ? buttonleft :
+					// while grabbing the motion carries the
+					// right-button state and the carried thing
+					// follows the Hand (PointerAgent tick); a plain
+					// swipe has no button and no pan
+					move(handx, handy, mode == Mode::pressed ? buttonleft :
 						mode == Mode::grabbing ? buttonright : 0);
 				} else if (mode == Mode::uipinch && (id == finger || id == finger2)) {
 					if (id == finger) { x1 = x; y1 = y; } else { x2 = x; y2 = y; }
@@ -382,7 +416,7 @@ struct TouchTranslator {
 						// no longer a tap: a drag and/or pinch (zoom)
 						twofingermoved = true;
 						if (rightpressed) {
-							release(buttonright, midx, midy);
+							release(buttonright, handx, handy);
 							rightpressed = false;
 						}
 					}
@@ -391,7 +425,7 @@ struct TouchTranslator {
 						// the +/- overlay buttons); midpoint movement
 						// does not pan (joystick pad pans, c2-android12)
 					} else if (rightpressed) {
-						move(nmidx, nmidy, buttonright);
+						move(handx, handy, buttonright);
 					}
 					pinchdist = dist;
 					midx = nmidx;
@@ -419,21 +453,32 @@ struct TouchTranslator {
 					mode = Mode::idle;
 				} else if (mode == Mode::twofinger && (id == finger || id == finger2)) {
 					if (rightpressed) {
-						move(midx, midy, buttonright);
-						release(buttonright, midx, midy);
+						move(handx, handy, buttonright);
+						release(buttonright, handx, handy);
 						rightpressed = false;
 					} else if (!canceled && !twofingermoved && now - pinchtime < kTwoFingerTapMs && stillTap()) {
 						// a very quick two-finger tap: the press never
-						// landed, click now
-						move(midx, midy);
-						press(buttonright, midx, midy);
-						release(buttonright, midx, midy);
+						// landed, click at the Hand now
+						move(handx, handy);
+						press(buttonright, handx, handy);
+						release(buttonright, handx, handy);
 					}
 					// the finger still down does nothing until it lifts
 					finger = id == finger ? finger2 : finger;
 					mode = Mode::ignore;
 				} else if (id == finger) {
-					imgui(0, x, y); // ImGui's mouse ends where the finger lifted
+					// final finger delta moves the Hand too, so a
+					// quick swipe's last step is not lost; a tap's
+					// tiny drift is mouse drift, click at the Hand
+					if (mode == Mode::pending || mode == Mode::pressed ||
+						mode == Mode::grabbing || mode == Mode::dragging) {
+						handx += x - lastx;
+						handy += y - lasty;
+						clampHand();
+						lastx = x;
+						lasty = y;
+					}
+					imgui(0, handx, handy); // ImGui's mouse ends at the Hand
 					if (!canceled && (mode == Mode::pending || mode == Mode::pressed) &&
 						!dropSentThisTouch &&
 						(carryingAtDown || (handCarrying && handCarrying()))) {
@@ -443,27 +488,27 @@ struct TouchTranslator {
 						// late). A left press that already landed
 						// is released first.
 						if (mode == Mode::pressed && !carryingAtDown) {
-							move(x, y, buttonleft);
-							release(buttonleft, x, y);
+							move(handx, handy, buttonleft);
+							release(buttonleft, handx, handy);
 						}
-						move(x, y);
-						press(buttonright, x, y); // drop (script 5)
-						release(buttonright, x, y);
+						move(handx, handy);
+						press(buttonright, handx, handy); // drop (script 5)
+						release(buttonright, handx, handy);
 						lastTapValid = false;
 					} else if (!canceled && mode == Mode::pending) {
-						// a very quick tap: the press never landed, click now
-						move(x, y);
-						press(buttonleft, x, y, thisDouble ? 2 : 1);
-						release(buttonleft, x, y);
+						// a very quick tap: the press never landed, click at the Hand now
+						move(handx, handy);
+						press(buttonleft, handx, handy, thisDouble ? 2 : 1);
+						release(buttonleft, handx, handy);
 						recordTap(x, y);
 					} else if (mode == Mode::pressed) {
 						if (!carryingAtDown && !dropSentThisTouch) {
-							move(x, y, buttonleft);
-							release(buttonleft, x, y);
+							move(handx, handy, buttonleft);
+							release(buttonleft, handx, handy);
 						}
 						recordTap(x, y);
 					} else if (mode == Mode::grabbing) {
-						endGrab(x, y, now); // lift drops it
+						endGrab(handx, handy, now); // lift drops it at the Hand
 						lastTapValid = false;
 					} else {
 						lastTapValid = false; // a drag is not a tap
@@ -511,6 +556,33 @@ struct TouchTranslator {
 	bool rightpressed = false; // two-finger right press has landed
 	bool twofingermoved = false; // two fingers are dragging/pinching, not tapping
 
+	void clampHand() {
+		if (displayW > 0) {
+			if (handx < 0) handx = 0;
+			if (handx > displayW - 1) handx = displayW - 1;
+		}
+		if (displayH > 0) {
+			if (handy < 0) handy = 0;
+			if (handy > displayH - 1) handy = displayH - 1;
+		}
+	}
+	// World touch-down: take the Hand's real screen place from
+	// the caller (follow/pan/zoom may have moved it); without a
+	// caller answer keep the last known place, and the very
+	// first touch starts at the finger.
+	void syncHand(float fx, float fy) {
+		float hx = 0, hy = 0;
+		if (handScreenPos && handScreenPos(hx, hy)) {
+			handx = hx;
+			handy = hy;
+			handKnown = true;
+		} else if (!handKnown) {
+			handx = fx;
+			handy = fy;
+			handKnown = true;
+		}
+		clampHand();
+	}
 	// End a grab at this place: right-button up, then -- only if the
 	// Hand is actually carrying (or the pickup script may not have
 	// run yet, just after the grab) -- a second right press, which

@@ -601,19 +601,36 @@ public class SetupActivity extends Activity {
 
         // Upstream Zeetures version (from the official repo,
         // e.g. v0.105.0), centred at the very bottom of the
-        // Play screen (c2-android37, James). Derived from the
+        // Play screen (c2-android37, James), with the ? help
+        // icon at the bottom right on that same line
+        // (c2-android38, James). Derived from the
         // versionName's upstream part, before the -c2-androidNN
         // build suffix, so daily upstream syncs update it.
+        // FrameLayout keeps the version truly centred while
+        // help pins to the right edge independently; the short
+        // version text never reaches the help icon.
+        android.widget.FrameLayout versionRow =
+                new android.widget.FrameLayout(this);
         TextView version = new TextView(this);
         version.setText("Zeetures " + upstreamVersion());
         version.setTextColor(Color.rgb(140, 190, 185));
         version.setTextSize(12);
         version.setGravity(Gravity.CENTER);
+        versionRow.addView(version,
+                new android.widget.FrameLayout.LayoutParams(
+                        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.CENTER));
+        android.widget.FrameLayout.LayoutParams helpLp =
+                new android.widget.FrameLayout.LayoutParams(dp(30), dp(30));
+        helpLp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+        helpLp.rightMargin = dp(8);
+        versionRow.addView(makeHelpButton(), helpLp);
         LinearLayout.LayoutParams versionLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         versionLp.topMargin = dp(12);
-        root.addView(version, versionLp);
+        root.addView(versionRow, versionLp);
 
         setContentView(scroll);
     }
@@ -891,19 +908,8 @@ public class SetupActivity extends Activity {
         buttons.addView(row, lp);
     }
 
-    /** ? button on its own right-aligned line (non-installed states). */
-    private void addHelpRow() {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.RIGHT);
-        row.addView(makeHelpButton(), new LinearLayout.LayoutParams(dp(36), dp(36)));
-        buttons.addView(row, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-    }
-
     /** Upstream Zeetures version, e.g. "v0.105.0", from the
-     *  versionName ("0.105.0-c2-android37") -- the official
+     *  versionName ("0.105.0-c2-android38") -- the official
      *  repo's version, not the Android build number. */
     private String upstreamVersion() {
         try {
@@ -940,7 +946,6 @@ public class SetupActivity extends Activity {
                 startActivity(intent);
             });
             addUpdateCheckButton();
-            addHelpRow();
             return;
         }
         BASE.mkdirs();
@@ -985,10 +990,9 @@ public class SetupActivity extends Activity {
                         v -> launch(new File[] { data }, null), true);
             }
             // Smaller Repair + refresh-only update centred as a
-            // group under Play, with a smaller ? all the way
-            // right on the same line (c2-android34, James).
-            // FrameLayout keeps the group truly centred while
-            // help pins to the right edge independently.
+            // group under Play (c2-android34, James). The ?
+            // help icon lives at the bottom right on the
+            // version line (c2-android38).
             android.widget.FrameLayout actionRow =
                     new android.widget.FrameLayout(this);
             LinearLayout centreGroup = new LinearLayout(this);
@@ -1023,11 +1027,6 @@ public class SetupActivity extends Activity {
                             android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
             centreLp.gravity = Gravity.CENTER;
             actionRow.addView(centreGroup, centreLp);
-            android.widget.FrameLayout.LayoutParams helpLp =
-                    new android.widget.FrameLayout.LayoutParams(dp(30), dp(30));
-            helpLp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-            helpLp.rightMargin = dp(8);
-            actionRow.addView(makeHelpButton(), helpLp);
             buttons.addView(actionRow, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, dp(44)));
             return;
@@ -1045,7 +1044,6 @@ public class SetupActivity extends Activity {
         addButton("Re-check /sdcard/Creatures2", v -> refresh());
         addLogButton();
         addUpdateCheckButton();
-        addHelpRow();
     }
 
     // Diagnostic log (android11, Downloads path android12): the game

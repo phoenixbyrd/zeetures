@@ -146,3 +146,23 @@ inline TouchRect zoomMinusRect(float displayW) { return {displayW - 48, 100, 44,
 // while a kit is open so nothing covers the X.
 inline TouchRect fullscreenKitRect(float displayW, float displayH) { return {0, 0, displayW, displayH}; }
 inline TouchRect kitCloseRect(float displayW) { return {displayW - 44, 0, 44, 38}; }
+
+// Tickle / spank buttons (c2-android31, James): pair centred
+// vertically between the zoom "-" button (top-right) and the eye
+// button (bottom-right creature nav), about 5px between the two
+// buttons. Each 72x44, right-aligned with the zoom stack.
+inline TouchRect tickleSpankRect(float displayW, float displayH, float statusH) {
+    const float w = 80.0f, btnH = 44.0f, gap = 5.0f;
+    const float h = btnH * 2 + gap + 8.0f; // window padding 4 top/bottom
+    TouchRect zm = zoomMinusRect(displayW);
+    TouchRect nav = creatureNavRect(displayW, displayH, statusH);
+    float minusCentre = zm.y + zm.h / 2.0f;
+    float eyeCentre = nav.y + nav.h / 2.0f;
+    float y = (minusCentre + eyeCentre) / 2.0f - h / 2.0f;
+    if (y < zm.y + zm.h) y = zm.y + zm.h;
+    return {displayW - 4.0f - w, y, w, h};
+}
+// Only active when a creature is selected AND being followed.
+inline bool tickleSpankEnabled(bool selected, bool following) {
+    return selected && following;
+}

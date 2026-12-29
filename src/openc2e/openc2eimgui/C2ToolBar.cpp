@@ -2429,7 +2429,7 @@ static bool TouchControlCovered(const TouchRect& r) {
 		if (w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Tooltip))
 			continue;
 		const std::string name = w->Name;
-		if (name == "##joystick" || name == "##creaturenav" || name == "##menuoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" ||
+		if (name == "##joystick" || name == "##creaturenav" || name == "##menuoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" || name == "##ticklespank" ||
 			name == "MainMenuBar" || name == "Statusbar")
 			continue;
 		if (w->Pos.x < r.x + r.w && w->Pos.x + w->Size.x > r.x &&
@@ -2684,6 +2684,62 @@ void DrawC2TouchControls() {
 			ImGui::End();
 			ImGui::PopStyleColor(5);
 			ImGui::PopStyleVar(2);
+		}
+	}
+
+	// --- Tickle / spank, right side between zoom "-" and eye ---
+	// (c2-android31, James): only active when a creature is
+	// selected AND being followed. Press runs the original hand
+	// path: tickle = creature script 1 (pet) + pointer script 50,
+	// spank = creature script 0 (slap) + pointer script 52, the
+	// same scripts a hand click on head / bottom fires.
+	{
+		TouchRect r = tickleSpankRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
+		if (!TouchControlCovered(r)) {
+			std::shared_ptr<Agent> sel = world.selectedcreature.lock();
+			bool following = sel && engine.camera->trackedAgent().lock() == sel;
+			bool enabled = tickleSpankEnabled((bool)sel, following);
+			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
+			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+			ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4, 5));
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+			ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
+			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
+			if (ImGui::Begin("##ticklespank", nullptr,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+						ImGuiWindowFlags_NoBringToFrontOnFocus)) {
+				auto press = [&](bool tickle) {
+					if (!enabled || !sel || sel->paused)
+						return;
+					int scriptid = tickle ? 1 : 0;
+					sel->queueScript(scriptid, world.hand());
+					if (world.hand())
+						world.hand()->firePointerScript(tickle ? 50 : 52, sel.get());
+					std::string given = KitGivenName(sel.get());
+					zlog::logf("tickle/spank overlay: %s %s (%s) script %d",
+						tickle ? "tickle" : "spank",
+						given.empty() ? "(unnamed)" : given.c_str(),
+						GenusName(sel->genus), scriptid);
+				};
+				ImGui::BeginDisabled(!enabled);
+				if (ImGui::Button("Tickle", ImVec2(72, 44)))
+					press(true);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip(enabled ? "Tickle the followed creature" : "Select and follow a creature to tickle");
+				if (ImGui::Button("Spank", ImVec2(72, 44)))
+					press(false);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip(enabled ? "Spank the followed creature" : "Select and follow a creature to spank");
+				ImGui::EndDisabled();
+			}
+			ImGui::End();
+			ImGui::PopStyleColor(5);
+			ImGui::PopStyleVar(3);
 		}
 	}
 #endif

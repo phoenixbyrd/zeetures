@@ -21,6 +21,7 @@ import android.system.Os;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -472,9 +473,13 @@ public class SetupActivity extends Activity {
                 ScrollView.LayoutParams.MATCH_PARENT,
                 ScrollView.LayoutParams.WRAP_CONTENT));
 
-        // Banner art James supplied fills the entire top of the
-        // screen, edge to edge, aspect preserved (c2-android14).
-        // No cream hero card, no title bar above it.
+        // Banner closer to the middle, a little higher than exact
+        // middle (c2-android31): weighted spacers above/below put
+        // its centre above mid-screen; buttons stay at the bottom.
+        View topSpacer = new View(this);
+        root.addView(topSpacer, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 4f));
+
         ImageView banner = new ImageView(this);
         int logoId = getResources().getIdentifier(
                 "creatures2_logo", "drawable", getPackageName());
@@ -517,22 +522,13 @@ public class SetupActivity extends Activity {
         // behind a small offwhite line-drawn ? in a circle.
         View spacer = new View(this);
         root.addView(spacer, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f));
         scroll.post(() -> root.setMinimumHeight(scroll.getHeight()));
-
-        LinearLayout helpRow = new LinearLayout(this);
-        helpRow.setOrientation(LinearLayout.HORIZONTAL);
-        helpRow.setGravity(Gravity.RIGHT);
-        helpRow.setPadding(pad, dp(8), pad, 0);
-        View helpButton = makeHelpButton();
-        helpRow.addView(helpButton, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        root.addView(helpRow, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
 
         buttons = new LinearLayout(this);
         buttons.setOrientation(LinearLayout.VERTICAL);
-        buttons.setPadding(pad, dp(10), pad, 0);
+        buttons.setGravity(Gravity.CENTER_HORIZONTAL);
+        buttons.setPadding(0, dp(10), 0, 0);
         root.addView(buttons, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -641,10 +637,29 @@ public class SetupActivity extends Activity {
         }
         b.setBackground(bg);
         b.setGravity(Gravity.CENTER);
-        b.setMinHeight(dp(primary ? 60 : 52));
-        b.setPadding(dp(16), dp(primary ? 14 : 10), dp(16), dp(primary ? 14 : 10));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams lp;
+        if (primary) {
+            // Compact Play button (c2-android31): about 5px of
+            // border around the words on all sides, centred.
+            b.setIncludeFontPadding(false);
+            b.setMinWidth(0);
+            b.setMinimumWidth(0);
+            b.setMinHeight(0);
+            b.setMinimumHeight(0);
+            b.setPadding(5, 5, 5, 5);
+            lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.gravity = Gravity.CENTER_HORIZONTAL;
+        } else {
+            b.setMinHeight(dp(52));
+            b.setPadding(dp(16), dp(10), dp(16), dp(10));
+            lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.leftMargin = dp(24);
+            lp.rightMargin = dp(24);
+        }
         lp.bottomMargin = dp(10);
         b.setLayoutParams(lp);
         b.setOnClickListener(listener);
@@ -664,10 +679,23 @@ public class SetupActivity extends Activity {
         b.setMinHeight(dp(48)); // Android touch target
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = dp(24);
+        lp.rightMargin = dp(24);
         b.setLayoutParams(lp);
         b.setOnClickListener(listener);
         buttons.addView(b);
         return b;
+    }
+
+    /** ? button on its own right-aligned line (non-installed states). */
+    private void addHelpRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.RIGHT);
+        row.addView(makeHelpButton(), new LinearLayout.LayoutParams(dp(40), dp(40)));
+        buttons.addView(row, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
     private void refresh() {
@@ -684,6 +712,7 @@ public class SetupActivity extends Activity {
                         Uri.parse("package:" + getPackageName()));
                 startActivity(intent);
             });
+            addHelpRow();
             return;
         }
         BASE.mkdirs();
@@ -709,7 +738,7 @@ public class SetupActivity extends Activity {
                 head.setTextColor(Color.rgb(170, 225, 205));
                 head.setTextSize(15);
                 head.setTypeface(Typeface.DEFAULT_BOLD);
-                head.setPadding(dp(4), dp(10), dp(4), dp(8));
+                head.setPadding(dp(28), dp(10), dp(28), dp(8));
                 buttons.addView(head);
                 for (WorldInfo w : worlds) {
                     String when = new SimpleDateFormat("MMM d, h:mm a", Locale.US)
@@ -727,13 +756,39 @@ public class SetupActivity extends Activity {
                 addButton("Play Zeetures",
                         v -> launch(new File[] { data }, null), true);
             }
-            Button repair = addTextButton("\u22ef  Repair / reinstall",
-                    v -> repairMenu(data, worlds));
+            // Repair centred under Play, same compact ~5px border
+            // around the words; ? on the same line, all the way
+            // right (c2-android31).
+            FrameLayout repairRow = new FrameLayout(this);
+            Button repair = new Button(this);
+            repair.setText("\u22ef  Repair / reinstall");
+            repair.setAllCaps(false);
+            repair.setTextSize(13);
+            repair.setTextColor(Color.rgb(140, 190, 185));
+            repair.setGravity(Gravity.CENTER);
+            repair.setIncludeFontPadding(false);
+            repair.setMinWidth(0);
+            repair.setMinimumWidth(0);
+            repair.setMinHeight(0);
+            repair.setMinimumHeight(0);
+            repair.setPadding(5, 5, 5, 5);
             GradientDrawable repairBox = new GradientDrawable();
             repairBox.setColor(Color.TRANSPARENT);
             repairBox.setCornerRadius(dp(16)); // matches Play button roundness
             repairBox.setStroke(Math.max(2, dp(1)), Color.rgb(220, 60, 60));
             repair.setBackground(repairBox);
+            repair.setOnClickListener(v -> repairMenu(data, worlds));
+            FrameLayout.LayoutParams repairLp = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT);
+            repairLp.gravity = Gravity.CENTER;
+            repairRow.addView(repair, repairLp);
+            FrameLayout.LayoutParams helpLp = new FrameLayout.LayoutParams(dp(40), dp(40));
+            helpLp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+            repairRow.addView(makeHelpButton(), helpLp);
+            buttons.addView(repairRow, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT));
             return;
         }
 
@@ -748,6 +803,7 @@ public class SetupActivity extends Activity {
         addButton("Look in Download folder for installers", v -> scanDownloads());
         addButton("Re-check /sdcard/Creatures2", v -> refresh());
         addLogButton();
+        addHelpRow();
     }
 
     // Diagnostic log (android11, Downloads path android12): the game

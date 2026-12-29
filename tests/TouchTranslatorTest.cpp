@@ -1363,6 +1363,16 @@ int main() {
 		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power right of hamburger, zoom +/- stacked under power, 44x44 squares");
 		IconRect hm = menuOverlayRect(832);
 		check(hm.x + hm.w + 4 == pw.x && hm.y == pw.y && hm.w == hm.h, "hamburger square left of power, aligned");
+		// tickle/spank pair centred between zoom "-" and eye, 5px gap
+		TouchRect ts = tickleSpankRect(832, 384, 35);
+		TouchRect nav = creatureNavRect(832, 384, 35);
+		float minusC = zm.y + zm.h / 2, eyeC = nav.y + nav.h / 2;
+		check(ts.y + ts.h / 2 == (minusC + eyeC) / 2, "tickle/spank centred between minus and eye");
+		check(ts.h == 44 * 2 + 5 + 8 && ts.x + ts.w == 832 - 4, "tickle/spank 5px gap, right aligned");
+		check(ts.y >= zm.y + zm.h && ts.y + ts.h <= nav.y, "tickle/spank clear of minus and nav");
+		check(tickleSpankEnabled(true, true) && !tickleSpankEnabled(true, false) &&
+			!tickleSpankEnabled(false, true) && !tickleSpankEnabled(false, false),
+			"tickle/spank only when selected and following");
 	}
 	{
 		TouchRect kit = fullscreenKitRect(832, 384);

@@ -324,3 +324,15 @@ same guide in a translucent-black rounded popup behind a small
 offwhite line-drawn ?-in-a-circle button. Play and
 Repair/reinstall moved to the bottom; repair text in a thin red
 outline box with corner radius matching the Play button.
+
+## c2-android31: Play screen layout
+Banner moved closer to the middle, a little higher than exact
+middle. Play button smaller and centred with about 5px of border
+around the words on all sides; Repair/reinstall the same compact
+sizing centred under it (thin red outline, corners matching Play),
+with the ? button on the same line as Repair, all the way right.
+Tickle and Spank buttons on the right, centred vertically
+between the zoom "-" button and the eye button with about 5px
+between them; only active while a creature is selected and being
+followed, pressing runs the original hand tickle (script 1) /
+spank (script 0) path.

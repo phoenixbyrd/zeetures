@@ -482,3 +482,18 @@ the Hand.
 The Play button alone moves up, centred between the banner
 and the version line; Repair/refresh stay where they were,
 same sizes/styles, links/version unchanged.
+
+## c2-android52: Play under the banner, Install matches
+
+James marked the area under the banner: "Move button to
+around this area, and on install screen banner and install
+button should live in same area too". Play moves up to just
+under the banner (centre near 45% of the screen at phone
+size, was ~63%); Repair/refresh, links and version keep
+their exact places (the spacer split below the banner is
+rebalanced, total weight unchanged). On the install screen
+the Install button now lives in the Play button's container,
+so banner and Install sit in the same area as banner and
+Play; the empty space held for the removed Download-scan /
+Re-check buttons is gone, and Diagnostic log / refresh /
+links stay anchored at the bottom.

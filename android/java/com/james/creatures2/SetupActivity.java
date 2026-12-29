@@ -87,7 +87,7 @@ public class SetupActivity extends Activity {
     private TextView status;
     private ProgressBar progress;
     private LinearLayout buttons;
-    private LinearLayout playButtons; // Play alone, centred banner-to-version (c2-android51)
+    private LinearLayout playButtons; // Play (or Install) alone, under the banner (c2-android52)
     private boolean busy = false;
     // Daily update check (c2-android30): once per open of this
     // screen; pendingInstallApk waits out the unknown-apps grant.
@@ -583,20 +583,24 @@ public class SetupActivity extends Activity {
         progress.setPadding(pad, dp(10), pad, dp(10));
         root.addView(progress);
 
-        // Play alone moves up, centred between banner and the
-        // version line (c2-android51, James); Repair/refresh stay
-        // at the bottom where they were. The old 5-weight spacer
-        // is split 2.84 above Play / 2.16 below it: total weight
-        // (3 + 2.84 + 2.16 = 8) and fixed heights are unchanged,
-        // so banner, Repair/refresh and version keep their exact
-        // places, and the split puts Play's centre midway between
-        // banner bottom and version top at phone size (the extra
-        // above offsets the Repair row below Play). In every
-        // other state playButtons is empty and the two spacers
-        // together act as the old single spacer.
+        // Play alone sits in the area James marked under the
+        // banner (c2-android52; c2-android51 had it centred
+        // between banner and version, too low); Repair/refresh
+        // stay at the bottom where they were. The 5-weight
+        // spacer below the banner is split 0.45 above Play /
+        // 4.55 below it: total weight (3 + 0.45 + 4.55 = 8) and
+        // fixed heights are unchanged, so banner,
+        // Repair/refresh and version keep their exact places,
+        // and at phone size (412x915dp) the small gap above
+        // puts Play's centre near 45% of the screen, just
+        // under the banner. The Install button lives in this
+        // same container on the install screen, so banner and
+        // Install sit in the same area there too. In states
+        // with neither, playButtons is empty and the two
+        // spacers together act as the old single spacer.
         View playSpacer = new View(this);
         root.addView(playSpacer, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 2.84f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 0.45f));
         playButtons = new LinearLayout(this);
         playButtons.setOrientation(LinearLayout.VERTICAL);
         playButtons.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -605,7 +609,7 @@ public class SetupActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT));
         View spacer = new View(this);
         root.addView(spacer, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 2.16f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 4.55f));
         scroll.post(() -> root.setMinimumHeight(scroll.getHeight()));
 
         buttons = new LinearLayout(this);
@@ -938,7 +942,7 @@ public class SetupActivity extends Activity {
                 }
                 addButton("New world\u2026", v -> launch(new File[] { data }, null));
             } else {
-                // Play only, in its centred container (c2-android51)
+                // Play only, in its under-banner container (c2-android52)
                 addButton("Play Zeetures",
                         v -> launch(new File[] { data }, null), true, playButtons);
             }
@@ -985,21 +989,24 @@ public class SetupActivity extends Activity {
 
         // No top text box (James, c2-android49): banner,
         // buttons, version/links only. Plain button label,
-        // no parenthetical.
+        // no parenthetical. Install lives in the Play
+        // button's container (c2-android52, James): banner
+        // and Install sit in the same area as banner and
+        // Play on the installed screen.
         status.setVisibility(View.GONE);
-        addButton("Install from GOG installer", v -> pickInstaller(), true);
+        addButton("Install from GOG installer", v -> pickInstaller(), true,
+                playButtons);
         // The two buttons that sat under Install ("Look in
         // Download folder for installers", "Re-check
         // /sdcard/Creatures2") were removed (James,
-        // c2-android50). Buttons are bottom-anchored by the
-        // weighted spacer, so hold their exact height
-        // (2 x (52dp button + 10dp margin)) as empty space:
-        // Install stays exactly where it was on screen, and
-        // Diagnostic log / refresh / links stay put too.
-        View removedButtonsSpace = new View(this);
-        buttons.addView(removedButtonsSpace,
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, dp(124)));
+        // c2-android50), and the empty space held for them
+        // is gone too (c2-android52): it only existed to
+        // pin Install to its old spot. Without it the
+        // weighted spacers grow and banner + Install land
+        // in the same area as banner + Play (near-exact
+        // when no diagnostic log button shows), while
+        // Diagnostic log / refresh / links stay put --
+        // they are anchored to the bottom of the stack.
         addLogButton();
         addUpdateCheckButton();
     }

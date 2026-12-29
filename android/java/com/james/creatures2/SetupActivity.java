@@ -965,7 +965,7 @@ public class SetupActivity extends Activity {
             centreGroup.setOrientation(LinearLayout.HORIZONTAL);
             centreGroup.setGravity(Gravity.CENTER);
             Button repair = new Button(this);
-            repair.setText("\u22ef  Repair / reinstall");
+            repair.setText("Repair / reinstall");
             repair.setAllCaps(false);
             repair.setTextSize(13);
             repair.setTextColor(Color.rgb(140, 190, 185));

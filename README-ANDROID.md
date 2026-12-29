@@ -539,3 +539,9 @@ creature (opaque pixels, as the Hand's own click does), with
 a finger-sized near-miss tolerance at any zoom, wrap-aware.
 Single tap selects and follows; double tap same. Hit/miss,
 world coordinates and zoom log to Download/zeetures.log.
+
+## c2-android58: Repair button label
+
+The Repair / reinstall button no longer carries the "..."
+marker. Repair + refresh stay centred as one group on their
+line, exactly as in c2-android57; nothing else changed.

@@ -646,22 +646,32 @@ public class SetupActivity extends Activity {
                         android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
                         android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                         Gravity.CENTER));
+        // c2-android55 (James: bottom stuff "properly
+        // centred and visually centred in relation to each
+        // other", no vertical move; banner and Play fine):
+        // both link boxes the same width with the text
+        // pinned to the outer edge, so the shorter
+        // "Zeetures Repo" and the longer "Android Port
+        // Repo" sit symmetrically around the centred
+        // version instead of leaving unequal inner gaps.
         android.widget.FrameLayout.LayoutParams leftLp =
                 new android.widget.FrameLayout.LayoutParams(
-                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                        dp(112),
                         android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                         Gravity.LEFT | Gravity.CENTER_VERTICAL);
         leftLp.leftMargin = dp(8);
         versionRow.addView(makeRepoLink("Zeetures Repo",
-                "https://github.com/DotairZee/zeetures"), leftLp);
+                "https://github.com/DotairZee/zeetures",
+                Gravity.LEFT | Gravity.CENTER_VERTICAL), leftLp);
         android.widget.FrameLayout.LayoutParams rightLp =
                 new android.widget.FrameLayout.LayoutParams(
-                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                        dp(112),
                         android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                         Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         rightLp.rightMargin = dp(8);
         versionRow.addView(makeRepoLink("Android Port Repo",
-                "https://github.com/phoenixbyrd/zeetures"), rightLp);
+                "https://github.com/phoenixbyrd/zeetures",
+                Gravity.RIGHT | Gravity.CENTER_VERTICAL), rightLp);
         LinearLayout.LayoutParams versionLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -674,9 +684,10 @@ public class SetupActivity extends Activity {
 
     /** Repo link on the version line (c2-android40, James):
      *  label only, underlined, opens the URL in the browser. */
-    private TextView makeRepoLink(String label, String url) {
+    private TextView makeRepoLink(String label, String url, int gravity) {
         TextView tv = new TextView(this);
         tv.setText(label);
+        tv.setGravity(gravity);
         tv.setTextColor(Color.rgb(110, 220, 196));
         tv.setTextSize(12);
         tv.setPaintFlags(tv.getPaintFlags()
@@ -970,6 +981,15 @@ public class SetupActivity extends Activity {
             repairBox.setStroke(Math.max(2, dp(1)), Color.rgb(220, 60, 60));
             repair.setBackground(repairBox);
             repair.setOnClickListener(v -> repairMenu(data, worlds));
+            // c2-android55: an invisible spacer the width of
+            // refresh + its gap balances the group, so the
+            // Repair button itself is centred on the screen
+            // (under Play and over the version) instead of
+            // sitting left of centre with refresh hanging
+            // off its right. Heights unchanged: nothing
+            // moves vertically.
+            centreGroup.addView(new View(this),
+                    new LinearLayout.LayoutParams(dp(46), dp(38)));
             centreGroup.addView(repair, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, dp(38)));
             LinearLayout.LayoutParams updateLp =

@@ -923,7 +923,8 @@ void DrawEyeView() {
 	// is also ok"): larger default moved right, clear of the
 	// settings gear/joystick and below the selector. Dragging the
 	// title bar moves it anywhere on the usable screen and
-	// dragging an edge/corner resizes it (keeping the picture's
+	// dragging the bottom-right triangle resizes it (keeping
+	// the picture's
 	// 4:3 shape). c2-android53 (James: "can be moved anywhere,
 	// just opens where asked"): every open starts at the default
 	// position -- only the chosen size is remembered -- and the
@@ -1011,8 +1012,9 @@ void DrawEyeView() {
 		title = (ImGui::CalcTextSize(full.c_str()).x <= room ? full : name) + "###Creature's View";
 	}
 #ifdef __ANDROID__
-	// movable by its title bar, resizable from edges/corner
-	// (c2-android51); X in the title bar closes (eye button in
+	// movable by its title bar, resizable only from the
+	// small blue triangle in the bottom-right corner
+	// (c2-android51/55); X in the title bar closes (eye button in
 	// the action bar toggles too). NoSavedSettings: the rect is
 	// persisted explicitly above, not through imgui.ini.
 	const ImGuiWindowFlags eyeFlags = ImGuiWindowFlags_NoScrollbar |
@@ -1020,9 +1022,25 @@ void DrawEyeView() {
 #else
 	const ImGuiWindowFlags eyeFlags = ImGuiWindowFlags_NoScrollbar;
 #endif
-	if (ImGui::Begin(title.c_str(), &s_eye_view_open, eyeFlags)) {
 #ifdef __ANDROID__
-		// Capture the title-bar drag / edge resize Begin just
+	// c2-android55 (James: "Only that small blue triangle
+	// bottom right should be used to resize"): ImGui reads
+	// io.ConfigWindowsResizeFromEdges inside Begin() to
+	// decide the resize grips/borders, so turn it off for
+	// this Begin() only -- exactly one grip (the
+	// bottom-right triangle), no edges, no lower-left
+	// corner -- then restore it so every other window keeps
+	// drag-any-edge resizing. Title-bar move is unaffected.
+	const bool resizeFromEdgesWas = ImGui::GetIO().ConfigWindowsResizeFromEdges;
+	ImGui::GetIO().ConfigWindowsResizeFromEdges = kEyeViewResizeFromEdges;
+	const bool eyeBegun = ImGui::Begin(title.c_str(), &s_eye_view_open, eyeFlags);
+	ImGui::GetIO().ConfigWindowsResizeFromEdges = resizeFromEdgesWas;
+	if (eyeBegun) {
+#else
+	if (ImGui::Begin(title.c_str(), &s_eye_view_open, eyeFlags)) {
+#endif
+#ifdef __ANDROID__
+		// Capture the title-bar drag / triangle resize Begin just
 		// applied, normalize it to the picture's shape, clamp the
 		// whole window (X included) on the phone display above
 		// the status bar, and persist once the finger lifts.

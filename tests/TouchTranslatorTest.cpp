@@ -1446,6 +1446,18 @@ int main() {
 			check(downs == 1 && ups == 1 && scrolls == 0 && !rd,
 				"eye view title drag keeps native press, no scroll/long-press");
 		}
+		// c2-android55 (James: "Only that small blue
+		// triangle bottom right should be used to
+		// resize"): Eye View's Begin() runs with
+		// resize-from-edges off, so ImGui makes only
+		// the bottom-right grip -- no borders, no
+		// lower-left corner; title move untouched
+		check(!kEyeViewResizeFromEdges,
+			"eye view resizes only from bottom-right triangle");
+		TouchRect gripGrown = normalizeEyeViewResize(e,
+			{e.x, e.y, 320, eyeViewHeightForWidth(320)}, 832, 384, 35);
+		check(gripGrown.x == e.x && gripGrown.y == e.y && gripGrown.w == 320,
+			"eye view triangle resize keeps top-left anchored");
 		// action/kit bars mutually exclusive (c2-android53)
 		bool kitOpen = false, actionOpen = false;
 		toggleBarExclusive(kitOpen, actionOpen);

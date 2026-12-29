@@ -130,7 +130,10 @@ inline TouchRect creatureListRect(float displayW, float displayH, float statusH,
 // at that default position every time (c2-android53, James:
 // "can be moved anywhere, just opens where asked") and can
 // then be dragged by its title bar anywhere on the usable
-// screen and resized from its edges/corner; the clamp below
+// screen and resized only from the small blue triangle in
+// its bottom-right corner (c2-android55, James: "Only that
+// small blue triangle bottom right should be used to
+// resize" -- no edges, no other corner); the clamp below
 // only keeps the whole window on the display above the status
 // bar, nothing tighter. Height is always title + 4:3 picture
 // + caption, so resizing keeps the picture's shape.
@@ -144,6 +147,13 @@ inline TouchRect creatureListRect(float displayW, float displayH, float statusH,
 inline bool isEyeViewWindowName(const std::string& name) {
 	return name.find("###Creature's View") != std::string::npos;
 }
+// ImGui's io.ConfigWindowsResizeFromEdges, scoped to the Eye
+// View's Begin() only (c2-android55): false makes ImGui
+// create exactly one resize grip -- the bottom-right
+// triangle -- and no resize borders or lower-left grip.
+// Every other window keeps the global true (drag any
+// edge/corner by touch, c2-android7).
+inline constexpr bool kEyeViewResizeFromEdges = false;
 inline constexpr float kEyeViewPadW = 16.0f;
 inline constexpr float kEyeViewPadH = 62.0f;
 inline constexpr float kEyeViewMinW = 176.0f;

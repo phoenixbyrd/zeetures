@@ -508,3 +508,21 @@ anywhere on the usable screen; the clamp only keeps the
 whole window on the display above the status bar. The
 action bar and kit bar are mutually exclusive: opening one
 closes the other if it is open.
+
+## c2-android55: Eye View resize triangle only
+
+James: "Only that small blue triangle bottom right should
+be used to resize". Eye View's Begin() now runs with
+ImGui's resize-from-edges off (restored immediately after,
+so other windows keep drag-any-edge resizing): exactly one
+resize grip, the bottom-right triangle -- no edges, no
+lower-left corner. Title-bar move anywhere, default open
+position, remembered size, and the 4:3 picture shape are
+unchanged.
+Bottom centering (same build): the Repair button itself
+is now centred on the screen -- an invisible spacer the
+width of refresh + its gap balances the group, so refresh
+no longer pulls Repair left of centre -- and the two repo
+links sit in equal-width boxes with text pinned outward,
+symmetric around the centred version. Nothing moved
+vertically; banner and Play untouched.

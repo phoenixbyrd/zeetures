@@ -2504,13 +2504,45 @@ static void SelectCreatureFromList(std::shared_ptr<Agent> c, int idx, int total)
 		given.empty() ? "(unnamed)" : given.c_str(), GenusName(c->genus), idx + 1, total);
 }
 
-// Long-hold the name button (c2-android16, James): scrollable
-// fullscreen list of living creatures, tap to select+goto+follow.
+// Long-press the selector (c2-android16; c2-android47, James:
+// "long press on selector opens a smaller scrollable window if
+// there are a lot of creatures otherwise not scrollable"):
+// smaller window under the top-center selector, sized to its
+// rows, scrollbar only when the rows overflow. Tap a row to
+// select+goto+follow; tap outside or Back/X closes.
 static void DrawCreatureList() {
 	if (!s_creatureListOpen)
 		return;
-	if (ImGuiUtils::BeginWindow("Choose a creature", &s_creatureListOpen)) {
-		auto creatures = LivingCreatures();
+	ImGuiIO& io = ImGui::GetIO();
+	const float statusH = (float)GetC2StatusBarHeight();
+	auto creatures = LivingCreatures();
+	// Dim backdrop over the world: taps outside the list close
+	// it instead of reaching the world behind.
+	{
+		ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(io.DisplaySize, ImGuiCond_Always);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0, 0, 0, 0.35f));
+		if (ImGui::Begin("Choose a creature backdrop", nullptr,
+				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoBringToFrontOnFocus)) {
+			if (ImGui::InvisibleButton("##creaturelistbackdrop", io.DisplaySize)) {
+				s_creatureListOpen = false;
+				zlog::logf("creature nav: list closed (tap outside)");
+			}
+		}
+		ImGui::End();
+		ImGui::PopStyleColor();
+		ImGui::PopStyleVar();
+		if (!s_creatureListOpen)
+			return;
+	}
+	TouchRect r = creatureListRect(io.DisplaySize.x, io.DisplaySize.y, statusH,
+		(int)creatures.size());
+	bool scrollable = creatureListScrollable(io.DisplaySize.y, statusH, (int)creatures.size());
+	if (ImGuiUtils::BeginSmallWindow("Choose a creature", &s_creatureListOpen,
+			ImVec2(r.x, r.y), ImVec2(r.w, r.h), scrollable)) {
 		int sel = SelectedCreatureIndex(creatures);
 		static const char* stageNames[7] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
 		if (creatures.empty())
@@ -2616,9 +2648,8 @@ void DrawC2TouchControls() {
 		}
 	}
 
-	// --- Creature selector, bottom-right (c2-android45, James:
-	// "Remake creature selector bar ... more professional and
-	// compact"; the eye button moved into the action bar) ---
+	// --- Creature selector, top center (c2-android47, James;
+	// compact pill c2-android45, eye in the action bar) ---
 	// One segmented pill: prev chevron | name + count | next
 	// chevron, hairline dividers, genus dot by the name. Tap the
 	// name to go to and follow the creature; long-hold opens the
@@ -2727,7 +2758,7 @@ void DrawC2TouchControls() {
 		}
 	}
 
-	// --- Hand action bar, along the bottom left of the selector ---
+	// --- Hand action bar, bottom right (c2-android47) ---
 	// Tickle/spank (c2-android31/36, James): active when a creature
 	// is selected AND being followed, or when the Hand is hovering
 	// over a creature -- then that creature is the target. Press
@@ -2735,8 +2766,8 @@ void DrawC2TouchControls() {
 	// + pointer script 50, spank = creature script 0 (slap) +
 	// pointer script 52. Grab/drop/touch (c2-android39): each press
 	// fires the original hand event at the Hand's position.
-	// c2-android41/44 (James): the five buttons live in an action
-	// bar along the bottom, left of the creature selector; collapsed it is
+	// c2-android41/44/47 (James): the buttons live in an action
+	// bar at the bottom right, where the selector lived; collapsed it is
 	// one toggle button whose chevron points left (tap extends the
 	// panel out to the left), expanded the chevron points right
 	// (tap retracts it back to the right). Icons are the game's own

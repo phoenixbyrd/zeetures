@@ -21,19 +21,56 @@ inline TouchRect joystickRect(float displayW, float displayH, float statusH) {
 	return {margin, y, size, size};
 }
 
-// Prev / name / Next creature selector: bottom-right, above the
-// status bar. Professional compact remake (c2-android45, James):
-// one segmented 172x40 pill; the eye button moved into the action
-// bar (it sat right of Next from c2-android23 to c2-android44).
+// Prev / name / Next creature selector: top center
+// (c2-android47, James: "move creature selector to top center").
+// Professional compact remake (c2-android45): one segmented
+// 172x40 pill; the eye button lives in the action bar.
 inline TouchRect creatureNavRect(float displayW, float displayH, float statusH) {
-	const float w = 172.0f, h = 40.0f, margin = 10.0f;
-	float x = displayW - margin - w;
+	(void)displayH;
+	(void)statusH;
+	const float w = 172.0f, h = 40.0f;
+	float x = (displayW - w) / 2.0f;
 	if (x < 0)
 		x = 0;
-	float y = displayH - statusH - margin - h;
-	if (y < 0)
-		y = 0;
-	return {x, y, w, h};
+	return {x, 4.0f, w, h};
+}
+
+// Long-press creature list (c2-android47, James): a smaller
+// window under the top-center selector, sized to its rows. It
+// only scrolls when there are enough creatures that the rows
+// overflow the space above the status bar; otherwise it fits
+// exactly and has no scrollbar.
+inline constexpr float kCreatureListRowH = 44.0f;
+inline constexpr float kCreatureListRowPitch = 52.0f; // row + spacing
+inline constexpr float kCreatureListChrome = 56.0f; // title bar + padding
+inline float creatureListNeededH(int count) {
+	if (count < 1)
+		count = 1;
+	return kCreatureListChrome + count * kCreatureListRowPitch;
+}
+inline float creatureListMaxH(float displayH, float statusH) {
+	TouchRect nav = creatureNavRect(0, displayH, statusH);
+	float maxH = displayH - statusH - 10.0f - (nav.y + nav.h + 8.0f);
+	return maxH > 80.0f ? maxH : 80.0f;
+}
+inline bool creatureListScrollable(float displayH, float statusH, int count) {
+	return creatureListNeededH(count) > creatureListMaxH(displayH, statusH);
+}
+inline TouchRect creatureListRect(float displayW, float displayH, float statusH, int count) {
+	float w = 340.0f;
+	if (w > displayW - 20.0f)
+		w = displayW - 20.0f;
+	if (w < 120.0f)
+		w = 120.0f;
+	float h = creatureListNeededH(count);
+	float maxH = creatureListMaxH(displayH, statusH);
+	if (h > maxH)
+		h = maxH;
+	TouchRect nav = creatureNavRect(displayW, displayH, statusH);
+	float x = (displayW - w) / 2.0f;
+	if (x < 0)
+		x = 0;
+	return {x, nav.y + nav.h + 8.0f, w, h};
 }
 
 // Creature's Eye View (c2-android24, James: "small box above
@@ -149,10 +186,10 @@ inline TouchRect zoomMinusRect(float displayW) { return {displayW - 48, 100, 44,
 inline TouchRect fullscreenKitRect(float displayW, float displayH) { return {0, 0, displayW, displayH}; }
 inline TouchRect kitCloseRect(float displayW) { return {displayW - 44, 0, 44, 38}; }
 
-// Hand action bar (c2-android41 panel; bottom c2-android44;
-// c2-android46, James: "Move action bar right above creature
-// selector on right"). It lives right above the compact creature
-// selector, right-aligned with it. Collapsed it is one 44x44
+// Hand action bar (c2-android41 panel; c2-android47, James:
+// selector to top center, "action bar drops to bottom right
+// where selector lived"). It lives at the bottom right, above
+// the status bar. Collapsed it is one 44x44
 // toggle (same square size as the power/zoom buttons), its
 // chevron pointing left (tap: extends left). Expanded, the
 // six action buttons slide out to its left in one row -- grab,
@@ -169,9 +206,8 @@ inline TouchRect actionPanelRect(float displayW, float displayH, float statusH, 
     const float fullW = kActionPad * 2 + kActionBtn * (kActionCount + 1) + kActionGap * kActionCount;
     const float w = collapsedW + progress * (fullW - collapsedW);
     const float h = kActionPad * 2 + kActionBtn;
-    TouchRect nav = creatureNavRect(displayW, displayH, statusH);
-    float right = nav.x + nav.w; // right-aligned with selector
-    float y = nav.y - 8.0f - h; // right above the selector
+    float right = displayW - 10.0f; // bottom right, where the selector lived
+    float y = displayH - statusH - 10.0f - h;
     if (y < 0) y = 0;
     float x = right - w;
     if (x < 0) x = 0;

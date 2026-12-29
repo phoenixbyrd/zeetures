@@ -5,8 +5,7 @@
 //
 // World loading blocks the native thread, so the animation cannot
 // be drawn from here: it is a Java overlay on the UI thread
-// (Creatures2Activity.LoadingEggView) that keeps rocking and
-// cracking while the load runs. Native code only shows it once a
+// (Creatures2Activity.LoadingEggView) that keeps rocking while the load runs. Native code only shows it once a
 // world is chosen and hides it after gameplay's first frame.
 // Off Android both calls are no-ops.
 #pragma once

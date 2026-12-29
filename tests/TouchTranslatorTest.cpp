@@ -1306,20 +1306,36 @@ int main() {
 		JoyVec t25 = joystickPanDelta(full, 3328, 1536, 0.016f);
 		check(t25.x <= 3200 * 0.016f + 0.01f, "joystick travel capped zoomed out");
 		check(joystickPanDelta(full, 832, 384, 0).x == 0, "joystick no dt no travel");
-		// geometry: pad bottom-left above status bar, nav bottom-right
+		// geometry: pad bottom-left above status bar, nav top center
 		TouchRect j = joystickRect(832, 384, 35);
 		check(j.x == 10 && j.w == 124 && j.y + j.h == 384 - 35 - 10,
 			"joystick pad bottom-left above status bar");
 		TouchRect n = creatureNavRect(832, 384, 35);
-		check(n.x + n.w == 832 - 10 && n.y + n.h == 384 - 35 - 10 && n.w == 172 && n.h == 40,
-			"professional compact creature selector bottom-right above status bar (c2-android45)");
+		check(n.x == (832 - 172) / 2 && n.y == 4 && n.w == 172 && n.h == 40,
+			"compact creature selector top center (c2-android47)");
+		// long-press list: smaller window under selector, fits
+		// exactly (not scrollable) with few creatures, scrolls
+		// only when a lot overflow (c2-android47)
+		TouchRect list4 = creatureListRect(832, 384, 35, 4);
+		check(list4.w == 340 && list4.x == (832 - 340) / 2 && list4.y == n.y + n.h + 8 &&
+			!creatureListScrollable(384, 35, 4) &&
+			list4.h == creatureListNeededH(4),
+			"creature list smaller window fits 4, not scrollable");
+		TouchRect list20 = creatureListRect(832, 384, 35, 20);
+		check(creatureListScrollable(384, 35, 20) &&
+			list20.h == creatureListMaxH(384, 35) &&
+			list20.y + list20.h <= 384 - 35 - 10,
+			"creature list scrollable only when many overflow");
+		check(!creatureListScrollable(384, 35, 0) &&
+			creatureListRect(832, 384, 35, 0).h == creatureListNeededH(0),
+			"creature list empty fits, not scrollable");
 		check(j.x + j.w < n.x, "joystick and creature nav do not overlap");
 		// eye view small box above joystick (c2-android24)
 		TouchRect e = eyeViewRect(832, 384, 35);
 		check(e.x == j.x && e.y + e.h == j.y - 8 && e.w == 176,
 			"eye view box anchored just above joystick");
-		check(e.y >= 0 && e.x + e.w < n.x && e.y + e.h <= j.y,
-			"eye view clears selector and joystick");
+		check(e.y >= 0 && e.y + e.h <= j.y,
+			"eye view clears joystick");
 		check(e.x + e.w < 832 - 96 && e.h < 200,
 			"eye view small, clear of top-right overlays");
 		TouchRect e2 = eyeViewRect(640, 300, 35);
@@ -1363,21 +1379,21 @@ int main() {
 		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power right of hamburger, zoom +/- stacked under power, 44x44 squares");
 		IconRect hm = menuOverlayRect(832);
 		check(hm.x + hm.w + 4 == pw.x && hm.y == pw.y && hm.w == hm.h, "hamburger square left of power, aligned");
-		// action bar (c2-android41/44/45/46): collapsed one 44x44
-		// toggle right above the selector, right-aligned with it;
+		// action bar (c2-android41/44/45/47): collapsed one 44x44
+		// toggle at bottom right where the selector lived;
 		// tap extends left revealing grab/drop/touch/tickle/spank/eye
 		// in a row, tap again retracts right
 		TouchRect nav = creatureNavRect(832, 384, 35);
 		TouchRect collapsed = actionPanelRect(832, 384, 35, 0);
 		TouchRect expanded = actionPanelRect(832, 384, 35, 1);
 		TouchRect half = actionPanelRect(832, 384, 35, 0.5f);
-		check(collapsed.w == 52 && collapsed.h == 52 && collapsed.x + collapsed.w == nav.x + nav.w,
-			"action bar collapsed is one 44x44 toggle right-aligned above selector");
-		check(collapsed.y + collapsed.h == nav.y - 8 &&
-			expanded.y == collapsed.y, "action bar right above creature selector");
-		check(expanded.w == 8 + 44 * 7 + 5 * 6 && expanded.x + expanded.w == nav.x + nav.w &&
-			expanded.x < collapsed.x, "action bar extends out to the left above selector");
-		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == nav.x + nav.w,
+		check(collapsed.w == 52 && collapsed.h == 52 && collapsed.x + collapsed.w == 832 - 10,
+			"action bar collapsed is one 44x44 toggle at bottom right");
+		check(collapsed.y + collapsed.h == 384 - 35 - 10 &&
+			expanded.y == collapsed.y, "action bar bottom right where selector lived");
+		check(expanded.w == 8 + 44 * 7 + 5 * 6 && expanded.x + expanded.w == 832 - 10 &&
+			expanded.x < collapsed.x, "action bar extends out to the left at bottom right");
+		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == 832 - 10,
 			"action bar slide keeps right edge anchored");
 		check(expanded.x > joystickRect(832, 384, 35).x + joystickRect(832, 384, 35).w,
 			"action bar expanded clears joystick");

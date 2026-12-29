@@ -43,6 +43,12 @@ Texture GetTextureFromExeFileWithTransparentTopLeft(uint32_t resource);
 std::vector<Texture> LoadImageWithTransparentTopLeft(const std::string& name);
 
 bool BeginWindow(const char* title, bool* is_open, ImGuiWindowFlags flags = ImGuiWindowFlags_None);
+// Android (c2-android47): a smaller-than-fullscreen top-level
+// window at a fixed place/size (the long-press creature list).
+// Registered like a kit, so Back closes it and overlays hide;
+// scrollable=false removes the scrollbar entirely when the
+// content fits. Pair with ImGui::End().
+bool BeginSmallWindow(const char* title, bool* is_open, ImVec2 pos, ImVec2 size, bool scrollable);
 // Android (c2-android4): before Begin(title) of a kit window, clamp
 // its size/position to the visible display so no panel is cut off
 // (the Hatchery filled the phone screen, right detail panel and

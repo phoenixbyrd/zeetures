@@ -270,6 +270,32 @@ bool BeginWindow(const char* title, bool* is_open, ImGuiWindowFlags flags) {
 #endif
 }
 
+bool BeginSmallWindow(const char* title, bool* is_open, ImVec2 pos, ImVec2 size, bool scrollable) {
+	if (!*is_open) {
+		return false;
+	}
+	ImGuiWindowFlags flags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
+		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoDocking |
+		ImGuiWindowFlags_NoSavedSettings;
+	if (!scrollable)
+		flags |= ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
+	ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
+	ImGui::SetNextWindowSize(size, ImGuiCond_Always);
+#ifdef __ANDROID__
+	rollKitFrame();
+	s_kitOpenThisFrame = true;
+	s_kitStack.push_back({title, is_open});
+	// Bigger title-bar frame padding = bigger X close button.
+	ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12, 9));
+	bool begun = ImGui::Begin(title, is_open, flags);
+	ImGui::PopStyleVar();
+	KitWindowBegan();
+	return begun;
+#else
+	return ImGui::Begin(title, is_open, flags);
+#endif
+}
+
 void EndWindow() {
 	return ImGui::End();
 }

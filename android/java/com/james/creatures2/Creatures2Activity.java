@@ -7,7 +7,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.Bundle;
@@ -30,11 +29,12 @@ public class Creatures2Activity extends SDLActivity {
     public static final String EXTRA_DATA_PATHS = "dataPaths";
     public static final String EXTRA_WORLD = "world";
 
-    // ---- hatching-egg loading overlay (c2-android44, James) ----
+    // ---- rocking-egg loading overlay (c2-android44/47, James:
+    // "loading egg just rocking, no crack lines") ----
     // Shown by native code (LoadingEgg.h) once a world is chosen,
     // hidden after gameplay's first frame is drawn. It lives on the
-    // UI thread, so the pink Zeetures egg keeps rocking and cracking
-    // while the native thread is busy loading the world.
+    // UI thread, so the pink Zeetures egg keeps rocking while the
+    // native thread is busy loading the world.
     private static Creatures2Activity instance;
     private LoadingEggView loadingEgg;
 
@@ -125,10 +125,6 @@ public class Creatures2Activity extends SDLActivity {
                 paint.setColor(Color.WHITE);
                 canvas.drawBitmap(egg, null, dst, paint);
             }
-            // cracks appear across the upper shell over each cycle,
-            // then the egg is whole again for the next rock
-            float cycle = (t % 2.7f) / 2.7f;
-            drawCracks(canvas, size, cycle);
             canvas.restore();
 
             paint.setColor(Color.rgb(235, 245, 240));
@@ -143,38 +139,6 @@ public class Creatures2Activity extends SDLActivity {
                 postInvalidateDelayed(16);
         }
 
-        private void drawCracks(Canvas canvas, float size, float cycle) {
-            // three jagged cracks, revealed segment by segment
-            float[][][] cracks = {
-                {{-0.30f, -0.28f}, {-0.18f, -0.20f}, {-0.24f, -0.10f}, {-0.10f, -0.04f}, {-0.14f, 0.06f}},
-                {{0.02f, -0.36f}, {0.08f, -0.26f}, {-0.02f, -0.18f}, {0.10f, -0.10f}, {0.04f, 0.0f}},
-                {{0.30f, -0.24f}, {0.20f, -0.16f}, {0.28f, -0.06f}, {0.16f, 0.02f}},
-            };
-            int total = 0;
-            for (float[][] c : cracks)
-                total += c.length - 1;
-            int shown = (int) (cycle * (total + 2));
-            paint.setColor(Color.rgb(74, 32, 66));
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(Math.max(2f, size * 0.012f));
-            paint.setStrokeCap(Paint.Cap.ROUND);
-            paint.setStrokeJoin(Paint.Join.ROUND);
-            int seg = 0;
-            for (float[][] c : cracks) {
-                Path path = new Path();
-                path.moveTo(c[0][0] * size, c[0][1] * size);
-                boolean any = false;
-                for (int i = 1; i < c.length; i++) {
-                    if (seg++ >= shown)
-                        break;
-                    path.lineTo(c[i][0] * size, c[i][1] * size);
-                    any = true;
-                }
-                if (any)
-                    canvas.drawPath(path, paint);
-            }
-            paint.setStyle(Paint.Style.FILL);
-        }
     }
 
     @Override

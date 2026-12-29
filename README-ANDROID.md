@@ -300,3 +300,27 @@ Also in c2-android28: upstream Zeetures v0.103.0 merged in
 on reload, swimmers unstuck at the flooded volcano, underwater
 look/"look what", Frog Norns hop by default, breed pictures saved
 as PNGs).
+
+## c2-android30: Zeetures.apk + daily update prompt with changelog
+James: "the release apk should say Zeetures not creatures2, also
+create an update system that triggers on the next open after 1am
+the next following day or any day after the last play and gives
+you the option to update the app to latest version" + "With
+changelog". Release/delivered APK is now Zeetures.apk (package,
+data, worlds, signing key unchanged; installs over c2-android29).
+On the first open after 1:00 AM local on the day following the
+last-play baseline (or any later day), the Play screen checks the
+fork's latest GitHub release (phoenixbyrd/zeetures releases only);
+if its c2-androidNN build is newer, a prompt shows the release
+notes as the changelog with Update / Later. Update downloads
+Zeetures.apk and opens the Android installer (unknown-apps
+permission asked gracefully, install resumes on return). Later
+dismisses for that open and asks again next qualifying open;
+offline/check failure is silent and retries next open; no prompt
+same day or before 1 AM next day. Daily upstream releases carry
+changelog notes and the Zeetures.apk asset name.
+Play screen (same build, James): big instructions block removed;
+same guide in a translucent-black rounded popup behind a small
+offwhite line-drawn ?-in-a-circle button. Play and
+Repair/reinstall moved to the bottom; repair text in a thin red
+outline box with corner radius matching the Play button.

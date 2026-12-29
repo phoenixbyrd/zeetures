@@ -1415,6 +1415,37 @@ int main() {
 			832, 384, 35);
 		check(far.x == 832 - 292 && far.y + far.h == 384 - 35,
 			"eye view can move to the bottom-right of the usable screen");
+		// c2-android54 (James: "I can resize eye window but
+		// still can't move it"): the title carries the
+		// creature's name before the ###id; that window's
+		// drags are window moves -- never content scroll,
+		// never long-press right click
+		check(isEyeViewWindowName("Mark###Creature's View") &&
+			isEyeViewWindowName("Creature's View###Creature's View") &&
+			!isEyeViewWindowName("Breeder's Kit###kit_breeders") &&
+			!isEyeViewWindowName("##actionpanel"),
+			"eye view window name matched by ###id suffix");
+		{
+			Rig r;
+			r.t.uiScrollAllowed = [](float, float, float, float) {
+				return !isEyeViewWindowName("Mark###Creature's View");
+			};
+			r.t.uiLongPressAllowed = [] {
+				return !isEyeViewWindowName("Mark###Creature's View");
+			};
+			r.t.handle(Finger::down, 1, 950, 50, 0); // title bar
+			r.t.tick(600); // still hold: no right click
+			r.t.handle(Finger::motion, 1, 950, 140, 700); // vertical drag
+			r.t.handle(Finger::motion, 1, 1010, 200, 750);
+			r.t.handle(Finger::up, 1, 1010, 200, 800);
+			int scrolls = 0, ups = 0, downs = 0; bool rd = false;
+			for (auto& s : r.imgui) {
+				scrolls += s == "scroll"; ups += s == "up";
+				downs += s == "down"; rd |= s == "rdown";
+			}
+			check(downs == 1 && ups == 1 && scrolls == 0 && !rd,
+				"eye view title drag keeps native press, no scroll/long-press");
+		}
 		// action/kit bars mutually exclusive (c2-android53)
 		bool kitOpen = false, actionOpen = false;
 		toggleBarExclusive(kitOpen, actionOpen);

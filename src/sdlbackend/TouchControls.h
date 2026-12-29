@@ -8,6 +8,7 @@
 #pragma once
 
 #include <cmath>
+#include <string>
 
 struct TouchRect {
 	float x, y, w, h;
@@ -133,6 +134,16 @@ inline TouchRect creatureListRect(float displayW, float displayH, float statusH,
 // only keeps the whole window on the display above the status
 // bar, nothing tighter. Height is always title + 4:3 picture
 // + caption, so resizing keeps the picture's shape.
+// The window's ImGui name carries the creature's name before the
+// ###id ("Mark###Creature's View"), so match the id suffix. A
+// title-bar drag on it is a window move, never a kit content
+// scroll or a long-press right click (c2-android54, James: "I
+// can resize eye window but still can't move it" -- a vertical
+// title drag was classified as content scroll and cancelled
+// the click, and a still hold became a right click).
+inline bool isEyeViewWindowName(const std::string& name) {
+	return name.find("###Creature's View") != std::string::npos;
+}
 inline constexpr float kEyeViewPadW = 16.0f;
 inline constexpr float kEyeViewPadH = 62.0f;
 inline constexpr float kEyeViewMinW = 176.0f;

@@ -2,6 +2,7 @@
 #include "C2StatusBar.h" // GetC2StatusBarHeight (Android eye box anchor)
 #include "common/devenv.h"
 #include "sdlbackend/TouchControls.h" // eyeViewRect (c2-android24)
+#include "sdlbackend/ZLog.h" // eye view drag log (c2-android54)
 
 #include "Agent.h"
 #include "C2KitsInternal.h"
@@ -927,17 +928,27 @@ void DrawEyeView() {
 	// just opens where asked"): every open starts at the default
 	// position -- only the chosen size is remembered -- and the
 	// clamp only keeps the whole window on the display above the
-	// status bar, nothing tighter. The rect is fed back through
-	// SetNextWindowPos/Size each frame and the drag/resize result
-	// captured after Begin below.
+	// status bar, nothing tighter. The size is fed back through
+	// SetNextWindowSize each frame and the drag/resize result
+	// captured after Begin below. The position is forced only
+	// on open (default spot): c2-android54 (James: "I can
+	// resize eye window but still can't move it") -- forcing
+	// SetNextWindowPos(Always) every frame overwrote ImGui's
+	// title-bar drag, which UpdateMouseMovingWindowNewFrame
+	// applies in NewFrame, before this code ran; the capture
+	// after Begin then read back the old position. Resize
+	// survived because ImGui applies manual resize inside
+	// Begin, after SetNextWindowSize.
 	static bool androidRectLoaded = false;
 	static TouchRect androidRect{};
 	static TouchRect androidPersisted{};
 	{
 		ImVec2 disp = ImGui::GetIO().DisplaySize;
 		float statusH = (float)GetC2StatusBarHeight();
+		bool forcePos = false;
 		if (!androidRectLoaded) {
 			androidRectLoaded = true;
+			forcePos = true;
 			androidRect = eyeViewRect(disp.x, disp.y, statusH);
 			float x = 0, y = 0, w = 0;
 			if (std::sscanf(readPlayerSetting("eye-view-android-rect").c_str(),
@@ -948,6 +959,7 @@ void DrawEyeView() {
 		}
 		if (s_eye_view_reset_pos) {
 			s_eye_view_reset_pos = false;
+			forcePos = true; // opens where asked, then movable
 			TouchRect def = eyeViewRect(disp.x, disp.y, statusH);
 			androidRect.x = def.x;
 			androidRect.y = def.y;
@@ -958,7 +970,8 @@ void DrawEyeView() {
 		}
 		androidRect = clampEyeViewRect(androidRect, disp.x, disp.y, statusH);
 		savedW = androidRect.w - padW;
-		ImGui::SetNextWindowPos(ImVec2(androidRect.x, androidRect.y), ImGuiCond_Always);
+		if (forcePos)
+			ImGui::SetNextWindowPos(ImVec2(androidRect.x, androidRect.y), ImGuiCond_Always);
 		ImGui::SetNextWindowSize(ImVec2(androidRect.w, androidRect.h), ImGuiCond_Always);
 	}
 #else
@@ -1020,6 +1033,24 @@ void DrawEyeView() {
 			TouchRect desired{win->Pos.x, win->Pos.y, win->Size.x, win->Size.y};
 			TouchRect normalized = normalizeEyeViewResize(androidRect, desired,
 				disp.x, disp.y, statusH);
+			// drag log (c2-android54): one line when a title-bar
+			// move starts, one with where it landed on lift, so
+			// James's log proves the drag reached the window
+			static bool androidDragging = false;
+			static TouchRect androidDragFrom{};
+			const bool moved = (std::fabs(normalized.x - androidRect.x) > 0.5f ||
+				std::fabs(normalized.y - androidRect.y) > 0.5f) &&
+				std::fabs(normalized.w - androidRect.w) <= 0.5f; // not a resize
+			if (ImGui::IsMouseDown(ImGuiMouseButton_Left) && moved && !androidDragging) {
+				androidDragging = true;
+				androidDragFrom = androidRect;
+				zlog::logf("eye view drag start at %.0f,%.0f (window %.0fx%.0f)",
+					androidRect.x, androidRect.y, androidRect.w, androidRect.h);
+			} else if (!ImGui::IsMouseDown(ImGuiMouseButton_Left) && androidDragging) {
+				androidDragging = false;
+				zlog::logf("eye view drag end %.0f,%.0f -> %.0f,%.0f",
+					androidDragFrom.x, androidDragFrom.y, normalized.x, normalized.y);
+			}
 			if (normalized.x != desired.x || normalized.y != desired.y)
 				ImGui::SetWindowPos(ImVec2(normalized.x, normalized.y));
 			if (normalized.w != desired.w || normalized.h != desired.h)

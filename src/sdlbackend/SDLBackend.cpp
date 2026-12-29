@@ -18,6 +18,7 @@
  */
 
 #include "SDLBackend.h"
+#include "TouchControls.h" // isEyeViewWindowName (c2-android54)
 #include "TouchTranslator.h"
 #include "ZLog.h"
 #include "SDLViewports.h"
@@ -692,7 +693,10 @@ void touchInit() {
 	// Overlay controls: holding a bar button or resting on
 	// Prev/Next must not become a long-press right click.
 	g_touch.uiLongPressAllowed = [] {
-		return g_touch_window_name != "Brain Viewer" &&
+		// holding the Eye View title bar still is a window move
+		// taking shape, not a context click (c2-android54)
+		return !isEyeViewWindowName(g_touch_window_name) &&
+			g_touch_window_name != "Brain Viewer" &&
 			g_touch_window_name != "##kitpanel" &&
 			g_touch_window_name != "##creaturenav" &&
 			g_touch_window_name != "##joystick" &&
@@ -710,6 +714,11 @@ void touchInit() {
 	g_touch.uiScrollAllowed = [](float sx, float sy, float dx, float dy) {
 		// Brain Viewer canvas pans by finger, never scrolls (c2-android22)
 		if (g_touch_window_name == "Brain Viewer")
+			return false;
+		// Eye View title/edge drags move/resize the window,
+		// never scroll its content (c2-android54: a vertical
+		// title drag cancelled the click as a content scroll)
+		if (isEyeViewWindowName(g_touch_window_name))
 			return false;
 		if (g_touch_window_name.rfind("##", 0) == 0 ||
 			g_touch_window_name == "MainMenuBar" || g_touch_window_name == "Statusbar")

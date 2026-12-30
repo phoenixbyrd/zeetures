@@ -173,8 +173,9 @@ public class SetupActivity extends Activity {
         }
         status.setVisibility(View.VISIBLE);
         status.setText("Checking for updates\u2026");
-        progress.setVisibility(View.VISIBLE);
-        progress.setIndeterminate(true);
+        // No progress line while merely checking: the bar exists
+        // only while an update is actually downloading (James).
+        progress.setVisibility(View.GONE);
         fetchUpdate(installed, true);
     }
 
@@ -261,7 +262,7 @@ public class SetupActivity extends Activity {
     }
 
     private void downloadUpdate(UpdateChecker.Release latest) {
-        setBusy(true, "Downloading Zeetures update\u2026");
+        setBusy(true, "Downloading Zeetures update\u2026", true);
         new Thread(() -> {
             try {
                 File dest = UpdateApkProvider.updateFile(this);
@@ -1160,8 +1161,7 @@ public class SetupActivity extends Activity {
         // double-taps while the world restores.
         status.setVisibility(View.VISIBLE);
         status.setText("Loading your world\u2026");
-        progress.setVisibility(View.VISIBLE);
-        progress.setIndeterminate(true);
+        progress.setVisibility(View.GONE); // bar is update-download only
         for (int i = 0; i < buttons.getChildCount(); i++)
             buttons.getChildAt(i).setEnabled(false);
         for (File dir : dataDirs) {
@@ -1204,7 +1204,7 @@ public class SetupActivity extends Activity {
         Uri uri = data.getData();
         if (uri == null)
             return;
-        setBusy(true, "Copying the installer in…");
+        setBusy(true, "Copying the installer in…", false);
         new Thread(() -> {
             try {
                 // keep the original name: error messages name the
@@ -1238,7 +1238,7 @@ public class SetupActivity extends Activity {
     }
 
     private void installFromFile(File installer) {
-        setBusy(true, "Unpacking " + installer.getName() + "…");
+        setBusy(true, "Unpacking " + installer.getName() + "…", false);
         new Thread(() -> {
             try {
                 installFromFileSync(installer);
@@ -1252,13 +1252,9 @@ public class SetupActivity extends Activity {
         File work = new File(BASE, ".install-tmp");
         // dispatch on the file itself, not its name: a picked file
         // may have lost its original name on the way in
+        // Status text only: no progress line outside update downloads.
         GogInstaller.Progress onProgress = (done, total, current) -> runOnUiThread(() -> {
-            if (total > 0) {
-                progress.setVisibility(View.VISIBLE);
-                progress.setIndeterminate(false);
-                progress.setMax(1000);
-                progress.setProgress((int) (done * 1000 / total));
-            }
+            progress.setVisibility(View.GONE);
             status.setText("Unpacking\u2026 " + current);
         });
         GogInstaller.Result result = InnoInstaller.isWindowsExe(installer)
@@ -1284,14 +1280,17 @@ public class SetupActivity extends Activity {
         status.setText(keep);
     }
 
-    private void setBusy(boolean on, String message) {
+    /** showProgress only for an actual update download: the progress
+     *  line must never appear anywhere else (James, c2-android62). */
+    private void setBusy(boolean on, String message, boolean showProgress) {
         busy = on;
         runOnUiThread(() -> {
             status.setVisibility(View.VISIBLE);
             status.setText(message);
             buttons.removeAllViews();
-            progress.setVisibility(on ? View.VISIBLE : View.GONE);
-            progress.setIndeterminate(on);
+            progress.setVisibility(on && showProgress
+                    ? View.VISIBLE : View.GONE);
+            progress.setIndeterminate(on && showProgress);
         });
     }
 

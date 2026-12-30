@@ -1590,6 +1590,41 @@ int main() {
 		for (auto& s : r3.imgui) { scrolls3 += s == "scroll"; ups3 += s == "up"; }
 		check(scrolls3 == 0 && ups3 == 1, "plain kit tap unchanged by scroll-drag");
 	}
+	// c2-android60: every scrollable area fully scrolls
+	// independently -- a pane consumes a drag innermost-first and
+	// only the leftover at its limit chains to its parent, so a
+	// pane taller than the visible kit reaches both ends from a
+	// drag on itself (Agent Injector left list), never needing
+	// the neighbouring pane scrolled.
+	{
+		// mid-range: the pane takes the whole delta
+		ScrollConsume mid = consumeScrollDelta(100, 200, -30);
+		check(mid.scroll == 130 && mid.remainingFingerDelta == 0,
+			"nested scroll: pane mid-range consumes whole drag");
+		// reaching the bottom: leftover chains to the parent
+		ScrollConsume bottom = consumeScrollDelta(190, 200, -30);
+		check(bottom.scroll == 200 && bottom.remainingFingerDelta == -20,
+			"nested scroll: leftover at pane bottom chains to parent");
+		ScrollConsume parent = consumeScrollDelta(0, 186, bottom.remainingFingerDelta);
+		check(parent.scroll == 20 && parent.remainingFingerDelta == 0,
+			"nested scroll: parent reveals clipped pane bottom");
+		// at the bottom already: the whole drag chains
+		ScrollConsume atBottom = consumeScrollDelta(200, 200, -30);
+		check(atBottom.scroll == 200 && atBottom.remainingFingerDelta == -30,
+			"nested scroll: pane at bottom passes drag to parent");
+		// back to the top: leftover chains the other way
+		ScrollConsume top = consumeScrollDelta(10, 200, 30);
+		check(top.scroll == 0 && top.remainingFingerDelta == 20,
+			"nested scroll: leftover at pane top chains to parent");
+		// a pane with nothing to scroll passes everything through
+		ScrollConsume none = consumeScrollDelta(0, 0, -30);
+		check(none.scroll == 0 && none.remainingFingerDelta == -30,
+			"nested scroll: non-scrollable pane passes drag to parent");
+		// horizontal axis is the same math
+		ScrollConsume horiz = consumeScrollDelta(50, 60, -25);
+		check(horiz.scroll == 60 && horiz.remainingFingerDelta == -15,
+			"nested scroll: horizontal leftover chains too");
+	}
 	// kit pinch (c2-android22): second finger on interface zooms/pans canvas
 	{
 		Rig r;

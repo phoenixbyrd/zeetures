@@ -553,3 +553,34 @@ only; the Play screen keeps its refresh beside Repair. The
 removed row's height is held as empty space, so banner,
 Install, Diagnostic log and the version/links line keep
 their places. Nothing else changed.
+
+## c2-android60: every scrollable area scrolls independently
+
+James (Agent Injector): "Each scrollable area should fully
+scroll independently of other elements... I can't scroll the
+left side all the way unless I also scroll the right
+downward", then "That goes for every scrollable area".
+
+Root causes: (1) the Injector's panes were fixed 470pt tall
+on a ~384pt display, so the left list's bottom was clipped
+by the kit and only moving the parent (by dragging the right
+pane) revealed it; (2) a touch-scroll drag followed whatever
+window was hovered each frame, so crossing into a neighbouring
+pane handed the drag to that pane; (3) the drag stopped at
+the first scrollable window even when that window was already
+at its limit, so leftover movement never reached the parent.
+
+Fix, all kits: a scroll drag is captured at its start to the
+innermost pane/list/table/popup under the finger and owns the
+whole drag; that area consumes the movement first and only
+the leftover at its top/bottom (or left/right) limit chains
+to its ancestors -- never to a sibling pane. Scrollable
+popups (combo/menu lists) now touch-drag scroll too, without
+moving the kit behind them. Fixed-height scroll panes taller
+than the visible kit (Agent Injector panes, Breeder's list/
+chosen, Cryolab changes, Science organs/genes, Chronicles
+story, Ecology census, Owner's life log, Preferences keys)
+fit the visible height on Android, so their whole viewport
+and scrollbar are on screen. Brain Viewer canvas, Eye View
+move/resize, scrollbar thumbs, sliders/drag controls, the
+Hatchery shelf strip and text editing keep their own drags.

@@ -373,3 +373,34 @@ inline void toggleBarExclusive(bool& thisOpen, bool& otherOpen) {
     if (thisOpen)
         otherOpen = false;
 }
+
+// Independent nested scrolling (c2-android60, James: "Each
+// scrollable area should fully scroll independently of other
+// elements... That goes for every scrollable area"). A child
+// pane can be taller than the visible part of its fullscreen
+// kit (Agent Injector's panes were 470pt on a ~384pt display):
+// scrolling the child to its own limit still left its bottom
+// clipped, and only scrolling the neighbouring pane -- whose
+// drag fell through to the parent kit -- revealed it. The drag
+// therefore consumes its finger delta innermost-first and any
+// leftover at a pane's limit chains to that pane's ancestors
+// (never to a sibling), so one drag on the area itself reaches
+// both ends. fingerDelta is the finger's movement on one axis;
+// content moves with the finger, so scroll changes by
+// -fingerDelta. Returns the new scroll and the unconsumed
+// finger delta to offer the next ancestor.
+struct ScrollConsume {
+    float scroll;
+    float remainingFingerDelta;
+};
+inline ScrollConsume consumeScrollDelta(float scroll, float scrollMax, float fingerDelta) {
+    if (scrollMax < 0)
+        scrollMax = 0;
+    if (scroll < 0)
+        scroll = 0;
+    if (scroll > scrollMax)
+        scroll = scrollMax;
+    const float wanted = scroll - fingerDelta;
+    const float next = wanted < 0 ? 0 : wanted > scrollMax ? scrollMax : wanted;
+    return {next, fingerDelta + (next - scroll)};
+}

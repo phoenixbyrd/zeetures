@@ -3722,7 +3722,7 @@ static void DrawKeysPreferences() {
 	// eight rows high; more scroll (owner: "scrollable beyond the height")
 	const float rowH = ImGui::GetFrameHeight() + ImGui::GetStyle().CellPadding.y * 2;
 	if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY,
-			ImVec2(0, rowH * 9))) {
+			ImVec2(0, ImGuiUtils::FitScrollHeight(rowH * 9)))) {
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 120);
 		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, 270);

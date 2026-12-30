@@ -220,7 +220,7 @@ const char* kindWord(Lightning::Kind k) {
 }
 
 void drawList(bool dead) {
-	ImGui::BeginChild("changes", ImVec2(230, std::max(330.0f, s_paneHeight)), ImGuiChildFlags_Borders);
+	ImGui::BeginChild("changes", ImVec2(230, ImGuiUtils::FitScrollHeight(std::max(330.0f, s_paneHeight))), ImGuiChildFlags_Borders); // c2-android60
 	if (dead)
 		ImGui::BeginDisabled();
 	std::set<std::string> placed;

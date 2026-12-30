@@ -743,7 +743,7 @@ void WorldHistoryPage() {
 		KitNote("No entries have all of those words.");
 	// (the list as much shorter as the search row is tall: the kit keeps its size)
 	const float listH = 430 - ImGui::GetFrameHeightWithSpacing() - (!words.empty() && shown == 0 ? ImGui::GetTextLineHeightWithSpacing() : 0);
-	if (ImGui::BeginTable("log", 5, flags, ImVec2(tableW, listH))) {
+	if (ImGui::BeginTable("log", 5, flags, ImVec2(tableW, ImGuiUtils::FitScrollHeight(listH)))) {
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableSetupColumn("When", 0, colW[0]);
 		ImGui::TableSetupColumn("What", 0, colW[1]); // room for "Unconscious"

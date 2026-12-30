@@ -236,6 +236,16 @@ bool FullscreenKitOpen() {
 #endif
 }
 
+float FitScrollHeight(float desired, float reserveBelow) {
+#ifdef __ANDROID__
+	const float visible = ImGui::GetContentRegionAvail().y - reserveBelow;
+	return std::min(desired, std::max(120.0f, visible));
+#else
+	(void)reserveBelow;
+	return desired;
+#endif
+}
+
 std::string CloseTopmostFullscreenKit() {
 #ifdef __ANDROID__
 	while (!s_kitStack.empty()) {

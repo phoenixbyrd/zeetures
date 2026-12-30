@@ -133,7 +133,7 @@ static void PhysicalPage() {
 	ImGui::Text("%d organs. Hover a row for more.", (int)organs.size() + (brainOrgan ? 1 : 0));
 	ImGui::SameLine();
 	ImGui::TextDisabled("(names from the species' gene notes)");
-	if (ImGui::BeginTable("organs", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(660, 300))) {
+	if (ImGui::BeginTable("organs", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(660, ImGuiUtils::FitScrollHeight(300)))) {
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableSetupColumn("Organ", ImGuiTableColumnFlags_WidthFixed, 250);
 		ImGui::TableSetupColumn("Health", ImGuiTableColumnFlags_WidthFixed, 130);
@@ -269,7 +269,7 @@ static void DnaPage() {
 		groups[g->typeName()][g->name()].push_back({(int)i, g});
 	}
 	ImGui::Text("%d genes.", (int)genome->genes.size());
-	ImGui::BeginChild("genes", ImVec2(520, 320), ImGuiChildFlags_Borders);
+	ImGui::BeginChild("genes", ImVec2(520, ImGuiUtils::FitScrollHeight(320)), ImGuiChildFlags_Borders);
 	for (auto& [type, kinds] : groups) {
 		int n = 0;
 		for (auto& k : kinds)

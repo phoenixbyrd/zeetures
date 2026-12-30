@@ -66,6 +66,14 @@ void KitWindowBegan();
 // True while a fullscreen kit was begun this frame (or last frame,
 // for controls drawn before the kits).
 bool FullscreenKitOpen();
+// Android (c2-android60, James: every scrollable area fully
+// scrolls independently): cap a fixed-height scroll pane/table
+// to the height actually visible below the cursor in its
+// fullscreen kit, so the pane's whole viewport (and scrollbar)
+// is on screen and it scrolls without the parent kit having to
+// move to reveal its clipped bottom. Desktop keeps the desired
+// height. reserveBelow leaves room for controls under the pane.
+float FitScrollHeight(float desired, float reserveBelow = 0);
 // Android Back: close the most recently begun fullscreen kit
 // (Hatchery/Injector/Breed Builder/Preferences/Help/...), return
 // its title or "" if none. C2 kits have their own closer.

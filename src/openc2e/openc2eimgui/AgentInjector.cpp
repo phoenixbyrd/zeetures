@@ -871,7 +871,7 @@ void DrawAgentInjector() {
 				ImGui::PopStyleColor();
 			ImGui::SameLine(0, 2);
 		}
-		const float listW = s_tiles ? 456 : 340, detailW = 420, paneH = 470;
+		const float listW = s_tiles ? 456 : 340, detailW = 420;
 		ImGui::SameLine(listW + detailW + ImGui::GetStyle().ItemSpacing.x - 80);
 		if (ImGui::Button("Import...")) {
 			static const SDL_DialogFileFilter filters[] = {{"Objects (COB files, zips, add-on installers)", "cob;zip;exe"}, {"All files", "*"}};
@@ -992,6 +992,11 @@ void DrawAgentInjector() {
 		}
 
 		// the objects: a list (with kind headings when sorted by kind) or tiles
+		// (c2-android60: panes fit the visible kit height, so each
+		// scrolls fully on its own; 470pt panes on a ~384pt display
+		// left the left list's bottom clipped until the right pane
+		// was scrolled to move the parent)
+		const float paneH = ImGuiUtils::FitScrollHeight(470, 28);
 		ImGui::BeginChild("Objects", ImVec2(listW, paneH), true);
 		ImDrawList* dl = ImGui::GetWindowDrawList();
 		const ImU32 GOLD = IM_COL32(205, 170, 95, 255), DIM = IM_COL32(140, 146, 156, 255), GREEN = IM_COL32(88, 196, 104, 255);

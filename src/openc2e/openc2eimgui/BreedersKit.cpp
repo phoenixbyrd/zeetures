@@ -2810,7 +2810,7 @@ void BreedsPage() {
 	// reviewed takes its room from them (measured the frame before).
 	static float s_reviewExtra = 180.0f, s_detailWidth = 300.0f;
 	const bool reviewing = s_plan != nullptr;
-	const float bodyHeight = std::max(200.0f, PAGE_BODY - (reviewing ? s_reviewExtra : 0.0f));
+	const float bodyHeight = ImGuiUtils::FitScrollHeight(std::max(200.0f, PAGE_BODY - (reviewing ? s_reviewExtra : 0.0f))); // c2-android60: list/chosen panes fit the visible kit
 	ImGui::BeginChild("list", ImVec2(230, bodyHeight), ImGuiChildFlags_Borders);
 	for (int sp = 0; sp < 4; sp++) {
 		int n = 0;
@@ -2928,7 +2928,13 @@ void BreedsPage() {
 		// what is said of it scrolls, in the room between the pictures and the
 		// buttons (owner, 2026-12-25), measured the frame before
 		static float s_buttons = 175.0f;
-		const float saidHeight = std::max(4 * ImGui::GetTextLineHeightWithSpacing(), PAGE_BODY - ImGui::GetCursorPosY() - s_buttons);
+		const float saidHeight = std::max(4 * ImGui::GetTextLineHeightWithSpacing(),
+#ifdef __ANDROID__
+			bodyHeight // c2-android60: sized from the fitted pane, not the desktop body
+#else
+			PAGE_BODY
+#endif
+				- ImGui::GetCursorPosY() - s_buttons);
 		ImGui::BeginChild(fmt::format("said{}-{}", b->species, b->slot).c_str(), ImVec2(paneW, saidHeight));
 		ImGui::PushTextWrapPos(0);
 		ImGui::Text("Parts: %s", ps.c_str());

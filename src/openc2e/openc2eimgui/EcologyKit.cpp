@@ -819,7 +819,7 @@ void CensusPage() {
 	bool openMenu = false;
 	const float W = 600;
 	if (ImGui::BeginTable("census", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingStretchProp,
-			ImVec2(W, std::min(420.0f, ((order.size() + 1) / 2 + 1) * (ImGui::GetTextLineHeight() + 4) + 6)))) {
+			ImVec2(W, ImGuiUtils::FitScrollHeight(std::min(420.0f, ((order.size() + 1) / 2 + 1) * (ImGui::GetTextLineHeight() + 4) + 6))))) {
 		ImGui::TableSetupColumn("Kind");
 		ImGui::TableSetupColumn("Number", ImGuiTableColumnFlags_WidthFixed, 60);
 		ImGui::TableSetupColumn("To eat", ImGuiTableColumnFlags_WidthFixed, 60);

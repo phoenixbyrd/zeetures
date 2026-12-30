@@ -556,20 +556,111 @@ bool touchOverInterface(float x, float y) {
 // only button changes queue, one frame each.
 float g_touch_down_x = 0, g_touch_down_y = 0; // finger-down place (scrollbar/long-press checks)
 
-// Is this point on the named window's scrollbar (right or bottom
-// strip)? Those keep ImGui's native thumb/track handling and must
-// not become a content scroll-drag or a long-press right click
-// (a still hold on the thumb sent left-up and cancelled the drag).
-bool touchOnScrollbar(float x, float y) {
+// Independent nested scrolling (c2-android60, James: every
+// scrollable area fully scrolls independently). A scroll drag
+// belongs to the innermost window under the finger where the
+// drag started, for the whole drag: crossing into a neighbouring
+// pane must not hand the drag to that pane, and reaching the
+// starting pane's limit chains only the leftover delta to its
+// ancestors (consumeScrollDelta, TouchControls.h), never to a
+// sibling. The chain is captured by window ID at the scroll
+// decision and re-resolved per delta, so a window closing
+// mid-drag cannot dangle.
+std::vector<ImGuiID> g_touch_scroll_chain; // innermost first
+std::string g_touch_scroll_owner; // innermost window name, for exclusions/log
+std::string g_touch_scroll_root; // its root window name
+bool g_touch_scroll_popup = false; // chain ends at a popup (combo/menu/dialog)
+
+ImGuiWindow* touchWindowAtPoint(float x, float y) {
+	ImGuiContext* g = ImGui::GetCurrentContext();
+	if (!g)
+		return nullptr;
+	auto indexOf = [&](ImGuiWindow* w) {
+		for (int i = 0; i < g->Windows.Size; i++)
+			if (g->Windows[i] == w)
+				return i;
+		return -1;
+	};
+	ImGuiWindow* best = nullptr;
+	int bestRoot = -1, bestDepth = -1, bestIndex = -1;
+	for (int i = 0; i < g->Windows.Size; i++) {
+		ImGuiWindow* w = g->Windows[i];
+		if (!w->WasActive || w->Hidden || !w->Name ||
+			w->Viewport != ImGui::GetMainViewport() ||
+			(w->Flags & (ImGuiWindowFlags_NoMouseInputs | ImGuiWindowFlags_Tooltip)))
+			continue;
+		if (x < w->Pos.x || x >= w->Pos.x + w->Size.x ||
+			y < w->Pos.y || y >= w->Pos.y + w->Size.y ||
+			x < w->ClipRect.Min.x || x >= w->ClipRect.Max.x ||
+			y < w->ClipRect.Min.y || y >= w->ClipRect.Max.y)
+			continue;
+		int depth = 0;
+		ImGuiWindow* root = w;
+		while (root->ParentWindow) {
+			root = root->ParentWindow;
+			depth++;
+		}
+		const int rootIndex = indexOf(root);
+		// Topmost root wins (an overlay over a kit); within that
+		// root the deepest child pane/list/table wins.
+		if (rootIndex > bestRoot ||
+			(rootIndex == bestRoot && depth > bestDepth) ||
+			(rootIndex == bestRoot && depth == bestDepth && i > bestIndex)) {
+			best = w;
+			bestRoot = rootIndex;
+			bestDepth = depth;
+			bestIndex = i;
+		}
+	}
+	return best ? best : g->HoveredWindow;
+}
+
+bool touchCaptureScrollChain(float x, float y) {
+	g_touch_scroll_chain.clear();
+	g_touch_scroll_owner.clear();
+	g_touch_scroll_root.clear();
+	g_touch_scroll_popup = false;
+	ImGuiWindow* owner = touchWindowAtPoint(x, y);
+	if (!owner)
+		return false;
+	g_touch_scroll_owner = owner->Name ? owner->Name : "";
+	for (ImGuiWindow* w = owner; w; w = w->ParentWindow) {
+		g_touch_scroll_chain.push_back(w->ID);
+		g_touch_scroll_root = w->Name ? w->Name : "";
+		if (w->Flags & ImGuiWindowFlags_Popup) {
+			g_touch_scroll_popup = true;
+			break; // a popup scrolls itself; never chain to the kit behind it
+		}
+	}
+	return true;
+}
+
+bool touchScrollChainHasRange(bool vertical) {
 	ImGuiContext* g = ImGui::GetCurrentContext();
 	if (!g)
 		return false;
-	ImGuiWindow* w = g->HoveredWindow;
-	if (!w || w->Hidden)
-		return false;
+	for (ImGuiID id : g_touch_scroll_chain)
+		if (ImGuiWindow* w = ImGui::FindWindowByID(id))
+			if ((vertical ? w->ScrollMax.y : w->ScrollMax.x) > 0)
+				return true;
+	return false;
+}
+
+// Is this point on a scrollbar (right or bottom strip) of the
+// window under it or one of its ancestors? Those keep ImGui's
+// native thumb/track handling and must not become a content
+// scroll-drag or a long-press right click (a still hold on the
+// thumb sent left-up and cancelled the drag).
+bool touchOnScrollbar(float x, float y) {
 	const float sb = ImGui::GetStyle().ScrollbarSize + 4; // forgiving
-	return (w->ScrollMax.y > 0 && x >= w->Pos.x + w->Size.x - sb && y >= w->Pos.y && y <= w->Pos.y + w->Size.y) ||
-		(w->ScrollMax.x > 0 && y >= w->Pos.y + w->Size.y - sb && x >= w->Pos.x && x <= w->Pos.x + w->Size.x);
+	for (ImGuiWindow* w = touchWindowAtPoint(x, y); w; w = w->ParentWindow) {
+		if ((w->ScrollMax.y > 0 && x >= w->Pos.x + w->Size.x - sb && y >= w->Pos.y && y <= w->Pos.y + w->Size.y) ||
+			(w->ScrollMax.x > 0 && y >= w->Pos.y + w->Size.y - sb && x >= w->Pos.x && x <= w->Pos.x + w->Size.x))
+			return true;
+		if (w->Flags & ImGuiWindowFlags_Popup)
+			break;
+	}
+	return false;
 }
 
 void touchToImGui(int what, float x, float y, float xrel, float yrel, int /*clicks*/) {
@@ -583,26 +674,36 @@ void touchToImGui(int what, float x, float y, float xrel, float yrel, int /*clic
 	else if (what == 3 || what == 4) // long-press context (c2-android7)
 		io.AddMouseButtonEvent(ImGuiMouseButton_Right, what == 3);
 	else if (what == 5) {
-		// Touch-drag content scroll (c2-android17): finger delta
-		// moves the hovered window's scroll (or its parent's, for
-		// child windows with nothing to scroll) 1:1, clamped.
-		ImGuiContext* g = ImGui::GetCurrentContext();
-		for (ImGuiWindow* w = g->HoveredWindow; w; w = w->ParentWindow) {
-			if (w->ScrollMax.y <= 0 && w->ScrollMax.x <= 0)
+		// Touch-drag content scroll (c2-android17; independent
+		// nested scrolling c2-android60): the captured chain
+		// from where the drag started consumes the finger delta
+		// innermost-first, 1:1. A pane at its limit passes only
+		// the leftover to its ancestors, so a pane taller than
+		// the visible kit still reaches both ends from a drag
+		// on itself, and a neighbouring pane is never scrolled
+		// by this drag. Each axis chains separately.
+		float remainX = xrel, remainY = yrel;
+		for (ImGuiID id : g_touch_scroll_chain) {
+			if (remainX == 0 && remainY == 0)
+				break;
+			ImGuiWindow* w = ImGui::FindWindowByID(id);
+			if (!w || w->Hidden)
 				continue;
-			const float ny = std::clamp(w->Scroll.y - yrel, 0.0f, w->ScrollMax.y);
-			const float nx = std::clamp(w->Scroll.x - xrel, 0.0f, w->ScrollMax.x);
-			if (ny != w->Scroll.y || nx != w->Scroll.x) {
-				ImGui::SetScrollY(w, ny);
-				ImGui::SetScrollX(w, nx);
+			const ScrollConsume cx = consumeScrollDelta(w->Scroll.x, w->ScrollMax.x, remainX);
+			const ScrollConsume cy = consumeScrollDelta(w->Scroll.y, w->ScrollMax.y, remainY);
+			if (cx.scroll != w->Scroll.x || cy.scroll != w->Scroll.y) {
+				ImGui::SetScrollX(w, cx.scroll);
+				ImGui::SetScrollY(w, cy.scroll);
 				static int scrolllog = 0;
-				if (scrolllog < 40) {
+				if (scrolllog < 60) {
 					scrolllog++;
-					zlog::logf("kit touch-scroll %s to %.0f,%.0f (max %.0f,%.0f)",
-						w->Name, nx, ny, w->ScrollMax.x, w->ScrollMax.y);
+					zlog::logf("kit touch-scroll %s (owner %s) to %.0f,%.0f (max %.0f,%.0f)",
+						w->Name, g_touch_scroll_owner.c_str(),
+						cx.scroll, cy.scroll, w->ScrollMax.x, w->ScrollMax.y);
 				}
 			}
-			break;
+			remainX = cx.remainingFingerDelta;
+			remainY = cy.remainingFingerDelta;
 		}
 	}
 }
@@ -706,33 +807,59 @@ void touchInit() {
 			// shape, not a context click (c2-android17)
 			!touchOnScrollbar(g_touch_down_x, g_touch_down_y);
 	};
-	// Touch-drag scrolls kit content (c2-android17). Vertical-
-	// dominant drags scroll (creature lists, kit pages); horizontal
-	// drags keep their item (sliders, Hatchery egg strip) unless
-	// nothing interactive is under the finger. Scrollbar strip,
-	// overlays, menus/popups and text editing never scroll-drag.
+	// Touch-drag scrolls kit content (c2-android17; every
+	// scrollable area independently, c2-android60). The chain
+	// captured here -- innermost pane/list/table/popup under
+	// the finger at the drag's start, then its ancestors --
+	// owns the whole drag. Vertical-dominant drags scroll;
+	// horizontal drags scroll a horizontally overflowing area
+	// too, but keep their item where the item itself is a
+	// horizontal control already being edited (sliders/drags)
+	// or the Hatchery egg strip. Scrollbar strip, overlays and
+	// text editing never scroll-drag; a scrollable popup
+	// (combo/menu list) does, without chaining to the kit
+	// behind it.
 	g_touch.uiScrollAllowed = [](float sx, float sy, float dx, float dy) {
+		if (!touchCaptureScrollChain(sx, sy))
+			return false;
 		// Brain Viewer canvas pans by finger, never scrolls (c2-android22)
-		if (g_touch_window_name == "Brain Viewer")
+		if (g_touch_scroll_root == "Brain Viewer" || g_touch_window_name == "Brain Viewer")
 			return false;
 		// Eye View title/edge drags move/resize the window,
 		// never scroll its content (c2-android54: a vertical
 		// title drag cancelled the click as a content scroll)
-		if (isEyeViewWindowName(g_touch_window_name))
+		if (isEyeViewWindowName(g_touch_scroll_root) || isEyeViewWindowName(g_touch_window_name))
 			return false;
-		if (g_touch_window_name.rfind("##", 0) == 0 ||
-			g_touch_window_name == "MainMenuBar" || g_touch_window_name == "Statusbar")
+		if (g_touch_scroll_root == "##kitpanel" ||
+			g_touch_scroll_root == "##creaturenav" ||
+			g_touch_scroll_root == "##joystick" ||
+			g_touch_scroll_root == "##settingsoverlay" ||
+			g_touch_scroll_root == "##actionpanel" ||
+			g_touch_scroll_root == "MainMenuBar" ||
+			g_touch_scroll_root == "Statusbar")
 			return false;
 		if (touchOnScrollbar(sx, sy))
 			return false;
 		ImGuiContext* g = ImGui::GetCurrentContext();
-		if (!g || !g->HoveredWindow || (g->HoveredWindow->Flags & ImGuiWindowFlags_Popup))
+		if (!g)
 			return false;
 		if (ImGui::GetIO().WantTextInput && g->ActiveId != 0)
 			return false;
-		if (std::fabs(dy) >= std::fabs(dx))
+		const bool vertical = std::fabs(dy) >= std::fabs(dx);
+		if (g_touch_scroll_popup)
+			return touchScrollChainHasRange(vertical);
+		if (vertical)
 			return true;
-		return g->HoveredId == 0 && g->ActiveId == 0;
+		if (g->HoveredId == 0 && g->ActiveId == 0)
+			return true;
+		// A horizontal drag over rows in a horizontally
+		// overflowing pane/list/table scrolls that area; a
+		// slider/drag control that has already taken the
+		// movement as an edit keeps it, as does the Hatchery
+		// shelf strip (its own sideways drag).
+		return touchScrollChainHasRange(false) &&
+			!g->ActiveIdHasBeenEditedBefore &&
+			g_touch_scroll_root != "Hatchery";
 	};
 	// long-hold grab (android17) must know whether the Hand already
 	// carries something, and whether its pickup actually took

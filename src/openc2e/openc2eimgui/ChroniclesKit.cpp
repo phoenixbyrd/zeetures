@@ -178,7 +178,7 @@ void LifeStoryPage() {
 	}
 	whatW = std::min(whatW, 380.0f);
 	float tableW = whenW + whatW + st.CellPadding.x * 4 + st.ScrollbarSize + 8;
-	if (ImGui::BeginTable("story", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(tableW, 300))) {
+	if (ImGui::BeginTable("story", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(tableW, ImGuiUtils::FitScrollHeight(300, 28)))) {
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableSetupColumn("When", ImGuiTableColumnFlags_WidthFixed, whenW + 8);
 		ImGui::TableSetupColumn("What happened", ImGuiTableColumnFlags_WidthStretch);

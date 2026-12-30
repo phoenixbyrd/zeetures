@@ -25,7 +25,9 @@
 
 #include <map>
 #include <stdint.h>
+#include <atomic>
 #include <memory>
+#include <thread>
 #include <string>
 #include <vector>
 
@@ -51,6 +53,11 @@ class MusicManager {
 	void setMIDIMuted(bool muted);
 
 	void tick();
+	// Android loading egg (James): a random piece from the game's own
+	// Music.mng while the world loads, stopped at gameplay. The update
+	// thread keeps the dynamic score alive while the load blocks.
+	void startLoadingMusic();
+	void stopLoadingMusic();
 	void playTrack(std::string track);
 	void playTrackForAtLeastThisManyMilliseconds(std::string track, unsigned int how_long_before_changing_track_ms);
 
@@ -77,6 +84,9 @@ class MusicManager {
 	std::map<std::string, class MNGFile*> files;
 	std::unique_ptr<MNGMusic> mng_music;
 	std::string last_track;
+	std::atomic<bool> loading_music{false};
+	std::thread loading_thread;
+	std::string loading_track;
 	unsigned int how_long_before_changing_track_ms = 0;
 
 	// C2: the score follows the creatures in view. Mood and Threat (0-1, as

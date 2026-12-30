@@ -4987,6 +4987,13 @@ bool Engine::initialSetup() {
 		}
 		currentworld = w->name;
 		loadingegg::show(currentworld); // hatching egg until gameplay (c2-android44)
+		// James: random game music while loading, not the fly buzzing --
+		// world sounds (agent loops starting during the load) stay muted
+		// until gameplay; main.cpp restores the player's setting.
+		loading_muted_world_sounds = !soundmanager.isMuted();
+		soundmanager.setMuted(true);
+		if (musicmanager)
+			musicmanager->startLoadingMusic();
 		currentworlddir = w->dir;
 		// its own preferences and layout (CreatureSpeech.h)
 		if (version == 2)

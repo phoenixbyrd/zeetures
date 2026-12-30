@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.james.creatures2"
-    android:versionCode="64"
-    android:versionName="0.108.0-c2-android64">
+    android:versionCode="65"
+    android:versionName="0.108.0-c2-android65">
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
 

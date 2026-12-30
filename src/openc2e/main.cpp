@@ -20,6 +20,8 @@
 
 #include "ClipRecorder.h"
 #include "Engine.h"
+#include "MusicManager.h"
+#include "SoundManager.h"
 #include "common/devenv.h"
 #include "PathResolver.h"
 #include "creatures/TestCreatures.h"
@@ -347,6 +349,8 @@ int main(int argc, char* argv[]) {
 		if (!engine.initialSetup())
 			return 0;
 	} catch (const std::exception& e) {
+		if (engine.musicmanager)
+			engine.musicmanager->stopLoadingMusic();
 		loadingegg::hide();
 		fatalError(e.what());
 		return 1;
@@ -366,6 +370,10 @@ int main(int argc, char* argv[]) {
 		static bool loadingEggHidden = false;
 		if (!loadingEggHidden) {
 			loadingEggHidden = true;
+			if (engine.musicmanager)
+				engine.musicmanager->stopLoadingMusic();
+			if (engine.loading_muted_world_sounds)
+				soundmanager.setMuted(false);
 			loadingegg::hide();
 		}
 		hangphase::set("between frames");

@@ -32,6 +32,9 @@
 #include "libmngmusic/MNGMusic.h"
 
 #include <fmt/core.h>
+#include "common/Ascii.h"
+#include "sdlbackend/ZLog.h"
+#include <chrono>
 
 // this is all for MusicManager::tick
 #include "Camera.h"
@@ -53,6 +56,7 @@ MusicManager::MusicManager()
 }
 
 MusicManager::~MusicManager() {
+	stopLoadingMusic();
 	stop();
 	for (auto& file : files) {
 		delete file.second;
@@ -117,6 +121,8 @@ void MusicManager::playTrack(std::string track) {
 }
 
 void MusicManager::playTrackForAtLeastThisManyMilliseconds(std::string track, unsigned int _how_long_before_changing_track_ms) {
+	if (loading_music && track != loading_track)
+		return; // the loading piece owns the score until gameplay
 	if (track == last_track) {
 		return;
 	}
@@ -178,6 +184,70 @@ void MusicManager::playTrackForAtLeastThisManyMilliseconds(std::string track, un
 	}
 	how_long_before_changing_track_ms = _how_long_before_changing_track_ms;
 }
+
+void MusicManager::startLoadingMusic() {
+	if (loading_music || music_muted)
+		return;
+	// A random piece from the game's own Music.mng (James's installed
+	// assets; nothing bundled). Life-event pieces and Silence are not
+	// loading music. Missing file/track: silence, load unaffected.
+	try {
+		auto realfilename = findSoundFile("music.mng");
+		if (realfilename.empty()) {
+#ifdef __ANDROID__
+			zlog::logf("loading music: Music.mng not found, silent");
+#endif
+			return;
+		}
+		if (!files.count("music.mng"))
+			files["music.mng"] = new MNGFile(realfilename);
+		auto parsed = mngparse(files["music.mng"]->script);
+		std::vector<std::string> candidates;
+		for (auto& t : parsed.tracks) {
+			std::string lower = to_ascii_lowercase(t.name);
+			if (lower != "silence" && lower != "birth" && lower != "death" && lower != "neardeath")
+				candidates.push_back(t.name);
+		}
+		if (candidates.empty())
+			return;
+		loading_track = rand_choice(candidates);
+		loading_music = true;
+		updateVolumes();
+		playTrack(loading_track);
+#ifdef __ANDROID__
+		zlog::logf("loading music: %s", loading_track.c_str());
+#endif
+		loading_thread = std::thread([this] {
+			while (loading_music) {
+				mng_music->update();
+				std::this_thread::sleep_for(std::chrono::milliseconds(50));
+			}
+		});
+	} catch (std::exception& e) {
+		loading_music = false;
+		loading_track.clear();
+#ifdef __ANDROID__
+		zlog::logf("loading music: failed (%s), silent", e.what());
+#endif
+	}
+}
+
+void MusicManager::stopLoadingMusic() {
+	if (!loading_music && !loading_thread.joinable())
+		return;
+	loading_music = false;
+	if (loading_thread.joinable())
+		loading_thread.join();
+	if (!loading_track.empty()) {
+		mng_music->playSilence(); // fade out; gameplay music takes over
+		last_track.clear();
+		loading_track.clear();
+#ifdef __ANDROID__
+		zlog::logf("loading music: stop");
+#endif
+	}
+}
+
 
 void MusicManager::tick() {
 	// play C1 music

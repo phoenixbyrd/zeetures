@@ -80,6 +80,7 @@ class Engine {
 
 	std::shared_ptr<class NetBackend> net;
 	std::unique_ptr<class MusicManager> musicmanager;
+	bool loading_muted_world_sounds = false; // restore after loading egg
 	std::string getBackendName() { return preferred_backend; }
 	std::string getAudioBackendName() { return preferred_audiobackend; }
 

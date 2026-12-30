@@ -44,3 +44,21 @@ on several cores. Two merge conflicts resolved by keeping both:
 Engine.cpp (Android/Exodus synchronous save vs upstream background
 autosave and FinishSaving on quit/shutdown) and World.cpp
 (Android touch/log includes vs upstream LookAhead include).
+
+Update 2026-12-30: upstream 1276248f5c0de47d3ec9967fc1fbac5ba1a1ab69
+(v0.108.0, 54 commits past 8f9870bd, covering v0.106.0, v0.107.0 and
+v0.108.0) merged into fork android branch and incorporated in
+c2-android61 (0.108.0-c2-android61). Fork creature-mind
+fast-forwarded to the same commit. Upstream changes include
+inbreeding harm and gene-based temperament/mind, creatures walking
+hand in hand, Help > Record a Clip (GIF), the yo-yo, Breed Builder
+sprite sheets and starting from any installed breed, Mind Kit
+learned list, Relationships feelings bars, and many map/object
+fixes (airlock interlock, lifts/boats carrying only what is aboard,
+bees, lightning, Old Albia). Four merge conflicts: Engine.cpp
+(Android hand/overWindow #endif kept, upstream hot-air shimmer
+adopted), main.cpp (Android quit log line and upstream
+ClipRecorder::beforeQuit() both kept), BreedBuilderExport.cpp and
+CrashReport.cpp (upstream side taken: installed-breed sources in
+the export readme, and ReportFiles folder/stamp/system text
+replacing the local copies; same folder behaviour on Android).

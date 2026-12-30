@@ -584,3 +584,24 @@ fit the visible height on Android, so their whole viewport
 and scrollbar are on screen. Brain Viewer canvas, Eye View
 move/resize, scrollbar thumbs, sliders/drag controls, the
 Hatchery shelf strip and text editing keep their own drags.
+
+## c2-android61: upstream v0.106.0-v0.108.0 merged
+
+Daily upstream check 2026-12-30: 54 upstream commits
+(8f9870bd..1276248f) merged into the android branch, no Android
+changes dropped. Highlights: inbreeding does harm and compounds,
+temperament/mind/grendel/ettin ways are genes with Breed Builder
+controls, creatures walk hand in hand, Help > Record a Clip
+(a few seconds of play as a GIF), a yo-yo that hangs from the
+hand, Breed Builder sprite sheets saved/brought back and starting
+from any installed breed, Mind Kit learned list, Relationships
+feelings bars (including toward the hand), albino creatures snow
+white, and many world fixes (seabed airlock interlock, lifts and
+boats carry only what is aboard, bees, gentler surface lightning
+with heat shimmer over lava, Old Albia sea/dome/pool). Four merge
+conflicts resolved as recorded in UPSTREAM.md. Version
+0.108.0-c2-android61, installs over c2-android60 keeping worlds
+and data. Phone checks: install over c2-android60 with world
+intact, Record a Clip makes a GIF, yo-yo from the hand, hand in
+hand walking, Breed Builder sprite sheets, autosave and quit
+save/reload unchanged.

@@ -1126,9 +1126,19 @@ Agent* World::creatureAt(int x, int y) {
 // draw order), whatever is drawn over it. A near miss within
 // tolerance of the drawn bounds takes the nearest creature, so
 // the target stays finger-sized at 25% zoom.
-Agent* World::creatureTapAt(int x, int y, int tolerance, int& how) {
+Agent* World::creatureTapAt(int x, int y, int tolerance, int& how, float& nearest) {
 	how = -1;
-	MetaRoom* m = world.map->metaRoomAt(x, y);
+	nearest = -1.0f;
+	// c2-android63: a tap in the wrapped part of the view has a
+	// world x past the metaroom's right edge (or before its left),
+	// where metaRoomAt returns null -- the wrap adjustment below
+	// then never ran and every creature there was unselectable
+	// (James's log 2026-12-30: taps at world x 8594-9951, past
+	// Albia's edge, all "no creature"). wrappingMetaRoomNear
+	// finds the metaroom for points within one width either side.
+	MetaRoom* m = world.map->wrappingMetaRoomNear((float)x, (float)y);
+	if (!m)
+		m = world.map->metaRoomAt(x, y);
 	const int wrapw = (m && m->wraparound() && m->width() > 0) ? (int)m->width() : 0;
 	// exact: drawn pixels, topmost first (zorder order)
 	for (auto p : zorder) {
@@ -1141,6 +1151,7 @@ Agent* World::creatureTapAt(int x, int y, int tolerance, int& how) {
 				wx += wx < sk->x ? (float)wrapw : -(float)wrapw;
 			if (sk->partUnder(wx, (float)y) >= 0) {
 				how = 0;
+				nearest = 0.0f;
 				return parent;
 			}
 		}
@@ -1172,6 +1183,8 @@ Agent* World::creatureTapAt(int x, int y, int tolerance, int& how) {
 		float dx = px < left ? left - px : (px > left + w ? px - (left + w) : 0.0f);
 		float dy = y < top ? top - y : (y > top + h ? y - (top + h) : 0.0f);
 		float dist = std::sqrt(dx * dx + dy * dy);
+		if (nearest < 0.0f || dist < nearest)
+			nearest = dist;
 		if (dist <= bestdist) {
 			bestdist = dist;
 			best = parent;

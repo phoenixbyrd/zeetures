@@ -605,3 +605,19 @@ and data. Phone checks: install over c2-android60 with world
 intact, Record a Clip makes a GIF, yo-yo from the hand, hand in
 hand walking, Breed Builder sprite sheets, autosave and quit
 save/reload unchanged.
+
+## c2-android63: tap-select works across Albia's seam
+
+James: "Was tapping a creature and it wouldn't select it",
+zoomed in at 75%. His log: every tap that session landed at
+world x 8594-9951 -- past Albia's right edge, in the wrapped
+part of the view -- and every one logged "no creature". The
+zoom transform was exact (69 screen px = 92 world px at
+0.75); the seam was the bug. creatureTapAt looked the
+metaroom up with metaRoomAt, which returns null outside the
+metaroom's own bounds, so the wrap adjustment never ran and
+creatures drawn in the wrapped part of the view could not be
+tapped. It now uses wrappingMetaRoomNear (points within one
+world width either side), so the tap x wraps onto the
+creature. Miss logs now also name how far the nearest
+creature was, in world px.

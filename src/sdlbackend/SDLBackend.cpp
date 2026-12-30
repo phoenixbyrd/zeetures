@@ -918,10 +918,11 @@ void touchInit() {
 		if (tol < 12) tol = 12;
 		if (tol > 64) tol = 64;
 		int how = -1;
-		Agent* c = world.creatureTapAt(wx, wy, tol, how);
+		float nearest = -1.0f;
+		Agent* c = world.creatureTapAt(wx, wy, tol, how, nearest);
 		if (!c) {
-			zlog::logf("finger %stap at %.0f,%.0f world %d,%d zoom %.2f tol %d: no creature (Hand click)",
-				doubleTap ? "double " : "", x, y, wx, wy, engine.zoom, tol);
+			zlog::logf("finger %stap at %.0f,%.0f world %d,%d zoom %.2f tol %d: no creature, nearest %.0f world px away (Hand click)",
+				doubleTap ? "double " : "", x, y, wx, wy, engine.zoom, tol, nearest);
 			return false;
 		}
 		world.selectCreature(AgentRef(c).lock());

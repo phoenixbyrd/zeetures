@@ -154,7 +154,7 @@ class World {
 	// bounds take the nearest such creature (finger-sized
 	// target at low zoom). how: 0 drawn pixel, 1 tolerance,
 	// 2 box fallback (no drawn picture), -1 miss.
-	Agent* creatureTapAt(int x, int y, int tolerance, int& how);
+	Agent* creatureTapAt(int x, int y, int tolerance, int& how, float& nearest);
 	// (developer aid: hit C1/C2 objects by their boxes alone, as before
 	// partAt looked at what is drawn first; OPENC2E_CLICK_BOXES=1, and the
 	// hit grid's comparison)

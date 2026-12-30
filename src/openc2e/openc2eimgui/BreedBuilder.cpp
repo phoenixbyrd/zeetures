@@ -467,6 +467,9 @@ std::string Serialize(const Project& p) {
 	std::istringstream traits(BreedTraits::write(p.traits));
 	for (std::string line; std::getline(traits, line);)
 		s += "trait " + line + "\n";
+	for (auto& [slot, from] : p.sources) // (which breeds those are: BreedBuilderSources.cpp)
+		if (std::any_of(std::begin(p.parts), std::end(p.parts), [&](auto& pt) { return pt.from == slot; }) || std::any_of(std::begin(p.hers), std::end(p.hers), [&](auto& h) { return h.taken && h.from == slot; }))
+			s += fmt::format("taken={}|{}|{}\n", breedSlotName(slot), from.name, from.file);
 	for (int i = 0; i < 14; i++) {
 		const Part& pt = p.parts[i];
 		s += fmt::format("part {} drawEach={} auto={} percent={:.1f} mirror={}{}\n", PARTS[i].letter, (int)pt.drawEach, (int)pt.autoSize, pt.percent, (int)pt.mirror, pt.from >= 0 || pt.from == LEFT_OUT ? " from=" + SlotOrNone(pt.from) : "");
@@ -575,7 +578,12 @@ bool Deserialize(const std::string& text, Project& p) {
 				p.slot = v.empty() ? -1 : breedSlotFromName(v);
 			else if (k == "reference")
 				p.refSlot = v.empty() ? -1 : breedSlotFromName(v);
-			else if (k == "way")
+			else if (k == "taken") {
+				const size_t one = v.find('|'), two = one == std::string::npos ? one : v.find('|', one + 1);
+				const int slot = two == std::string::npos ? -1 : breedSlotFromName(v.substr(0, one));
+				if (slot >= 0 && slot < BREED_SLOTS)
+					p.sources[slot] = {v.substr(one + 1, two - one - 1), v.substr(two + 1)};
+			} else if (k == "way")
 				p.way = v == "drawn" ? DRAWN : MIXED;
 			else if (k == "step")
 				p.step = std::clamp(std::atoi(v.c_str()), 0, 7);
@@ -698,6 +706,7 @@ void Back(std::vector<std::string>& from, std::vector<std::string>& to) {
 	Deserialize(from.back(), s_proj);
 	s_proj.name = s_dir.filename().string(); // (renamed since)
 	s_proj.step = step; // (how far its maker has come is no change to it)
+	SettleSources(s_proj);
 	from.pop_back();
 	Changed();
 }
@@ -724,7 +733,6 @@ void UndoKeys() {
 	NameAgain();
 }
 
-bool HasTail(int species, int slot); // (below)
 int DefaultReference(int species) {
 	// the species' standard breed: the game's own with every part, lowest
 	// slot; one with a tail, if there is one (the norns brought over from
@@ -744,6 +752,7 @@ bool OpenProject(const fs::path& dir) {
 	Project p;
 	if (!Deserialize(ReadText(dir / "project.txt"), p))
 		return false;
+	SettleSources(p);
 	s_proj = p;
 	s_dir = dir;
 	s_haveProject = true;
@@ -813,6 +822,7 @@ bool PeekProject(const fs::path& dir, Project& p) {
 	if (!Deserialize(ReadText(dir / "project.txt"), p))
 		return false;
 	p.name = dir.filename().string();
+	SettleSources(p);
 	if (p.refSlot < 0)
 		p.refSlot = DefaultReference(p.species);
 	return true;
@@ -968,70 +978,16 @@ std::string Stem(int pi, int species, bool female, int age, int slot) {
 	return fmt::format("{}{}{}{}", PARTS[pi].letter, species + (female ? 4 : 0), age, breedSlotName(slot));
 }
 
-PartSet LoadPartFiles(const std::string& stem) {
-	PartSet s;
-	fs::path img = findImageFile(stem + ".s16");
-	fs::path att = findBodyDataFile(stem + ".att");
-	if (img.empty() || att.empty())
-		return s;
-	try {
-		for (auto& im : ImageUtils::ReadImage(img))
-			s.frames.push_back(FromImage(im));
-		FileReader r(att);
-		attFile a = ReadAttFile(r);
-		for (unsigned l = 0; l < a.nolines; l++) {
-			std::vector<Pt> line;
-			for (unsigned k = 0; k + 1 < a.noattachments[l]; k += 2)
-				line.push_back({(float)a.attachments[l][k], (float)a.attachments[l][k + 1]});
-			s.joints.push_back(line);
-		}
-	} catch (const std::exception&) {
-		return {};
-	}
-	s.stem = stem;
-	return s;
-}
-
-// as the engine finds a part: this stage or a younger one, the sex asked
-// for or else male
-bool HasTail(int species, int slot) {
-	for (int age = 4; age >= 0; age--)
-		if (PartSet t = LoadPartFiles(Stem(6, species, false, age, slot)); t.ok())
-			for (size_t i = 3; i < t.frames[0].px.size(); i += 4)
-				if (t.frames[0].px[i] >= 128)
-					return true;
-	return false;
-}
-
-const PartSet& PartsOf(int slot, int pi, int age, bool female) {
-	return PartsOf(s_proj.species, slot, pi, age, female);
-}
-const PartSet& PartsOf(int species, int slot, int pi, int age, bool female) {
-	static std::map<std::string, PartSet> cache;
-	std::string key = fmt::format("{}/{}/{}/{}/{}", pi, species, age, (int)female, slot);
-	auto it = cache.find(key);
-	if (it != cache.end())
-		return it->second;
-	PartSet found;
-	for (bool fem : {female, false}) {
-		for (int st = age; st >= 0 && !found.ok(); st--)
-			found = LoadPartFiles(Stem(pi, species, fem, st, slot)), found.age = st, found.female = fem;
-		if (found.ok() || !fem)
-			break;
-	}
-	return cache[key] = found;
-}
-
 const PartSet& Reference(int pi, int age, bool female) {
 	return PartsOf(s_proj.refSlot, pi, age, female);
 }
 
 // ---- parts taken from the game's own breeds (owner, 2026-12-24: the steps) ----------------
 //
-// A part need not be drawn: it can be one of the game's own breeds'. The
-// project holds only which breed; the pictures are the player's own copy of
-// the game's, read as they are needed, and never go into a zip
-// (BreedBuilderExport.cpp).
+// A part need not be drawn: it can be another breed's, one of the game's own
+// or one the player has installed (BreedBuilderSources.cpp). The project
+// holds only which breed; the pictures are the player's own copy, read as
+// they are needed, and never go into a zip (BreedBuilderExport.cpp).
 
 bool Mine(int part, bool female) {
 	const Part pt = PartOf(part, female);
@@ -1077,6 +1033,7 @@ void SetFrom(int pi, bool female, int from) {
 		h.from = from, h.taken = from != s_proj.parts[pi].from || (h.drawn() && from != NOT_TAKEN);
 	else
 		s_proj.parts[pi].from = from;
+	NoteSource(s_proj, from);
 }
 void SetFromBoth(int pi, int from) {
 	s_proj.parts[pi].from = from;
@@ -1123,37 +1080,6 @@ void DropView(int pi, bool female, int age, int key) {
 
 bool SexesDiffer() {
 	return std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) || !s_proj.paint[MALES].empty() || !s_proj.paint[FEMALES].empty() || s_proj.tint[MALES].on || s_proj.tint[FEMALES].on;
-}
-
-const std::vector<GameBreed>& GameBreeds(int species) {
-	static std::map<int, std::vector<GameBreed>> kept;
-	static int gen = -1;
-	if (const int now = (int)breedFilesGenerationRef(); gen != now)
-		gen = now, kept.clear();
-	auto it = kept.find(species);
-	if (it != kept.end())
-		return it->second;
-	std::vector<GameBreed> out;
-	auto readable = [&](int slot) { // (the game has no pictures of the later ages: they wear an earlier one's)
-		for (int age = 4; age >= 0; age--)
-			if (LoadPartFiles(Stem(1, species, false, age, slot)).ok())
-				return true;
-		return false;
-	};
-	// (the slots Creatures 2 itself came with; any others there are packs')
-	const int last = species == 0 ? 10 : species <= 2 ? 0 : -1;
-	for (auto& b : KnownBreeds())
-		if (b.species == species && b.slot <= last && b.inGame && !b.imported && b.bodyData && b.parts.size() >= 12 && readable(b.slot))
-			out.push_back({b.slot, b.name.empty() ? "Breed " + breedSlotName(b.slot) : b.name, HasTail(species, b.slot)});
-	std::sort(out.begin(), out.end(), [](auto& a, auto& b) { return a.slot < b.slot; });
-	return kept[species] = std::move(out);
-}
-
-const GameBreed* FindGameBreed(int species, int slot) {
-	for (auto& b : GameBreeds(species))
-		if (b.slot == slot)
-			return &b;
-	return nullptr;
 }
 
 // the direction a part points in one of its pictures: first joint to second
@@ -1417,7 +1343,8 @@ void MakeViews(const Part& pt, int pi, int src, float k, const PartSet& ref, int
 				q.x = p.w - 1 - q.x;
 		}
 		float as, ls, ar, lr;
-		if (turn && ref.ok() && f < (int)ref.joints.size() && Direction(pi, j, as, ls) && Direction(pi, ref.joints[f], ar, lr))
+		// (by less than three degrees it is left as it is: turning it would only blur it)
+		if (turn && ref.ok() && f < (int)ref.joints.size() && Direction(pi, j, as, ls) && Direction(pi, ref.joints[f], ar, lr) && std::fabs(std::remainder(ar - as, 6.2831853f)) > 0.05f)
 			p = RotatePic(p, ar - as, pi == 0 ? j[5] : j[0], j);
 		p = CropPic(p, j);
 		if (base >= FLYING)
@@ -1438,12 +1365,22 @@ void MakeFace(const Part& pt, int pi, int age, bool female, int base, Made& m) {
 	MakeViews(pt, pi, src, k, Reference(pi, age, female), base, m);
 }
 
-// ... for a part taken from one of the game's breeds: its pictures, at the
+// ... for a part taken from another breed: its pictures, at the
 // breed's size and in its colours
 Made TakePart(int pi, int age, bool female) {
 	Made m;
 	const int from = PartOf(pi, female).from;
-	const PartSet& set = from >= 0 ? PartsOf(from, pi, age, female) : Reference(pi, age, female);
+	if (SourceGone(s_proj, from)) {
+		m.error = "the breed they are taken from, " + TakenName(s_proj.species, from) + ", is not installed any more";
+		return m;
+	}
+	// (a part an installed breed has no pictures of at all is another's, as
+	// the game would have it: down the slots)
+	int whose = from;
+	const PartSet* it = &(from >= 0 ? PartsOf(from, pi, age, female) : Reference(pi, age, female));
+	while (whose > 0 && !it->ok() && pi != 6 && pi != 13)
+		it = &PartsOf(whose = whose > 26 ? 25 : whose - 1, pi, age, female);
+	const PartSet& set = *it;
 	if (!set.ok() && (pi == 6 || pi == 13)) {
 		// (a breed with no tail at all, not even an empty one)
 		m.frames.assign(10, NewPic(4, 4));
@@ -1464,7 +1401,7 @@ Made TakePart(int pi, int age, bool female) {
 	}
 	// (grown as the game grows that breed for the ages it has no pictures of
 	// its own for: SkeletalCreature::growthOf)
-	const float grown = SkeletalCreature::growthOf(PARTS[pi].letter, s_proj.species, set.female, from, set.age, age);
+	const float grown = SkeletalCreature::growthOf(PARTS[pi].letter, s_proj.species, set.female, whose, set.age, age);
 	if (const float k = SizeDial() * (std::fabs(grown - 1) > 0.01f ? grown : 1); std::fabs(k - 1) > 0.001f) {
 		for (auto& f : m.frames) {
 			f = ScalePic(f, k);
@@ -1770,18 +1707,21 @@ void SDLCALL PicturePicked(void*, const char* const* files, int) {
 }
 
 // a file picked for one of the other tabs, by what it is for
-std::map<std::string, fs::path> s_files;
+std::map<std::string, std::vector<fs::path>> s_files;
 void SDLCALL FileChosen(void* what, const char* const* files, int) {
 	auto* id = (std::string*)what;
 	if (files && *files) {
 		std::lock_guard<std::mutex> lock(s_pickMutex);
-		s_files[*id] = files[0];
+		auto& got = s_files[*id];
+		got.clear();
+		for (; *files; files++)
+			got.push_back(*files);
 	}
 	delete id;
 }
 // (each starts in the folder last used for its kind: FileDialogs.h; a breed
 // exported is brought in from the same place, by the Breeder's Kit)
-void AskForFile(const std::string& id, const char* what, const char* pattern, bool save, const std::string& name) {
+void AskForFile(const std::string& id, const char* what, const char* pattern, bool save, const std::string& name, bool many) {
 	static std::map<std::string, SDL_DialogFileFilter> filters; // (the dialog reads them later)
 	SDL_DialogFileFilter& f = filters[id];
 	f = {what, pattern};
@@ -1789,15 +1729,22 @@ void AskForFile(const std::string& id, const char* what, const char* pattern, bo
 	if (save)
 		FileDialogs::save(kind, FileChosen, new std::string(id), &f, 1, name);
 	else
-		FileDialogs::open(kind, FileChosen, new std::string(id), &f, 1);
+		FileDialogs::open(kind, FileChosen, new std::string(id), &f, 1, many);
 }
-bool TakeFile(const std::string& id, fs::path& got) {
+bool TakeFiles(const std::string& id, std::vector<fs::path>& got) {
 	std::lock_guard<std::mutex> lock(s_pickMutex);
 	auto it = s_files.find(id);
 	if (it == s_files.end())
 		return false;
 	got = it->second;
 	s_files.erase(it);
+	return true;
+}
+bool TakeFile(const std::string& id, fs::path& got) {
+	std::vector<fs::path> files;
+	if (!TakeFiles(id, files) || files.empty())
+		return false;
+	got = files[0];
 	return true;
 }
 
@@ -1996,7 +1943,7 @@ std::string MissingText(const std::vector<std::string>& missing) {
 		list += (i ? ", " : "") + missing[i];
 	if (missing.size() > 5)
 		list += fmt::format(", and {} more", missing.size() - 5);
-	return fmt::format("Every part needs a side view with its joints placed first, or one of the game's own in its place. Still to do ({} of 14): {}.", missing.size(), list);
+	return fmt::format("Every part needs a side view with its joints placed first, or another breed's in its place. Still to do ({} of 14): {}.", missing.size(), list);
 }
 
 bool ReadyForGame(std::string& msg) {
@@ -2562,14 +2509,7 @@ void ProjectBar() {
 		ImGuiUtils::SetTooltip("%s", missing.empty() ? "One file to share: their pictures, genome, rules, egg, voice, and readme. Others import it in the Hatchery's Breeds tab." : MissingText(missing).c_str());
 }
 
-std::string TakenName(int species, int slot) {
-	if (slot == LEFT_OUT)
-		return "none at all";
-	const GameBreed* b = FindGameBreed(species, slot);
-	return b ? b->name : "breed " + breedSlotName(slot);
-}
-
-// a part's pictures: the player's drawings, or one of the game's breeds'
+// a part's pictures: the player's drawings, or another breed's
 void TakenMenu(int part) {
 	const Part pt = PartOf(part, s_previewFemale);
 	const bool tail = part == 6 || part == 13;
@@ -2585,13 +2525,13 @@ void TakenMenu(int part) {
 		offer("Your drawings", NOT_TAKEN);
 		if (tail)
 			offer("No tail", LEFT_OUT);
-		for (auto& b : GameBreeds(s_proj.species))
+		for (auto& b : StartBreeds(s_proj.species))
 			if (!tail || b.tail)
 				offer(fmt::format("{}##{}", b.name, b.slot).c_str(), b.slot);
 		ImGui::EndCombo();
 	}
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("Your own drawings of this part, or one of the game's breeds'. Drawings are kept either way.");
+		ImGuiUtils::SetTooltip("Your own drawings of this part, or another breed's: the game's, or one you have installed. Drawings are kept either way.");
 }
 
 void PartsColumn() {
@@ -2713,7 +2653,7 @@ void ReferenceBox(ImVec2 size, int slot) {
 		PaintText(dl, a + ImVec2(10, 10), IM_COL32(200, 200, 200, 255), "That breed has no such picture.", size.x - 20);
 		return;
 	}
-	const Tex& t = TexOf(fmt::format("ref/{}/{}", ref.stem, f), ref.frames[f], 0);
+	const Tex& t = TexOf(fmt::format("ref/{}/{}", ref.stem, f), ref.frames[f], (int)breedFilesGenerationRef());
 	ImVec2 corner;
 	float z = FitPic(dl, t, a, b, 6, corner);
 	for (int k = 0; k < (int)ref.joints[f % 10].size(); k++) {
@@ -2928,16 +2868,25 @@ void LivePreview(bool small) {
 
 void SpritesTab() {
 	TakePicked();
-	if (Choice("One part", !s_whole))
-		s_whole = false;
-	PointTo("One part", !s_whole);
+	TakeSpriteSheet();
+	if (Choice("One part", !s_whole && !s_spriteSheet))
+		s_whole = s_spriteSheet = false;
+	PointTo("One part", !s_whole && !s_spriteSheet);
 	ImGui::SameLine(0, 2);
-	if (Choice("Whole creature", s_whole))
-		s_whole = true;
-	PointTo("Whole creature", s_whole);
+	if (Choice("Whole creature", s_whole && !s_spriteSheet))
+		s_whole = true, s_spriteSheet = false;
+	PointTo("Whole creature", s_whole && !s_spriteSheet);
+	ImGui::SameLine(0, 2);
+	if (Choice("Sprite sheet", s_spriteSheet))
+		s_spriteSheet = true;
 	ImGui::SameLine();
-	ImGui::TextDisabled(s_whole ? "No new drawings needed: the game swims and flies with the same pictures, turned by quarters. A joint a little off shows here first."
+	ImGui::TextDisabled(s_spriteSheet ? "Every part and every face on one picture, from the side, the front, and the back."
+						: s_whole ? "No new drawings needed: the game swims and flies with the same pictures, turned by quarters. A joint a little off shows here first."
 								: "Draw or bring in each part, and place its joints.");
+	if (s_spriteSheet) {
+		SpriteSheetView();
+		return;
+	}
 	if (s_whole) {
 		WholeCreature();
 		return;
@@ -3541,6 +3490,9 @@ void DrawBreedBuilder() {
 	// Messages are printed.
 	static bool tested = false;
 	static bool layWhenReady = false;
+	static unsigned files = 0;
+	if (breedFilesChangedSince(files) && s_haveProject) // (one installed or removed, which a part may be from)
+		SettleSources(s_proj), s_gen++, s_textGen++;
 	if (layWhenReady && world.tickcount > 20) {
 		layWhenReady = false;
 		LayEgg(s_message);
@@ -3697,6 +3649,7 @@ void DrawBreedBuilder() {
 			if (const size_t at = steps.find("wings:"); at != std::string::npos)
 				s_wings = std::clamp(std::atoi(steps.c_str() + at + 6) - 1, 0, BreedTraits::WING_POSITIONS - 1);
 			s_whole = steps.find("whole") != std::string::npos;
+			s_spriteSheet = steps.find("sprites") != std::string::npos;
 			const size_t lesson = steps.find("lesson:"); // ("lesson:3": the tutorial, open there; "lesson:3/2": at that step; "all": all of it)
 			if (const size_t at = steps.find("move:"); at != std::string::npos) {
 				std::stringstream names(steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5));
@@ -3734,6 +3687,25 @@ void DrawBreedBuilder() {
 					TakeSheet(LoadPic(file), view, s_message);
 					fmt::print("* Breed Builder: {} ({})\n", s_message, view);
 				}
+			}
+			// ("/tmp/a.png": their sprite sheets, all seven ages, with labels at 4x; the adults' at 1x, without; and those Save Every Age... saves)
+			if (const char* sheet = devenv("OPENC2E_TEST_SPRITE_SHEET")) {
+				const std::string stem = std::string(sheet).substr(0, std::string(sheet).rfind('.'));
+				for (int a = 0; a < 7; a++)
+					fmt::print("* Breed Builder: sprite sheet {}\n", SaveSpriteSheet(fmt::format("{}-{}.png", stem, a), a, a % 2, 4, true) ? "saved" : "FAILED");
+				fmt::print("* Breed Builder: sprite sheet {}\n", SaveSpriteSheet(stem + "-plain.png", 4, false, 1, false) ? "saved" : "FAILED");
+				SaveSpriteSheets(stem + "-every.png", false, 4, true, s_message);
+				fmt::print("* Breed Builder: {}\n", s_message);
+			}
+			// (what those sheets make of a project with nothing in it: "/tmp/a.png", and its own saved after)
+			if (const char* sheet = devenv("OPENC2E_TEST_SPRITES_BACK")) {
+				std::vector<std::string> files; // ("a.png;b.png")
+				std::stringstream names(sheet);
+				for (std::string file; std::getline(names, file, ';');)
+					files.push_back(file);
+				TakeSpriteSheets({files.begin(), files.end()}, s_message);
+				fmt::print("* Breed Builder: {}\n", s_message);
+				fmt::print("* Breed Builder: sprite sheet {}\n", SaveSpriteSheet(files.back() + "-again.png", s_age, s_previewFemale, 4, true) ? "saved" : "FAILED");
 			}
 			s_drawView = steps.find("front") != std::string::npos ? 8 : steps.find("away") != std::string::npos ? 9 : 0; // (the sheet at Look)
 			if (steps.find("film") != std::string::npos)

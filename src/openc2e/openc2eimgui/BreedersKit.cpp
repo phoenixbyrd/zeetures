@@ -8,6 +8,8 @@
 
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
+#include "creatures/Inbreeding.h"
+#include "creatures/Heredity.h"
 #include "creatures/Achievements.h"
 #include "Agent.h"
 #include "common/devenv.h"
@@ -186,9 +188,11 @@ static void ReproductivePage() {
 
 // ---- Insemination (owner, 2026-11-20) ----------------------------------------
 
-// Female creatures only: choose any creature of her kind, male or female,
-// living, departed (genes kept when it died) or a genome file, and she
-// conceives from its genes (Breeding.h, inseminate).
+// A female: choose any creature of her kind, male or female, living, departed
+// (genes kept when it died) or a genome file, and she conceives from its
+// genes (Breeding.h, inseminate). A male is the donor himself, and the mother
+// is chosen among the living females of his kind (a playtester, 2026-12-29:
+// "you can cycle through females and inseminate with the selected male").
 
 // the creature's mother and father, by moniker, from the records
 static std::pair<std::string, std::string> parentsOf(const std::string& m) {
@@ -294,11 +298,85 @@ static void scanGenomeFiles() {
 static std::string s_insemMessage;
 static bool s_insemOk = false;
 
+// Arrows beside a list: the one before or after, round its ends. Returns the
+// place in the list to go to.
+static int stepArrows(const char* id, int at, int count) {
+	ImGui::PushID(id);
+	ImGui::BeginDisabled(count < 2);
+	if (ImGui::ArrowButton("##before", ImGuiDir_Left))
+		at = (at + count - 1) % count;
+	ImGui::SameLine(0, 4);
+	if (ImGui::ArrowButton("##after", ImGuiDir_Right))
+		at = (at + 1) % count;
+	ImGui::EndDisabled();
+	ImGui::PopID();
+	return at;
+}
+
+// The mother for a male's genes, chosen on the page: null if there is none.
+static CreatureAgent* chooseMother(Agent* male, int genus) {
+	static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
+	struct One {
+		CreatureAgent* agent;
+		std::string label, moniker;
+	};
+	std::vector<One> all;
+	for (auto& ag : world.agents) {
+		auto* ca = dynamic_cast<CreatureAgent*>(ag.get());
+		auto* oc = ca && ag.get() != male ? dynamic_cast<c2Creature*>(ca->getCreature()) : nullptr;
+		if (!oc || !oc->isAlive() || !oc->isFemale() || !Interbreeding::mayPair(genus, (int)oc->getGenus()) || (int)oc->getStage() < 2)
+			continue;
+		const std::string mon = world.history->findMoniker(AgentRef(ag.get()));
+		all.push_back({ca, fmt::format("{}  ({}), {}{}", KitCreatureName(ag.get()), mon, stages[std::clamp((int)oc->getStage(), 0, 6)], oc->getPregnant() || ag->babymoniker ? ", pregnant" : ""), mon});
+	}
+	std::sort(all.begin(), all.end(), [](auto& x, auto& y) { return x.label < y.label; });
+	if (all.empty())
+		return nullptr;
+	static std::string pickKey;
+	// (developer aid: OPENC2E_TEST_INSEM_MOTHER, a name or moniker)
+	static const char* test = devenv("OPENC2E_TEST_INSEM_MOTHER");
+	int pick = 0;
+	for (int i = 0; i < (int)all.size(); i++)
+		if (all[i].moniker == pickKey || (test && pickKey.empty() && (all[i].moniker == test || KitCreatureName(dynamic_cast<Agent*>(all[i].agent)) == test)))
+			pick = i;
+	ImGui::TextColored(ImVec4(0.86f, 0.70f, 0.40f, 1), "Mother");
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(300);
+	if (ImGui::BeginCombo("##mother", all[pick].label.c_str(), ImGuiComboFlags_HeightLarge)) {
+		for (int i = 0; i < (int)all.size(); i++)
+			if (ImGui::Selectable(fmt::format("{}##{}", all[i].label, i).c_str(), i == pick))
+				pick = i;
+		ImGui::EndCombo();
+	}
+	ImGui::SameLine();
+	pick = stepArrows("mothers", pick, (int)all.size());
+	pickKey = all[pick].moniker;
+	return all[pick].agent;
+}
+
 static void InseminationPage() {
 	if (!KitNeedsCreature())
 		return;
 	c2Creature* c = KitCreature();
 	Agent* a = KitCreatureAgent();
+	// (a male gives his genes; from here on `a` and `c` are the mother)
+	Agent* const male = c->isFemale() ? nullptr : a;
+	if (male) {
+		ImGui::Dummy(ImVec2(2 * 270.0f + 24, 0));
+		static const char* names[] = {"norn", "grendel", "ettin"};
+		const char* own = names[std::clamp((int)c->getGenus(), 0, 2)];
+		if (!c->isAlive() || (int)c->getStage() < 2) {
+			KitNote("%s is too young to give their genes: they must be adolescent or older.", KitCreatureName(male).c_str());
+			return;
+		}
+		CreatureAgent* mother = chooseMother(male, (int)c->getGenus());
+		if (!mother) {
+			KitNote("No female %s old enough to carry an egg (adolescent or older).", own);
+			return;
+		}
+		a = dynamic_cast<Agent*>(mother);
+		c = dynamic_cast<c2Creature*>(mother->getCreature());
+	}
 	auto* mumAgent = dynamic_cast<CreatureAgent*>(a);
 	static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
 	static const char* kinds[] = {"norn", "grendel", "ettin"};
@@ -332,7 +410,16 @@ static void InseminationPage() {
 		testName = colon ? std::string(colon + 1) : std::string();
 	}
 	std::vector<InsemDonor> donors;
-	if (from == 0) {
+	if (male) {
+		auto* oc = dynamic_cast<oldCreature*>(dynamic_cast<CreatureAgent*>(male)->getCreature());
+		InsemDonor d;
+		d.agent = male;
+		d.creature = oc;
+		d.name = KitCreatureName(male);
+		d.moniker = world.history->findMoniker(AgentRef(male));
+		d.stage = (int)oc->getStage();
+		donors.push_back(d);
+	} else if (from == 0) {
 		// every other living creature of her kind, or of one they may breed
 		// with (Interbreeding.h), adolescent or older
 		for (auto& ag : world.agents) {
@@ -388,8 +475,8 @@ static void InseminationPage() {
 	static std::string pickKey;
 	static int pickFrom = -1;
 	auto keyOf = [](const InsemDonor& d) { return d.source == 2 ? d.file : d.moniker; };
-	int pick = -1;
-	for (int i = 0; i < (int)donors.size(); i++)
+	int pick = male ? 0 : -1;
+	for (int i = 0; !male && i < (int)donors.size(); i++)
 		if (pickFrom == from && keyOf(donors[i]) == pickKey)
 			pick = i;
 	if (pick < 0 && !donors.empty()) {
@@ -399,7 +486,7 @@ static void InseminationPage() {
 	}
 
 	static const int testAt = devenv("OPENC2E_TEST_INSEM_FRAMES") ? std::max(5, atoi(devenv("OPENC2E_TEST_INSEM_FRAMES"))) : 5;
-	if (testInsem && testFrames < testAt && !testName.empty())
+	if (testInsem && !male && testFrames < testAt && !testName.empty())
 		for (int i = 0; i < (int)donors.size(); i++)
 			if (donors[i].name == testName || donors[i].moniker == testName) {
 				pick = i;
@@ -412,25 +499,33 @@ static void InseminationPage() {
 		std::string st = d.stage >= 0 && d.stage < 7 ? stages[d.stage] : "";
 		return fmt::format("{}  ({}), {}{}{}", d.name, d.moniker, d.female ? "female" : "male", st.empty() ? "" : " ", st);
 	};
-	ImGui::TextColored(gold, "Donor");
-	ImGui::SameLine();
-	ImGui::SetNextItemWidth(300);
-	if (ImGui::BeginCombo("##donor", donors.empty() ? "(none)" : label(donors[pick]).c_str(), ImGuiComboFlags_HeightLarge)) {
-		for (int i = 0; i < (int)donors.size(); i++)
-			if (ImGui::Selectable(label(donors[i]).c_str(), i == pick)) {
-				pick = i;
-				pickKey = keyOf(donors[i]);
-				pickFrom = from;
-			}
-		ImGui::EndCombo();
-	}
-	ImGui::SameLine();
-	ImGui::TextDisabled("from");
-	ImGui::SameLine();
 	static const char* froms[] = {"Living creatures", "Departed creatures", "Genetics files"};
-	ImGui::SetNextItemWidth(170);
-	if (ImGui::Combo("##from", &from, froms, 3))
-		s_insemMessage.clear();
+	if (!male) {
+		ImGui::TextColored(gold, "Donor");
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(270);
+		if (ImGui::BeginCombo("##donor", donors.empty() ? "(none)" : label(donors[pick]).c_str(), ImGuiComboFlags_HeightLarge)) {
+			for (int i = 0; i < (int)donors.size(); i++)
+				if (ImGui::Selectable(label(donors[i]).c_str(), i == pick)) {
+					pick = i;
+					pickKey = keyOf(donors[i]);
+					pickFrom = from;
+				}
+			ImGui::EndCombo();
+		}
+		ImGui::SameLine();
+		if (int to = stepArrows("donors", std::max(pick, 0), (int)donors.size()); to != pick && !donors.empty()) {
+			pick = to;
+			pickKey = keyOf(donors[pick]);
+			pickFrom = from;
+		}
+		ImGui::SameLine();
+		ImGui::TextDisabled("from");
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(150);
+		if (ImGui::Combo("##from", &from, froms, 3))
+			s_insemMessage.clear();
+	}
 	if (donors.empty()) {
 		if (from == 0)
 			KitNote("No other %s old enough to give their genes (adolescent or older).", kind);
@@ -441,6 +536,12 @@ static void InseminationPage() {
 		return;
 	}
 	InsemDonor& d = donors[pick];
+	// (what became of the last press is about those two)
+	static std::string lastPair;
+	if (const std::string pair = mumMon + " " + keyOf(d); pair != lastPair) {
+		lastPair = pair;
+		s_insemMessage.clear();
+	}
 
 	// the donor's genes and traits
 	std::shared_ptr<genomeFile> dg;
@@ -449,7 +550,7 @@ static void InseminationPage() {
 	float dz = 0;
 	if (d.source == 0) {
 		dg = d.creature->getGenome();
-		dt = d.creature->inheritableTemperament();
+		dt = d.creature->temperamentBorn;
 		dz = d.creature->seasonalZ;
 		hasT = true;
 	} else if (d.source == 1) {
@@ -512,7 +613,7 @@ static void InseminationPage() {
 	else
 		ImGui::TextDisabled("%s%s", d.moniker.c_str(), d.source == 1 ? ", departed" : "");
 	if (d.source != 2)
-		ImGui::Text("%s %s%s%s", d.female ? "Female" : "Male", kind, d.stage >= 0 && d.stage < 7 ? ", " : "", d.stage >= 0 && d.stage < 7 ? stages[d.stage] : "");
+		ImGui::Text("%s %s%s%s", d.female ? "Female" : "Male", d.creature ? kinds[std::clamp((int)d.creature->getGenus(), 0, 2)] : kind, d.stage >= 0 && d.stage < 7 ? ", " : "", d.stage >= 0 && d.stage < 7 ? stages[d.stage] : "");
 	ImGui::TextColored(gold, "%s", d.source == 2 ? "donor (its genes)" : "donor (their genes)");
 	ImGui::EndGroup();
 	ImGui::EndGroup();
@@ -535,16 +636,38 @@ static void InseminationPage() {
 			ImGui::TextDisabled("the donor's half is drawn at random.");
 		}
 	}
-	KitNote("The child takes after both: each trait lands near the middle of the two, with some chance.");
+	KitNote("The child gets one copy of each gene from either parent. Under half of temperament is genes; the rest is chance, and what life has taught them is not passed on.");
 
 	KitHeading("Kinship");
 	std::string kin = d.source == 2 ? std::string() : kinship(mumMon, d.moniker, d.female);
+	// how inbred their young would be, from both parents' genes
+	// (Inbreeding.h), reckoned when the pair
+	// or the family records change
+	Inbreeding::Young young;
+	if (d.source != 2 && !mumMon.empty() && !d.moniker.empty()) {
+		static std::pair<std::string, std::string> pair;
+		static unsigned int generation = ~0u;
+		static Inbreeding::Young reckoned;
+		if (pair != std::make_pair(mumMon, d.moniker) || generation != historyManager::lineageGeneration) {
+			pair = {mumMon, d.moniker};
+			generation = historyManager::lineageGeneration;
+			reckoned = Inbreeding::ofYoung(mumMon, d.moniker);
+		}
+		young = reckoned;
+	}
 	if (d.source == 2)
 		ImGui::TextDisabled("A genome file: no family records.");
+	else if (kin.empty() && young.inbred >= 0.02f)
+		ImGui::TextColored(amber, "%s", closeKin(mumMon, d.moniker) ? "Kin: one descends from the other." : "Kin, further back in the family.");
 	else if (kin.empty())
 		ImGui::TextColored(green, "Not kin: no shared parents or grandparents on record.");
 	else
 		ImGui::TextColored(amber, "%s is %s.", d.name.c_str(), kin.c_str());
+	if (const std::string say = Inbreeding::prospects(young); !say.empty()) {
+		ImGui::PushStyleColor(ImGuiCol_Text, Inbreeding::fade(young.inbred) > 0.05f ? red : amber);
+		ImGui::TextWrapped("About %.0f of their young's %d vigour genes would have matching copies (%.0f%% inbred). %s", young.inbred * Inbreeding::VIGOUR, Inbreeding::VIGOUR, young.inbred * 100, say.c_str());
+		ImGui::PopStyleColor();
+	}
 
 	KitHeading("Insemination");
 	std::string block = inseminationBlock(mumAgent);
@@ -3042,7 +3165,10 @@ void BreedsPage() {
 		bool canLay = b->parts.count('a') && b->parts.count('b');
 		// the egg's sex (owner, 2026-11-11): either at random, or the one
 		// chosen, among the sexes the breed has parts for
-		static int s_eggSex = 0; // 0 either, 1 male, 2 female (as the egg carries it)
+		static int s_eggSex = 0; // 0 either, 1 male, 2 female (as the egg carries it), 3 one of each (late, 2026-12-29)
+		const bool bothSexes = b->male && b->female;
+		if (s_eggSex == 3 && !bothSexes)
+			s_eggSex = 0;
 		if (s_eggSex == 1 && !b->male)
 			s_eggSex = 0;
 		if (s_eggSex == 2 && !b->female)
@@ -3063,11 +3189,17 @@ void BreedsPage() {
 		ImGui::RadioButton("Male##eggsex", &s_eggSex, 1);
 		if (!b->male)
 			ImGui::EndDisabled();
+		ImGui::SameLine();
+		ImGui::BeginDisabled(!bothSexes);
+		ImGui::RadioButton("Pair##eggsex", &s_eggSex, 3);
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip(bothSexes ? "Two eggs at once, a female and a male" : "This breed has pictures for one sex only.");
 		if (!canLay)
 			ImGui::BeginDisabled();
 		// developer aid: OPENC2E_TEST_BREED_LAY=1 lays one egg of the breed shown
 		static bool testLay = devenv("OPENC2E_TEST_BREED_LAY") != nullptr;
-		bool layNow = ImGui::Button("Lay an egg of this breed") || (testLay && canLay);
+		bool layNow = ImGui::Button(s_eggSex == 3 ? "Lay two eggs of this breed###lay" : "Lay an egg of this breed###lay") || (testLay && canLay);
 		if (layNow && testLay)
 			testLay = false;
 		if (layNow) {
@@ -3078,10 +3210,26 @@ void BreedsPage() {
 				std::string err;
 				static int s_laid = 0;
 				genome = GenomeWithBreed(genome, *b);
+				if (s_eggSex == 3) {
+					// (side by side, neither hiding the other)
+					const int x = rand_int32(5000, 5150);
+					int laid = 0;
+					for (int s : {2, 1})
+						if (err.empty() && LayC2Egg({genome}, s, rand_int32(0, 10), fmt::format("b{:02d}", s_laid++ % 100), err, x + 44 * laid))
+							laid++;
+					if (laid > 0 && b->imported)
+						Achievements::note("new_blood");
+					if (laid == 2)
+						Achievements::note("two_by_two");
+					s_breed_message = laid == 2 ? fmt::format("Laid two eggs of {} by the incubator, a female and a male.", BreedLabel(*b)) : laid == 1 ? "Laid the female egg, but couldn't lay the male: " + err : "Couldn't lay the eggs: " + err;
+					fmt::print("* {}\n", s_breed_message);
+				}
 				int sex = s_eggSex;
 				if (sex == 0) // either: at random among the sexes it has
 					sex = b->male && b->female ? rand_int32(1, 2) : b->female ? 2 : b->male ? 1 : rand_int32(1, 2);
-				if (LayC2Egg({genome}, sex, rand_int32(0, 10), fmt::format("b{:02d}", s_laid++ % 100), err)) {
+				if (sex == 3)
+					; // (laid above)
+				else if (LayC2Egg({genome}, sex, rand_int32(0, 10), fmt::format("b{:02d}", s_laid++ % 100), err)) {
 					if (b->imported)
 						Achievements::note("new_blood");
 					s_breed_message = fmt::format("Laid a {} egg of {} by the incubator.", sex == 2 ? "female" : "male", BreedLabel(*b));
@@ -3094,7 +3242,7 @@ void BreedsPage() {
 		if (!canLay)
 			ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGuiUtils::SetTooltip(canLay ? "A new egg near the incubator from %s, wearing this breed's parts." : "This breed has no head or no body.",
+			ImGuiUtils::SetTooltip(!canLay ? "This breed has no head or no body." : s_eggSex == 3 ? "Two new eggs near the incubator from %s, wearing this breed's parts." : "A new egg near the incubator from %s, wearing this breed's parts.",
 				b->genome.empty() ? "the species' standard genome" : b->genome.c_str());
 		// (Caitlin, 2026-12-27: for artists to trace or draw over)
 		ImGui::BeginDisabled(BreedPictures::busy());
@@ -3175,7 +3323,7 @@ void DrawBreedersKit() {
 			ReproductivePage();
 			ImGui::EndTabItem();
 		}
-		if (KitCreature() && KitCreature()->isFemale() && KitTab("Insemination")) {
+		if (KitCreature() && KitTab("Insemination")) {
 			InseminationPage();
 			ImGui::EndTabItem();
 		}

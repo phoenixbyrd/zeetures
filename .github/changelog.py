@@ -1006,6 +1006,23 @@ VERSIONS = [
      "trace; breed slots of up to four letters, typed or chosen from a list; "
      "autosaves no longer stop the game; and busy worlds run more smoothly, "
      "with creatures looking about on several cores."),
+    ("0.106.0", "c368173c",
+     "Playtesters' bug reports: lifts, docks, doors, bees, toys, Old Albia's "
+     "sea, and more than a dozen mends in the map; Record a Clip saves a few "
+     "seconds of play as a GIF; inbreeding does harm, and it compounds; the "
+     "Insemination page works from the male side too; the hand is on the "
+     "Relationships page; and albino creatures are snow white."),
+    ("0.107.0", "3397da29",
+     "Creatures walk hand in hand; what a creature is born with is in their "
+     "genes: inbreeding, temperament, and every grendel's and ettin's ways; "
+     "the Health Kit says when inherited trouble hurts; and the Breed "
+     "Builder has a control for all of it."),
+    ("0.108.0", "cfe5f5cb",
+     "The Breed Builder saves sprite sheets and brings them back in, and "
+     "starts from any breed you have installed; a yo-yo that finds hidden "
+     "floors; a bar for how two creatures feel about each other; lightning "
+     "that lights up what is around it; air that shimmers over the "
+     "volcano's lava; and many fixes."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

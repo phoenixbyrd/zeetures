@@ -213,6 +213,7 @@ add_library(openc2e-fileformats STATIC
 	src/fileformats/c16Image.cpp
 	src/fileformats/c2cobfile.cpp
 	src/fileformats/genomeFile.cpp
+	src/fileformats/gifImage.cpp
 	src/fileformats/hedfile.cpp
 	src/fileformats/MFCReader.cpp
 	src/fileformats/MFCWriter.cpp
@@ -243,6 +244,7 @@ add_executable(test_fileformats
 	src/fileformats/tests/CatalogueFileTest.cpp
 	src/fileformats/tests/CfgFileTest.cpp
 	src/fileformats/tests/GenomeFileTest.cpp
+	src/fileformats/tests/GifImageTest.cpp
 	src/fileformats/tests/MngTest.cpp
 	src/fileformats/tests/PrayTest.cpp
 )
@@ -331,6 +333,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp
 	src/openc2e/HandMovable.cpp
+	src/openc2e/Yoyo.cpp
 	src/openc2e/ObjectLocks.cpp
 	src/openc2e/madeart/MadeArt.cpp
 	src/openc2e/madeart/pillarfoot.cpp
@@ -370,6 +373,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/ButtonPart.cpp
 	src/openc2e/CameraPart.cpp
 	src/openc2e/ChemicalNamesManager.cpp
+	src/openc2e/ClipFrames.cpp
+	src/openc2e/ClipRecorder.cpp
 	src/openc2e/CobManager.cpp
 	src/openc2e/CompoundPart.cpp
 	src/openc2e/DullPart.cpp
@@ -381,6 +386,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/CompoundCreature.cpp
 	src/openc2e/creatures/Breeding.cpp
 	src/openc2e/creatures/CreatureSpeech.cpp
+	src/openc2e/creatures/HandHolding.cpp
+	src/openc2e/creatures/HandSwing.cpp
 	src/openc2e/creatures/HandWave.cpp
 	src/openc2e/creatures/Language.cpp
 	src/openc2e/creatures/Pheromones.cpp
@@ -466,6 +473,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Flight.cpp
 	src/openc2e/creatures/Flying.cpp
 	src/openc2e/creatures/Hopping.cpp
+	src/openc2e/creatures/Inbreeding.cpp
+	src/openc2e/creatures/Nature.cpp
 	src/openc2e/creatures/HiveSign.cpp
 	src/openc2e/creatures/Hops.cpp
 	src/openc2e/creatures/Swimming.cpp
@@ -489,13 +498,17 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/BreedBuilderWalk.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWizard.cpp
 	src/openc2e/openc2eimgui/BreedBuilderSheet.cpp
+	src/openc2e/openc2eimgui/BreedBuilderSources.cpp
+	src/openc2e/openc2eimgui/BreedBuilderSprites.cpp
 	src/openc2e/openc2eimgui/BreedBuilderTutorial.cpp
 	src/openc2e/openc2eimgui/BreedBuilderGenome.cpp
 	src/openc2e/openc2eimgui/BreedBuilderColour.cpp
 	src/openc2e/openc2eimgui/BreedBuilderRules.cpp
 	src/openc2e/openc2eimgui/BreedBuilderEgg.cpp
 	src/openc2e/openc2eimgui/BreedBuilderExport.cpp
+	src/openc2e/openc2eimgui/ClipWindow.cpp
 	src/openc2e/openc2eimgui/CrashReport.cpp
+	src/openc2e/openc2eimgui/ReportFiles.cpp
 	src/openc2e/openc2eimgui/FilesPreferences.cpp
 	src/openc2e/openc2eimgui/BreedersKit.cpp
 	src/openc2e/openc2eimgui/BreedPacks.cpp
@@ -590,6 +603,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/SoundManagerTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
 	src/openc2e/tests/SlotBoxTest.cpp
+	src/openc2e/tests/ClipFramesTest.cpp
 	src/openc2e/tests/WordWrapTest.cpp
 	src/openc2e/tests/TextMenuTest.cpp
 	src/openc2e/tests/KeptWidthTest.cpp
@@ -613,10 +627,15 @@ add_executable(test_openc2e
 	src/openc2e/tests/FlightTest.cpp
 	src/openc2e/tests/FlightPicturesTest.cpp
 	src/openc2e/tests/GrendelFacesTest.cpp
+	src/openc2e/tests/HandHoldingTest.cpp
+	src/openc2e/tests/HandSwingTest.cpp
 	src/openc2e/tests/HoppingTest.cpp
+	src/openc2e/tests/InbreedingTest.cpp
+	src/openc2e/tests/NatureTest.cpp
 	src/openc2e/tests/PoseTurnTest.cpp
 	src/openc2e/tests/HiveSignTest.cpp
 	src/openc2e/tests/FlightWeatherTest.cpp
+	src/openc2e/tests/YoyoTest.cpp
 	src/openc2e/tests/HiveQueenTest.cpp
 	src/openc2e/tests/NewVerbsTest.cpp
 	src/openc2e/tests/MindFlightTest.cpp

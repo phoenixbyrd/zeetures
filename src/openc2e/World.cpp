@@ -40,6 +40,7 @@
 #include "creatures/Drying.h"
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
+#include "creatures/HandHolding.h"
 #include "creatures/Hopping.h"
 #include "creatures/Nursing.h"
 #include "creatures/Hive.h"
@@ -49,6 +50,7 @@
 #include "SkyTint.h"
 #include "Weather.h"
 #include "ObjectLocks.h"
+#include "Yoyo.h"
 
 #include "Bubble.h"
 #include "creatures/Thoughts.h"
@@ -425,6 +427,12 @@ void World::tick() {
 	scriptqueue.clear();
 	scriptqueue = newqueue;
 
+	// what the scripts pushed this tick feels gravity and drag before it moves
+	for (auto& p : scriptPushed)
+		if (p)
+			p->scriptPushPassC2();
+	scriptPushed.clear();
+
 	// developer aid: OPENC2E_TEST_BIG_MOVE=1 has the engine itself move the
 	// selected creature 400 px up at tick 100 (checks BIG MOVE's stack line)
 	static bool testBigMove = devenv("OPENC2E_TEST_BIG_MOVE") != nullptr;
@@ -520,6 +528,8 @@ void World::tick() {
 						a->moveTo(hx - a->getWidth() / 2.0f, hy - a->getHeight() - 2);
 		}
 	}
+
+	HandHolding::tick(); // (creatures hand in hand: in the same tick as the steps they took, so both are drawn moving together)
 
 	tickcount++;
 	worldtickcount++;
@@ -919,7 +929,7 @@ void World::tick() {
 			// in is a real, closed place: the terrarium of critters and
 			// plants in the west caves, room 85, is one)
 			for (auto& r : map->getRooms())
-				if (r->allDoorsShut() && r->floorpoints.empty() && r->dropstatus == 0)
+				if (r->allDoorsShut() && r->noFloorOfItsOwn() && r->dropstatus == 0)
 					sealedAtStart.insert(r->id);
 		}
 		auto sealed = [&](const std::shared_ptr<Room>& r) {
@@ -951,6 +961,11 @@ void World::tick() {
 			std::shared_ptr<Room> mid = map->roomAt(cx, a->y + a->getHeight() / 2.0f);
 			bool outside = !at && !mid;
 			bool pocket = at && sealed(at) && (!mid || sealed(mid));
+			// (an object in rock with its foot over the rock's lower edge, in
+			// the room below, hung there for good: under the glass tube's
+			// mouth, a playtester, 2026-12-29)
+			if (!creature && at && mid && !sealed(at) && sealed(mid))
+				pocket = true;
 			if (!(creature ? pocket : (outside || pocket)))
 				continue;
 			// and a creature whose feet stand in an open room is where it should be
@@ -1338,6 +1353,18 @@ static bool partsInOrder(const std::multiset<CompoundPart*, partzorder>& set) {
 	if (it == set.end())
 		return true;
 	const CompoundPart* prev = *it;
+	if (engine.version < 3 && !engine.bmprenderer) { // (by each part's own plane)
+		unsigned int prevZ = prev->getZOrder();
+		for (++it; it != set.end(); ++it) {
+			const CompoundPart* cur = *it;
+			const unsigned int curZ = cur->getZOrder();
+			if (curZ == prevZ ? partzorder()(cur, prev) : planeBefore(prevZ, curZ))
+				return false;
+			prev = cur;
+			prevZ = curZ;
+		}
+		return true;
+	}
 	const Agent* prevParent = prev->getParent();
 	unsigned int prevParentZ = prevParent->getZOrder();
 	for (++it; it != set.end(); ++it) {
@@ -1596,6 +1623,10 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		gx = gy = 0;
 		if (!a)
 			return;
+		if (Yoyo::dangling(a)) {
+			Yoyo::glide(a, glide, gx, gy);
+			return;
+		}
 		// what a creature drawn between poses (SmoothMovement.cpp) carries,
 		// its speech, and the selected one's halo (2 1 3), go with it
 		Agent* with = a->carriedby ? a->carriedby.get() : a->floatingagent ? a->floatingagent.get() :
@@ -1699,7 +1730,23 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		return !across(0) && !(passRight && across(worldW)) && !(passLeft && across(-worldW));
 	};
 	bool floods = !weather; // (drawn, or not to be)
-	for (size_t at = 0; at < pieces.list.size(); at++) {
+	// Nothing in the world is drawn below the foot of its picture, seen when
+	// zoomed out far enough: the earth in front of the stream under the
+	// waterwheel, made longer than the map (water-pocket.cos), hung there on
+	// its own, cut off at both ends (a playtester, 2026-12-29). (The hand and
+	// speech bubbles, over the light, are; with Old Albia open the map goes
+	// on.)
+	const int foot = desty + (int)m->height();
+	bool footed = engine.version == 2 && !m->belowBackground() && foot > 0 && foot < surface->getHeight();
+	// The world first, then what is over its light and weather: speech
+	// bubbles and the hand. In one pass, by plane, the night was laid on at
+	// the first bubble (plane 9995), and what the hand held (100 under the
+	// hand's own plane) after it: whenever anyone anywhere spoke, a fruit in
+	// the hand flashed as bright as by day (a playtester, 2026-12-29: "for
+	// half a second when you pick these fruit they change colour").
+	const size_t count = pieces.list.size();
+	for (size_t step = 0; step < count * 2; step++) {
+		const size_t at = step % count;
 		const Piece& piece = pieces.list[at];
 		renderable* render = piece.r;
 		Agent* const owner = piece.owner;
@@ -1707,6 +1754,12 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		if (!floods && at == pieces.floodAt) {
 			Weather::drawFloodLayer(surface, m, adjustx, adjusty);
 			floods = true;
+		}
+		if (front != (step >= count))
+			continue;
+		if (front && footed) {
+			surface->setClip(Rect2f{});
+			footed = false;
 		}
 		if (weatherDue) { // (in front of everything but speech bubbles, as in the window)
 			if (front) {
@@ -1719,6 +1772,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 				if (!only_creature && cam == engine.camera.get())
 					Weather::draw(surface, m, adjustx, adjusty);
 				SkyTint::draw(surface, m, destx, desty);
+				if (weather)
+					Weather::drawStrikeLight(surface, m, adjustx, adjusty);
 				Thoughts::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, skip_bubbles_of);
 				lit = true;
 			}
@@ -1765,6 +1820,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			int gx, gy;
 			glideOffset(owner, gx, gy);
 			const int newx = -adjustx + gx, newy = -adjusty + gy;
+			if (footed) // (each time: a creature in water sets and clears its own)
+				surface->setClip(Rect2f(0, 0, (float)surface->getWidth(), (float)foot));
 			render->render(surface, newx, newy);
 			if (passRight)
 				render->render(surface, newx + (int)m->width(), newy);
@@ -1773,10 +1830,14 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		}
 	}
 	drawingPieces.reset();
+	if (footed)
+		surface->setClip(Rect2f{});
 	if (!lit) {
 		if (!only_creature && cam == engine.camera.get())
 			Weather::draw(surface, m, adjustx, adjusty);
 		SkyTint::draw(surface, m, destx, desty);
+		if (weather)
+			Weather::drawStrikeLight(surface, m, adjustx, adjusty);
 		if (!only_creature) // (not in a photo)
 			Thoughts::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, skip_bubbles_of);
 	}
@@ -1785,6 +1846,9 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	inPhoto.reset();
 	if (only_creature && !bare && (photo_extras & PHOTO_THOUGHTS))
 		Thoughts::drawInPhoto(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, (photo_extras & PHOTO_OTHERS) ? nullptr : only_creature);
+
+	if (!skip_hand && !only_creature)
+		Yoyo::drawString(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, glide);
 
 	// render port connection lines. TODO: these should be rendered as some kind
 	// of renderable, not directly like this.

@@ -39,6 +39,8 @@
 #include "creatures/Hopping.h"
 #include "creatures/FlightWeather.h"
 #include "creatures/Heredity.h"
+#include "creatures/Inbreeding.h"
+#include "creatures/Nature.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Dreams.h"
 #include "creatures/Exposure.h"
@@ -793,6 +795,8 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 	// what it feels about the creatures it has met (Relationships.h)
 	for (auto& [other, b] : c->bonds)
 		out << "bond " << Relationships::toLine(other, b) << "\n";
+	if (Relationships::metHand(c))
+		out << "handbond " << Relationships::toLine("hand", c->handBond) << "\n";
 	// words heard: word-list number:familiarity, for each one heard
 	{
 		std::string words;
@@ -1061,7 +1065,9 @@ static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::stri
 	Exposure::save(out);
 	Lightning::save(out); // (extra mutations owed to children)
 	Experiments::save(out); // (the Cryolab's unlock: splices counted)
+	Inbreeding::save(out); // (the vigour genes, and those born dying: Inbreeding.h)
 	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
+	Nature::save(out); // (temperament's, the mind's, and the kinds' ways: Nature.h)
 	Collective::save(out); // (who has lost the link; blows they know)
 	Flight::save(out); // (who can fly, and how: Flight.h)
 	Hopping::save(out); // (and who hops: Hopping.h)
@@ -1286,6 +1292,7 @@ struct SavedCreature {
 	std::vector<std::string> lang; // the experimental language system's lines (langword, langpair, langstate)
 	std::vector<std::string> dreams; // its dreams' lines (Dreams.h), without "dream"
 	std::vector<std::string> bonds; // bond lines (Relationships::fromLine)
+	std::string handBond; // and what it feels about the hand
 	std::string temperament; // Temperaments::toLine; empty: keep the one drawn at hatching
 	std::string temperamentBorn, temperamentDrift; // (saves before 2026-11-17 have neither: born is the temperament)
 	std::string seasonal; // its seasonal rhythm (SeasonalRhythm); empty: keep the one it has
@@ -1489,6 +1496,8 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 		if (Relationships::fromLine(line, other, b))
 			c->bonds[other] = b;
 	}
+	if (std::string other; !s.handBond.empty())
+		Relationships::fromLine(s.handBond, other, c->handBond);
 	for (auto& [word, n] : s.ownNames)
 		if (!word.empty() && n.first >= 1 && n.first <= 35)
 			c->ownNames[word][n.first] = std::clamp(n.second, 0, 255);
@@ -1826,6 +1835,8 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		std::string rest;
 		std::getline(l, rest);
 		c->bonds.push_back(rest);
+	} else if (key == "handbond") {
+		std::getline(l, c->handBond);
 	} else if (key == "dream") {
 		std::string rest;
 		std::getline(l, rest);
@@ -2052,6 +2063,10 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Experiments::readLine(key, l);
 		} else if (key == "collective") {
 			Collective::readLine(key, l);
+		} else if (key.rfind("inbred", 0) == 0 || key.rfind("vigour", 0) == 0) {
+			Inbreeding::readLine(key, l);
+		} else if (key.rfind("nature", 0) == 0) {
+			Nature::readLine(key, l);
 		} else if (key.rfind("heredity", 0) == 0) {
 			Heredity::readLine(key, l);
 		} else if (key.rfind("flight-", 0) == 0) {
@@ -2365,6 +2380,8 @@ bool SetCreatureLifeStage(std::shared_ptr<Agent>& agent, int stage, std::string&
 		s.dryness = c->dryness;
 		s.driedOutTicks = c->driedOutTicks;
 		s.imprinted = c->imprintedOnHand;
+		if (Relationships::metHand(c))
+			s.handBond = Relationships::toLine("hand", c->handBond);
 		s.fertility = c->fertilityOverride;
 		std::shared_ptr<genomeFile> genome = c->getGenome();
 		std::string moniker = world.history->findMoniker(genome);
@@ -2511,6 +2528,45 @@ static std::vector<uint8_t> readBytes(const fs::path& p) {
 	return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 }
 
+// Zeetures' own genes (Heredity.h, Inbreeding.h, Nature.h, Flight.h, Hopping.h) are not
+// in the genome file: they go with the creature too, and with a baby she
+// carries, as "own-gene" lines, each a line of the world save's. (Before
+// 2026-12-29 they were left behind: a white norn came back brown, and an
+// inbred one a founder. Older versions pass these lines over.)
+static void writeOwnGenes(std::ostream& out, const std::string& mon, const std::string& baby) {
+	(void)Heredity::describe(mon); // (rolled now, if nothing has asked for them yet)
+	(void)Inbreeding::matching(mon);
+	(void)Nature::wayOf(mon, 0);
+	std::stringstream all;
+	Heredity::save(all);
+	Inbreeding::save(all, true);
+	Nature::save(all);
+	Flight::save(all);
+	Hopping::save(all);
+	for (std::string line; std::getline(all, line);) {
+		std::istringstream l(line);
+		std::string key, who;
+		l >> key >> who;
+		const bool unborn = key.find("unborn") != std::string::npos;
+		if (key == "heredity-loci" || (!unborn && who == mon) || (unborn && !baby.empty() && who == baby))
+			out << "own-gene " << line << "\n";
+	}
+}
+
+static void readOwnGenes(const std::vector<std::string>& lines, const std::string& was, const std::string& mon) {
+	Heredity::importing(true);
+	for (auto& line : lines) {
+		std::istringstream l(line);
+		std::string key, who;
+		l >> key >> who;
+		// (it may have another moniker in this world)
+		std::istringstream as(key == "heredity-loci" || who != was ? line.substr(std::min(line.size(), key.size() + 1)) : mon + " " + restOfLine(l));
+		if (!Heredity::readLine(key, as) && !Inbreeding::readLine(key, as) && !Nature::readLine(key, as) && !Flight::readLine(key, as))
+			Hopping::readLine(key, as);
+	}
+	Heredity::importing(false);
+}
+
 bool ExportCreature(std::shared_ptr<Agent> agent, const fs::path& file, std::string& error) {
 	if (agent && TestCreatures::is(agent.get())) {
 		error = "A test creature from the Breed Builder can't be exported.";
@@ -2552,6 +2608,7 @@ bool ExportCreature(std::shared_ptr<Agent> agent, const fs::path& file, std::str
 	// when it left (this world's clock), so its age on import counts only the
 	// time it lived, not the time it spent in the file
 	out << "exported-at " << world.worldtickcount << "\n";
+	writeOwnGenes(out, mon, agent->babymoniker != 0 ? genomeNameFromInt(agent->babymoniker) : std::string());
 	writeCreatureRecord(out, agent.get(), c, "exported.gen");
 	// written whole to a new file, then put in place: a failed export never
 	// leaves half a creature
@@ -2608,6 +2665,7 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 	std::vector<std::pair<std::string, std::vector<uint8_t>>> photoFiles;
 	SavedCreature s;
 	bool inRecord = false, ended = false, hasExportedAt = false;
+	std::vector<std::string> ownGenes;
 	unsigned int exportedAt = 0;
 	while (std::getline(in, line)) {
 		if (!line.empty() && line.back() == '\r')
@@ -2631,7 +2689,9 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 			} else if (key == "exported-at") {
 				l >> exportedAt;
 				hasExportedAt = !l.fail();
-			} else if (key == "creature")
+			} else if (key == "own-gene")
+				ownGenes.push_back(line.substr(std::min(line.size(), key.size() + 1)));
+			else if (key == "creature")
 				inRecord = true;
 		} else if (key == "end") {
 			ended = true;
@@ -2711,6 +2771,11 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 		return false;
 	}
 	std::string mon = adoptRecords(genome, s);
+	if (!ownGenes.empty()) {
+		readOwnGenes(ownGenes, s.moniker, mon);
+		if (auto* sk = dynamic_cast<SkeletalCreature*>(a)) // (drawn already, without them)
+			sk->skeletonInit();
+	}
 	if (devenv("OPENC2E_TEST_IMPORT_CREATURE")) {
 		monikerData& t = world.history->getMoniker(mon);
 		fmt::print("* TEST IMPORT {}: left at {}, now {}, born {}, age {} ticks\n", mon, hasExportedAt ? std::to_string(exportedAt) : std::string("(not recorded)"),

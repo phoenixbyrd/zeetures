@@ -233,9 +233,10 @@ std::shared_ptr<creaturesImage> imageManager::getImage(const std::string& name, 
 		}
 		if (!img) {
 			img = tryOpenImage(name + ".s16");
-			// Zeetures: the Grouchy grendels' faces from the side
+			// Zeetures: the Grouchy grendels' faces from the side, and the
+			// black their pictures lost
 			if (img)
-				MadeArt::addGrendelFaces(name, img->images);
+				MadeArt::mendGrendel(name, img->images);
 		}
 		// Zeetures: a picture made from the game's own (madeart/), when the
 		// player has no file of that name
@@ -422,6 +423,49 @@ std::shared_ptr<creaturesImage> imageManager::scaled(const std::shared_ptr<creat
 	img->images.resize(oldimage->images.size());
 	for (size_t i = 0; i < img->images.size(); ++i)
 		img->images[i] = ImageUtils::Scale(oldimage->images[i], k);
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
+// In C1's and C2's pictures pure black is see-through, and the artists' black
+// dots in the eyes came out as holes with it: by the pupils of many of the
+// game's own norns, up to a few pixels. On a dark face against a dark cave
+// they passed for black; on a white norn the cave showed through as dirt
+// ("this norn has transparent pixels on their face"; owner, 2026-12-29).
+std::shared_ptr<creaturesImage> imageManager::specksFilled(const std::shared_ptr<creaturesImage>& oldimage) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<const creaturesImage*, Entry> cache;
+	if (!oldimage)
+		return oldimage;
+	auto& e = cache[oldimage.get()];
+	if (e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	for (auto& im : oldimage->images)
+		img->images.push_back(ImageUtils::FillSpecks(im, 8));
+	e = Entry{oldimage, img};
+	return img;
+}
+
+std::shared_ptr<creaturesImage> imageManager::snowed(const std::shared_ptr<creaturesImage>& oldimage, int eyes) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::pair<const creaturesImage*, int>, Entry> cache;
+	auto key = std::make_pair((const creaturesImage*)oldimage.get(), eyes);
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	double sum = 0, n = 0;
+	for (auto& im : oldimage->images)
+		ImageUtils::AddMidLuminance(im, sum, n);
+	const float mean = n > 0 ? (float)(sum / n) : 128.0f;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	for (auto& im : oldimage->images)
+		img->images.push_back(ImageUtils::Snow(im, (ImageUtils::SnowEyes)eyes, mean));
 	cache[key] = Entry{oldimage, img};
 	return img;
 }

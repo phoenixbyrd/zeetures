@@ -51,6 +51,7 @@
 #include "Vehicle.h"
 #include "VoiceData.h"
 #include "World.h"
+#include "Yoyo.h"
 #include "historyManager.h"
 #include "caosVM.h"
 #include "caosScript.h"
@@ -771,7 +772,18 @@ static bool noAudioDevice() {
 void Agent::playAudio(std::string filename, bool controlled, bool loop, float pitch) {
 	assert(!dying);
 
-	sound.stop();
+	// A one-off sound (SNDE) is not the agent's own: it plays over the one
+	// running on it, which goes on until FADE, STPC or another (SNDC, SNDL)
+	// ends it. It used to be cut dead by any SNDE: the gene splicer's tubes
+	// lost the end of their hum to the splicing sound, and the submarine its
+	// engine to the first sound of its trip (a playtester, 2026-12-29: "the
+	// warmup and all the sounds layered gave it a lot of oomph"). And a new
+	// sound of its own takes over from the last as that fades.
+	Sound running;
+	if (!controlled)
+		running = std::move(sound);
+	else if (sound)
+		sound.fadeOut();
 	sound = soundmanager.playSound(filename, loop, pitch);
 	const char* by = controlled ? (loop ? "SNDL" : "SNDC") : "SNDE";
 	if (!sound)
@@ -789,9 +801,8 @@ void Agent::playAudio(std::string filename, bool controlled, bool loop, float pi
 		soundmanager.levelsOf(sound, volume, pan);
 		SoundReport::note(filename, SoundReport::Outcome::PLAYED, by, volume, pan);
 	}
-	if (!controlled) {
-		sound = {};
-	}
+	if (!controlled)
+		sound = std::move(running);
 }
 
 bool agentOnCamera(Agent* targ, bool checkall = false); // caosVM_camera.cpp
@@ -1011,8 +1022,12 @@ void Agent::physicsTick() {
 	if (engine.version == 1)
 		return; // C1 has no physics, and different attributes.
 
-	if (carriedby)
+	if (carriedby) {
+		// (the yo-yo in the hand hangs, falls, and is stopped: Yoyo.h)
+		if (Yoyo::dangling(this))
+			Yoyo::tick(this);
 		return; // We don't move when carried, so what's the point?
+	}
 
 	if (engine.version == 2) {
 		// Creatures 2 physics is different.
@@ -1262,6 +1277,30 @@ std::shared_ptr<Room> const Agent::bestRoomAt(unsigned int tryx, unsigned int tr
 		return r;
 }
 
+
+// two rooms that meet at an upright edge
+static bool sideBySide(const Room& a, const Room& b) {
+	return a.x_right <= b.x_left || b.x_right <= a.x_left;
+}
+
+// C2: level room edges that let creatures' weight rest but are drawn as
+// plain sky, spray, leaves or glass, by their rooms and height (each looked
+// at in the picture, 2026-12-29): the trees right of the treehouses' top
+// deck, the glass balls by the splicer, and the spray over the waterwheel.
+static bool openAirEdge(const Room& a, const Room& b) {
+	struct Edge {
+		unsigned int above, below;
+		float y;
+	};
+	static const Edge edges[] = {{62, 60, 1285}, {250, 60, 1285}, {35, 33, 1739}, {255, 33, 1739}, {192, 206, 2180}};
+	const Room& up = a.y_left_floor <= b.y_left_floor ? a : b;
+	const Room& down = &up == &a ? b : a;
+	for (auto& e : edges)
+		if (up.id == e.above && down.id == e.below && (e.y == 0 || std::fabs(up.y_left_floor - e.y) < 2))
+			return true;
+	return false;
+}
+
 // Creatures 2 collision finding
 void Agent::findCollisionInDirection(unsigned int i, class MetaRoom* m, Point src, int& dx, int& dy, Point& deltapt, double& delta, bool& collided, bool followrooms) {
 	src.x = (int)src.x;
@@ -1334,22 +1373,28 @@ void Agent::findCollisionInDirection(unsigned int i, class MetaRoom* m, Point sr
 		p.y = (int)p.y;
 
 		if (vehicle) {
-			if (src.x + p.x < vehicle->x + vehicle->cabinleft) {
+			// (C2: a side stops only what is moving out through it. A creature
+			// or an object wider than the cabin, in one of the gene splicer's
+			// glass tubes, stuck out at its sides, so it could not move at
+			// all and hung in the tube's top half where the hand let go of
+			// it; a playtester, 2026-12-29)
+			const bool out = engine.version != 2;
+			if ((out || dx < 0) && src.x + p.x < vehicle->x + vehicle->cabinleft) {
 				lastdirection = 0;
 				collided = true;
 				break;
 			}
-			if (src.x + p.x > vehicle->x + vehicle->cabinright) {
+			if ((out || dx > 0) && src.x + p.x > vehicle->x + vehicle->cabinright) {
 				lastdirection = 1;
 				collided = true;
 				break;
 			}
-			if (src.y + p.y < vehicle->y + vehicle->cabintop) {
+			if ((out || dy < 0) && src.y + p.y < vehicle->y + vehicle->cabintop) {
 				lastdirection = 2;
 				collided = true;
 				break;
 			}
-			if (src.y + p.y > vehicle->y + vehicle->cabinbottom) {
+			if ((out || dy > 0) && src.y + p.y > vehicle->y + vehicle->cabinbottom) {
 				lastdirection = 3;
 				collided = true;
 				break;
@@ -1440,13 +1485,16 @@ void Agent::findCollisionInDirection(unsigned int i, class MetaRoom* m, Point sr
 				collision = true;
 			}
 			// C2 flying critters (bees, flies, butterflies, moths: genus 16-18
-			// with collisions and no gravity) pass only fully open doorways.
-			// Small ones (bees 40, flies 20) slipped through the many room
-			// edges left at 100 to stop creatures, which are mostly drawn as
-			// solid rock, and so flew through rock (owner, 2026-11-14:
-			// "flying things ... seem to ignore room boundaries")
+			// with collisions and no gravity). Small ones (bees 40, flies 20)
+			// slipped through the room edges left at 100 to stop creatures,
+			// and so flew through rock and decks (owner, 2026-11-14:
+			// "flying things ... seem to ignore room boundaries"). They stop at
+			// the level ones, which are floors, but not at the upright ones,
+			// the open ends of decks and balconies, where bees gathered as if
+			// at a pane of glass (a playtester, 2026-12-29); nor at the few
+			// level ones drawn in open air (openAirEdge).
 			else if (engine.version == 2 && family == 2 && genus >= 16 && genus <= 18 && !sufferphysics() &&
-					 world.map->getDoorPerm(room, newroom) < 255) {
+					 world.map->getDoorPerm(room, newroom) < 255 && !sideBySide(*room, *newroom) && !openAirEdge(*room, *newroom)) {
 				collision = true;
 			}
 
@@ -1566,6 +1614,114 @@ void Agent::fallingPassC2(bool addGravity) {
 		dragStepC2(r->type == 2);
 }
 
+// C2: an object falling past a ledge stops when the middle of its left or
+// right side comes down on the ledge's rock, though all of it hangs in the
+// open below. In the shaft beside the incubator room, whose right wall is the
+// rock under the dock, a ball with its edge a few pixels past the wall stayed
+// there in mid-air, 60 px under the floor (late, 2026-12-29: "small invisible
+// platform slightly into the shaft"). It is moved off sideways, 2 px a tick,
+// and falls on. Only what has nothing under its own middle for 8 px, and is
+// held on one side only (one held on both lies across a gap).
+int Agent::c2HungByEdge() {
+	if (engine.version != 2 || !world.map || family != 2 || carriedby || invehicle || outofroomsystem || !suffercollisions() || !sufferphysics() || accg <= 0)
+		return 0;
+	MetaRoom* m = world.map->metaRoomAt(x, y);
+	if (!m)
+		return 0;
+	const float cx = x + getWidth() / 2.0f, bottom = y + getHeight();
+	std::shared_ptr<Room> r = world.map->roomAt(cx, bottom - 1);
+	if (!r || r->type == 2)
+		return 0;
+	// (on its floor line, or near enough: the search below does not always see it)
+	if (r->floorpoints.size() && size > r->floorvalue && std::fabs(r->floorYatX(cx) - bottom) <= 8.0f)
+		return 0;
+	struct TestOnly {
+		bool was = s_nudging;
+		TestOnly() { s_nudging = true; }
+		~TestOnly() { s_nudging = was; }
+	} testOnly;
+	const int keepdir = lastcollidedirection;
+	auto blocked = [&](unsigned int side, int dx, int dy) {
+		Point deltapt(0, 0);
+		double delta = 1000000000;
+		bool collided = false;
+		findCollisionInDirection(side, m, boundingBoxPoint(side), dx, dy, deltapt, delta, collided, true);
+		return collided;
+	};
+	int way = 0;
+	if (!blocked(3, 0, 8)) {
+		const bool left = blocked(0, 0, 2), right = blocked(1, 0, 2);
+		if (left != right)
+			way = left ? 1 : -1;
+		// (nor into a wall on the other side)
+		if (way != 0 && blocked(way > 0 ? 1 : 0, 2 * way, 0))
+			way = 0;
+	}
+	lastcollidedirection = keepdir;
+	return way;
+}
+
+bool Agent::c2SlideOffEdge(bool look) {
+	static const bool off = devenv("OPENC2E_NO_EDGE_SLIDE") != nullptr; // (to compare)
+	static const bool watch = devenv("OPENC2E_WATCH_MIDAIR") != nullptr;
+	if (off || (!hungByEdge && !look))
+		return false;
+	const int way = c2HungByEdge();
+	if (way == 0) {
+		if (hungByEdge)
+			falling = true; // (off it)
+		hungByEdge = false;
+		return false;
+	}
+	if (watch && !hungByEdge)
+		fmt::print("* MIDAIR t{} {} hung by its {} edge at ({:.0f}, {:.0f}): slides off\n", world.tickcount, identify(), way > 0 ? "left" : "right", x, y);
+	hungByEdge = true;
+	velx = 0;
+	vely = 0;
+	moveTo(x + 2 * way, y);
+	return true;
+}
+
+// C2: a script has set this object's speed. In Creatures 2 every object moves,
+// then every script runs, and only then does gravity pull and drag slow what
+// is falling; so a push is weakened by one tick of both before the object
+// first moves. Zeetures' objects have had this tick's gravity by the time
+// their scripts run, so a push went in whole: the dog toy, meant to step
+// along (VELY -15, gravity 10), leapt 19 px at each step, and the spinning
+// top (VELY -8 every other tick) climbed into the sky (playtester,
+// 2026-12-29). The snails and the ants' nest had been the same.
+// Zeetures' own world additions were written, and their throws and hops
+// judged by eye, without it, so they keep it whole; so do creatures.
+void Agent::pushedByScript(int axes, const std::string& scriptname) {
+	static const bool old = devenv("OPENC2E_OLD_SCRIPT_PUSH") != nullptr; // (to compare)
+	if (engine.version != 2 || old || family == 4 || !sufferphysics())
+		return;
+	const bool ours = scriptname.rfind("c1-", 0) == 0 || (scriptname.size() > 4 && scriptname.compare(scriptname.size() - 4, 4, ".cos") == 0);
+	if (ours) {
+		scriptPush = 0;
+		return;
+	}
+	if (scriptPush == 0)
+		world.scriptPushed.push_back(AgentRef(this));
+	scriptPush |= axes | (falling ? 0 : 4);
+}
+
+// (called once all scripts have run: World::tick)
+void Agent::scriptPushPassC2() {
+	const int push = scriptPush;
+	scriptPush = 0;
+	if (push == 0 || dying || !falling || !sufferphysics() || carriedby || invehicle)
+		return;
+	const float vx = velx, vy = vely;
+	fallingPassC2(true);
+	// (what the script did not set has had its gravity and drag already,
+	// unless the object lay still until now)
+	if (!(push & 5))
+		velx = vx;
+	if (!(push & 6))
+		vely = vy;
+}
+
 // C2: physics has just stopped this object: it did not move for two ticks,
 // or it came down on something too slowly to bounce (landed). Some such
 // stops are no rest at all:
@@ -1591,6 +1747,8 @@ void Agent::c2StoppedInTheAir(bool landed) {
 	static const bool watch = devenv("OPENC2E_WATCH_MIDAIR") != nullptr;
 	if (engine.version != 2 || !world.map || carriedby || invehicle || outofroomsystem)
 		return;
+	if (c2SlideOffEdge(true))
+		return;
 	if (!landed && sufferphysics() && accg > 0 && c2FreeBelow(2)) {
 		if (watch)
 			fmt::print("* MIDAIR t{} {} stopped at ({:.0f}, {:.0f}) with nothing under it{}\n", world.tickcount, identify(), x, y, old ? "" : ": falls");
@@ -1600,6 +1758,34 @@ void Agent::c2StoppedInTheAir(bool landed) {
 			vely = 0;
 		}
 		wedgedStops = 0;
+		return;
+	}
+	// - and one that flies (no gravity) wedged the same way: a firefly (2 18 4)
+	//   that came up under the volcano's sloping walkway was held half through
+	//   its floor for good, every move it tried stopped (reported by late,
+	//   2026-12-29). It is put at the nearest place clear of the walls.
+	if (family == 2 && suffercollisions() && !sufferphysics()) {
+		if (validInRoomSystem() && !c2BoxAcrossWall()) {
+			wedgedStops = 0;
+			return;
+		}
+		if (++wedgedStops < 3)
+			return;
+		wedgedStops = 0;
+		const float wasx = x, wasy = y;
+		static const float ways[8][2] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}, {-0.7f, -0.7f}, {0.7f, -0.7f}, {-0.7f, 0.7f}, {0.7f, 0.7f}};
+		bool clear = false;
+		for (float far = 2; far <= 80 && !clear && !old; far += 2)
+			for (auto& way : ways) {
+				moveTo(wasx + std::round(way[0] * far), wasy + std::round(way[1] * far));
+				if ((clear = validInRoomSystem() && !c2BoxAcrossWall()))
+					break;
+			}
+		if (!clear)
+			moveTo(wasx, wasy);
+		if (watch)
+			fmt::print("* MIDAIR t{} {} (flying) held across a wall at ({:.0f}, {:.0f}): {}\n", world.tickcount, identify(), wasx, wasy,
+				clear ? fmt::format("set at ({:.0f}, {:.0f})", x, y) : std::string("no place clear"));
 		return;
 	}
 	if (family == 2 && suffercollisions() && sufferphysics() && (!validInRoomSystem() || c2BoxAcrossWall())) {
@@ -1652,6 +1838,12 @@ void Agent::physicsTickC2() {
 
 	if (dx != 0 || dy != 0)
 		falling = true;
+
+	// C2: one held in mid-air by a ledge at its side slides off it; now and
+	// then a resting thing that can be moved looks too, for those saved so
+	if (engine.version == 2 && family == 2 && !falling &&
+		(hungByEdge || ((attr & 3) && (world.tickcount + (unsigned int)getUNID() * 3) % 50 == 0)) && c2SlideOffEdge(true))
+		return;
 
 	// C2: an object at rest over open water sinks (owner, 2026-11-20: a toy,
 	// seeds and a tin lay on the east sea's surface). Objects stopped there
@@ -2372,6 +2564,15 @@ void Agent::addCarried(AgentRef a) {
 	if (Experiments::keepsIn(a.get(), this))
 		return;
 
+	// already in hand: nothing to do. A quick double click asks the hand to
+	// pick the same thing up twice; the second time it was let go first, which
+	// over a lift put it aboard, and was then taken again still on the lift's
+	// list, so wherever it was put down later it went up and down with that
+	// lift (owner, 2026-12-29: "moving this lift in any direction also moves
+	// this honey")
+	if (engine.version < 3 && carrying == a && a->carriedby == AgentRef(this))
+		return;
+
 	// TODO: muh, vehicle drop needs more thought
 	if (a->invehicle) {
 		Vehicle* v = dynamic_cast<Vehicle*>(a->invehicle.get());
@@ -2451,6 +2652,8 @@ bool Agent::beDropped() {
 				continue;
 			Vehicle* v = dynamic_cast<Vehicle*>(a.get());
 			if (!v || Experiments::isCabinet(v)) // (the cryo cabinet takes only what the hand gives it, above)
+				continue;
+			if (family == 4 && v->isIncubator()) // (it holds eggs: see Vehicle::letOutOfIncubator)
 				continue;
 
 			/* check whether our *centre* lies inside the vehicle cabin */
@@ -2664,6 +2867,8 @@ void Agent::setClassifier(unsigned char f, unsigned char g, unsigned short s) {
 	category = world.findCategory(family, genus, species);
 }
 
+bool Agent::placesOutOfRock = false;
+
 bool Agent::tryMoveToPlaceAround(float x, float y) {
 	if (!suffercollisions()) {
 		moveTo(x, y);
@@ -2695,9 +2900,15 @@ bool Agent::tryMoveToPlaceAround(float x, float y) {
 		if (!home)
 			home = world.map->roomAt(x + getWidth() - 2, by);
 	}
+	// (what the hand lets go of is not set down in rock: PointerAgent.cpp)
+	if (placesOutOfRock && home && home->solidRock())
+		home.reset();
 	auto fits = [&](float px, float py, bool sameRoom) {
 		if (!validInRoomSystem(Point(px, py), getWidth(), getHeight(), perm))
 			return false;
+		if (placesOutOfRock)
+			if (auto r = world.map->roomAt(px + getWidth() / 2.0f, py + getHeight() - 1); !r || r->solidRock())
+				return false;
 		if (!sameRoom)
 			return true;
 		return world.map->roomAt(px + getWidth() / 2.0f, py + getHeight() - 1) == home;

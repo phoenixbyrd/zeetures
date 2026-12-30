@@ -1205,7 +1205,7 @@ struct Splash {
 };
 std::vector<Splash> s_splashes;
 
-std::shared_ptr<creaturesImage> s_flakes, s_stones, s_leaves, s_white, s_warm, s_glow;
+std::shared_ptr<creaturesImage> s_flakes, s_stones, s_leaves, s_warm, s_glow;
 std::vector<std::shared_ptr<creaturesImage>> s_fogBanks;
 
 void makePictures() {
@@ -1214,15 +1214,6 @@ void makePictures() {
 	s_flakes = picture("zeetures weather snow", {ball(3, {255, 255, 255}, {200, 212, 232}), ball(4, {255, 255, 255}, {196, 208, 230}), ball(6, {255, 255, 255}, {190, 204, 228})});
 	s_stones = picture("zeetures weather hail", {ball(4, {250, 252, 255}, {150, 165, 190}), ball(5, {248, 250, 255}, {140, 156, 184})});
 	s_leaves = picture("zeetures weather leaves", {leaf(0, 0), leaf(0, 1), leaf(1, 0), leaf(1, 1), leaf(2, 0), leaf(2, 1)});
-	// a white checker for the lightning's flash (half the pixels)
-	{
-		Image im = newImage(64, 64);
-		for (int y = 0; y < 64; y++)
-			for (int x = 0; x < 64; x++)
-				if (dither(x, y, 0.5f))
-					put(im, x, y, 235, 238, 255);
-		s_white = picture("zeetures weather flash", {im});
-	}
 	// the heatwave's warm light, multiplied over the view
 	{
 		Image im = newImage(1, 1);
@@ -1268,6 +1259,8 @@ struct Bolt {
 	std::vector<std::vector<std::pair<float, float>>> strokes; // the main bolt, then its forks
 	float gx = 0, gy = 0; // where it lands
 	float age = 0; // ms
+	std::shared_ptr<creaturesImage> light; // (made when first drawn: makeStrikeLight)
+	int lightX = 0, lightY = 0;
 };
 std::vector<Bolt> s_bolts;
 
@@ -2979,7 +2972,7 @@ void stage2Tick() {
 				}
 			}
 		}
-	// the wind storm blows light loose things along
+	// the wind storm blows light loose things along (and windsocks: windsockWind)
 	if (s_spell == WINDSTORM && s_mix > 0.3f) {
 		const float gust = 0.55f + 0.45f * std::sin(now * 0.07f) * std::sin(now * 0.023f + 1.0f);
 		for (auto& a : world.agents) {
@@ -3858,8 +3851,9 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			}
 	}
 
-	// lightning: the bolt, a second stroke, a flash over the view, the glow
-	// where it landed
+	// lightning: the bolt, a second stroke, the glow where it landed (and its
+	// light on everything near it, once the night's dark is drawn:
+	// drawStrikeLight)
 	for (size_t i = 0; i < s_bolts.size();) {
 		Bolt& b = s_bolts[i];
 		b.age += dt;
@@ -3884,12 +3878,6 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 				}
 			}
 		}
-		if (b.age < 90) { // the flash (its checker on the world's grid too)
-			const int ox = -(((vx % 64) + 64) % 64), oy = -(((vy % 64) + 64) % 64);
-			for (int y = oy; y < vh; y += 64)
-				for (int x = ox; x < vw; x += 64)
-					surface->renderCreaturesImage(*s_white, 0, x, y);
-		}
 		if (b.age < 2500 && (b.age < 1200 || ((int)b.age / 120) % 2 == 0)) {
 			auto [gx, gy] = toScreen(b.gx, b.gy);
 			surface->renderCreaturesImage(*s_glow, 0, gx - 45 - (((gx - 45 + vx) % 4) + 4) % 4, gy - 18 - (((gy - 18 + vy) % 4) + 4) % 4);
@@ -3912,26 +3900,189 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	}
 }
 
-bool shimmering() {
-	return engine.version == 2 && on() && s_spell == HEATWAVE && s_mix > 0.05f;
+// A bolt's light: everything near it is lit, in its own colors, less and less
+// with the distance from it and only under the open sky, and gone in under half
+// a second (owner, 2026-12-29: "I don't think I like the new lightning flash
+// effect as an overlay"; of five others, "do C": the light around the bolt).
+// Before, white dots flashed over all of the surface in view. A picture of 16 px
+// cells, drawn smoothly: how much brighter (its alpha 0: RenderOptions'
+// brighten), then what is added to that, most of it where the bolt lands.
+float strikeLight(float distance) {
+	return std::exp(-std::pow(std::max(0.0f, distance) / 170.0f, 1.4f));
+}
+
+// how much of it shows in the light of the day: all in the dead of night, and
+// little at noon, when the sky is nearly white already (all of it made a solid
+// white column there)
+float strikeLightBy(float daylight) {
+	const float dark = std::clamp((1.0f - daylight) / 0.5f, 0.0f, 1.0f);
+	return 0.15f + 0.85f * dark;
+}
+
+static const int LIGHT_CELL = 16, LIGHT_REACH = 560;
+static const float LIGHT_MS = 400.0f;
+
+static void makeStrikeLight(Bolt& b, MetaRoom* m, const Places& P) {
+	const auto& path = b.strokes[0];
+	float x0 = b.gx, x1 = b.gx, y0 = b.gy, y1 = b.gy;
+	for (auto [x, y] : path)
+		x0 = std::min(x0, x), x1 = std::max(x1, x), y0 = std::min(y0, y), y1 = std::max(y1, y);
+	b.lightX = (int)std::floor(x0) - LIGHT_REACH, b.lightY = (int)std::floor(y0) - LIGHT_REACH;
+	const int w = ((int)(x1 - x0) + 2 * LIGHT_REACH) / LIGHT_CELL + 1, h = ((int)(y1 - y0) + 2 * LIGHT_REACH) / LIGHT_CELL + 1;
+	const int W = (int)m->width();
+	Image brighter = newImage(w, h), added = newImage(w, h);
+	for (int cy = 0; cy < h; cy++)
+		for (int cx = 0; cx < w; cx++) {
+			const int left = b.lightX + cx * LIGHT_CELL, top = b.lightY + cy * LIGHT_CELL;
+			const float x = left + LIGHT_CELL / 2.0f, y = top + LIGHT_CELL / 2.0f;
+			float nearest = 1e9f;
+			for (size_t i = 0; i < path.size(); i += 4)
+				nearest = std::min(nearest, std::hypot(x - path[i].first, y - path[i].second));
+			const int wx = P.mx + (m->wraparound() ? ((left % W) + W) % W : left);
+			const float out = SkyTint::outdoors(m, wx, P.my + top, wx + LIGHT_CELL - 1, P.my + top + LIGHT_CELL - 1);
+			const float open = out < 0 ? 1.0f : out; // (no sky known there: all of it open)
+			const float k = strikeLight(nearest) * open;
+			const float dx = (x - b.gx) / 120.0f, dy = (y - b.gy) / 55.0f, foot = std::exp(-dx * dx - dy * dy) * 0.75f * open;
+			put(brighter, cx, cy, (int)std::lround(157 * k), (int)std::lround(168 * k), (int)std::lround(200 * k));
+			brighter.data.data()[(size_t(cy) * w + cx) * 4 + 3] = 0;
+			put(added, cx, cy, (int)std::lround(24 * k + 120 * foot), (int)std::lround(28 * k + 125 * foot), (int)std::lround(42 * k + 150 * foot));
+		}
+	b.light = picture("zeetures weather strike light", {brighter, added});
+}
+
+void drawStrikeLight(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
+	if (engine.version != 2 || !on() || !surface || !m || s_bolts.empty())
+		return;
+	Places* P = placesFor(m);
+	if (!P)
+		return;
+	const std::array<float, 3> day = SkyTint::currentLight();
+	const float much = strikeLightBy((day[0] + day[1] + day[2]) / 3);
+	for (Bolt& b : s_bolts) {
+		if (b.age >= LIGHT_MS || b.strokes.empty())
+			continue;
+		if (!b.light)
+			makeStrikeLight(b, m, *P);
+		RenderOptions o;
+		o.smooth = true;
+		o.override_drawsize = true;
+		o.overridden_drawwidth = (int)b.light->width(0) * LIGHT_CELL;
+		o.overridden_drawheight = (int)b.light->height(0) * LIGHT_CELL;
+		o.tintr = o.tintg = o.tintb = (uint8_t)std::lround(255 * much * (1.0f - b.age / LIGHT_MS));
+		const int x = b.lightX - (adjustx - P->mx), y = b.lightY - (adjusty - P->my), W = m->wraparound() ? (int)m->width() : 0;
+		for (int pass = W ? -1 : 0; pass <= (W ? 1 : 0); pass++) {
+			o.additive = false;
+			o.brighten = true;
+			for (int twice = 0; twice < 2; twice++) // (once can no more than double)
+				surface->renderCreaturesImage(*b.light, 0, x + pass * W, y, o);
+			o.brighten = false;
+			o.additive = true;
+			surface->renderCreaturesImage(*b.light, 1, x + pass * W, y, o);
+		}
+	}
+}
+
+// The shimmer of hot air: over the open ground in a heatwave, and wherever a
+// room is as hot as the desert is then (owner, 2026-12-29: "there are areas of
+// the volcano just as hot all the time; apply the effect there, as well--and
+// anywhere else that ever gets that hot"). In a heatwave the desert's rooms
+// reach 185-199; on any other day they stop at 176-180, and the volcano's lava
+// chamber is at 206 in every season. Its neighbors are at 155-160, though the
+// lava runs on into them, so the shimmer thins out a way past the doorways.
+float shimmerAt(int temp) {
+	return std::clamp((temp - 183) / 15.0f, 0.0f, 1.0f);
+}
+
+struct HotAir {
+	int x0, x1; // (in the view, as are the rest)
+	int ground; // the floor: the most there, less up to HOT_BAND above it
+	int bottom; // and how far below it (lava lies below the path across it)
+	float k;
+};
+static const int HOT_COLUMN = 32, HOT_BAND = 110, HOT_SPILL = 260, HOT_FADE = 40;
+static std::vector<HotAir> s_hotAir; // (kept, so as not to be made anew each frame)
+
+static float hotRoom(const Room& r) {
+	return r.type != 2 ? shimmerAt(r.temp) : 0.0f; // (no air under water)
+}
+
+static void findHotAir(int camx, int camy, int w, int h) {
+	s_hotAir.clear();
+	if (engine.version != 2 || !world.map)
+		return;
+	MetaRoom* m = engine.camera ? engine.camera->getMetaRoom() : nullptr;
+	if (!m)
+		return;
+	const bool heatwave = on() && s_spell == HEATWAVE && s_mix > 0.05f;
+	std::vector<Room*> hot;
+	for (auto& r : world.map->getRooms())
+		if (hotRoom(*r) > 0)
+			hot.push_back(r.get());
+	if (!heatwave && hot.empty())
+		return;
+	auto add = [&](int bx, int ground, int bottom, float k) {
+		if (k > 0.02f && ground - HOT_BAND < h && bottom > 0)
+			s_hotAir.push_back({bx, std::min(bx + HOT_COLUMN, w), ground, bottom, k});
+	};
+	Places* P = on() ? placesFor(m) : nullptr;
+	const int mx = (int)m->x(), W = (int)m->width();
+	for (int bx = 0; bx < w; bx += HOT_COLUMN) {
+		int c = camx + bx + HOT_COLUMN / 2 - mx;
+		if (m->wraparound())
+			c = ((c % W) + W) % W;
+		const int wx = mx + c;
+		// the open ground
+		int open = INT_MIN;
+		if (P && c >= 0 && c < P->W && P->s0kind[c] == FLOOR) {
+			open = (int)P->s0[c] + P->my;
+			float k = heatwave ? std::clamp(s_mix, 0.0f, 1.0f) : 0.0f;
+			for (Room* r : hot)
+				if (r->containsPoint((float)wx, (float)open - 8))
+					k = std::max(k, hotRoom(*r));
+			add(bx, open - camy, open - camy + 2, k);
+		}
+		// the floors of hot rooms, and of those their doorways open into
+		auto floorOf = [&](Room& r, bool lava, float k) {
+			if (r.type == 2 || r.floorpoints.empty())
+				return;
+			const int floor = (int)r.floorYatX((float)wx);
+			if (std::abs(floor - open) <= 40)
+				return; // (the open ground, above)
+			const int bottom = lava ? (int)std::max(r.y_left_floor, r.y_right_floor) + HOT_FADE : floor + 2;
+			add(bx, floor - camy, bottom - camy, k);
+		};
+		for (Room* r : hot) {
+			const bool lava = r->hsrc >= 60;
+			if (wx >= (int)r->x_left && wx < (int)r->x_right) {
+				floorOf(*r, lava, hotRoom(*r));
+				continue;
+			}
+			const int past = wx < (int)r->x_left ? (int)r->x_left - wx : wx - (int)r->x_right;
+			if (past >= HOT_SPILL)
+				continue;
+			r->forEachDoor([&](const std::shared_ptr<Room>& n, const RoomDoor& door) {
+				if (door.perm > 0 && wx >= (int)n->x_left && wx < (int)n->x_right && hotRoom(*n) <= 0)
+					floorOf(*n, lava, hotRoom(*r) * (1.0f - (float)past / HOT_SPILL) * std::min(door.perm, 255) / 255.0f);
+			});
+		}
+	}
+}
+
+bool shimmering(int camx, int camy, int w, int h) {
+	findHotAir(camx, camy, w, h);
+	return !s_hotAir.empty();
 }
 
 // The heatwave's shimmer (owner, 2026-11-27: "I'm not seeing the heatwave
 // distortions"): the world, drawn off-screen, is copied onto the window, then
-// the air just above the open ground copied again in rows 3 px tall, each
+// the air just above the ground copied again in rows 3 px tall, each
 // moved a pixel or two sideways, the most near the ground, waving with time.
 // The same row moves the same way the length of the view, so the bands meet.
 void shimmer(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, int camy) {
 	const int zw = drawn->getWidth(), zh = drawn->getHeight();
 	window->blitRenderTarget(drawn, Rect2f(0, 0, zw * zoom, zh * zoom));
-	MetaRoom* m = engine.camera ? engine.camera->getMetaRoom() : nullptr;
-	Places* P = placesFor(m);
-	if (!P)
-		return;
-	const int vx = camx - P->mx, vy = camy - P->my;
 	const float t = ((float)world.worldtickcount + engine.tickFraction()) * 0.1f; // (seconds, at the world's pace)
-	const float mix = std::clamp(s_mix, 0.0f, 1.0f);
-	const int B = 32, ROW = 3, BAND = 110;
+	const int ROW = 3;
 	// speech bubbles stay steady (owner, 2026-11-27): the parts of rows they
 	// cover are left where they are
 	struct Box {
@@ -3943,43 +4094,56 @@ void shimmer(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, in
 			int ax = (int)a->x - camx, ay = (int)a->y - camy;
 			keep.push_back({ax - 3, ay - 3, ax + (int)a->getWidth() + 3, ay + (int)a->getHeight() + 3});
 		}
-	for (int bx = 0; bx < zw; bx += B) {
-		int c = ((vx + bx + B / 2) % P->W + P->W) % P->W;
-		if (P->s0kind[c] != FLOOR)
-			continue;
-		const int ground = (int)P->s0[c] - vy;
-		const int top = std::max(0, ground - BAND), bottom = std::min(zh, ground + 2);
-		for (int y = top - (((top + vy) % ROW) + ROW) % ROW; y < bottom; y += ROW) {
-			if (y < 0)
+	int first = zh, last = 0;
+	for (auto& b : s_hotAir)
+		first = std::min(first, std::max(0, b.ground - HOT_BAND)), last = std::max(last, std::min(zh, b.bottom));
+	std::vector<std::pair<int, int>> pieces, next;
+	auto draw = [&](int y, int x0, int x1, int dx) {
+		if (dx == 0 || x1 <= x0)
+			return;
+		// the row's piece, less any part a bubble covers
+		pieces.assign(1, {x0, x1});
+		for (auto& k : keep) {
+			if (y + ROW <= k.y0 || y >= k.y1)
 				continue;
-			const float k = std::clamp((float)(y - (ground - BAND)) / BAND, 0.0f, 1.0f) * mix;
-			const float wy = (float)(y + vy);
-			const float wave = std::sin(t * 2.6f + wy * 0.33f) * 1.3f + std::sin(t * 4.1f - wy * 0.71f) * 0.7f;
-			const int dx = (int)std::lround(wave * k);
-			if (dx == 0)
-				continue;
-			// the row's piece, less any part a bubble covers
-			std::vector<std::pair<int, int>> pieces = {{bx, std::min(bx + B, zw)}};
-			for (auto& k : keep) {
-				if (y + ROW <= k.y0 || y >= k.y1)
+			next.clear();
+			for (auto [a, b] : pieces) {
+				if (k.x1 <= a || k.x0 >= b) {
+					next.push_back({a, b});
 					continue;
-				std::vector<std::pair<int, int>> next;
-				for (auto [a, b] : pieces) {
-					if (k.x1 <= a || k.x0 >= b) {
-						next.push_back({a, b});
-						continue;
-					}
-					if (k.x0 > a)
-						next.push_back({a, k.x0});
-					if (k.x1 < b)
-						next.push_back({k.x1, b});
 				}
-				pieces.swap(next);
+				if (k.x0 > a)
+					next.push_back({a, k.x0});
+				if (k.x1 < b)
+					next.push_back({k.x1, b});
 			}
-			for (auto [a, b] : pieces)
-				if (b > a)
-					window->blitRenderTargetPart(drawn, Rect2f((float)a, (float)y, (float)(b - a), (float)ROW), Rect2f((a + dx) * zoom, y * zoom, (b - a) * zoom, ROW * zoom));
+			pieces.swap(next);
 		}
+		for (auto [a, b] : pieces)
+			if (b > a)
+				window->blitRenderTargetPart(drawn, Rect2f((float)a, (float)y, (float)(b - a), (float)ROW), Rect2f((a + dx) * zoom, y * zoom, (b - a) * zoom, ROW * zoom));
+	};
+	for (int y = first - (((first + camy) % ROW) + ROW) % ROW; y < last; y += ROW) {
+		if (y < 0)
+			continue;
+		const float wy = (float)(y + camy);
+		const float wave = std::sin(t * 2.6f + wy * 0.33f) * 1.3f + std::sin(t * 4.1f - wy * 0.71f) * 0.7f;
+		int from = 0, to = 0, by = 0; // columns moved alike are copied together
+		for (auto& b : s_hotAir) {
+			if (y < b.ground - HOT_BAND || y >= b.bottom)
+				continue;
+			float k = std::clamp((float)(y - (b.ground - HOT_BAND)) / HOT_BAND, 0.0f, 1.0f) * b.k;
+			if (b.bottom > b.ground + HOT_FADE) // (lava: thinning out at its foot)
+				k *= std::clamp((float)(b.bottom - y) / HOT_FADE, 0.0f, 1.0f);
+			const int dx = (int)std::lround(wave * k);
+			if (dx == by && b.x0 == to) {
+				to = b.x1;
+				continue;
+			}
+			draw(y, from, to, by);
+			from = b.x0, to = b.x1, by = dx;
+		}
+		draw(y, from, to, by);
 	}
 }
 
@@ -4002,6 +4166,39 @@ bool openSky(float wx, float wy) {
 	if (x < 0 || y < 0 || x >= P->W || y >= P->H)
 		return false;
 	return P->precip.get(x, y);
+}
+
+// Windsocks (2 9 6) turn and fill by their room's WNDX, which our storms never
+// touched: the air pressure's wind, often a light westward one, held the sock
+// out to the west in a storm blowing east (late, 2026-12-29). A storm's wind
+// takes over from it as it grows. The sock's script stands it out further at
+// 100 and 200: a wind storm holds it straight, with the gusts.
+int stormOverRoomWind(int roomWind, float storm) {
+	return (int)std::lround(roomWind * (1.0f - std::clamp(storm / 60.0f, 0.0f, 1.0f)) + storm);
+}
+
+int windsockWind(Agent* sock, int roomWind) {
+	if (engine.version != 2 || !world.map || !sock)
+		return roomWind;
+	const float full = s_spell == WINDSTORM ? 250.0f : s_spell == THUNDERSTORM ? 120.0f : s_spell == TORRENTIAL ? 70.0f : 0.0f;
+	if (full <= 0 || s_mix <= 0)
+		return roomWind;
+	const float cx = sock->x + sock->getWidth() / 2.0f, cy = sock->y + sock->getHeight() / 2.0f;
+	MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, cx), (unsigned int)std::max(0.0f, cy));
+	Places* P = m ? placesFor(m) : nullptr;
+	if (!P)
+		return roomWind;
+	// (out in the open: part of its box may hang over a branch or a mast)
+	bool open = false;
+	for (int dy : {-24, 0, 24})
+		for (int dx : {-24, 0, 24}) {
+			const int c = (((int)cx + dx - P->mx) % P->W + P->W) % P->W, y = (int)cy + dy - P->my;
+			open = open || (y >= 0 && y < P->H && P->wind.get(c, y));
+		}
+	if (!open)
+		return roomWind;
+	const float t = (float)world.tickcount, blow = 0.85f + 0.15f * std::sin(t * 0.07f) * std::sin(t * 0.023f + 1.0f);
+	return stormOverRoomWind(roomWind, full * s_mix * blow);
 }
 
 unsigned int sinceRain() {

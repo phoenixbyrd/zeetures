@@ -29,10 +29,12 @@
 #include "openc2eimgui/WordPicker.h"
 
 #include "Camera.h"
+#include "ClipRecorder.h"
 #include "DullPart.h"
 #include "SpritePart.h"
 #include "Engine.h"
 #include "HandMovable.h"
+#include "Yoyo.h"
 #include "ObjectLocks.h"
 #include "openc2eimgui/LockMenu.h"
 
@@ -157,6 +159,11 @@ void SettleWhereLetGo(Agent* held) {
 	const bool fixed = HandMovable::stationary(held);
 	if ((!held->suffercollisions() && !fixed) || !world.map)
 		return;
+	// (let go in a lift or a boat, it is aboard, and stays in the cabin: set
+	// down on the ground by it, it went on riding from there; Vehicle.cpp,
+	// letOffStrays)
+	if (held->invehicle)
+		return;
 	// (and it stays where it is set down: one with physics, the cheese
 	// machine or the doghouse, was left to fall by itself, after its pieces
 	// had been put by it in the air, so the hopper or the post hung there;
@@ -189,13 +196,26 @@ void SettleWhereLetGo(Agent* held) {
 		return;
 	}
 	float bx = held->x + w / 2.0f;
+	// (over the seam of a wrapping world, its middle is at the other end)
+	if (MetaRoom* m = world.map->metaRoomAt((unsigned int)std::max(0.0f, held->x), (unsigned int)std::max(0.0f, held->y)); m && m->wraparound() && bx >= m->x() + (float)m->width())
+		bx -= (float)m->width();
 	std::shared_ptr<Room> r = world.map->roomAt(bx, held->y + h - 1);
 	if (!r)
 		r = world.map->roomAt(bx, held->y + h / 2.0f);
 	// (a fixed object over a room that takes things as they are is set down
 	// on its floor too: kept at rest wherever it was let go, the electric
 	// gate hung in the air over the treehouses' swamp; Caitlin, 2026-12-11)
-	if (r && (r->dropstatus != 2 || fixed)) {
+	// In rock (the walls round the gene splicer's room and the ground under it
+	// and under the glass tube's mouth, among others: a playtester's
+	// pictures, 2026-12-29, of toys left hanging there) nothing is left: it
+	// goes to the nearest place in a real room. C2's own hand would not let go
+	// there at all.
+	struct OutOfRock {
+		OutOfRock() { Agent::placesOutOfRock = true; }
+		~OutOfRock() { Agent::placesOutOfRock = false; }
+	} outOfRock;
+	const bool inRock = r && !fixed && r->solidRock();
+	if (r && !inRock && (r->dropstatus != 2 || fixed)) {
 		float floory = r->floorYatX(bx);
 		// (a fixed object the hand moves is set down on the floor below it at
 		// once, with physics or not, so its pieces go with it)
@@ -238,11 +258,17 @@ void SettleWhereLetGo(Agent* held) {
 			}
 		}
 	}
-	if (held->validInRoomSystem()) {
+	if (!inRock && held->validInRoomSystem()) {
 		report("on the floor");
 		return;
 	}
 	if (held->tryMoveToPlaceAround(held->x, held->y)) {
+		// (not in the earth under that room's floor line: a pot let go under
+		// the willow garden stayed there, 2026-12-29)
+		const float mx = held->x + w / 2.0f;
+		if (auto in = world.map->roomAt(mx, held->y + h - 1); in && !fixed && in->type != 2 && in->floorvalue == 0 && !in->floorpoints.empty())
+			if (const float line = in->floorYatX(mx); held->y + h > line + 1 && held->validInRoomSystem(Point(held->x, line - h), w, h, held->perm))
+				held->moveTo(held->x, line - h);
 		report("at the nearest place it fits");
 		return;
 	}
@@ -251,7 +277,7 @@ void SettleWhereLetGo(Agent* held) {
 	float bestd = 0, bestx = 0;
 	float cy = held->y + h / 2.0f;
 	for (auto& rm : world.map->getRooms()) {
-		if (!rm || rm->x_right - rm->x_left < w)
+		if (!rm || rm->x_right - rm->x_left < w || rm->solidRock())
 			continue;
 		float x = std::clamp(bx, (float)rm->x_left + w / 2.0f, (float)rm->x_right - w / 2.0f);
 		float top = std::min(rm->y_left_ceiling, rm->y_right_ceiling), bottom = std::max(rm->y_left_floor, rm->y_right_floor);
@@ -278,6 +304,8 @@ void PointerAgent::adjustCarried(float xoffset, float yoffset) {
 		HandMovable::follow(this, carrying.get());
 		return;
 	}
+	if (carrying && Yoyo::is(carrying.get()))
+		return; // (it hangs on its string: Yoyo.h)
 	Agent::adjustCarried(xoffset, yoffset);
 }
 
@@ -543,6 +571,7 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 		/* mouse move events are (apparently - see eg C3 agent help) still handled with handle_events disabled, but nothing else */
 		return;
 	} else if (event.type == eventmousebuttondown) {
+		ClipRecorder::noteWorldPress(event.button, x, y); // (Help > Record a Clip)
 		if (pickNext && (event.button == buttonleft || event.button == buttonright)) {
 			Agent* picked = event.button == buttonleft ? world.agentAt(x, y, true) : nullptr;
 			auto f = std::move(pickNext);
@@ -578,6 +607,10 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 			if (engine.version == 2 && !carrying && Experiments::handClick((float)x, (float)y))
 				return;
 			CompoundPart* a = world.partAt(x, y, true, false, true);
+			// the yo-yo in the hand: a click on nothing else lets its string
+			// out, or winds it in
+			if ((!a || a->getParent() == carrying.get()) && Yoyo::click())
+				return;
 			// C1/C2: clicking a creature selects it, also where something is
 			// drawn over it (its speech bubble, what it carries, the hand's
 			// typing bubble when teaching it a word; owner, 2026-11-10: a

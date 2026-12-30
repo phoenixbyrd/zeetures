@@ -872,7 +872,11 @@ bool SkeletalCreature::waterColumn(float x, float y, WaterColumn& c) {
 	for (int dy = 0; dy <= 48 && !r; dy += 4)
 		if (std::shared_ptr<Room> q = world.map->roomAt(x, y + dy); q && q->type == 2)
 			r = q;
-	if (!r)
+	// (nor in rock: a water-breather in the rock under the west dock swam in
+	// it, was lifted onto the dock, and swam on where it had been, over and
+	// over; owner, 2026-12-29: "weird jittery stuff happening with the
+	// swimming creature on the western dock")
+	if (!r || r->shutForGood())
 		return false;
 	std::shared_ptr<Room> top = r;
 	for (int k = 0; k < 8; k++) {
@@ -1086,6 +1090,17 @@ void SkeletalCreature::stopSwimming(const char* why, float floorY, float standX)
 		const float feet = (float)std::max(attachmentY(11, 1), attachmentY(12, 1));
 		if (bodyMiddle(nx, ny))
 			moveTo(x + standX - nx, floorY - 1 - feet);
+		// (and both feet on the ledge's side of its edge, which a climb puts
+		// 22 px short of standX: with one out over the water, a climber fell
+		// straight back in, or down through the rock into the little cave
+		// under the west sea's east dock; about one climb in four there)
+		if (out) {
+			const float edge = standX - (east ? 22.0f : -22.0f);
+			const float back = east ? std::min(attachmentX(11, 1), attachmentX(12, 1)) : std::max(attachmentX(11, 1), attachmentX(12, 1));
+			const float over = east ? edge + 5 - (x + back) : edge - 5 - (x + back);
+			if (east ? over > 0 : over < 0)
+				moveTo(x + over, y);
+		}
 	} else if (bodyMiddle(nx, ny))
 		moveTo(x + mx - nx, y + my - ny);
 	velx = vely = 0;

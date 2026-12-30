@@ -593,7 +593,7 @@ bool NatureByHand(const Project& p) {
 	return !p.genomeFile.empty() || !p.geneBytes.empty() || !p.cutGenes.empty() || !p.addedGenes.empty();
 }
 bool AdvancedBits(const Project& p) {
-	if (NatureByHand(p) || !p.traits.rules.empty() || p.traits.egg.kind == BreedTraits::Egg::STOCK || !p.traits.egg.picture.empty() || !p.traits.voice.sounds.empty() || BreedTraits::foundersSet(p.traits))
+	if (NatureByHand(p) || !p.traits.rules.empty() || p.traits.egg.kind == BreedTraits::Egg::STOCK || !p.traits.egg.picture.empty() || !p.traits.voice.sounds.empty() || BreedTraits::foundersSet(p.traits) || !p.traits.ageing.usual() || !p.traits.brainGrowth.usual() || !p.traits.brainResilience.usual() || p.traits.patches != BreedTraits::Traits().patches)
 		return true;
 	for (auto& t : p.tint)
 		if (t.on)
@@ -1287,7 +1287,7 @@ void StartPage() {
 	const std::string settled = KindSettled();
 	for (int k = 0; k < 3; k++) {
 		static const char* const about[3] = {"Curious and friendly.", "Green, grumpy, and strong.", "Busy collectors of machines."};
-		const int n = (int)GameBreeds(k).size();
+		const int n = (int)StartBreeds(k).size();
 		static const char* const count[11] = {"No breeds", "One breed", "Two breeds", "Three breeds", "Four breeds", "Five breeds", "Six breeds", "Seven breeds", "Eight breeds", "Nine breeds", "Ten breeds"};
 		kinds[k].title = Capital(Plural(k)), kinds[k].on = s_proj.species == k, kinds[k].centred = true;
 		kinds[k].text = fmt::format("{} {} to start from.", about[k], n < 11 ? count[n] : fmt::format("{} breeds", n));
@@ -1299,10 +1299,10 @@ void StartPage() {
 		SetSpecies(k);
 
 	Section("Their pictures");
-	const auto& breeds = GameBreeds(s_proj.species);
+	const auto breeds = StartBreeds(s_proj.species);
 	std::vector<Card> ways(2);
 	ways[0].title = "Mix and colour", ways[0].on = WayNow() == MIXED;
-	ways[0].text = breeds.size() > 1 ? "Choose a head, body, limbs, and tail from the game's own breeds, and colour them. No drawing." : fmt::format("Start from the game's own {} and colour them. No drawing.", Kind(s_proj.species));
+	ways[0].text = breeds.size() > 1 ? "Choose a head, body, limbs, and tail from any breeds you have, and colour them. No drawing." : fmt::format("Start from the game's own {} and colour them. No drawing.", Kind(s_proj.species));
 	ways[0].why = breeds.empty() ? "This copy of the game has no breeds of that kind to start from." : "";
 	ways[1].title = "Draw them yourself", ways[1].on = WayNow() == DRAWN;
 	ways[1].text = "One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.";
@@ -1331,14 +1331,15 @@ void SwapPieces();
 const float SIDES = 215; // (what SideBySide takes, at its least)
 
 void MixPage() {
-	const auto& breeds = GameBreeds(s_proj.species);
+	const auto breeds = StartBreeds(s_proj.species);
 	const bool many = breeds.size() > 1;
-	if (Intro("Put them together", many ? "Start from a whole breed, then swap any piece for another breed's." : fmt::format("The game has one breed of {}. The next step makes yours different.", Kind(s_proj.species)), many)) {
+	if (Intro("Put them together", many ? "Start from a whole breed, the game's own or one you have installed, then swap any piece for another's." : fmt::format("The game has one breed of {}. The next step makes yours different.", Kind(s_proj.species)), many)) {
 		OneChange change;
 		for (auto& p : PIECES)
 			TakePiece(p, breeds[Any((int)breeds.size())].slot, false);
 	}
 	const bool sides = Spare(SIDES, SIDES) > 0;
+	// (the game's own, then those the player has installed: owner, 2026-12-29)
 	Heading("Start from");
 	std::vector<Card> cards;
 	for (auto& b : breeds) {
@@ -1347,7 +1348,7 @@ void MixPage() {
 		c.picture = [slot = b.slot](ImDrawList* dl, ImVec2 a, ImVec2 to) { PaintBreed(dl, a, to, s_proj.species, slot, s_previewFemale, std::max(1.f, (to.y - a.y) / 92)); };
 		cards.push_back(std::move(c));
 	}
-	if (const int k = Cards("breeds", cards, 5, 110, many ? 130 : 480); k >= 0) {
+	if (const int k = Cards("breeds", cards, breeds.size() > 10 ? 7 : 5, 110, many ? 130 : 480); k >= 0) {
 		OneChange change;
 		for (auto& p : PIECES)
 			TakePiece(p, breeds[k].slot, false);
@@ -1359,7 +1360,7 @@ void MixPage() {
 }
 
 void SwapPieces() {
-	const auto& breeds = GameBreeds(s_proj.species);
+	const auto breeds = StartBreeds(s_proj.species);
 	Section("Swap a piece");
 	if (!BeginBoxes("pieces", 4, 190))
 		return;
@@ -1761,6 +1762,7 @@ void NaturePage() {
 		BeNature(Any((int)Natures().size()));
 		for (auto& key : {"size", "lifespan", "fertility"})
 			SetDial(key, (Any(3) - 1) * 50, true);
+		BeHabits(Any(3) ? HabitsOfKind() : Any(5));
 	}
 	if (now < 0 || byHand) {
 		ImGui::TextColored(ImColor(GOLD), "Set in Advanced.");
@@ -1805,6 +1807,17 @@ void NaturePage() {
 			about = about.empty() ? "Set in Advanced." : "Set in Advanced. " + about;
 		if (const int to = Pick(label, choices, k, about); to >= 0)
 			SetDial(key, (to - 1) * 50, std::string(key) == "size");
+	}
+	Section("Their habits, and their family");
+	static const char* const does[5] = {"None of a grendel's or an ettin's: they do as they please.", "They lie up by day, and prowl after norns by night; they steal eggs, and carry germs.", "They run in a pack, hunt the weak, and steal food; they learn words fast, and are easily won over.", "Loners and thieves, deaf to the hand, who hardly breed. Not for a breed you mean to teach.", "They hoard, mind machines and eggs, and carry food to the hungry."};
+	const int habits = HabitsNow();
+	if (const int to = Pick("Habits", {"None", "Bulbous grendel", "Boney grendel", "Grouchy grendel", "Ettin"}, habits, habits < 0 ? "A mixture, set in Advanced." : std::string(habits == HabitsOfKind() ? "As their kind. " : "") + does[habits]); to >= 0 && to != habits)
+		BeHabits(to);
+	int& stock = s_proj.traits.stock;
+	if (const int to = Pick("Founders", {"Unrelated", "Small herd", "One family"}, stock == 0 ? 0 : stock > 4 ? 1 : 2, stock == 0 ? "The first of them are no kin." : stock > 4 ? "All are kin, as cousins are: a rare breed." : "All are as brother and sister: their line soon weakens."); to >= 0) {
+		OneChange change;
+		stock = to == 0 ? 0 : to == 1 ? 8 : 4;
+		ChangedText();
 	}
 }
 
@@ -2086,7 +2099,7 @@ void FinishPage() {
 				}
 		row("Colour", colours.empty() ? "As they are" : Capital(ListOf(colours)), 3);
 		const int nature = NatureNow(), size = Third(DialNow("size")), life = Third(DialNow("lifespan")), eggs = Third(DialNow("fertility"));
-		row("Nature", ListOf({nature < 0 || NatureByHand(s_proj) ? "Set in Advanced" : Natures()[nature].name, size == 0 ? "small" : size == 2 ? "large" : "", life == 0 ? "short lives" : life == 2 ? "long lives" : "", eggs == 0 ? "few eggs" : eggs == 2 ? "many eggs" : ""}), 4);
+		row("Nature", ListOf({nature < 0 || NatureByHand(s_proj) ? "Set in Advanced" : Natures()[nature].name, size == 0 ? "small" : size == 2 ? "large" : "", life == 0 ? "short lives" : life == 2 ? "long lives" : "", eggs == 0 ? "few eggs" : eggs == 2 ? "many eggs" : "", HabitsNow() < 0 ? "habits of their own" : HabitsNow() != HabitsOfKind() ? std::array<const char*, 5>{"no grendel's or ettin's habits", "a bulbous grendel's habits", "a Boney grendel's habits", "a Grouchy grendel's habits", "an ettin's habits"}[HabitsNow()] : "", s_proj.traits.stock > 4 ? "from a small herd" : s_proj.traits.stock ? "from one family" : ""}), 4);
 		static const char* const air[3] = {"air only", "air and water", "water only"};
 		std::vector<std::string> can = {s_proj.traits.flight ? "can fly" : "", s_proj.traits.hops ? Lowered(Hopping::styleName(s_proj.traits.hops)) : "", air[std::clamp(DialNow("breathes"), 0, 2)]};
 		size_t known = 0;
@@ -2361,7 +2374,7 @@ void OpenWizard(int page, bool fresh) {
 			TakePiece(p, FirstBreed(s_proj.species));
 		Changed();
 	}
-	s_whole = false;
+	s_whole = s_spriteSheet = false;
 	Go(std::clamp(page, 1, 7));
 }
 

@@ -1,11 +1,14 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1552 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1603 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.108.0](#version-01080): 19 commits, 29 December 2026
+- [0.107.0](#version-01070): 6 commits, 29 December 2026
+- [0.106.0](#version-01060): 26 commits, 29 December 2026
 - [0.105.0](#version-01050): 9 commits, 28 December 2026
 - [0.104.0](#version-01040): 4 commits, 28 December 2026
 - [0.103.0](#version-01030): 7 commits, 27 December 2026
@@ -233,6 +236,457 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.108.0
+
+The Breed Builder saves sprite sheets and brings them back in, and starts from any breed you have installed; a yo-yo that finds hidden floors; a bar for how two creatures feel about each other; lightning that lights up what is around it; air that shimmers over the volcano's lava; and many fixes.
+
+### 29 December 2026
+
+#### Version 0.108.0
+
+[`cfe5f5cb`](https://github.com/DotairZee/zeetures/commit/cfe5f5cba408b536af0c0ab42970abe689b33bf5)
+
+#### Lightning lights up what is around it, in place of white dots over the view
+
+[`2a611fcf`](https://github.com/DotairZee/zeetures/commit/2a611fcfa9f55148fe21090926d4334588c3e14f)
+
+- A bolt now lights the sky, the ground, and the creatures near it in their own colors, less and less with the distance, brightest where it lands, and it fades in under half a second. The flash of white dots over the whole surface is gone.
+- The light is strongest at night and faint at noon, and only reaches places under the open sky.
+
+#### Creatures that breathe water no longer jitter in the rock under the west dock
+
+[`0216633c`](https://github.com/DotairZee/zeetures/commit/0216633c61d8ddfc5e09b6fc12094e9dcaee34bb)
+
+- The rock under the volcano sea's west dock is marked as water, though nothing can get in or out of it. A swimmer that ended up there was put back on the dock and pulled into the rock again many times a second. Rock like that no longer counts as water, and a creature already inside is lifted out once and stays out.
+- A swimmer passing beside a wall is no longer mistaken for one stuck in it.
+
+#### The air shimmers over the volcano's lava, as it does in the desert's heatwaves
+
+[`d450b1e0`](https://github.com/DotairZee/zeetures/commit/d450b1e043d6428d6a973ea5d5a91ecbbd5e0f97)
+
+- Hot air wavers wherever a room is as hot as the desert is in a heatwave. The volcano's lava chamber is that hot in every season, so the air shimmers there all year round, over the path and the lava, thinning out a little way past the doorways.
+- It follows the room's own temperature: if the lava cools or is flooded, the shimmer goes, and anywhere else that gets that hot will shimmer too. It no longer depends on the weather being on.
+- The desert on any other day stays still, as before.
+
+#### Grouchy grendels: the females' arms are whole
+
+[`8b951bfa`](https://github.com/DotairZee/zeetures/commit/8b951bfa5cf7dcd81e812ab4930838f25b6eb38e)
+
+- The females' arms had bites out of them, seen from the front and the back, in the Creatures 1 pictures already; the males' never did. They are filled in, with the nicks in their thighs and shins, and a few loose specks by their heads are gone, in the game and in the Breed Builder.
+
+#### Sprite sheets: every bend of the feet, each foot in its own row
+
+[`fa4cbbb5`](https://github.com/DotairZee/zeetures/commit/fa4cbbb588afba689079b4aad3ae8255f85b5b0a)
+
+- A sprite sheet has each foot in a row of its own: heel up, standing, flat, toes up, front, and back. Brought back in, each bend is used as it was painted, not made by turning another. Sheets saved before this still work.
+- Bringing in a sheet that was brought in before changes only what has been repainted since.
+
+#### Grouchy grendels: the black missing from their pictures is back
+
+[`466f6d68`](https://github.com/DotairZee/zeetures/commit/466f6d68d3c54b08cc6f9e7eb7596daad0e26660)
+
+- The C1-in-C2 Grendel pack (by RudeDog) lost most of the black from the Creatures 1 pictures it was made from, so the background showed through, most of all through the males' shut eyes seen from the front. It is drawn back in, in the game and in the Breed Builder.
+- A sprite sheet of a breed made from them has their happy, sad, angry, and surprised faces from the side, as in the game; so do the sheets of the norns whose Creatures 1 faces Zeetures adds to.
+
+#### Yo-yo: its string shows at every zoom, and it only catches when let out
+
+[`ff67899d`](https://github.com/DotairZee/zeetures/commit/ff67899da75cd0a75004fdaccb7529f93a4e66ac)
+
+- The string was drawn only at 100% zoom.
+- Wound in, the yo-yo goes wherever the hand goes. Let out, it stops at floors and walls.
+- It comes to rest on a floor instead of creeping along it.
+
+#### Breed Builder: start from any breed you have installed
+
+[`f4d1deeb`](https://github.com/DotairZee/zeetures/commit/f4d1deebd4a1bccdcadce7f9162c2e6d98c5f547)
+
+- The Look page offers every installed breed of that kind beside the game's own, to start from whole or to take a head, body, limbs, or tail from.
+- Sprite sheet page: Undrawn parts shows any breed's real pictures in place of the grey shapes. What you have drawn stays.
+- An exported breed never holds another breed's pictures: its readme names the breeds to install first.
+- A breed is found again if it moves to another slot. If it is removed, the Breed Builder says which parts were from it.
+- The Breed Builder's Help had some of its sections twice.
+
+#### Nature test: many family lines averaged, not one
+
+[`fbd29118`](https://github.com/DotairZee/zeetures/commit/fbd291189b1f1a560d5d46e20698bdff044a4c08)
+
+- One line of ten generations wandered past the limit by chance about once in twenty runs. Forty are averaged now, with a closer limit.
+
+#### Breed Builder: sprite sheets, saved and brought back in
+
+[`6e22c498`](https://github.com/DotairZee/zeetures/commit/6e22c49867dffe74284f78d0b02967a2ec9faf96)
+
+- Advanced &gt; Sprites &gt; Sprite sheet: an age and sex of the breed on one picture, with the whole creature, every part, and every face, from the side, the front, and the back.
+- Save This Age... saves the one shown. Save Every Age... saves a sheet for each age with pictures of its own, and never writes over one saved before.
+- Bring in Sheets...: paint over a sheet in any paint program and bring it back, one or several at once. Only what was changed is taken; the joints are known from the sheet; the other angles from the side are made from the new picture.
+- A new breed can be made from sheets alone, its own or those with grey shapes to draw over.
+- A drawing within three degrees of the angle it is wanted at is no longer turned, which only blurred it.
+- New achievement: Model Sheet.
+
+#### Relationships: a bar for how two creatures feel about each other
+
+[`6a72f207`](https://github.com/DotairZee/zeetures/commit/6a72f207b2a113ac1b2fd685fd9114215e8334e4)
+
+- Point at anyone on the Owner's Kit's Relationships map: a bar for each of the two, from the middle to the left in red for dislike, and to the right in green for liking, with the number and what they are to each other beside it.
+- Small feelings are drawn larger than they are, so that they show.
+
+#### A yo-yo that hangs from the hand
+
+[`f54cada1`](https://github.com/DotairZee/zeetures/commit/f54cada1bebbfa96979d78df7a5db72d6fa6b71f)
+
+- New in the Agent Injector: a yo-yo on a string. Click where there is nothing to let the string out, and again to wind it in; right-click puts it down.
+- It falls, swings, and stops against floors and walls as any object does, so it also finds the ones you cannot see (asked for by late).
+- New achievement: Walk the Dog.
+
+#### The pond's pump stands on its pipe again
+
+[`887b2de4`](https://github.com/DotairZee/zeetures/commit/887b2de431cf76a5a4af2b6e3f055cc6be10b9c1)
+
+- A pump found a few pixels out of place by the incubator is put back, so its hose meets the pipe down the bank (reported by late).
+
+#### The sauna only takes in creatures still beside it
+
+[`1484ee18`](https://github.com/DotairZee/zeetures/commit/1484ee18630f93b0ec036f0b585324961578ac63)
+
+- A norn that walked or was carried away after the valve was pressed is no longer pulled onto the lift from wherever they were (reported by late).
+- The same check is made again before anyone is put on a seat.
+
+#### Windsocks blow with the storm
+
+[`ca925a74`](https://github.com/DotairZee/zeetures/commit/ca925a7463b80d9cc293176949ef19cf1e1a3773)
+
+From late, a playtester.
+
+- Windsocks out in the open turn and fill with the wind of a wind storm, a thunderstorm, or torrential rain. They showed only their room's own air, which often blows gently the other way
+- Out of a storm they show their room's air, as before
+
+#### Mind Kit: food, fruit, and drink at the top of Learned
+
+[`60e71ceb`](https://github.com/DotairZee/zeetures/commit/60e71cebc25add016df70e9eb7667dbc7d85d056)
+
+- The three rows people look for come first, then the rest by how much the creature has to do with them
+
+#### Mind Kit: everything learned; Ecology Kit: long names fit
+
+[`611e6bcf`](https://github.com/DotairZee/zeetures/commit/611e6bcfc56de941f0797cefa779416d941c41a3)
+
+Both from late, a playtester.
+
+- Mind Kit, Learned: every kind of thing a creature has learned about is listed, and the table scrolls. It stopped at the 13 they had the most to do with, which often left out food
+- Two creatures of the same name each have their own row there
+- Ecology Kit, Analyse: long chemical names no longer run under their bars
+
+#### Sort achievements, W A S D, pairs of eggs, and two map fixes
+
+[`a20539ee`](https://github.com/DotairZee/zeetures/commit/a20539eecda71d8ba9ebe1dc9bb5b23d5f3d1473)
+
+All five from late, a playtester.
+
+- Achievements Kit: a second list sorts them by kind, newest first, or oldest first, in this world and across all of them
+- Preferences &gt; Keys, Moving the view: W, A, S, and D can move the view as well as the arrow keys (off unless chosen). Return then starts speech, for words that begin with one of those letters
+- Hatchery, Breeds: Pair lays two eggs at once, a female and a male, side by side. New achievement: Two by Two
+- Objects no longer hang in mid-air from a ledge at their side, as the ball did in the shaft beside the incubator room: they slide off it and fall. Those already hanging in a saved world come down too
+- Trumpet flowers grown from their own seeds no longer stand in the ground, and those that already did are set up on the floor
+
+## Version 0.107.0
+
+Creatures walk hand in hand; what a creature is born with is in their genes: inbreeding, temperament, and every grendel's and ettin's ways; the Health Kit says when inherited trouble hurts; and the Breed Builder has a control for all of it.
+
+### 29 December 2026
+
+#### Version 0.107.0
+
+[`3397da29`](https://github.com/DotairZee/zeetures/commit/3397da29cea36bce19a96701d8de066b9e0df9d6)
+
+#### Creatures walk hand in hand
+
+[`21da87f7`](https://github.com/DotairZee/zeetures/commit/21da87f77c9b7d5aa177261fdabc970e3d3416da)
+
+- A creature on their way somewhere may take a friend, a mate, or their own young by the hand: to something they like or are curious about, on a journey, away from a fright, or for the company.
+- Their steps fall together, their hands meet and swing, and small ones walk at the other's side. Only the breed's own pictures are used.
+- The one led can refuse or let go, more readily when tired, hungry, hurt, or frightened.
+- Preferences &gt; World has "Creatures hold hands" (on), Help &gt; Relationships explains it, and there is a new achievement, Follow My Leader.
+
+#### Nature test: a chance mutation no longer fails it
+
+[`8e526964`](https://github.com/DotairZee/zeetures/commit/8e52696444dfc556ee29855cd965ab10b9350483)
+
+- The test of a child of two kinds tries more clutches when a mutation hides a parent's trait.
+
+#### Breed Builder: a control for everything new in the genes
+
+[`b7d22df4`](https://github.com/DotairZee/zeetures/commit/b7d22df43dc26a8e1396c431d243d6853cbc4ddd)
+
+- Step by step, at Nature: whose habits they have (none, a bulbous, Boney, or Grouchy grendel's, or an ettin's), and whether the first of them are unrelated, from a small herd, or all of one family.
+- Advanced, a new Genome page, Habits and family: each of the 27 habits from never to strongly, how soon they age, how grown their brain is when they hatch and how hardy it is, and which hidden weaknesses they carry.
+- Advanced, Colour: where a piebald one is white, place by place.
+- What a breed is given is all in its genes, so its young have it too.
+
+#### Temperament, mind, and every grendel's and ettin's ways are genes
+
+[`f02af28d`](https://github.com/DotairZee/zeetures/commit/f02af28dae66febe3f440e812d00786c862808da)
+
+- An audit of what should be in the genes and was not. Zeetures' own genes, two copies each, one from either parent, now also hold temperament, the mind's settings, the seasonal rhythm, the pace of aging, the brain a baby starts with, and where a piebald creature is white. Several genes add up to each trait, so a line bred for one keeps it; before, a child's was its parents' average, and the pace of aging and the brain were chance alone.
+- What life has taught a creature is no longer passed on, only what it was born with.
+- Each of the 27 things grendels and ettins do by nature is a gene, weaker or stronger in each creature. A child of two kinds has some of both's, and they can fade out of a line or come back in full.
+- The Health Kit lists each creature's ways, and says which are weak or strong. It also lists those a norn has from another kind.
+- pheromones.txt can name a way in a rule: any.egg-thief, any.pack, and so on.
+- Boney grendels follow their pack: they give off its scent themselves, and that had hidden it from them.
+- A norn's and a bulbous grendel's child is no longer called a Boney grendel.
+- Creatures already alive are given genes that make them what they are. An exported creature takes these genes along.
+- The genes that inbreeding harms are loaded again with the world.
+- New achievement: It Runs in the Family.
+
+#### Inbreeding is all in the genes, and the Health Kit says when it hurts
+
+[`e7a59c4b`](https://github.com/DotairZee/zeetures/commit/e7a59c4b233a826010cbb0667d8d368fa99746da)
+
+- Sixty-four vigour genes, two copies each, one from either parent. Kin share copies, so some of their young's pairs match; the more that match, the weaker the young. Nothing is reckoned from the family tree any more
+- With three in five matching, a baby is born dying: by its genes, not by chance at hatching
+- The Health Kit's Fitness page has "Inherited trouble": which weakness is doing harm, what it is doing, and when it last did
+- The Body page names an inherited weakness in the walking pace, and counts the vigour genes with matching copies
+- The Breeder's Kit reckons what a pair's young may expect from both parents' genes
+- Creatures of older worlds are given their genes down their family records; those who hatched before 0.106.0 stay as healthy as they were
+- An exported creature takes Zeetures' own genes along: colour, flight, hopping, milk, and health, with a carried baby's too
+
+## Version 0.106.0
+
+Playtesters' bug reports: lifts, docks, doors, bees, toys, Old Albia's sea, and more than a dozen mends in the map; Record a Clip saves a few seconds of play as a GIF; inbreeding does harm, and it compounds; the Insemination page works from the male side too; the hand is on the Relationships page; and albino creatures are snow white.
+
+### 29 December 2026
+
+#### Version 0.106.0
+
+[`c368173c`](https://github.com/DotairZee/zeetures/commit/c368173c9f2d3f1a8e2e39f079abc27bfb4533a5)
+
+#### Inbreeding does harm, and it compounds
+
+[`f5e71117`](https://github.com/DotairZee/zeetures/commit/f5e71117429a473b8c5bfce4d0668a55a87582f1)
+
+- Eight hidden weaknesses are inherited, such as weak immunity, low fertility, and brittle bones. One copy does nothing; a baby with a copy from both parents has it, and the young of relatives often do.
+- From the second generation of close breeding all the young grow weaker, less fertile, and shorter-lived, and worse with each one.
+- From about the fourth, some babies are born unconscious and die within a couple of minutes; by the sixth, all are.
+- One unrelated mate mends it. Creatures already in a world are left as they were.
+- The Insemination page says how inbred a pair's young would be, and the Health Kit's Body page shows a creature's inherited weaknesses.
+- Two new achievements: Skeletons in the Cupboard, and Fresh Blood.
+- Asked about by late.
+
+#### Albino creatures are snow white
+
+[`3dfdbf41`](https://github.com/DotairZee/zeetures/commit/3dfdbf41e8006d03e785d898bc9bb487fa6f644a)
+
+- White all over with soft cool shading, whatever their breed; only their eyes keep their color.
+- It replaces the flat pinkish white, which hid most of their shape.
+
+#### The Insemination page works from the male side too
+
+[`7ce3abf3`](https://github.com/DotairZee/zeetures/commit/7ce3abf3a431380bdd1b9a4e73d3abad32bb06fb)
+
+With a male selected he is the donor, and the arrows step through the females who could carry the egg. The page stays open whoever is selected. Suggested by a playtester.
+
+#### Help &gt; Record a Clip: a few seconds of play as a GIF, for bug reports
+
+[`1bc16be7`](https://github.com/DotairZee/zeetures/commit/1bc16be79b09dfc8eb7fe1fc7659cc2c1b292bfd)
+
+F9, or the window's button, starts and stops a recording (it stops by itself
+after a minute; a red dot and the seconds show at the menu bar's right end).
+"Always keep the last 30 seconds," off until ticked, lets F10 save what has
+just happened. The clip goes on the Desktop, always under 9.5 MB (GitHub takes
+images of up to 10), with a text file of the same name: the version, world
+tick, view, selected creature's species and age, each mouse press and what was
+under it, and the log's lines from the clip. The home folder, the computer's
+user name, and e-mail addresses are taken out of it.
+
+The backend offers the window's picture ten times a second while one is wanted
+(Backend.h FrameSink); one thread shrinks and packs it, another makes the GIF,
+smaller in stages until it fits. Over 64 MB of packed pictures, only every
+other one is taken. Quitting, or switching worlds, saves the world first and
+then waits for a clip being made, for at most twenty seconds.
+
+What the reports share (the Desktop, the file's date, the GitHub page) moved
+from CrashReport.cpp to ReportFiles; folders with letters outside the
+computer's own code page now work on Windows. Key lists saved before this get
+F9 and F10 once, where those are free. A help topic, a tip, and an
+achievement, Caught on Camera. Director cues: clip, windowsize, fkey.
+
+#### An animated GIF writer
+
+[`f61d21f1`](https://github.com/DotairZee/zeetures/commit/f61d21f18d1863835621cb1b04d0d5a2f79590b8)
+
+src/fileformats/gifImage writes looping GIFs from RGB555 pictures with no new
+library: one palette of up to 255 colors by median cut, ordered dithering that
+depends only on a pixel's place (so what does not change keeps its index),
+only the rectangle that changed in each picture, with unchanged pixels
+transparent, and LZW. A picture the same as the last only lengthens it. The
+tests read the files back with a plain reader and compare the pixels.
+
+#### The Relationships page shows how each creature feels about the hand
+
+[`afb3f657`](https://github.com/DotairZee/zeetures/commit/afb3f657f0050565c3238c2460e2f6dc1f05079b)
+
+What pats, slaps, gifts, and the hand's company have made of it, first in the list and on the map. It counts from now on and is saved with the world; nothing a creature does depends on it.
+
+#### The laptop opens and closes to a click wherever it is
+
+[`0545c66b`](https://github.com/DotairZee/zeetures/commit/0545c66bf42542000a017bf63cf2c92d26f3dcec)
+
+It no longer ignores clicks when it was put down in a lift or boat. Reported by a playtester.
+
+#### Old Albia: its sea, dome, pool, foods, and balls
+
+[`a378c026`](https://github.com/DotairZee/zeetures/commit/a378c026b8d8a3bb0fbc39e575411c0648916dd3)
+
+- Creatures dropped by the sea tower go into the water, not onto its surface, and those in the undersea dome stay in it.
+- The pool under the waterfall is real water.
+- Nothing rests on a floor that is not there by the dock.
+- Berries, lemons, and pears are fruit; potatoes and carrots are root vegetables. Those in saved worlds change too.
+- The ball comes to rest.
+
+Reported by a playtester.
+
+#### The sea east of the volcano: creatures get out at its docks, and stand on them
+
+[`ef81e3e9`](https://github.com/DotairZee/zeetures/commit/ef81e3e986806d64da9c30b05429f07b47ae9005)
+
+- Swimmers can reach the planks of both docks from the start. Since the water was lowered to its drawn level, beginners could not, and swam against the east dock for minutes.
+- One that has climbed out has both feet on the planks, instead of falling straight back in.
+- The west dock's floor is level with its planks; creatures stood sunk in them.
+
+Reported by a playtester.
+
+#### The volcano's two round doors open and shut to a click again
+
+[`704379be`](https://github.com/DotairZee/zeetures/commit/704379be230ab9a438073c8d5a54870ea5128e00)
+
+They work with and without the Flood Volcano; flooded, they stay airlocks. Creatures still cannot shut them on each other.
+
+#### The gene splicer is at rest after a world is loaded
+
+[`f1bdff59`](https://github.com/DotairZee/zeetures/commit/f1bdff59444fcc6c1861524d6357e68d84b8c09b)
+
+A world saved during a splicing came back with the right-hand side of the machine turning for ever. Reported by a playtester.
+
+#### The hand shows over the whole view when zoomed all the way out
+
+[`8c5b6af4`](https://github.com/DotairZee/zeetures/commit/8c5b6af4a990a553f39def4db415d0e40fe1e399)
+
+It vanished over the right-hand side of the map. Reported by a playtester.
+
+#### No more see-through specks in creatures' faces
+
+[`dfbc4430`](https://github.com/DotairZee/zeetures/commit/dfbc4430a4730cbf7b97aa045cf1e22bc3891190)
+
+The artists' black dots by the pupils were drawn as holes, which showed most on white norns. Reported by a playtester.
+
+#### Bees pass the open ends of decks, and queens find their way out of dead ends
+
+[`96c3cfa7`](https://github.com/DotairZee/zeetures/commit/96c3cfa7db84922b1c9c7d265dc2a516159e1dea)
+
+- The invisible walls that stopped bees and butterflies in open air are gone; floors and rock still stop them.
+- A queen looking for a new home no longer hangs with her swarm at the end of the undersea glass tube or in a corner of a cave.
+
+Reported by a playtester.
+
+#### Beehives can be clicked away again
+
+[`49aacb6d`](https://github.com/DotairZee/zeetures/commit/49aacb6de6cfd06e76da8bbfedbde07dc950ea40)
+
+Counting scripts run at once, as in Creatures 2, instead of over many ticks. A hive clicked down to nothing dies and sends its queen out, and no longer gives endless bees. Reported by a playtester.
+
+#### Held things keep the night's light, and the map ends at its foot
+
+[`c0504bb1`](https://github.com/DotairZee/zeetures/commit/c0504bb1bd3e20bd9e5b0f3036bbc500352b5a1d)
+
+- What the hand holds no longer flashes to its daytime colors whenever a creature speaks.
+- Zoomed out, the strip of earth hanging under the map is gone.
+
+Reported by a playtester.
+
+#### Gentler lightning, and only at the surface
+
+[`eddc3a74`](https://github.com/DotairZee/zeetures/commit/eddc3a748b3230de6fb57ec42381db535fdfd790)
+
+A flash is softer, fades over a quarter of a second, and no longer lights up caves, rooms, and the sea bed. Reported by a playtester.
+
+#### Toys and snails move as in Creatures 2
+
+[`42726462`](https://github.com/DotairZee/zeetures/commit/42726462fba67fa8da9423d3afc084e40d29d1ac)
+
+- A push from a script now loses one tick of gravity and drag before the object first moves, as in the original: the dog toy walks instead of hopping, the spinning top stays on the ground, and snails creep.
+- A new picture that goes with a move shows with it, so the dog's somersault starts on the ground.
+
+Reported by a playtester.
+
+#### A one-off sound no longer cuts off the one an object is already playing
+
+[`513a2bad`](https://github.com/DotairZee/zeetures/commit/513a2badad718504fc96f947a2ee5e8a5362158f)
+
+The gene splicer's hum and splicing sounds play over each other again, and the submarine's engine runs on through its trip. Reported by a playtester.
+
+#### Mends in the map: see-through ledges, standable air, and a leaky sea
+
+[`2557881a`](https://github.com/DotairZee/zeetures/commit/2557881abee244d162cdd6add09a1e4447a4bd31)
+
+Reported by a playtester.
+- The invisible platform inside the volcano is gone, and creatures no longer stand on the sky over its west wall.
+- The sea ledge west of the volcano holds what is dropped on it.
+- Things put down in the glass tube's mouth lie behind the earth, not in front of it.
+- Things and creatures no longer hang in the air between the volcano and the sea.
+- Zander stay in their own water instead of passing under the boardwalk and beaching themselves.
+
+#### Nothing the hand lets go of is left in solid rock
+
+[`46a517c4`](https://github.com/DotairZee/zeetures/commit/46a517c4fabb5aa1aa7fe2c9551a5616c0f045a8)
+
+Reported by a playtester: around the gene splicer's room, under the ettin egg layer and the glass tube's mouth, and in the masonry under the west beach. It goes to the nearest real place instead, as does anything already stuck there. The same goes for the earth under the willow garden's floor, and for things let go over the map's seam.
+
+#### The seabed airlock: its two doors can never both be open to the water
+
+[`8e6c1e53`](https://github.com/DotairZee/zeetures/commit/8e6c1e535d55b90157d382f5fd49756a0ac17b90)
+
+Reported by a playtester: whatever order its buttons were pressed in, there was a second or more with both doors open. The first door now shuts before the other opens.
+
+#### Lifts, boats, and the splicer's tubes: only what is aboard rides
+
+[`c432f231`](https://github.com/DotairZee/zeetures/commit/c432f23193b05067c7f3c4234242cfdce4919ebf)
+
+Reported by a playtester.
+- Honey, a guitar, and other things no longer follow a lift they are not in. A quick double click picked a thing up twice, which left it on the lift's list for good; worlds saved like that mend themselves.
+- What the hand lets go of in a lift or boat stays in the cabin.
+- Creatures and objects let go in the gene splicer's glass tubes fall to the bottom instead of sticking in the top half.
+- The incubator no longer takes creatures in, and lets out one that is trapped in it.
+
+#### Splicer pods lock with a creature inside; snails creep; fireflies unstick
+
+[`9685e25e`](https://github.com/DotairZee/zeetures/commit/9685e25ef47ddd26c6098e8435b57097bae99c43)
+
+Three bugs reported by late (who also reported the Hatchery card's details
+running under its buttons, fixed in the commit before).
+
+- The gene splicer's pods lock again with a creature inside. A click on
+  the pod's button went to the creature behind it and smacked it: clicks
+  went by each object's own depth, but the button is drawn in front of its
+  pod. A click now goes to whatever is drawn on top, for every machine.
+  Checked in both pods and seven other vehicles: passengers can still be
+  petted and smacked.
+- Snails creep along the ground instead of bouncing, and one that is
+  dropped falls. Their timer pushed them upward every 4 ticks, even in the
+  air.
+- Fireflies no longer hang in one place for good. One that flew up into a
+  sloping floor (the volcano's walkway above all) was held halfway through
+  it. Anything that flies and is held in a wall is now set free at the
+  nearest clear spot, including in saved worlds. With 360 fireflies let
+  loose in six worlds, 12 were stuck before, and none in a wall after.
+
+For developers: the director's click cue prints what it hits, and
+"clickmap" prints what a click would hit over an area.
+
+#### Hatchery: the egg's details never run under its buttons
+
+[`92c40d90`](https://github.com/DotairZee/zeetures/commit/92c40d906b514a4ef6fd45e30eeb33a75ef35001)
+
+What has become of a placed egg is written just above the two buttons, the details above it scroll if they ever need more room than there is, and the panel is tall enough to show them all.
 
 ## Version 0.105.0
 

@@ -147,6 +147,10 @@ struct TintGenes {
 };
 enum Way { MIXED, // from pieces of the game's own breeds
 	DRAWN }; // the player's drawings
+// an installed breed some part is taken from, to find it again by
+struct Source {
+	std::string name, file; // (the file it was installed from)
+};
 struct Project {
 	std::string name;
 	int species = 0;
@@ -156,6 +160,7 @@ struct Project {
 	int step = 0; // ... and the furthest step reached, 1-7 (0: never opened there)
 	Part parts[14]; // the males', and the females' but for hers
 	Hers hers[14];
+	std::map<int, Source> sources; // by slot: those parts are from that are not the game's own
 	std::array<std::map<int, Paint>, 3> paint; // [Who][part]: a sex's own, else BOTH's
 	bool paintEyes = false; // (else a painted head keeps its eyes)
 	// the genome: one to start from ("" the species' ordinary one, else a
@@ -364,9 +369,15 @@ struct GameBreed {
 	int slot = 0;
 	std::string name;
 	bool tail = true;
+	bool installed = false; // (by the player: StartBreeds only)
 };
 const std::vector<GameBreed>& GameBreeds(int species);
 const GameBreed* FindGameBreed(int species, int slot);
+// ... and those the player has installed: all that a new one can start from
+std::vector<GameBreed> StartBreeds(int species);
+void NoteSource(Project& p, int from); // (a part is taken from it now)
+bool SourceGone(const Project& p, int from); // the installed breed that was there is not
+void SettleSources(Project& p); // finds those that are in another slot now
 extern bool s_whole;
 extern std::string s_goTab, s_goPage;
 extern bool s_previewFemale; // the toggle: which sex is worked on, shown, heard, and tested
@@ -437,6 +448,13 @@ int NatureNow(); // -1: the sliders were set by hand
 void BeNature(int which);
 int DialNow(const std::string& key); // -100 to 100, 0 as it came
 void SetDial(const std::string& key, int value, bool pictures = false);
+// the habits of a kind (creatures/Nature.h), a gene each: how strong the
+// breed's founders have one, 0-2 (their kind's own unless set)
+float HabitNow(int way);
+void SetHabit(int way, float strength); // (told by the caller: Change, ChangedText)
+int HabitsNow(); // whose they are: 0 none, as norns; 1 bulbous, 2 Boney, 3 Grouchy grendels', 4 ettins'; -1 a mixture
+int HabitsOfKind(); // ... and their own kind's
+void BeHabits(int whose);
 std::string LifeWords(); // "About 11 hours of play."
 std::vector<std::string> ChangesInWords();
 std::array<int, 5> TintAmounts(const genomeFile& g, bool female); // red, green, blue, turn, swap
@@ -487,8 +505,9 @@ Bytes ProjectFile(const std::string& name); // a picture or sound of the breed's
 // and a file it names, those pictures (made here) or one of the project's
 BreedTraits::Traits TraitsForGame();
 Bytes BreedFile(const std::string& name);
-void AskForFile(const std::string& id, const char* what, const char* pattern, bool save = false, const std::string& name = "");
-bool TakeFile(const std::string& id, std::filesystem::path& got); // true once, when one was picked for id
+void AskForFile(const std::string& id, const char* what, const char* pattern, bool save = false, const std::string& name = "", bool many = false);
+bool TakeFile(const std::string& id, std::filesystem::path& got);
+bool TakeFiles(const std::string& id, std::vector<std::filesystem::path>& got); // true once, when one was picked for id
 
 // ---- (BreedBuilder.cpp) ----
 bool ReadyForGame(std::string& msg);
@@ -500,6 +519,7 @@ bool TestButton(const std::string& missing); // Test in Game (true: clicked), or
 bool Install(std::string& msg);
 bool LayEgg(std::string& msg);
 extern int s_testGenome, s_testAge;
+std::string Stem(int pi, int species, bool female, int age, int slot); // a part's file: "a45ax"
 std::string TakenName(int species, int slot); // "Hebe"
 const PartSet& PartsOf(int slot, int pi, int age, bool female); // one of the game's breeds', as its files have them
 const PartSet& PartsOf(int species, int slot, int pi, int age, bool female); // ... of any kind
@@ -587,6 +607,44 @@ bool SaveSheet(const std::filesystem::path& to, const SheetMark& whose); // that
 int TakeSheet(const Pic& sheet, int& view, std::string& msg);
 bool SideDrawn(int part, bool female); // from the side, for the adults, as the sheet has it: a front or back goes by that
 extern int s_drawView; // the sheet shown in the steps
+// ---- the sprite sheet (BreedBuilderSprites.cpp; laid out in BreedBuilderSheet.cpp) ----
+struct SpritePlace { // a picture's place on it
+	int part = -1, key = 0; // whose, and its number as the game has it (-1: only to be seen)
+	bool guide = false; // a grey shape to draw over: that part is not drawn yet
+	std::vector<Pt> joints; // from the picture's corner, in the game's pixels
+	int x = 0, y = 0, w = 0, h = 0, ox = 0, oy = 0; // (laid out: the place, and the picture's corner)
+};
+struct SpriteBlock { // pictures in rows and columns, those with nothing in them left out
+	std::vector<std::string> across, down; // what each column and row is
+	std::vector<Pic> pics; // a row at a time
+	std::vector<SpritePlace> places; // ... and what each is (none: only to be seen)
+};
+// What a sheet says of itself, in the strip of small squares along its foot,
+// so that it can be brought back into any project, on any computer
+struct SpriteSheetInfo {
+	int zoom = 1, species = 0, slot = 0, age = 4; // (slot: whose size and angles the breed goes by)
+	bool female = false, wings = false; // (wings: they fly on wings on their body)
+	std::vector<SpritePlace> places;
+};
+// (labels: names, on paper; else the pictures alone, see-through round them. info: what the strip is to say; its places are filled in)
+Pic LayOutSprites(const std::string& title, const std::vector<SpriteBlock>& blocks, int zoom, bool labels, SpriteSheetInfo* info = nullptr);
+// (page: the sheet at the size it was saved at; resized: it had been scaled)
+bool ReadSpriteStrip(const Pic& given, SpriteSheetInfo& info, Pic& page, bool& resized);
+struct SpriteCut {
+	Pic pic; // (empty: nothing is drawn there)
+	std::vector<Pt> joints;
+	int zoom = 1; // how many of its pixels go to one of the game's: 1 if it is made of whole ones
+	int ox = 0, oy = 0; // where the picture that was there began on it
+};
+// (was: the picture that was put there, if it is known)
+SpriteCut CutSprite(const Pic& page, const SpritePlace& place, int zoom, bool resized, const Pic* was = nullptr);
+bool TakeSpriteSheetIn(const Pic& given, std::string& msg, int& found); // false: it is not one of those
+extern bool s_spriteSheet; // the Sprite sheet view is shown, on the Sprites tab
+void SpriteSheetView();
+void TakeSpriteSheet(); // (saved once a file for it is chosen)
+bool SaveSpriteSheet(const std::filesystem::path& to, int age, bool female, int zoom, bool labels);
+int SaveSpriteSheets(const std::filesystem::path& to, bool female, int zoom, bool labels, std::string& msg); // (one for each age with pictures of its own)
+void TakeSpriteSheets(const std::vector<std::filesystem::path>& files, std::string& msg);
 int DrawnCount(int pi, int age);
 int DrawnOf(int pi);
 std::string CleanName(const std::string& name); // for files

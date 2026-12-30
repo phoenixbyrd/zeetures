@@ -51,6 +51,10 @@ class imageManager {
 	// the first `n` pictures of one and the first `m` of another, as one (cached)
 	static std::shared_ptr<creaturesImage> joined(const std::shared_ptr<creaturesImage>& a, size_t n, const std::shared_ptr<creaturesImage>& b, size_t m);
 	std::shared_ptr<creaturesImage> scaled(const std::shared_ptr<creaturesImage>& image, float k);
+	// a face with the see-through specks in it filled (ImageUtils::FillSpecks), cached
+	std::shared_ptr<creaturesImage> specksFilled(const std::shared_ptr<creaturesImage>& image);
+	// a snow-white coat (ImageUtils::Snow), one shading for all its frames, cached
+	std::shared_ptr<creaturesImage> snowed(const std::shared_ptr<creaturesImage>& image, int eyes); // (eyes: ImageUtils::SnowEyes)
 	// muted toward grey and lightened (ImageUtils::Mute), cached
 	std::shared_ptr<creaturesImage> muted(const std::shared_ptr<creaturesImage>& image, float grey, float lift);
 	// moved toward a colour, keeping lightness and see-through parts (ImageUtils::Tinge)

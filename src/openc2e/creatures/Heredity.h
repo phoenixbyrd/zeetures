@@ -143,6 +143,9 @@ std::string describe(const std::string& moniker); // "albino a/a, piebald +/p, .
 
 void reset(); // at each world load, before the save is read
 void save(std::ostream& out);
+// a line of an exported creature's (WorldSave.cpp), whose own list of the
+// genes its save knew of (heredity-loci) comes first and holds for it alone
+void importing(bool on);
 bool readLine(const std::string& key, std::istringstream& line);
 
 // ---- Colour morphs (the first genes here) ---------------------------------
@@ -170,6 +173,7 @@ struct Mono {
 	bool keepEyes = false; // the head: irises and the whites round them kept
 };
 struct PartLook {
+	bool snow = false; // albino: a snow-white coat, their eyes as they were (ImageUtils::Snow)
 	Mono mono;
 	std::vector<Step> steps;
 	float rosettes = 0;

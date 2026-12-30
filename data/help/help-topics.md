@@ -38,9 +38,10 @@ Zeetures runs the world of Creatures 2 from your own copy of the game, with crea
 - **Any letters, then Return:** the hand speaks. Backspace corrects.
 - **Ctrl+R:** say the last thing you typed again.
 - **Ctrl+S:** save the world (as File > Save World).
-- **Arrow keys:** move the view.
+- **Arrow keys:** move the view. W, A, S, and D can as well: choose them in File > Preferences > Keys, under Moving the view. A creature still hears words that start with those letters if you press Return before you type.
 - **Ctrl+0:** zoom back to actual size.
 - **F1:** this Help.
+- **F9:** record a clip of what you see, and stop. **F10:** save the last 30 seconds as one. See [[Recording a clip]].
 - **F12:** full screen, and back.
 - **Space:** pause and play, unless you are typing to a creature.
 - **Your own keys:** File > Preferences > Keys sets which key does what: the kits, the next creature, following them, the Creature's View, and the halo among the rest, none of them on a key until you choose one. A letter or number needs Ctrl with it: on its own, it is for speaking. Each world keeps its own keys, like its other preferences; a new world starts with the keys you set most recently, unless the preferences you start it with bring their own.
@@ -118,7 +119,20 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 - **An add-on does not look right.** Its pictures may be missing: import the whole package, not only its COB. See [[Breeds, objects, and genomes]].
 - **The wrong game folder.** File > Preferences > Files > Choose another... (under The Creatures 2 game folder) chooses another, used from the next start.
 - **Reporting a crash.** If Zeetures crashed or froze, start it again and choose Help > Report a Crash. **Make the report** puts a zip file on your Desktop with the crash file and the logs of the last run and this one; **Open the report page** opens a new report on the project's GitHub page (a free GitHub account is needed), where you say what you were doing and drag the zip into the box. The logs say what the game was doing and name your worlds, your creatures, and your computer's folders; nothing is sent until you send it.
-- **Reporting a bug.** Help > Zeetures on GitHub opens the project's page. Say which version you have (Help > About Zeetures) and what you did. The file zeetures-log.txt in the user folder (Documents\My Games on Windows, Documents/openc2e Data on a Mac, .openc2e in your home folder on Linux) holds the program's messages from this run, and zeetures-log-previous.txt the run before. Help > Report a Crash gathers them for you.
+- **Reporting a bug.** A short clip of it says the most: Help > Record a Clip films the game and opens the report page. See [[Recording a clip]]. Or Help > Zeetures on GitHub opens the project's page. Say which version you have (Help > About Zeetures) and what you did. The file zeetures-log.txt in the user folder (Documents\My Games on Windows, Documents/openc2e Data on a Mac, .openc2e in your home folder on Linux) holds the program's messages from this run, and zeetures-log-previous.txt the run before. Help > Report a Crash gathers them for you.
+
+## Recording a clip
+
+Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
+
+- **Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
+- **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
+- **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
+- **Sending it:** **Show it** opens the folder, and **Open the report page** opens a new report on the project's GitHub page (a free GitHub account is needed). Say what happened and what you expected, and drag both files into the box: the clip, and the text file of the same name.
+- **The text file** says which version of Zeetures you have, the world's time, where the view was, the species and age of the creature selected, what you clicked and when, and the last lines of the game's log. The log may name your worlds and creatures. Your own name, your home folder, and e-mail addresses are left out.
+- **What the clip shows** is the whole game window, as you see it. Kits in windows of their own are not in it. Nothing is sent anywhere until you send it.
+
+File > Preferences > Keys gives the two shortcuts other keys.
 
 ## What differs from Creatures 2
 
@@ -147,7 +161,7 @@ If you know the original game, these are the main differences.
 - **Camera:** following, the halo, and favourite places.
 - **Tools:** the Hatchery and every kit.
 - **Creatures:** every living creature; choose one to select them and go to them.
-- **Help:** this window, a tip of the day, the projects on the web, checking for updates (see [[Updating Zeetures]]), and About Zeetures, which also lists the research behind the creatures' minds.
+- **Help:** this window, a tip of the day, reporting a crash, [[Recording a clip|recording a clip]], missing sounds, the projects on the web, checking for updates (see [[Updating Zeetures]]), and About Zeetures, which also lists the research behind the creatures' minds.
 
 ### Tip of the day
 
@@ -231,7 +245,7 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 - **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
-- **Keys:** which key does what, and what the mouse wheel does. Each world keeps its own.
+- **Keys:** which key does what, whether W, A, S, and D move the view, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
 
@@ -631,15 +645,16 @@ Every creature is born with some of each of seven traits. Two creatures from the
 
 ### Where it comes from
 
-- **Parents:** less than half of it is passed on; the rest is chance.
+- **Their genes:** under half of each trait. Several genes add up to it, one copy of each from either parent, so a line bred for boldness, say, grows bolder over the generations and stays so.
+- **Chance:** the rest of what they are born with. It is theirs alone: their young do not get it.
 - **Their own genes' chemistry:** a genome that raises fear or anger strongly makes a timid or quick-tempered creature. Bred, mutated, and custom genomes can differ a good deal from the usual.
-- **Their own childhood:** hurts and frights, comfort and play, fights, and how trying new things turned out. Babies are the most changeable, then children and adolescents; from youth it is settled.
+- **Their own childhood:** hurts and frights, comfort and play, fights, and how trying new things turned out. Babies are the most changeable, then children and adolescents; from youth it is settled. What life teaches them is not passed on either.
 
 ### The mind's own genes
 
-Eight more settings are inherited in the same way: how fast they learn, how decisive and how patient they are, how much they wander, and how quick they are to learn four things: what hurts (pain, injury, and fear), what feeds them (hunger and thirst), being under water (running short of air, not swimming), and others (loneliness, crowding, and anger from other creatures' company). A line that is quick to learn what keeps it alive tends to last, so over many generations a population can change.
+Eight more settings are in the genes in the same way: how fast they learn, how decisive and how patient they are, how much they wander, and how quick they are to learn four things: what hurts (pain, injury, and fear), what feeds them (hunger and thirst), being under water (running short of air, not swimming), and others (loneliness, crowding, and anger from other creatures' company). A line that is quick to learn what keeps it alive tends to last, so over many generations a population can change.
 
-There is also a seasonal rhythm: how strongly a creature fattens in autumn and saves themselves in winter.
+There is also a seasonal rhythm: how strongly a creature fattens in autumn and saves themselves in winter. That is all in the genes. So, in part, are how soon they age, how grown their brain is when they hatch, and how well it stands up to harm.
 
 The traits and the seasonal rhythm are on the [[Owner's Kit]]'s Temperament page, and the mind's own genes on the [[Mind Kit]]'s Genes page.
 
@@ -662,6 +677,20 @@ Each creature remembers every other they have met, and feels something about eac
 ### Kindness
 
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
+
+### Hand in hand
+
+A creature on their way somewhere may take a friend, a mate, or their own baby or child by the hand and bring them along: to something they like, to something they are curious about, on a journey, away from something frightening, or only for the company. The one who is led walks at their side, and it eases loneliness for them both.
+
+- Whoever is led can refuse, or let go. They come more readily with someone they like and trust, and less so when they are tired, hungry, or frightened.
+- They let go at the edge of danger, when they come apart, and once they have arrived.
+- Babies are led, but lead nobody.
+
+To stop it, untick "Creatures hold hands" in File > Preferences > World.
+
+### The hand
+
+They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list.
 
@@ -778,6 +807,18 @@ The pictures a creature is drawn with come from their breed, and their genes col
 - The Body tab of the [[Health Kit]] says how a creature is tinted, and their parents too while they are in the world.
 - The colour morphs, such as albino and speckled, are other genes, and show over the tint.
 - To see every creature in their breed's own colours instead, untick "Creatures are tinted by their colour genes" in File > Preferences > Creatures. The genes are inherited all the same.
+
+### Inbreeding
+
+A child whose parents are kin may pay for it, and it gets worse with every generation of close breeding.
+
+- **Hidden weaknesses:** eight inherited weaknesses, each a recessive gene: weak immunity, low fertility, short life, weak legs, brittle bones, short breath, slow to learn words, and tires quickly. One copy does no harm, and many creatures carry one unseen. A baby with a copy from both parents has the weakness. Unrelated parents seldom carry the same ones, but relatives often do.
+- **Vigour genes:** sixty-four more genes keep a creature strong as long as their two copies of each are different. Kin share copies, so some of their young's match: about a quarter of them for a brother and sister's young. In a line that goes on that way it is 38%, 50%, 59%, 67%, and 73%, some babies more and some less. The more that match, the worse any weakness is.
+- **It adds up:** the first generation has mostly its hidden weaknesses to fear. From the second, the young are weaker: less fertile, shorter-lived, slower, and sooner ill.
+- **In the end:** with three in five of those genes matching, a baby is born dying. They never wake, and nothing can save them. In a line of brothers and sisters that is a few in the third generation, about half in the fourth, and nearly all from the sixth.
+- **The cure is new blood:** the young of one unrelated mate have different copies again, though they can still carry a weakness unseen. An egg from the [[Hatchery]] will do.
+
+Creatures avoid their own close kin while there is anyone else. In a world with only a few families there may not be, so bring in someone new now and then. The [[Breeder's Kit]]'s Insemination page says what a pair's young may expect, from both parents' genes. In the [[Health Kit]], the Body page shows a creature's own genes, and the Fitness page says when a weakness is causing trouble. Creatures who hatched before version 0.106.0 are as healthy as they were, but their families count for their young.
 
 ### Eggs
 
@@ -961,15 +1002,16 @@ Grendels and ettins grow from babies as norns do, and shrink a little when senil
 
 ## Grendel and ettin personalities
 
-Each kind of grendel, and the ettins, have ways of their own, built on what their genes already hold. They are on unless you untick **Grendel and ettin personalities** in File > Preferences > World (each world keeps its own choice).
+Each kind of grendel, and the ettins, have ways of their own. Every one of these ways is a gene, with a copy from each parent, so each creature has it a little weaker or stronger than the next. They are on unless you untick **Grendel and ettin personalities** in File > Preferences > World (each world keeps its own choice).
 
 - **Bulbous grendels** never tire. They lie up at the lair by day and prowl by night, angry at norns and a bully to ettins, and they take any eggs they find back to the lair. They carry germs without falling ill. One won over by a norn's long kindness stops hitting that norn, and may stand up for them.
 - **Boney grendels** are about by day and go home to the lair at night, in a pack. Scavengers, they go for the weak, the young, the ill, and the dead, and run from a crowd of norns. Thieves, they snatch food and run home with it. They carry germs without falling ill. They learn quickly and are won over more easily, and mothers stay near the eggs.
 - **Grouchy grendels** are gluttons, always hungry, and thieves that carry food off to the lair. They are deaf to the hand: they learn no words from it and take no orders. Loners, they are angered by other creatures' pats, slaps, and chatter, keep out of crowds, and keep only ettins' company. They know no fear, carry no germs (though they can fall ill), are about by day and asleep at night, and are born knowing little but learn quickly.
 - **Ettins** gather gadgets and toys and leave them in a hoard somewhere quiet; they carry eggs left lying about to the incubator, and food to where creatures are hungry; they are drawn to machines and switch them on; they seek norns when lonely, leave a crowd, and keep away from grendels.
+- **Children of two kinds**, where a world allows them, have some of both parents' ways, each about half as strong. Bred with their own kind again, a way can fade out of a line or come back in full; a norn with an ettin for a grandparent may still hoard a little.
 - **Scents:** each kind gives off a scent of its own, which the others come to know, and the lair, the ettins' den, the incubator, and each ettin's hoard have theirs (see [[Scents]]). A norn that falls ill soon after being near a grendel learns to keep away from grendels' scent, and the young learn it the same way. Grouchy grendels carry no germs, so they give off no grendel scent for norns to fear.
 - **Breeding:** each kind breeds with its own. Bulbous and Boney grendels and ettins are fertile, and long for a mate, only while an adult of the other sex of their kind lives somewhere in the world; without one they have no young. Grouchy grendels have no mates: now and then a grown female lays a lone egg of their own (about one grown grouchy grendel in three, once).
-- **The [[Health Kit]]** names a grendel's or ettin's kind: rest the pointer on it for what that means for this one, and whether they are fertile now.
+- **The [[Health Kit]]** names a grendel's or ettin's kind: rest the pointer on it for the ways this one has, which of them are weak or strong, and whether they are fertile now. A norn with ways from another kind has them listed there too.
 
 ### With the personalities off
 
@@ -1128,7 +1170,7 @@ Show any of them on the Ecology Kit's map; "Tint the world, too" colours the mai
 
 ### Making your own
 
-The rules are in the plain-text file pheromones.txt. The [[Pheromone Guide]] has every word they can use, its own notes explain them again, and it has examples to switch on: alarm, danger, kindness, and trails. Take a copy from Zeetures's page on GitHub (in its additions folder), change it, and put it in your Zeetures folder (see [[Where things are kept]]). It is read each time a world opens. The rules between the lines "personalities" and "end personalities" stop while a world's grendel and ettin personalities are off; grendel.bulbous, grendel.boney, and grendel.grouchy name one kind of grendel.
+The rules are in the plain-text file pheromones.txt. The [[Pheromone Guide]] has every word they can use, its own notes explain them again, and it has examples to switch on: alarm, danger, kindness, and trails. Take a copy from Zeetures's page on GitHub (in its additions folder), change it, and put it in your Zeetures folder (see [[Where things are kept]]). It is read each time a world opens. The rules between the lines "personalities" and "end personalities" stop while a world's grendel and ettin personalities are off; any.food-thief and the like name creatures with that way in their genes, and the rule is as strong as the way is in each.
 
 ## Pheromone Guide
 
@@ -1150,6 +1192,7 @@ A rule begins with who it is for:
 - **breed:** one of the breed whose rules these are. Only in the Breed Builder.
 - **others:** any creature who is not of the breed. Only in the Breed Builder.
 - **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
+- **any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
 - **:female** or **:male** after it: that sex alone, as in breed:female.
 - **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
 - **object** and three numbers, its family, genus, and species: a thing instead of a creature. A 0 stands for any. Things can only emit.
@@ -1379,7 +1422,7 @@ Two pages: **Eggs**, every egg you can hatch, on its shelf (norns, grendels, ett
 Every breed you have, by kind.
 
 - **Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-- **Lay an egg of this breed,** of either sex or the one you choose.
+- **Lay an egg of this breed,** of either sex or the one you choose, or choose **Pair** for two at once, a female and a male.
 - **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
 - **Flight:** whether the breed can fly, and how (see [[Flying]]). Its nests on the shelf wear a badge to show it. It can also be set on an egg's card.
 - **Save pictures as PNGs:** every picture of its body parts as a file of its own, sorted by sex, age, and part, to trace or draw over in a paint program. You choose the folder. The Breed Builder takes them back (Advanced, on the Sprites tab).
@@ -1442,6 +1485,8 @@ See [[Temperament]], and [[What creatures need]] for fear and comfort.
 ### Relationships
 
 - **The map:** the creature in the middle, others nearer the better liked; on the rim, those they have not met. The near half of each line is the creature's feeling, and the far half theirs: blue for liking, orange for dislike, thicker for more familiar. A pink ring is a mate, purple a creature they fear.
+- **Point at anyone** to see how the two feel about each other: a bar for each, from the middle to the left in red for dislike, and to the right in green for liking. The small ticks are where wary and fond begin. Small feelings are drawn larger than they are, so that they show.
+- **The hand** is at the foot of the map and at the top of the list: how the creature feels about you. The hand has no feelings to show in return; those are yours.
 - **Wheel or pinch** to zoom, **drag** to move, **Reset view** to start again. Click anyone to select them.
 - **The list** has the same in figures: what the creature feels, what they feel, familiarity, fear, and what they are to each other.
 
@@ -1465,6 +1510,7 @@ How a creature's body is, and what to do about it.
 - **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 - **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
 - **The illness card,** under each illness: its symptom and the chemical the germs make that brings it on (coughing, from Histamine B), the germ's antigen and the antibody that fights it (Antigen 5, fought by Antibody 5), when it will be over, and what speeds recovery. It is read from the creature's own genes, so it is right for any breed. It does not name a cure: the Doctor page and the [[Ecology Kit]]'s Analyse page show what each thing gives, and the rest is for you to work out. Rest the pointer on the card for where the [[Science Kit]] lists each chemical.
+- **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 - **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 - **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
 
@@ -1477,6 +1523,7 @@ All seventeen needs as their body makes them. The longer and redder the bar, the
 How they are built: walking pace, size against others of their age, the breeds each part comes from, and their milk.
 
 - **Colour:** the colour morphs their genes give them, and any they carry unseen; then their **tint**, how their own pigment genes colour them, with the tints of their parents who are in the world. The two squares show a plain orange-brown fur without the tint and with it. Rest the pointer on the line for the genes' amounts.
+- **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 - **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
 
 ### Flight
@@ -1512,11 +1559,12 @@ Notices kept here: deaths, and those who grew old together.
 
 ### Insemination
 
-For females. They conceive from any creature of their kind, male or female: living, departed, or a genome file. The donor is not touched, as only a copy of their genes is used.
+A female conceives from any creature of their kind, male or female: living, departed, or a genome file. The donor is not touched, as only a copy of their genes is used.
 
-- **Choose the donor:** living creatures, departed creatures, or genetics files.
-- **Before you decide:** the two temperaments side by side, and whether they are kin.
-- **What the female needs:** to be old enough, not pregnant, and not set infertile. Their fertility cycle does not matter.
+- **With a female selected, choose the donor:** living creatures, departed creatures, or genetics files.
+- **With a male selected, choose the mother:** they are the donor, and the arrows step through the females old enough to carry an egg.
+- **Before you decide:** the two temperaments side by side, whether they are kin, and how inbred their young would be (see [[Breeding and eggs]], Inbreeding).
+- **What the mother needs:** to be old enough, not pregnant, and not set infertile. Their fertility cycle does not matter.
 - **Inseminate:** they are pregnant at once, and lay their egg as usual. Two mothers are as good as a mother and a father.
 
 Genes of creatures that died before Zeetures began to keep them cannot be had.
@@ -1579,7 +1627,7 @@ What a creature feels, how they decide, and what they know. (It shows nothing fo
 
 ### Learned
 
-Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Names in pink are creatures they know one by one.
+Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one.
 
 ### Genes
 
@@ -1632,6 +1680,7 @@ Adds objects (COBs) to the world: toys, plants, food, machines, and anything els
 - **Doozer:** one of the game's own doozers, the little critters that teach the names of things, added by Zeetures. It always comes to the hand.
 - **Water fountain:** one of the game's own water fountains, for creatures to drink from, added by Zeetures. It always comes to the hand, and the hand can move it afterwards, unlike the fountain the world starts with. Built into every world, either is put in each world once, and then kept where it goes, like one you added.
 - **Baby's Milk:** a nursery machine for babies, after Lis Morris's Baby's Milk vendor from her Kai Norns, with pictures of its own. It stands beside the incubator. Press it, or let a baby press it, and it drops a bottle of milk out of its hatch (up to six lie about at once). A baby drinks from a bottle five times, and an empty bottle vanishes once it lands. Milk is good for every baby: each sip fills them up at once with goodness they need not digest, eases their loneliness and fear a little, as being fed by a parent does, so they learn that the bottle is good, and, like a mother's first milk, gives them a little of every antibody, which helps keep illness away for a while and then fades (it never makes a baby immune, nor cures one who is already ill). Kai babies, who cannot eat solid food until they are children, live on it: their sips are real milk, and a hungry one standing beside the machine is given a bottle without pressing it. Children and grown creatures do not want it: they do not see the bottles as food, and one made to drink finds it unpleasant and gets nothing from it. Any copy of the original vendor in a world is swapped for this one.
+- **Yo-yo:** a toy that hangs from the hand on a string, added by Zeetures. It always comes to the hand. Click where there is nothing to let the string out, and again to wind it in; right-click to put the yo-yo down. Wound in, it goes wherever the hand goes. Let out, it falls, swings, and stops against floors and walls as any object does, so it also finds the ones you cannot see: let it out, carry it about, and where it comes to rest on nothing, with its string gone slack, there is an invisible floor.
 - **Remove from world** runs the object's own removal script, so every one of it goes, not only yours.
 - **Remove one...** takes out a single object: press it, then click the object in the world. The hand outlines what is under it and says whether a click removes it. Only objects added from the injector (or made by one that was) can go this way; right-click or press Esc to stop.
 
@@ -1703,6 +1752,7 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
 
 - **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
+- **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
 - **Secrets** show only a hint until they are earned, in any of your worlds.
 - **Stars** after a name say how hard it is: one is easy; four, rare or long in the making.
 - **Counting up:** some count toward a number (tickles, kinds of weather, hatchings); a bar shows how far.
@@ -1822,10 +1872,10 @@ New to it? The [[Breed Builder Tutorial]] takes you from a first breed in ten mi
 
 ### Step by step
 
-- **1. Start:** norn, grendel, or ettin; a name; and whether to mix the game's own breeds or draw your own.
-- **2. Look:** choose whose head, body, arms, legs, and tail they have, or bring in your drawings.
+- **1. Start:** norn, grendel, or ettin; a name; and whether to mix breeds you have or draw your own.
+- **2. Look:** start from any breed of their kind, the game's own or one you have installed, then choose whose head, body, arms and legs, and tail they have. Or bring in your drawings.
 - **3. Colour:** colours for all of them, or for the females alone.
-- **4. Nature:** what they are like, how big they are, and how long they live.
+- **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 - **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
 - **6. Egg and voice:** the egg they hatch from, and how they sound.
 - **7. Finish:** try them, keep them, or share them.
@@ -1858,13 +1908,29 @@ A breed that flies on wings on its body can have a second drawing of the body, w
 
 - **Test in Game:** one of them goes in your hand, to put down anywhere. They cannot have young, and are gone when the game closes. If you made them to fly or hop, they do so here even in a world where creatures do not.
 - **Install in Game:** adds the breed to your game. The [[Hatchery]] then has their eggs.
-- **Export Zip:** one file for other players, who bring it in through the Hatchery's Breeds tab. Parts taken from the game's own breeds are not in it: each player's own copy of Creatures 2 supplies those.
+- **Export Zip:** one file for other players, who bring it in through the Hatchery's Breeds tab. Parts taken from other breeds are not in it. Each player's own copy of Creatures 2 supplies the game's; for those of a breed you installed, they need that breed installed first, and the zip's readme says which.
 
-All fourteen parts are needed before a breed can go into the game.
+All fourteen parts are needed before a breed can go into the game. A part from a breed you have since removed counts as missing until you install that breed again, or choose another; a breed already in the game keeps its pictures.
+
+### What is in their genes
+
+All that a breed is given is in its genes, so its young have it too, and pass it on.
+
+- **Habits:** at Nature, choose whose they have: none, a grendel's of one kind, or an ettin's. In Advanced, on the Genome tab's **Habits and family** page, set each habit by itself, from never to strongly: a norn who minds the eggs, or an ettin who never hoards. See [[Grendel and ettin personalities]] for what they do.
+- **Founders:** unrelated, from a small herd, or all of one family. Related founders suit a rare breed, but their line weakens sooner when bred only with itself (see [[Breeding and eggs]], Inbreeding).
+- **Growing up** (Advanced, Habits and family): how soon they age, how grown their brain is when they hatch, and how well it stands up to harm.
+- **Hidden weaknesses** (the same page): which harmful genes the first of them carry unseen.
+- **White patches** (Advanced, Colour): where a piebald one is white.
 
 ### Advanced
 
 **Advanced** has everything else, for the same breed: each age, view, and feeling drawn by hand, joints, the genome, rules of their own (see [[Pheromone Guide]]), and the voice in detail. **Step by Step** goes back.
+
+**Sprite sheet**, on the Sprites tab, puts an age and sex of the breed on one picture: all of them, every part, and every face, from the side, the front, and the back. **Save This Age...** saves the one shown; **Save Every Age...** saves a sheet for each age with pictures of its own (not those that wear another age's, resized). The size is the game's own, or 2 or 4 times that. A part still to draw is there as a grey shape; with **Undrawn parts**, choose any breed to have its pictures there instead, and leave what you have drawn as it is.
+
+To change them, or to make a new breed, paint over any of the pictures in a paint program, each in its place, and bring the sheets back with **Bring in Sheets...**, one or several at once. What you changed takes the place of what they had; in a new breed, all of it is brought in. A sheet has one angle from the side; the others are made from it, in place of any there were. The feet have all theirs, each foot in a row of its own, for they bend as they walk: when you repaint a foot, repaint all of its row. Keep the squares at the foot of the sheet: they say where the parts join, and whose age and sex it is. The three whole ones at the top are only to look at. Untick **Labels** for the pictures alone, see-through round them; a sheet like that can't be brought back.
+
+The pictures belong to whoever drew them: ask before you share a breed made from them.
 
 ## Breed Builder Tutorial
 

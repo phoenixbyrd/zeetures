@@ -48,6 +48,7 @@
 
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_video.h>
 
 #include "Blackboard.h"
 #include "creatures/Achievements.h"
@@ -55,8 +56,11 @@
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
 #include "creatures/HiveSign.h"
+#include "creatures/HandHolding.h"
 #include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
+#include "creatures/Nature.h"
+#include "creatures/Inbreeding.h"
 #include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
 #include "creatures/Hive.h"
@@ -83,6 +87,7 @@
 #include "PixelText.h"
 #include "WordLists.h"
 #include "Camera.h"
+#include "ClipRecorder.h"
 #include "CompoundAgent.h"
 #include "DullPart.h"
 #include "Map.h"
@@ -99,6 +104,7 @@
 #include "SpritePart.h"
 #include "MapEdits.h"
 #include "World.h"
+#include "Yoyo.h"
 #include "creatures/LookAhead.h"
 #include "caosScript.h" // for executeNetwork()
 #include "caosVM.h"
@@ -122,6 +128,7 @@
 #include "openc2eimgui/C2Kits.h"
 #include "openc2eimgui/AgentInjector.h"
 #include "openc2eimgui/C2ToolBar.h"
+#include "openc2eimgui/ClipWindow.h"
 #include "openc2eimgui/HelpWindow.h"
 #include "Scriptorium.h"
 #include "WorldSave.h"
@@ -164,6 +171,8 @@
 #endif
 
 namespace fs = std::filesystem;
+
+void SettleWhereLetGo(Agent* held); // (PointerAgent.cpp)
 
 Engine engine;
 
@@ -447,10 +456,16 @@ unsigned int Engine::msUntilTick() {
 static int handViewX(Camera* cam, PointerAgent* hand) {
 	int dx = hand->pointerX() - (int)cam->getX();
 	MetaRoom* m = cam->getMetaRoom();
-	if (m && m->wraparound() && m->width() > 0) {
+	// (the window's, which may show more than the whole world)
+	const int view = (int)std::ceil(get_backend()->getMainRenderTarget()->getWidth() / engine.zoom);
+	if (m && m->wraparound() && m->width() > 0 && (dx < 0 || dx >= view)) {
 		int w = (int)m->width();
 		dx = ((dx % w) + w) % w;
-		if (dx > w / 2)
+		// (out past the nearer edge of the view, not of half a world: zoomed
+		// out to more than half of it, the hand was drawn off the left side
+		// whenever it was in the view's right part; a playtester, 2026-12-29:
+		// "the hand disappears when moved into the right hand side")
+		if (dx > (w + view) / 2)
 			dx -= w;
 	}
 	return dx;
@@ -617,13 +632,14 @@ void Engine::drawWorld() {
 #else
 		const bool overWindow = UiPointer::overInterface();
 #endif
-		if (zoom == 1.0f && !Weather::shimmering()) {
+		const int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
+		const bool hotAir = Weather::shimmering((int)camera->getX(), (int)camera->getY(), zw, zh);
+		if (zoom == 1.0f && !hotAir) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
 			// draw the world at 1:1 into a texture the size of the view in
 			// world pixels, scale that onto the window, then draw the hand on
 			// top at its usual size
-			int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 			if (!zoomtarget || zoomtarget->getWidth() != zw || zoomtarget->getHeight() != zh)
 				zoomtarget = get_backend()->newRenderTarget(zw, zh);
 #ifdef __ANDROID__
@@ -638,14 +654,17 @@ void Engine::drawWorld() {
 			world.drawWorld(camera.get(), zoomtarget.get(), true);
 #endif
 			main->renderClear();
-			// (a heatwave's shimmer copies it on in wavering rows: Weather.h)
-			if (Weather::shimmering())
+			// (the shimmer of hot air copies it on in wavering rows: Weather.h)
+			if (hotAir)
 				Weather::shimmer(main, zoomtarget.get(), zoom, (int)camera->getX(), (int)camera->getY());
 			else
 				main->blitRenderTarget(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
 #ifndef __ANDROID__
 			PointerAgent* hand = world.hand();
 			if (hand && hand->visible && !overWindow) {
+				// (what hangs from it, the yo-yo's string, too: it showed at
+				// no zoom but 100%; owner, 2026-12-29)
+				Yoyo::drawStringZoomed(main, (float)handViewX(camera.get(), hand), (float)(hand->pointerY() - (int)camera->getY()), zoom, 1.0f - tickFraction());
 				int mx = (int)std::lround(handViewX(camera.get(), hand) * zoom);
 				int my = (int)std::lround((hand->pointerY() - (int)camera->getY()) * zoom);
 				if (CompoundPart* p = hand->part(0))
@@ -2112,6 +2131,12 @@ void Engine::update() {
 //   rename MONIKER NAME that creature's name
 //   hover X Y         the hand at world X, Y ("hover view X Y": at the
 //                     window's X, Y), without a click
+//   clip WHAT         Help > Record a Clip: start, stop, last (save the last
+//                     thirty seconds), keep on|off, window (opens it), or
+//                     memory (prints what its pictures take)
+//   windowsize W H    the game window made that size
+//   fkey N            the function key N pressed on the world, as the Keys tab
+//                     has it
 //   smooth on|off     smooth movement on or off
 //   rate N            View > Creature Frame Rate set to N (saved)
 //   steps K           creatures drawn K steps a tick (0: every frame)
@@ -2134,6 +2159,14 @@ void Engine::update() {
 //                     compare how creatures learn)
 //   wordsall          prints each creature's words known and temperament
 // For recording scripted shots with OPENC2E_RECORD.
+// a key held down now; the director's "holdkey" holds one too
+static std::map<int, uint64_t> s_heldForTest; // key -> until (ms)
+static bool keyHeld(int key) {
+	if (auto it = s_heldForTest.find(key); it != s_heldForTest.end() && engine.get_ticks_msec() < it->second)
+		return true;
+	return get_backend()->keyDown((Openc2eKeycode)key);
+}
+
 static void dumpRooms(int x0, int y0, int x1, int y1); // (below)
 
 static void runDirector() {
@@ -3076,6 +3109,35 @@ static void runDirector() {
 					world.executeInitScriptText("director", fmt::format("inst new: crea tokn {} 0 setv var7 posb subv var7 post setv var8 {} subv var8 var7 mvto {} var8", name, y0, x0 + i * 40));
 					fmt::print("* Director hatchcross {} {} {}: {} genes\n", ga, gb, name, child->genes.size());
 				}
+		} else if (cmd == "breed") { // "breed MUM DAD N X Y [NAME]": N young of two creatures of the world (names or monikers), conceived and hatched at once, males and females in turn, from X, 40 apart, on the floor below Y; named NAME1, NAME2 ...
+			std::string mum, dad, as;
+			int n = 0, x0 = 0, y0 = 0;
+			if (l >> mum >> dad >> n >> x0 >> y0 && world.history) {
+				l >> as;
+				for (std::string* who : {&mum, &dad})
+					if (!world.history->hasMoniker(*who))
+						for (auto& [m, d] : world.history->all())
+							if (d.name == *who) {
+								*who = m;
+								break;
+							}
+				for (int i = 0; i < n; i++) {
+					auto gm = world.history->hasMoniker(mum) ? world.history->getMoniker(mum).genome.lock() : nullptr, gd = world.history->hasMoniker(dad) ? world.history->getMoniker(dad).genome.lock() : nullptr;
+					if (!gm || !gd) {
+						fmt::print("* Director breed: no such pair ({} and {})\n", mum, dad);
+						break;
+					}
+					const std::string name = storeGenome(*crossGenomes(*gm, *gd, mum, dad));
+					Experiments::conceived(name, mum, dad);
+					std::set<std::string> before;
+					for (auto& [m, d] : world.history->all())
+						before.insert(m);
+					world.executeInitScriptText("director", fmt::format("inst new: crea tokn {} {} setv var7 posb subv var7 post setv var8 {} subv var8 var7 mvto {} var8", name, 1 + i % 2, y0, x0 + i * 40));
+					for (auto& [m, d] : world.history->all())
+						if (!before.count(m) && !as.empty())
+							d.name = as + std::to_string(i + 1);
+				}
+			}
 		} else if (cmd == "caos") {
 			std::string text;
 			std::getline(l, text);
@@ -3098,6 +3160,14 @@ static void runDirector() {
 								if (auto* p = dynamic_cast<SpritePart*>(a->part(id)))
 									out += fmt::format(" p{}:{}", id, p->getPose());
 							return out; }());
+		} else if (cmd == "letgo") { // letgo F G S: each such object settles as if the hand let go of it where it is
+			int f, g, sp;
+			if (l >> f >> g >> sp)
+				for (auto& a : world.agents)
+					if (a && a->family == f && a->genus == g && (int)a->species == sp) {
+						a->falling = true;
+						SettleWhereLetGo(a.get());
+					}
 		} else if (cmd == "find") { // prints where each object of a kind is
 			int f, g, sp;
 			if (l >> f >> g >> sp)
@@ -3141,6 +3211,24 @@ static void runDirector() {
 				fmt::print("* Director hand on {} (unid {}, stage {}) at {:.0f},{:.0f}\n", who, a->getUNID(), oc ? (int)oc->getStage() : -1, hx, hy);
 			} else
 				fmt::print("* Director hand: no creature {}\n", who);
+		} else if (cmd == "walk") { // "walk WHO east|west|off": walks that way, whatever their mind would do, till told off
+			std::string who, way;
+			l >> who >> way;
+			AgentRef a = creature(who);
+			if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get())) {
+				a->stopScript();
+				sk->directWalk(way == "east" ? 1 : way == "west" ? -1 : 0);
+			}
+		} else if (cmd == "lead") { // "lead A by B": creature B takes A's hand; "lead WHO?": printed (HandHolding.h)
+			std::string who, how, by;
+			l >> who >> how >> by;
+			if (!who.empty() && who.back() == '?') {
+				AgentRef a = creature(who.substr(0, who.size() - 1));
+				fmt::print("* Director lead {} {}\n", who, a ? HandHolding::describe(a.get()) : std::string("no such creature"));
+			} else {
+				AgentRef a = creature(who), b = creature(by);
+				fmt::print("* Director lead {} by {}: {}\n", who, by, a && b && HandHolding::takeHand(b.get(), a.get()) ? "taken" : "not taken");
+			}
 		} else if (cmd == "hold") { // a creature picks up the nearest object of a kind, as its "get" does (the object's pickup, from it)
 			std::string who;
 			int f = 0, g = 0, sp = 0;
@@ -3212,6 +3300,17 @@ static void runDirector() {
 				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
 				ImGui::GetIO().AddMousePosEvent((hx - engine.camera->getX()) * engine.zoom / fb, ((hy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop()) / fb);
 			}
+		} else if (cmd == "clickmap") { // "clickmap X0 Y0 X1 Y1": what a left click hits over that much of the world, a character for each 2 px (C a creature, a digit an object's part, . nothing)
+			int x0, y0, x1, y1;
+			if (l >> x0 >> y0 >> x1 >> y1)
+				for (int my = y0; my <= y1; my += 2) {
+					std::string row;
+					for (int mx = x0; mx <= x1; mx += 2) {
+						CompoundPart* hit = world.partAt(mx, my, true, false, true);
+						row += !hit ? '.' : hit->getParent()->family == 4 ? 'C' : (char)('0' + hit->id % 10);
+					}
+					fmt::print("* Director clickmap {} {}\n", my, row);
+				}
 		} else if (cmd == "click" || cmd == "rclick") { // the hand's left or right button at world X, Y
 			float cx, cy;
 			std::string first;
@@ -3253,6 +3352,8 @@ static void runDirector() {
 			if (at && world.hand()) {
 				auto* hand = dynamic_cast<PointerAgent*>(world.hand());
 				hand->moveTo(cx - (hand->pointerX() - hand->x), cy - (hand->pointerY() - hand->y));
+				if (CompoundPart* hit = world.partAt(hand->pointerX(), hand->pointerY(), true, false, cmd == "click"))
+					fmt::print("* Director {} hits {}, part {} at plane {}\n", cmd, hit->getParent()->identify(), hit->id, hit->getZOrder());
 				BackendEvent e{};
 				e.button = cmd == "rclick" ? buttonright : buttonleft;
 				e.type = eventmousebuttondown;
@@ -3279,6 +3380,47 @@ static void runDirector() {
 				for (auto& a : std::list<std::shared_ptr<Agent>>(world.agents.begin(), world.agents.end()))
 					if (a && a->family == f && a->genus == g && (int)a->species == sp)
 						ObjectLocks::setLocked(a.get(), cmd == "lock");
+		} else if (cmd == "clip") { // Help > Record a Clip (ClipRecorder.h)
+			std::string what, on;
+			l >> what >> on;
+			if (what == "start")
+				ClipRecorder::start();
+			else if (what == "stop")
+				ClipRecorder::stop();
+			else if (what == "last")
+				ClipRecorder::saveLast();
+			else if (what == "keep")
+				ClipRecorder::setKeeping(on != "off");
+			else if (what == "window")
+				Openc2eImgui::OpenClipWindow();
+			else if (what == "memory")
+				fmt::print("* Director clip: {:.1f} MB, {:.1f} s recorded, {:.1f} s kept{}\n", ClipRecorder::memoryUsed() / 1e6, ClipRecorder::recordedSeconds(), ClipRecorder::keptSeconds(), ClipRecorder::making() ? ", making one" : "");
+		} else if (cmd == "windowsize") {
+			int w = 0, h = 0;
+			if (l >> w >> h && w > 0 && h > 0)
+				SDL_SetWindowSize(ImGuiUtils::DialogParent(), w, h);
+		} else if (cmd == "fkey") {
+			int n = 0;
+			if (l >> n && n >= 1 && n <= 12)
+				fmt::print("* Director F{}: {}\n", n, Openc2eImgui::RunShortcut(OPENC2E_KEY_F1 + n - 1, false, false) ? "ran" : "nothing");
+		} else if (cmd == "holdkey") { // a letter key held on the world: "holdkey W 1.5" (seconds)
+			std::string k;
+			double sec = 0;
+			if (l >> k >> sec && k.size() == 1 && std::isalpha((unsigned char)k[0])) {
+				BackendEvent e;
+				e.type = eventrawkeydown;
+				e.key = OPENC2E_KEY_A + (std::toupper((unsigned char)k[0]) - 'A');
+				s_heldForTest[e.key] = engine.get_ticks_msec() + (uint64_t)(sec * 1000);
+				engine.handleRawKeyDown(e);
+				engine.handleTypedLetter((char32_t)std::tolower((unsigned char)k[0]));
+				fmt::print("* Director holdkey {}: view at {},{}, typing {}\n", k, (int)engine.camera->getX(), (int)engine.camera->getY(), world.focusagent ? "yes" : "no");
+			}
+		} else if (cmd == "return") { // Return pressed on the world
+			BackendEvent e;
+			e.type = eventrawkeydown;
+			e.key = OPENC2E_KEY_RETURN;
+			engine.handleRawKeyDown(e);
+			fmt::print("* Director return: view at {},{}, typing {}\n", (int)engine.camera->getX(), (int)engine.camera->getY(), world.focusagent ? "yes" : "no");
 		} else if (cmd == "putallback") { // Preferences > Objects > Put All Back (HandMovable.h)
 			HandMovable::putAllBack();
 		} else if (cmd == "ctrlkey") { // a letter pressed with Ctrl, as the Keys tab has it ("ctrlkey Z")
@@ -3684,6 +3826,12 @@ bool Engine::tick() {
 	return needupdate;
 }
 
+// W, A, S and D move the view, as the arrow keys do, unless the hand is
+// typing: then they are letters like any other
+bool Engine::lettersMoveView() {
+	return version == 2 && !world.focusagent && Openc2eImgui::WasdMovesView();
+}
+
 void Engine::handleKeyboardScrolling() {
 	// keyboard-based scrolling (not while a box in a window is typed in: its
 	// arrow keys are its own)
@@ -3713,6 +3861,18 @@ void Engine::handleKeyboardScrolling() {
 				wasdMode = false;
 				break;
 		}
+	}
+
+	// C2: W, A, S and D too, when the player chose them (Preferences > Keys;
+	// late, 2026-12-29), not with Ctrl (Ctrl+S saves). Asked of the keyboard,
+	// as the arrow keys are: a key let go while a window has the keyboard
+	// never reaches handleRawKeyUp.
+	if (lettersMoveView() && !Openc2eImgui::CapturingShortcut() && !get_backend()->keyDown(OPENC2E_KEY_CTRL)) {
+		wasdMode = true;
+		w_down = keyHeld(OPENC2E_KEY_W);
+		a_down = keyHeld(OPENC2E_KEY_A);
+		s_down = keyHeld(OPENC2E_KEY_S);
+		d_down = keyHeld(OPENC2E_KEY_D);
 	}
 
 	// check keys
@@ -3962,6 +4122,10 @@ void Engine::handleTypedLetter(char32_t u) {
 		swallowSpace = false;
 		return;
 	}
+	if (swallowLetter) {
+		swallowLetter = false;
+		return;
+	}
 	if (Openc2eImgui::CapturingShortcut())
 		return;
 	// the game's scripts get the letter in Windows-1252, when it has one
@@ -4024,6 +4188,7 @@ bool Engine::ctrlShortcut(int key) {
 
 void Engine::handleRawKeyDown(BackendEvent& event) {
 	swallowSpace = false;
+	swallowLetter = false;
 	if (version == 2) {
 		// the player's shortcuts (File > Preferences > Keys: Ctrl+S, Ctrl+R,
 		// Ctrl+0, F1, F12 and Space to pause, unless changed); a letter or
@@ -4034,6 +4199,18 @@ void Engine::handleRawKeyDown(BackendEvent& event) {
 			// (Space's own letter, which follows, would start a speech bubble)
 			swallowSpace = event.key == OPENC2E_KEY_SPACE;
 			return;
+		}
+		// (W, A, S and D moving the view say nothing; Return then opens an
+		// empty speech bubble, for words that begin with one of them)
+		if (lettersMoveView() && !ctrl) {
+			if (event.key == OPENC2E_KEY_W || event.key == OPENC2E_KEY_A || event.key == OPENC2E_KEY_S || event.key == OPENC2E_KEY_D) {
+				swallowLetter = true;
+				return;
+			}
+			if (event.key == OPENC2E_KEY_RETURN) {
+				Bubble::newBubble(world.hand(), false, std::string());
+				return;
+			}
 		}
 	} else {
 		// C1: Ctrl+0 shows the world at its actual size; F12 switches full
@@ -4904,10 +5081,13 @@ bool Engine::initialSetup() {
 		Lightning::reset();
 		Experiments::reset();
 		Heredity::reset();
+		Nature::reset();
+		Inbreeding::reset();
 		Flight::reset();
 		BreedTraits::reset();
 		Hopping::reset();
 		Nursing::reset();
+		HandHolding::reset();
 		Achievements::reset();
 		Hive::reset();
 		Collective::reset();

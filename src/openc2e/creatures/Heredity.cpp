@@ -11,6 +11,7 @@
 #include "World.h"
 #include "common/Random.h"
 #include "creatures/Achievements.h"
+#include "creatures/Nature.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Pigment.h"
 #include "creatures/SkeletalCreature.h"
@@ -35,7 +36,7 @@ namespace Heredity {
 const std::vector<Locus>& loci() {
 	static const std::vector<Locus> all = {
 		{"albino", "Albino", nullptr, RECESSIVE, 0.00025f, 0.04f,
-			"No colour at all: white, with pinkish skin. Hides every other colour morph.", "colour"},
+			"Snow white all over, whatever their breed; only their eyes keep their colour. Hides every other colour morph.", "colour"},
 		{"leucistic", "Leucistic", nullptr, RECESSIVE, 0.00025f, 0.04f,
 			"Pale, washed-out colours.", "colour"},
 		{"melanistic", "Melanistic", "Dusky", PARTIAL, 0.00025f, 0.012f,
@@ -89,6 +90,25 @@ const std::vector<Locus>& loci() {
 		// (founderPair): the Kai Norns' babies live on milk.
 		{"richmilk", "Rich milk", nullptr, PARTIAL, 0.00025f, 0.15f,
 			"How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.", "care"},
+		// Hidden weaknesses (late, playtesting, and the owner, 2026-12-29:
+		// close breeding should do harm: Inbreeding.h). Founders carry each
+		// at twice this rate but never show one (founderPair)
+		{"weakimmunity", "Weak immunity", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They catch illnesses more easily.", "health"},
+		{"lowfertility", "Low fertility", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They seldom conceive.", "health"},
+		{"shortlife", "Short life", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They grow old sooner.", "health"},
+		{"weaklegs", "Weak legs", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They walk slowly.", "health"},
+		{"brittlebones", "Brittle bones", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"Falls hurt them more.", "health"},
+		{"shortbreath", "Short breath", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They cannot hold their breath for long under water.", "health"},
+		{"slowtongue", "Slow to learn words", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They need to hear a word more often to learn it.", "health"},
+		{"quicktiring", "Tires quickly", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"Walking tires them sooner.", "health"},
 	};
 	return all;
 }
@@ -159,6 +179,10 @@ Pair founderPair(const std::string& moniker, const Locus& l) {
 	if (std::string(l.key) == "richmilk" && kaiFounder(moniker))
 		return Pair{1, 1};
 	Pair p{};
+	if (std::string(l.group) == "health") { // (carried unseen, never two)
+		p[0] = (hashOf(moniker + "/" + l.key) % 100000) < (uint32_t)(l.founder * 200000) ? 1 : 0;
+		return p;
+	}
 	for (int i = 0; i < 2; i++) {
 		const uint32_t h = hashOf(moniker + "/" + l.key + "/" + std::to_string(i));
 		p[i] = (h % 100000) < (uint32_t)(l.founder * 100000) ? 1 : 0;
@@ -530,6 +554,14 @@ void save(std::ostream& out) {
 	traitLines("heredity-trait-unborn", s_unbornTraits);
 }
 
+void importing(bool on) {
+	static std::set<std::string> worlds;
+	if (on)
+		worlds.swap(s_savedLoci), s_savedLoci.clear();
+	else
+		s_savedLoci.swap(worlds), worlds.clear();
+}
+
 bool readLine(const std::string& key, std::istringstream& l) {
 	if (key == "heredity-trait" || key == "heredity-trait-unborn") {
 		std::string who, dom, options;
@@ -586,7 +618,7 @@ namespace Morphs {
 
 // the white patches a piebald creature can have, as groups of parts
 // (C2's letters: a head, b body, c-e left leg, f-h right leg, i-j left arm,
-// k-l right arm, m-n tail), set from its moniker
+// k-l right arm, m-n tail), by its genes (Nature.h: each patch its own)
 std::string piebaldParts(const std::string& moniker) {
 	struct Patch {
 		const char* parts;
@@ -603,14 +635,12 @@ std::string piebaldParts(const std::string& moniker) {
 		{"b", 12}, // a white body
 	};
 	std::string out;
-	const uint32_t h = hashOf(moniker + "/piebald");
 	int i = 0;
 	for (auto& p : patches) {
-		const uint32_t roll = (h >> (i * 4)) ^ hashOf(moniker + std::to_string(i));
 		// (stockings only over white feet, the whole tail only with its tip,
 		// upper arms only with the hands)
 		const bool needs = (i == 1 && out.find('e') == std::string::npos) || (i == 4 && out.find('n') == std::string::npos) || (i == 6 && out.find('j') == std::string::npos);
-		if (!needs && (int)(roll % 100) < p.odds)
+		if (!needs && Nature::patch(moniker, i) * 100 < p.odds)
 			out += p.parts;
 		i++;
 	}
@@ -671,9 +701,8 @@ PartLook lookForMoniker(const std::string& mon, char part) {
 	auto mute = [&](float grey, float lift) { look.steps.push_back({false, grey, lift}); };
 	auto tinge = [&](int r, int g, int b, float amount) { look.steps.push_back({true, amount, 0, r, g, b}); };
 	if (strength(mon, "albino") > 0) {
-		// no pigment: white, the skin's pink showing through, hiding the rest
-		mute(1.0f, 0.62f);
-		tinge(255, 214, 214, 0.22f);
+		// no pigment: snow white, hiding the rest
+		look.snow = true;
 		return look;
 	}
 	// the monochrome coat (owner, 2026-12-19: look B, "shaded by region"),

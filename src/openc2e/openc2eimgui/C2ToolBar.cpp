@@ -31,6 +31,7 @@
 #include "creatures/Nursing.h"
 #include "creatures/Flight.h"
 #include "creatures/HiveSign.h"
+#include "creatures/HandHolding.h"
 #include "creatures/Hopping.h"
 #include "creatures/NewVerbs.h"
 #include "PathResolver.h"
@@ -57,6 +58,7 @@
 #include "WordEditor.h"
 #include "WorldChooser.h"
 #include "SkyTint.h"
+#include "ClipWindow.h"
 #include "CrashReport.h"
 #include "common/backend/Backend.h"
 #include "WorldSave.h"
@@ -377,7 +379,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.105.0"
+#define OPENC2E_FORK_VERSION "0.108.0"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -956,6 +958,10 @@ static bool s_set_aside_was_paused = false;
 			OpenCrashReport();
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Zips the crash file and logs onto your Desktop\nfor you to send on the report page.");
+		if (ImGui::MenuItem("Record a Clip...", ShortcutText("clip").c_str()))
+			OpenClipWindow();
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Films a few seconds of play, to show the people who\nmake Zeetures what went wrong.");
 		if (ImGui::MenuItem("Sound Report..."))
 			OpenSoundReport();
 		if (ImGui::IsItemHovered())
@@ -971,6 +977,7 @@ static bool s_set_aside_was_paused = false;
 			s_open_about = true;
 		ImGui::EndMenu();
 	}
+	DrawClipDot(); // (at the bar's right end, while a clip is recorded)
 
 	// About Zeetures (developer aid: OPENC2E_OPEN_KITS="about" opens it)
 	static bool s_test_about = devenv("OPENC2E_OPEN_KITS") && strstr(devenv("OPENC2E_OPEN_KITS"), "about");
@@ -3341,6 +3348,8 @@ const std::vector<ActionDef>& actionDefs() {
 		{"pause", "World", "Pause and play", [] { world.paused = !world.paused; }},
 		{"faster", "World", "Faster", [] { engine.speed = (float)std::clamp((int)std::lround(engine.speed) + 1, 1, 10); }},
 		{"slower", "World", "Slower", [] { engine.speed = (float)std::clamp((int)std::lround(engine.speed) - 1, 1, 10); }},
+		{"clip", "World", "Record a clip, and stop", [] { ClipStartStop(); }},
+		{"cliplast", "World", "Save the last 30 seconds as a clip", [] { ClipSaveLast(); }},
 		{"zoomin", "View", "Zoom in", [] { engine.zoomStep(1); }},
 		{"zoomout", "View", "Zoom out", [] { engine.zoomStep(-1); }},
 		{"actualsize", "View", "Actual size", [] { engine.setZoom(1.0f); }},
@@ -3430,6 +3439,8 @@ const std::vector<Binding> kUsualKeys = {
 	{OPENC2E_KEY_R, true, false, "sayagain"},
 	{OPENC2E_KEY_0, true, false, "actualsize"},
 	{OPENC2E_KEY_F1, false, false, "help"},
+	{OPENC2E_KEY_F9, false, false, "clip"},
+	{OPENC2E_KEY_F10, false, false, "cliplast"},
 	{OPENC2E_KEY_F12, false, false, "fullscreen"},
 	{OPENC2E_KEY_SPACE, false, false, "pause"},
 	{OPENC2E_KEY_Z, true, false, "undoobj"},
@@ -3517,6 +3528,26 @@ std::vector<Binding>& bindings() {
 			writePlayerSetting("shortcuts", nt.empty() ? "none" : nt);
 		} else if (t.empty())
 			writePlayerSetting("shortcuts-undo", "1");
+		// and key lists saved before clips could be recorded get their keys
+		// the same way, where the player has given those keys no other work
+		if (readPlayerSetting("shortcuts-clip") != "1") {
+			writePlayerSetting("shortcuts-clip", "1");
+			bool added = false;
+			for (auto& usual : kUsualKeys) {
+				if (t.empty() || t == "none" || (usual.action != "clip" && usual.action != "cliplast"))
+					continue;
+				if (std::any_of(b.begin(), b.end(), [&](const Binding& o) { return o.action == usual.action || (o.key == usual.key && !o.ctrl && !o.shift); }))
+					continue;
+				b.push_back(usual);
+				added = true;
+			}
+			if (added) {
+				std::string nt;
+				for (auto& o : b)
+					nt += (nt.empty() ? "" : ";") + keyText(o) + "=" + o.action;
+				writePlayerSetting("shortcuts", nt);
+			}
+		}
 	}
 	return b;
 }
@@ -3670,6 +3701,30 @@ static void DrawWheelPreferences() {
 	}
 	if (changed)
 		writePlayerSetting("mousewheel", fmt::format("{},{},{},{}", (int)w[0], (int)w[1], (int)w[2], (int)w[3]));
+}
+
+// W, A, S and D move the view as well as the arrow keys (late, 2026-12-29),
+// "keys-wasd" 1; off as it comes, since a letter alone is the hand's speech
+bool WasdMovesView() {
+	return readPlayerSetting("keys-wasd") == "1";
+}
+
+static void DrawViewKeysPreferences() {
+	ImGui::SeparatorText("Moving the view");
+	static const char* const names[] = {"The arrow keys", "W, A, S, D, and the arrow keys"};
+	const int now = WasdMovesView() ? 1 : 0;
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("Moved by");
+	ImGui::SameLine(130);
+	ImGui::SetNextItemWidth(240);
+	if (ImGui::BeginCombo("##viewkeys", names[now])) {
+		for (int k = 0; k < 2; k++)
+			if (ImGui::Selectable(names[k], now == k) && k != now)
+				writePlayerSetting("keys-wasd", k ? "1" : "");
+		ImGui::EndCombo();
+	}
+	if (now)
+		ImGui::TextWrapped("To say something that starts with W, A, S, or D, press Return first. Any other letter still starts speech by itself.");
 }
 
 static void DrawKeysPreferences() {
@@ -3857,7 +3912,9 @@ static void DrawKeysPreferences() {
 		s_capturing = -1;
 		s_keysNote.clear();
 		saveBindings();
+		writePlayerSetting("keys-wasd", "");
 	}
+	DrawViewKeysPreferences();
 	DrawWheelPreferences();
 	// developer aid: OPENC2E_KEYS_SHOT=file.bmp takes a picture of this tab
 	// after 40 frames (OPENC2E_OPEN_KITS=prefs:Keys opens it)
@@ -4105,6 +4162,14 @@ static void DrawPreferences() {
 					NewVerbs::setSwimming(swim);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches \"swim\".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.");
+			}
+			// (HandHolding.h; owner, 2026-12-28)
+			{
+				bool hold = HandHolding::creaturesDo();
+				if (ImGui::Checkbox("Creatures hold hands", &hold))
+					HandHolding::setCreaturesDo(hold);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.");
 			}
 			// (Flight.h; owner, 2026-12-22: off by default)
 			{

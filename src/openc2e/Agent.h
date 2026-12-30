@@ -86,6 +86,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	void physicsTickC2();
 	void dragStepC2(bool water);
 	void fallingPassC2(bool addGravity);
+	int scriptPush = 0; // (C2: 1 across, 2 up or down, 4 it lay still: pushedByScript)
 
 	virtual void carry(AgentRef);
 	virtual void drop(AgentRef);
@@ -245,6 +246,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 
 	bool falling : 1; // TODO: icky hack, possibly
 	bool moved_last_tick : 1; // TODO: icky hack
+	bool hungByEdge = false; // C2: sliding off a ledge that holds it by one side (c2SlideOffEdge)
 	unsigned char wedgedStops = 0; // C2: physics stops in a row with its box across a wall (see physicsTickC2)
 	std::weak_ptr<class Room> roomcache[5];
 
@@ -295,6 +297,8 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	void floatTo(float x, float y);
 
 	bool beDropped();
+	void pushedByScript(int axes, const std::string& scriptname);
+	void scriptPushPassC2();
 
 	void addCarried(AgentRef);
 	void dropCarried(AgentRef);
@@ -310,6 +314,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	void moveTo(float, float, bool force = false);
 	void logBigMove(float nx, float ny); // C2 diagnostics: a creature moved far in one go
 	bool tryMoveToPlaceAround(float x, float y);
+	static bool placesOutOfRock; // (set while the hand sets something down: no place in a Room::solidRock)
 
 	void setTimerRate(unsigned int r) {
 		tickssincelasttimer = 0;
@@ -343,6 +348,8 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	bool c2FreeBelow(int px = 2); // C2: nothing under the box for px (a test only)
 	bool c2BoxAcrossWall(); // C2: a wall runs through the box (a test only)
 	void c2StoppedInTheAir(bool landed);
+	int c2HungByEdge(); // C2: held up only by one side on another room's floor: the way off it, -1 or 1; 0 if not (a test only)
+	bool c2SlideOffEdge(bool look); // C2: moves an object so held a step off it
 
 	virtual void tick();
 	virtual void kill();

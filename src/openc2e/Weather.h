@@ -73,6 +73,12 @@ void tick(); // each world tick
 // corner at world (adjustx, adjusty)
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 
+// the light of a bolt of lightning on everything near it, over the light of the
+// day (SkyTint::draw), under the hand and speech bubbles
+void drawStrikeLight(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
+float strikeLight(float distance); // how much of it that far from the bolt (0 to 1)
+float strikeLightBy(float daylight); // and in that much daylight (0 to 1)
+
 // the flash floods, drawn among the objects (World::drawWorld): over
 // creatures and the waterwheels, under the scenery drawn in front of them
 // from FLOOD_PLANE up (a cave's front rock, a stream bed's earth; owner,
@@ -96,11 +102,13 @@ struct InPhoto {
 // in front of the distant background")
 void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 
-// the heatwave's shimmer: whether the world should be drawn off-screen so
-// it can be (Engine::drawWorld), and the copy onto the window with the air
-// over the open ground wavering (the world drawn 1:1 into `world`, the view's
-// top left corner at world camx, camy, scaled by zoom)
-bool shimmering();
+// the shimmer of hot air, in a heatwave and over the volcano's lava: whether
+// there is any in the view of w x h world pixels at camx, camy, so that the
+// world should be drawn off-screen (Engine::drawWorld), and then the copy onto
+// the window with the air over the hot ground wavering (the world drawn 1:1
+// into `world`, the same view, scaled by zoom)
+float shimmerAt(int temp); // how much in a room of that temperature (0 to 1)
+bool shimmering(int camx, int camy, int w, int h);
 void shimmer(RenderTarget* window, RenderTarget* world, float zoom, int camx, int camy);
 
 // ---- the weather's effects on creatures (WeatherCreatures.cpp; owner,
@@ -110,6 +118,10 @@ float mixNow();
 unsigned int spellEnds();
 // under the open sky there (rain, hail and snow reach it)
 bool openSky(float wx, float wy);
+// the wind a windsock there shows (WNDX for 2 9 6): its room's own, from the
+// air pressure, unless a storm blows, always eastward, out in the open
+int windsockWind(Agent* sock, int roomWind);
+int stormOverRoomWind(int roomWind, float storm); // (the sum alone)
 // the share of a room under the open sky (0-1)
 float roomOpenness(Room* r);
 // each world tick: wetting and drying, cold, heat, hail, storms, huddling

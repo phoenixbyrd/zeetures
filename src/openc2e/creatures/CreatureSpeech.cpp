@@ -40,6 +40,7 @@
 #include "VoiceData.h"
 #include "BreedTraits.h"
 #include "World.h"
+#include "creatures/Nature.h"
 #include "PointerAgent.h"
 #include "historyManager.h"
 #include "common/Random.h"
@@ -300,13 +301,13 @@ std::map<int, AgentRef> bubbles; // each speaker's bubble, by UNID
 // in any world, which a new world starts with when its preferences bring none
 // (pinKeys))
 static bool keySetting(const std::string& key) {
-	return key == "shortcuts" || key == "shortcuts-undo" || key == "mousewheel";
+	return key == "shortcuts" || key == "shortcuts-undo" || key == "shortcuts-clip" || key == "mousewheel" || key == "keys-wasd";
 }
 static const char* const kKeysOwn = "keys-own";
 
 bool machineSetting(const std::string& key) {
 	return key == "default-world" || key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
-		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
+		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
 }
 
 std::filesystem::path settingsFile() {
@@ -562,7 +563,7 @@ void prepareWorldSettings(const std::filesystem::path& dir) {
 		// their keys are now the latest keys too (keySetting)
 		std::vector<std::string> lines = preferenceLines(dir / "settings.txt");
 		if (!ec && hasKey(lines, kKeysOwn))
-			for (const char* key : {"shortcuts", "shortcuts-undo", "mousewheel"}) {
+			for (const char* key : {"shortcuts", "shortcuts-undo", "shortcuts-clip", "mousewheel", "keys-wasd"}) {
 				std::string v;
 				for (auto& line : lines) {
 					std::istringstream l(line);
@@ -947,7 +948,7 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 	amount = Language::heard(c->getAgent(), c, word, amount, h);
 	// the creature's own readiness to learn now: a polyglot, the Bony, a
 	// dazed or thriving brain, stress
-	const float readiness = Lightning::learnFactor(c) * (Kinds::isBoney(c) ? 1.3f : 1.0f) * (1.0f - 0.9f * BrainOrgan::daze(c)) * BrainOrgan::learning(c) * BrainOrgan::stressLearning(c);
+	const float readiness = Lightning::learnFactor(c) * c->inborn.words * (1.0f + 0.3f * Nature::way(c, Nature::WORD_GIFT)) * (1.0f - 0.9f * BrainOrgan::daze(c)) * BrainOrgan::learning(c) * BrainOrgan::stressLearning(c);
 	int gain = (int)std::lround(amount * stageLearning((int)c->getStage()) * readiness);
 	// heard from a backwards talker, the word is picked up backwards (owner,
 	// 2026-12-13: Lightning.h)
@@ -973,6 +974,8 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 		const float temper = Temperaments::learningFactor(c->temperament, Temperaments::LEARN_WORDS_NEW);
 		gain = std::min(gain, hearingShare((int)c->getStage(), readiness * temper, massed, wordsKnown(c)));
 	}
+	if (!knew && c->inborn.words < 0.97f && amount > 0 && c->vocab[word] + gain < WORD_KNOWN)
+		Inbreeding::noteTrouble(world.history->findMoniker(c->getGenome()), "slowtongue", fmt::format("they were slow to learn \"{}\".", trim(engine.wordlist[word])));
 	int v = c->vocab[word] + gain;
 	c->vocab[word] = (unsigned char)std::min(v, 255);
 	Language::reached(c, word, c->vocab[word]);

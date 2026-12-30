@@ -1,5 +1,6 @@
 // Weather and flight (creatures/FlightWeather.h): harder in a storm but never
 // refused, and each kind of flier feels each kind of weather its own way.
+#include "Weather.h"
 #include "creatures/Flight.h"
 #include "creatures/FlightWeather.h"
 
@@ -107,4 +108,30 @@ TEST(FlightWeather, WhenTheyFeelLikeFlying) {
 	EXPECT_FLOAT_EQ(wantsCover(0, -2), 0);
 	EXPECT_LT(reach(1, 0), reach(1, 1));
 	EXPECT_LT(reach(1, 1), 600);
+}
+
+TEST(FlightWeather, AWindsockTurnsToTheStorm) {
+	EXPECT_EQ(Weather::stormOverRoomWind(-40, 0), -40); // calm: its room's own air
+	EXPECT_LT(Weather::stormOverRoomWind(-40, 10), 0);
+	EXPECT_GE(Weather::stormOverRoomWind(-127, 60), 10); // full east, however its room blows
+	EXPECT_GE(Weather::stormOverRoomWind(-127, 210), 200);
+	EXPECT_EQ(Weather::stormOverRoomWind(127, 210), 210);
+}
+
+TEST(Weather, TheAirShimmersWhereItIsAsHotAsAHeatwave) {
+	EXPECT_FLOAT_EQ(Weather::shimmerAt(105), 0); // the incubator
+	EXPECT_FLOAT_EQ(Weather::shimmerAt(160), 0); // the caves beside the lava
+	EXPECT_FLOAT_EQ(Weather::shimmerAt(180), 0); // the desert on any other day
+	EXPECT_GT(Weather::shimmerAt(190), 0.3f); // and in a heatwave
+	EXPECT_FLOAT_EQ(Weather::shimmerAt(206), 1); // the volcano's lava chamber
+}
+
+TEST(Weather, ABoltsLightFadesWithTheDistance) {
+	EXPECT_FLOAT_EQ(Weather::strikeLight(0), 1);
+	EXPECT_GT(Weather::strikeLight(100), Weather::strikeLight(200));
+	EXPECT_LT(Weather::strikeLight(300), 0.15f);
+	EXPECT_LT(Weather::strikeLight(560), 0.01f); // (where its picture ends)
+	EXPECT_LT(Weather::strikeLightBy(1), 0.2f); // (noon: the sky is nearly white already)
+	EXPECT_GT(Weather::strikeLightBy(0.7f), Weather::strikeLightBy(0.9f));
+	EXPECT_FLOAT_EQ(Weather::strikeLightBy(0.45f), 1);
 }

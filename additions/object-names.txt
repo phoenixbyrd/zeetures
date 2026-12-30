@@ -102,6 +102,7 @@
 2 6 210 Mushroom
 2 6 211 Toxic mushroom
 2 3 236 Treat dispenser
+2 13 460 Yo-yo
 2 8 480 Milk vendor
 2 6 480 Bottle of milk
 2 25 145 Gel drop
@@ -121,18 +122,18 @@
 2 15 420 Laburnum
 2 6 401 Cheese
 2 6 402 Honey pot
-2 6 403 Carrot
-2 6 404 Lemon
+2 23 403 Carrot
+2 25 404 Lemon
 
 # ---- Old Albia: the Creatures 1 community's (additions/c1-eemfoo.txt)
 2 6 454 Underground mushrooms
 2 4 457 Pear tree
 2 4 458 Pear tree flower
-2 6 459 Pear
+2 25 459 Pear
 2 4 460 Potato plant
-2 6 461 Potato
-2 4 462 Fern; grows 2 6 463
-2 6 463 Fern fruit
-2 6 464 Hunny carrot
+2 23 461 Potato
+2 4 462 Fern; grows 2 25 463
+2 25 463 Fern fruit
+2 23 464 Hunny carrot
 2 4 465-468 Colourful mushroom
 2 6 476 Cheese

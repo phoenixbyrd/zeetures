@@ -60,6 +60,8 @@ const std::vector<Def>& table() {
 		// (Nursing.cpp: mothers and wet nurses nursing babies)
 		{"first_feed", CARE, "First Feed", "A baby nurses for the first time.", "", false, NO, 1, 1},
 		{"wet_nurse", CARE, "Wet Nurse", "A father nurses a baby whose mother is not around.", "", false, NO, 1, 2},
+		// (HandHolding.cpp)
+		{"follow_my_leader", CARE, "Follow My Leader", "One creature takes another by the hand.", "", false, NO, 1, 1},
 		{"weaned", CARE, "Weaned", "A baby who nursed at least three times grows into a child.", "", false, NO, 1, 2},
 		// breeding and genetics
 		{"birds_and_bees", BREEDING, "The Birds and the Bees", "Two creatures conceive.", "", false, NO, 1, 1},
@@ -70,10 +72,13 @@ const std::vector<Def>& table() {
 		{"encouragement", BREEDING, "A Little Encouragement", "Give a creature an aphrodisiac.", "", false, NO, 1, 1},
 		{"gone_not_forgotten", BREEDING, "Gone but Not Forgotten", "A baby hatches whose father died before they were conceived.", "", false, NO, 1, 3},
 		{"mixed_heritage", BREEDING, "Mixed Heritage", "A baby hatches whose parents were of different breeds.", "", false, NO, 1, 2},
+		{"two_by_two", BREEDING, "Two by Two", "Lay a pair of eggs of one breed at once.", "", false, NO, 1, 1},
 		{"making_waves", BREEDING, "Making Waves", "Two creatures conceive under water.", "", false, NO, 1, 2},
 		// (two species' young: Interbreeding.h)
 		{"star_crossed", BREEDING, "Star-Crossed", "A baby hatches whose parents were of two different species.", "", false, NO, 1, 2},
 		{"melting_pot", BREEDING, "Melting Pot", "Babies hatch of all three pairings: norn and grendel, norn and ettin, and ettin and grendel.", "", false, NO, 3, 4},
+		// (Nature.cpp: the ways of a kind are genes)
+		{"runs_in_the_family", BREEDING, "It Runs in the Family", "A norn is born with a grendel's or an ettin's ways in their genes.", "", false, NO, 1, 3},
 		{"two_into_one", BREEDING, "Two into One", "A baby hatches from two creatures spliced in the gene splicer.", "", false, NO, 1, 2},
 		// (BreedTraits.cpp)
 		{"first_of_their_line", BREEDING, "First of Their Line", "An egg of a breed made in the Breed Builder hatches.", "", false, NO, 1, 2},
@@ -137,6 +142,8 @@ const std::vector<Def>& table() {
 		// the world and places
 		{"down_below", PLACES, "Down Below", "A creature rides the submarine.", "", false, NO, 1, 2},
 		{"under_lock_and_key", PLACES, "Under Lock and Key", "Lock a door, so nobody can come through it.", "", false, NO, 1, 1},
+		// (Yoyo.cpp)
+		{"walk_the_dog", PLACES, "Walk the Dog", "Let a yo-yo out to the end of its string.", "", false, NO, 1, 1},
 		{"hanging_basket", PLACES, "Hanging Basket", "A creature rides the flying fox.", "", false, NO, 1, 2},
 		{"behind_the_water", PLACES, "Behind the Water", "A creature walks the path behind the waterfall.", "", false, NO, 1, 2},
 		{"splashdown", PLACES, "Splashdown", "A jump pad throws a swimmer onto the shore.", "", false, NO, 1, 2},
@@ -175,6 +182,9 @@ const std::vector<Def>& table() {
 		// colour morphs (Heredity.h; owner, 2026-12-17)
 		{"colour_morph", BREEDING, "A Different Colour", "A baby hatches showing a colour morph.", "", false, NO, 1, 2},
 		{"hidden_inheritance", BREEDING, "Hidden Inheritance", "A baby shows a recessive colour morph that both parents carried unseen.", "", false, NO, 1, 3},
+		// (Inbreeding.cpp)
+		{"skeletons", BREEDING, "Skeletons in the Cupboard", "A baby hatches with an inherited weakness that both parents carried unseen.", "", false, NO, 1, 2},
+		{"fresh_blood", BREEDING, "Fresh Blood", "A healthy baby hatches to a parent from a badly inbred line.", "", false, NO, 1, 3},
 		{"albino_hatched", BREEDING, "Snow White", "An albino baby hatches.", "", false, NO, 1, 4},
 		{"axanthic_hatched", BREEDING, "Slate Grey", "An axanthic baby hatches: no yellow or red, only slate greys and blues.", "", false, NO, 1, 4},
 		// (Heredity.cpp: the Rich milk gene, Nursing.h)
@@ -237,6 +247,8 @@ const std::vector<Def>& table() {
 		{"old_hands", LONG_HAUL, "Old Hands", "The world reaches its tenth year.", "", false, NO, 1, 4},
 		{"welcome_back", LONG_HAUL, "Welcome Back", "Open a world you played in Creatures 2.", "", false, NO, 1, 1},
 		{"pen_pal", LONG_HAUL, "Pen Pal", "Export a creature, and import one, in the same world.", "", false, NO, 1, 2},
+		// (ClipRecorder.cpp)
+		{"caught_on_camera", KITS, "Caught on Camera", "Save a clip of your world with Help > Record a Clip.", "", false, NO, 1, 1},
 		// the Breed Builder
 		{"test_drive", KITS, "Test Drive", "Try out a breed of your own with Test in Game.", "", false, NO, 1, 1},
 		{"one_of_a_kind", KITS, "One of a Kind", "Install a breed you made in the Breed Builder.", "", false, NO, 1, 2},
@@ -253,6 +265,7 @@ const std::vector<Def>& table() {
 		{"in_a_flap", KITS, "In a Flap", "Install a breed of your own whose wings beat as it flies.", "", false, NO, 1, 3},
 		{"true_colours", KITS, "True Colours", "Install a breed whose babies or ancients keep their drawn colours.", "", false, NO, 1, 2},
 		{"new_and_improved", KITS, "New and Improved", "Bring in a later version of a breed you have.", "", false, NO, 1, 2},
+		{"model_sheet", KITS, "Model Sheet", "Save a breed's sprite sheet from the Breed Builder.", "", false, NO, 1, 1},
 		{"tracing_paper", KITS, "Tracing Paper", "Save a breed's pictures as PNGs, to draw over.", "", false, NO, 1, 1},
 		{"star_pupil", KITS, "Star Pupil", "Read all eight lessons in the Breed Builder.", "", false, NO, 1, 1},
 		{"house_rules", KITS, "House Rules", "Install a breed with rules of their own.", "", false, NO, 1, 3},
@@ -377,11 +390,12 @@ void writeBook() {
 		out << k << '\t' << e.date << '\t' << e.world << '\n';
 }
 
+static const char* const MONTHS[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+
 std::string today() {
 	std::time_t t = std::time(nullptr);
 	std::tm tm = *std::localtime(&t);
-	static const char* const months[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
-	return fmt::format("{} {} {}", tm.tm_mday, months[tm.tm_mon], tm.tm_year + 1900);
+	return fmt::format("{} {} {}", tm.tm_mday, MONTHS[tm.tm_mon], tm.tm_year + 1900);
 }
 
 void intoBook(const std::string& key) {
@@ -1091,6 +1105,18 @@ void noteStruckEgg(const std::string& genomeName) {
 }
 
 // ---- the book -----------------------------------------------------------------------
+
+int dateOrder(const std::string& date) {
+	std::istringstream l(date);
+	int day = 0, year = 0;
+	std::string month;
+	if (!(l >> day >> month >> year))
+		return 0;
+	for (int m = 0; m < 12; m++)
+		if (month == MONTHS[m])
+			return year * 10000 + (m + 1) * 100 + day;
+	return 0;
+}
 
 const std::map<std::string, BookEntry>& book() {
 	readBook();

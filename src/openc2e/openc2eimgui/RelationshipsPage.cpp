@@ -2,12 +2,15 @@
 // what the selected creature feels about every other living creature, and
 // what each feels back (creatures/Relationships.h). A map with the creature
 // in the middle (the better it likes someone, the nearer they sit; the
-// unmet wait on the rim) and a list.
+// unmet wait on the rim) and a list. The hand is among them (a playtester,
+// 2026-12-29), at the foot of the map and first in the list, drawn as the
+// toolbar's hand: what the creature feels about it (oldCreature::handBond).
 
 #include "Agent.h"
 #include "common/devenv.h"
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
+#include "ImGuiUtils.h"
 #include "World.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
@@ -73,6 +76,52 @@ std::string eventsText(const Bond* b) {
 	return s;
 }
 
+// How far along its half a feeling's bar reaches (-1 to 1): the square root,
+// since most feelings are small (in a full world 98 of 100 are between -0.31
+// and +0.43) and would hardly show
+float reach(float liking) {
+	liking = std::clamp(liking, -1.0f, 1.0f);
+	return liking < 0 ? -std::sqrt(-liking) : std::sqrt(liking);
+}
+
+// a bar for each: from the middle, red to the left for dislike, green to the
+// right for liking. The small ticks: where "wary" and "fond" begin
+void feelingBars(const std::vector<std::pair<std::string, const Bond*>>& sides, const char* unmet) {
+	const float em = ImGui::GetFontSize(), left = ImGui::GetCursorPosX(), wide = std::floor(em * 20), high = std::floor(em * 0.6f), gap = std::floor(em * 0.8f);
+	float names = 0;
+	for (auto& [who, b] : sides)
+		names = std::max(names, ImGui::CalcTextSize((who + " feels").c_str()).x);
+	const float bar = left + names + gap;
+	if (std::any_of(sides.begin(), sides.end(), [](auto& s) { return s.second != nullptr; })) {
+		ImGui::SetCursorPosX(bar);
+		ImGui::TextDisabled("dislikes");
+		ImGui::SameLine(bar + wide - ImGui::CalcTextSize("likes").x);
+		ImGui::TextDisabled("likes");
+	}
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	for (auto& [who, b] : sides) {
+		if (!b) {
+			ImGui::Text("%s %s", who.c_str(), unmet);
+			continue;
+		}
+		ImGui::Text("%s feels", who.c_str());
+		ImGui::SameLine(bar);
+		const ImVec2 at = ImGui::GetCursorScreenPos();
+		const float y = std::floor(at.y + (ImGui::GetTextLineHeight() - high) / 2), middle = std::floor(at.x + wide / 2), end = std::floor(middle + reach(b->affinity) * wide / 2);
+		dl->AddRectFilled(ImVec2(at.x, y), ImVec2(at.x + wide, y + high), IM_COL32(60, 60, 66, 255));
+		if (end != middle)
+			dl->AddRectFilled(ImVec2(std::min(middle, end), y), ImVec2(std::max(middle, end), y + high), b->affinity < 0 ? IM_COL32(214, 69, 58, 255) : IM_COL32(76, 175, 80, 255));
+		for (float begins : {-0.2f, 0.2f}) {
+			const float x = std::floor(middle + reach(begins) * wide / 2);
+			dl->AddRectFilled(ImVec2(x, y + high - 3), ImVec2(x + 1, y + high), IM_COL32(150, 150, 156, 255));
+		}
+		dl->AddRectFilled(ImVec2(middle, y - 2), ImVec2(middle + 1, y + high + 2), IM_COL32(225, 225, 225, 255));
+		ImGui::SetCursorPosX(bar + wide + gap);
+		ImGui::Text("%+.2f %s", b->affinity, Relationships::label(*b).c_str());
+	}
+	ImGui::Spacing();
+}
+
 } // namespace
 
 void RelationshipsPage() {
@@ -91,6 +140,7 @@ void RelationshipsPage() {
 		const Bond* mine; // what this creature feels for them
 		const Bond* theirs; // what they feel for it
 		bool kin;
+		bool hand = false; // the player's hand (no agent to go to)
 	};
 	std::vector<Row> rows;
 	for (auto& a : KitLivingCreatures()) {
@@ -107,10 +157,8 @@ void RelationshipsPage() {
 		return ax != ay ? ax > ay : x.name < y.name;
 	});
 
-	if (rows.empty()) {
-		ImGui::TextWrapped("%s is the only creature in the world.", myName.c_str());
-		return;
-	}
+	Row handRow{nullptr, "hand", "The hand", Relationships::metHand(me) ? &me->handBond : nullptr, nullptr, false, true};
+	rows.insert(rows.begin(), handRow);
 
 	// ---- the map ----
 	// It zooms (mouse wheel, or pinch on a touchpad) about the pointer and
@@ -175,12 +223,15 @@ void RelationshipsPage() {
 	dl->AddCircle(center, rRim * zoom, IM_COL32(120, 120, 120, 40), 64, 1.0f);
 	int hovered = -1;
 	const float step = 2.0f * 3.14159265f / (float)rows.size();
+	static Texture s_hands; // the toolbar's hands (C2ToolBar.cpp), 22 px each: the pointing one
+	if (!s_hands)
+		s_hands = ImGuiUtils::GetTextureFromExeFileWithTransparentTopLeft(0xe4);
 	std::vector<ImVec2> spots(rows.size());
 	for (size_t i = 0; i < rows.size(); i++) {
 		const Row& r = rows[i];
 		// the better liked, the nearer; enemies out by the ring; not yet met: the rim
 		float rad = r.mine ? rIn + (1.0f - std::clamp(r.mine->affinity, -1.0f, 1.0f)) / 2.0f * (R - rIn) : rRim;
-		float ang = -3.14159265f / 2 + step * (float)i;
+		float ang = 3.14159265f / 2 + step * (float)i; // (the hand, the first, at the foot)
 		ImVec2 p = at(ImVec2(base.x + std::cos(ang) * rad, base.y + std::sin(ang) * rad));
 		spots[i] = p;
 		// the line in two halves: the near half is how the selected creature
@@ -189,7 +240,10 @@ void RelationshipsPage() {
 		float wMine = 1.0f + 4.0f * (r.mine ? r.mine->familiarity : 0.0f);
 		float wTheirs = 1.0f + 4.0f * (r.theirs ? r.theirs->familiarity : 0.0f);
 		dl->AddLine(center, mid, feelingColor(r.mine), wMine);
-		dl->AddLine(mid, p, feelingColor(r.theirs), wTheirs);
+		if (r.hand) // (no feelings of its own to show: one line, all the creature's)
+			dl->AddLine(mid, p, feelingColor(r.mine), wMine);
+		else
+			dl->AddLine(mid, p, feelingColor(r.theirs), wTheirs);
 	}
 	// names for mates, the feared and the best liked (more as the map is
 	// zoomed in), each only where it doesn't cover a name already placed
@@ -200,7 +254,7 @@ void RelationshipsPage() {
 		const ImVec2 clipMin = origin, clipMax(origin.x + size + 40, origin.y + size + 20);
 		std::vector<size_t> order;
 		for (size_t i = 0; i < rows.size(); i++)
-			if (rows[i].mine && (rows[i].mine->mate || rows[i].mine->fear > 0.5f))
+			if (rows[i].hand || (rows[i].mine && (rows[i].mine->mate || rows[i].mine->fear > 0.5f)))
 				order.push_back(i);
 		int cap = (int)std::lround(8.0f * zoom * zoom), liked = 0;
 		for (size_t i = 0; i < rows.size(); i++)
@@ -215,7 +269,8 @@ void RelationshipsPage() {
 				continue;
 			ImVec2 ts = ImGui::CalcTextSize(rows[i].name.c_str());
 			bool right = p.x >= center.x || p.x - 12 - ts.x < origin.x + 2;
-			ImVec4 box(right ? p.x + dot + 4 : p.x - dot - 4 - ts.x, p.y - ts.y / 2, 0, 0);
+			const float gap = rows[i].hand ? 2.2f * dot : dot;
+			ImVec4 box(right ? p.x + gap + 4 : p.x - gap - 4 - ts.x, p.y - ts.y / 2, 0, 0);
 			box.z = box.x + ts.x;
 			box.w = box.y + ts.y;
 			bool clear = true;
@@ -231,13 +286,23 @@ void RelationshipsPage() {
 		const Row& r = rows[i];
 		ImVec2 p = spots[i];
 		bool feared = r.mine && r.mine->fear > 0.5f;
+		if (overMap && !dragging && std::hypot(io.MousePos.x - p.x, io.MousePos.y - p.y) < (r.hand ? 2 * dot : dot) + 3)
+			hovered = (int)i;
+		if (r.hand) {
+			const float h = 2.0f * dot;
+			dl->AddCircleFilled(p, h, IM_COL32(40, 44, 58, 255));
+			dl->AddCircle(p, h, feared ? IM_COL32(170, 60, 200, 255) : feelingColor(r.mine), 24, feared ? 3.0f : 2.0f);
+			const float tw = (float)s_hands.width, th = (float)s_hands.height;
+			if (s_hands && tw >= 44 && th >= 21) {
+				const float s = 1.6f * h / 22.0f, x = std::round(p.x - 11 * s), y = std::round(p.y - 10.5f * s);
+				dl->AddImage(s_hands.as<ImTextureID>(), ImVec2(x, y), ImVec2(x + 22 * s, y + 21 * s), ImVec2(22 / tw, 0), ImVec2(44 / tw, 21 / th));
+			}
+			continue;
+		}
 		dl->AddCircleFilled(p, dot, IM_COL32(235, 235, 225, 255));
 		dl->AddCircle(p, dot, feared ? IM_COL32(170, 60, 200, 255) : feelingColor(r.mine), 16, feared ? 3.0f : 2.0f);
 		if (r.mine && r.mine->mate)
 			dl->AddCircle(p, dot + 3, IM_COL32(240, 90, 150, 255), 16, 2.0f);
-		ImVec2 mouse = io.MousePos;
-		if (overMap && !dragging && std::hypot(mouse.x - p.x, mouse.y - p.y) < dot + 3)
-			hovered = (int)i;
 	}
 	// the names last, over every dot, on a dark backing so they read
 	for (size_t i = 0; i < rows.size(); i++) {
@@ -247,7 +312,8 @@ void RelationshipsPage() {
 		const std::string& t = rows[i].name;
 		ImVec2 ts = ImGui::CalcTextSize(t.c_str());
 		bool right = p.x >= center.x || p.x - 12 - ts.x < origin.x + 2; // no room on the left: the right
-		ImVec2 tp(right ? p.x + dot + 4 : p.x - dot - 4 - ts.x, p.y - ts.y / 2);
+		const float gap = rows[i].hand ? 2.2f * dot : dot;
+		ImVec2 tp(right ? p.x + gap + 4 : p.x - gap - 4 - ts.x, p.y - ts.y / 2);
 		dl->AddRectFilled(ImVec2(tp.x - 2, tp.y), ImVec2(tp.x + ts.x + 2, tp.y + ts.y), IM_COL32(20, 22, 30, 200), 3.0f);
 		dl->AddText(tp, IM_COL32(230, 230, 230, 255), t.c_str());
 	}
@@ -269,25 +335,34 @@ void RelationshipsPage() {
 	if (hovered >= 0) {
 		const Row& r = rows[hovered];
 		ImGui::BeginTooltip();
-		ImGui::Text("%s and %s%s", myName.c_str(), r.name.c_str(), r.kin ? " (close kin)" : "");
+		ImGui::Text("%s and %s%s", myName.c_str(), r.hand ? "the hand" : r.name.c_str(), r.kin ? " (close kin)" : "");
 		ImGui::Separator();
-		auto side = [&](const char* who, const Bond* b) {
-			if (!b) {
-				ImGui::Text("%s: has not met them", who);
-				return;
+		// how strongly each feels, side by side (owner, 2026-12-29, of three
+		// mock-ups), then the rest
+		std::vector<std::pair<std::string, const Bond*>> sides{{myName, r.mine}};
+		if (!r.hand)
+			sides.push_back({r.name, r.theirs});
+		feelingBars(sides, r.hand ? "has not met it" : "has not met them");
+		for (auto& [who, b] : sides)
+			if (b) {
+				ImGui::Text("%s: recently %+.2f, familiar %.0f%%, fear %.0f%%", who.c_str(), b->recent, b->familiarity * 100, b->fear * 100);
+				std::string events = eventsText(b);
+				if (events.ends_with('\n'))
+					events.pop_back();
+				ImGui::TextUnformatted(events.c_str());
 			}
-			ImGui::Text("%s: liking %+.2f, recently %+.2f, familiar %.0f%%, fear %.0f%% %s", who, b->affinity, b->recent, b->familiarity * 100,
-				b->fear * 100, Relationships::label(*b).c_str());
-			ImGui::TextUnformatted(eventsText(b).c_str());
-		};
-		side(fmt::format("{} feels", myName).c_str(), r.mine);
-		side(fmt::format("{} feels", r.name).c_str(), r.theirs);
-		ImGui::TextDisabled("Click to select %s", r.name.c_str());
+		if (r.hand) {
+			if (me->imprintedOnHand)
+				ImGui::TextUnformatted("Imprinted on it as a baby: this never fades.");
+			ImGui::TextDisabled("The hand is you: how you feel about %s is up to you.", myName.c_str());
+		} else {
+			ImGui::TextDisabled("Click to select %s", r.name.c_str());
+		}
 		ImGui::EndTooltip();
-		if (clicked)
+		if (clicked && r.agent)
 			KitGoTo(r.agent);
 	}
-	KitNote("Nearer: better liked; on the rim: not met. Line: near half %s's feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. Wheel or pinch to zoom, drag to move about.",
+	KitNote("Nearer: better liked; on the rim: not met. Line: near half %s's feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.",
 		myName.c_str());
 
 	// ---- the list ----
@@ -308,7 +383,7 @@ void RelationshipsPage() {
 		for (auto& r : rows) {
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();
-			if (ImGui::Selectable(fmt::format("{}##{}", r.name, r.mon).c_str(), false, ImGuiSelectableFlags_SpanAllColumns))
+			if (ImGui::Selectable(fmt::format("{}##{}", r.name, r.mon).c_str(), false, ImGuiSelectableFlags_SpanAllColumns) && r.agent)
 				KitGoTo(r.agent);
 			ImGui::TableNextColumn();
 			ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(feelingColor(r.mine)), "%s", r.mine ? fmt::format("{:+.2f}", r.mine->affinity).c_str() : "-");
@@ -319,7 +394,10 @@ void RelationshipsPage() {
 			ImGui::TableNextColumn();
 			ImGui::Text("%s", r.mine && r.mine->fear > 0.05f ? fmt::format("{:.0f}%", r.mine->fear * 100).c_str() : "");
 			ImGui::TableNextColumn();
-			ImGui::TextUnformatted(tags(r.mine, r.theirs, r.kin).c_str());
+			std::string status = tags(r.mine, r.theirs, r.kin);
+			if (r.hand && me->imprintedOnHand)
+				status += status.empty() ? "imprinted" : ", imprinted";
+			ImGui::TextUnformatted(status.c_str());
 		}
 		ImGui::EndTable();
 	}

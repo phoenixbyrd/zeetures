@@ -822,6 +822,15 @@ std::string inseminationBlock(CreatureAgent* mumAgent) {
 	return "";
 }
 
+// (for the log: the seasonal rhythm and temperament its genes gave a child, Nature.h)
+static std::pair<float, std::string> grownInto(const std::string& name) {
+	float season = 0;
+	Temperament t;
+	SeasonalRhythm::load(name, season);
+	Temperaments::load(name, t);
+	return {season, Temperaments::toLine(t)};
+}
+
 bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::string& why) {
 	why = inseminationBlock(mumAgent);
 	if (why.empty() && !donor.genome)
@@ -857,24 +866,9 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 		why = "the baby's genome could not be stored";
 		return false;
 	}
-	float donorZ = donor.seasonal ? *donor.seasonal : SeasonalRhythm::roll();
-	float childSeasonal = SeasonalRhythm::child(mum->seasonalZ, donorZ);
-	SeasonalRhythm::store(name, childSeasonal);
-	Temperament donorT = donor.temperament ? *donor.temperament : Temperaments::roll();
-	Temperament childTemperament = Temperaments::child(mum->inheritableTemperament(), donorT);
-	Temperaments::store(name, childTemperament);
-	// (a living donor's own; they are stored by a genome's name, never a
-	// creature's moniker, so a departed one's are drawn at random)
-	MindGenes donorM;
-	oldCreature* living = nullptr;
-	if (!donor.moniker.empty() && world.history->hasMoniker(donor.moniker))
-		if (auto* da = dynamic_cast<CreatureAgent*>(world.history->getMoniker(donor.moniker).owner.lock().get()))
-			living = dynamic_cast<oldCreature*>(da->getCreature());
-	donorM = living ? living->mindGenes : MindGeneSet::roll();
-	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, donorM));
 	mumBody->babymoniker = genomeNameToInt(name);
 	mum->setPregnant(255);
-	Experiments::conceived(name, mumMon, donor.moniker); // (lightning passed down, the Cryolab)
+	Experiments::conceived(name, mumMon, donor.moniker, donor.genome.get()); // (Zeetures' own genes)
 	Flight::conceived(name, flight);
 	Hopping::conceived(name, hops);
 	// her life story: pregnant, marked inseminated (the Chronicles Kit words
@@ -882,9 +876,9 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 	world.history->tell(mumMon, storyEntry::pregnant, donor.moniker, donor.moniker.empty() ? "inseminated:" + donor.label : "inseminated");
 	if (!donor.moniker.empty())
 		world.history->tell(donor.moniker, storyEntry::fathered, mumMon, "donor");
+	const auto traits = grownInto(name);
 	fmt::print("* INSEMINATE {} with {}: conceived, genome {} ({} genes: {} from her, {} from the donor, {} crossovers, {} mutations, {} duplications, {} losses; seasonal rhythm {:+.2f}; temperament {})\n",
-		mumMon, donorName, name, rep.genes, rep.fromMum, rep.fromDad, rep.crossovers, rep.mutations, rep.duplications, rep.deletions, childSeasonal,
-		Temperaments::toLine(childTemperament));
+		mumMon, donorName, name, rep.genes, rep.fromMum, rep.fromDad, rep.crossovers, rep.mutations, rep.duplications, rep.deletions, traits.first, traits.second);
 	return true;
 }
 
@@ -982,11 +976,6 @@ bool layLoneEgg(CreatureAgent* a) {
 	std::string name = storeGenome(*child);
 	if (name.empty())
 		return false;
-	float childSeasonal = SeasonalRhythm::child(mum->seasonalZ, mum->seasonalZ);
-	SeasonalRhythm::store(name, childSeasonal);
-	Temperament childTemperament = Temperaments::child(mum->inheritableTemperament(), mum->inheritableTemperament());
-	Temperaments::store(name, childTemperament);
-	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, mum->mindGenes));
 	body->babymoniker = genomeNameToInt(name);
 	mum->setPregnant(255);
 	Experiments::conceived(name, mon, mon); // (lightning passed down, the Cryolab)
@@ -1021,6 +1010,19 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 		return false;
 
 	static const bool test = devenv("OPENC2E_TEST_CONCEIVE") != nullptr;
+	// (the chance that a mating takes, but for inbred lines and their weaknesses)
+	auto takes = [&] {
+		return (mum->getFertile() / 255.0f) * (0.5f + 0.5f * mum->getReceptive() / 255.0f) *
+											   stageFertility((int)mum->getStage()) * stageFertility((int)dad->getStage()) *
+											   Relationships::mateFactor(a, b) *
+											   // the breeding season (Temperament.h, SeasonalRhythm)
+											   SeasonalRhythm::fertilityFactor((int)world.season, mum->seasonalZ, (int)mum->getStage(),
+												   dad->seasonalZ, (int)dad->getStage()) *
+											   // radiation (Exposure.h; owner, 2026-11-21)
+											   Exposure::fertilityFactor(world.history->findMoniker(mum->getGenome())) *
+											   Exposure::fertilityFactor(world.history->findMoniker(dad->getGenome()));
+	};
+	const float luck = rand_float(0, 1);
 	const char* why = nullptr;
 	if (mumBody->babymoniker != 0 || mum->getPregnant() != 0)
 		why = "she is already pregnant";
@@ -1057,16 +1059,13 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	// her receptiveness adds to the chance rather than being required: with
 	// the body chemistry as openc2e runs it, a norn's fertility (105) rarely
 	// climbs high enough for her genes to make her receptive (2026-11-10)
-	else if (!test && rand_float(0, 1) > (mum->getFertile() / 255.0f) * (0.5f + 0.5f * mum->getReceptive() / 255.0f) *
-											   stageFertility((int)mum->getStage()) * stageFertility((int)dad->getStage()) *
-											   Relationships::mateFactor(a, b) *
-											   // the breeding season (Temperament.h, SeasonalRhythm)
-											   SeasonalRhythm::fertilityFactor((int)world.season, mum->seasonalZ, (int)mum->getStage(),
-												   dad->seasonalZ, (int)dad->getStage()) *
-											   // radiation (Exposure.h; owner, 2026-11-21)
-											   Exposure::fertilityFactor(world.history->findMoniker(mum->getGenome())) *
-											   Exposure::fertilityFactor(world.history->findMoniker(dad->getGenome())))
+	else if (!test && luck > takes() * mum->inborn.fertility * dad->inborn.fertility) { // (Inbreeding.h)
 		why = "chance";
+		if (luck <= takes()) // (only that did it)
+			for (auto* c : {mum, dad})
+				if (c->inborn.fertility < 0.97f)
+					Inbreeding::noteTrouble(world.history->findMoniker(c->getGenome()), "lowfertility");
+	}
 	std::string mumMon = world.history->findMoniker(mum->getGenome());
 	std::string dadMon = world.history->findMoniker(dad->getGenome());
 	if (why) {
@@ -1099,14 +1098,6 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	std::string name = storeGenome(*child);
 	if (name.empty())
 		return false;
-	// the child's seasonal rhythm, from both parents (Temperament.h)
-	float childSeasonal = SeasonalRhythm::child(mum->seasonalZ, dad->seasonalZ);
-	SeasonalRhythm::store(name, childSeasonal);
-	// and its temperament, partly from them (Temperament.h)
-	Temperament childTemperament = Temperaments::child(mum->inheritableTemperament(), dad->inheritableTemperament());
-	Temperaments::store(name, childTemperament);
-	// and its mind's own settings, the same way (MindGenes.h)
-	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, dad->mindGenes));
 	mumBody->babymoniker = genomeNameToInt(name);
 	mum->setPregnant(255);
 	Experiments::conceived(name, mumMon, dadMon); // (lightning passed down, the Cryolab)
@@ -1123,8 +1114,9 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	}
 	world.history->tell(mumMon, storyEntry::pregnant, dadMon);
 	world.history->tell(dadMon, storyEntry::fathered, mumMon);
+	const auto traits = grownInto(name);
 	fmt::print("* MATE {} and {}: conceived, genome {} ({} genes: {} from her, {} from him, {} crossovers, {} mutations, {} duplications, {} losses; seasonal rhythm {:+.2f} from {:+.2f} and {:+.2f}; temperament {})\n",
-		mumMon, dadMon, name, rep.genes, rep.fromMum, rep.fromDad, rep.crossovers, rep.mutations, rep.duplications, rep.deletions, childSeasonal,
-		mum->seasonalZ, dad->seasonalZ, Temperaments::toLine(childTemperament));
+		mumMon, dadMon, name, rep.genes, rep.fromMum, rep.fromDad, rep.crossovers, rep.mutations, rep.duplications, rep.deletions, traits.first,
+		mum->seasonalZ, dad->seasonalZ, traits.second);
 	return true;
 }

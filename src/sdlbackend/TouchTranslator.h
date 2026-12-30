@@ -8,11 +8,20 @@
 //                          (c2-android42, James): the Hand does NOT
 //                          jump to the finger; finger movement moves
 //                          it by the same delta from wherever it is,
-//                          like a trackpad. Dragging never pans the
-//                          camera (the joystick pad pans -- back
-//                          c2-android49, James preferred it over
-//                          left-side pan -- like the
-//                          scrollbars did) and never clicks: a press
+//                          like a trackpad. A swipe starting on the
+//                          left half is the floating joystick
+//                          instead (c2-android66, James: the pad
+//                          keeps its look and home location but
+//                          jumps to wherever the thumb lands on
+//                          the left side): past the slop the pad
+//                          centres on the touch-down place and the
+//                          drag pans push-direction; release
+//                          returns it home and sends no click or
+//                          drop. A left tap still selects/clicks
+//                          and a still left long hold still grabs
+//                          (the pad takes the touch only once it
+//                          is a drag); a right-side swipe moves
+//                          the Hand. Dragging never clicks: a press
 //                          already sent is cancelled first, and a
 //                          swipe whose movement only arrives in the
 //                          lift coordinates (motion coalesced on a
@@ -85,6 +94,7 @@
 // in the Android port).
 
 #include "common/backend/BackendEvent.h"
+#include "TouchControls.h" // floating joystick state (c2-android66)
 
 #include <cmath>
 #include <cstdint>
@@ -159,7 +169,7 @@ inline bool touchOverAnyWindow(const std::vector<TouchWindowRect>& windows, floa
 
 struct TouchTranslator {
 	enum class Finger { down, motion, up, canceled };
-	enum class Mode { idle, pending, pressed, grabbing, dragging, twofinger, ui, uipinch, ignore };
+	enum class Mode { idle, pending, pressed, grabbing, dragging, joystick, twofinger, ui, uipinch, ignore };
 
 	// caller-provided: is the interface under this point? feed ImGui a
 	// synthetic mouse event (0 motion, 1 button down, 2 button up)
@@ -212,6 +222,14 @@ struct TouchTranslator {
 	float handx = 0, handy = 0;
 	bool handKnown = false;
 	float displayW = 0, displayH = 0;
+	// Floating joystick (c2-android66): a world touch starting
+	// on the left half is a candidate; it engages only when it
+	// becomes a drag past the slop, centred on the touch-down
+	// place. Until then tap/long-hold keep their meanings and
+	// the Hand does not drift with the thumb.
+	bool floatingCandidate = false;
+	bool floatingEngaged = false;
+	float floatingCentreX = 0, floatingCentreY = 0;
 
 	static constexpr float kSlop = 18; // render points before a touch is a drag
 	static constexpr uint64_t kTwoFingerTapMs = 400;
@@ -261,6 +279,7 @@ struct TouchTranslator {
 			// engine's drop; dragging still moves the Hand and
 			// what it carries, two-finger tap still drops too.
 			grabchecked = true;
+			clearFloating(); // still hold is a grab/drop, not the pad
 			if (handCarrying && handCarrying()) {
 				move(handx, handy);
 				press(buttonright, handx, handy); // drop (script 5)
@@ -293,6 +312,7 @@ struct TouchTranslator {
 					if (thisDouble && onDoubleTap)
 						onDoubleTap(x, y); // after routing, so the log names the window
 					if (over) {
+						clearFloating(); // interface touch: kits/bars/home pad win
 						mode = Mode::ui;
 						uiRightSent = false;
 						uiScrolling = false;
@@ -301,6 +321,11 @@ struct TouchTranslator {
 						imgui(1, x, y, 0, 0, thisDouble ? 2 : 1);
 					} else {
 						mode = Mode::pending;
+						floatingCandidate = floatingJoystickCandidate(x, displayW);
+						floatingEngaged = false;
+						floatingCentreX = x;
+						floatingCentreY = y;
+						floatingJoystickState().active = false;
 						syncHand(x, y);
 						imgui(0, handx, handy);
 						move(handx, handy); // virtual mouse: no jump to the finger
@@ -320,11 +345,13 @@ struct TouchTranslator {
 					midx = midx0 = (x1 + x2) / 2;
 					midy = midy0 = (y1 + y2) / 2;
 					pinchtime = now;
-				} else if ((mode == Mode::pending || mode == Mode::pressed || mode == Mode::grabbing || mode == Mode::dragging) && id != finger) {
+				} else if ((mode == Mode::pending || mode == Mode::pressed || mode == Mode::grabbing || mode == Mode::dragging || mode == Mode::joystick) && id != finger) {
 					// a second finger: two-finger tap (right click) or
 					// pinch (does nothing, c2-android13); plain two-finger
 					// drag no longer pans (joystick does, c2-android12)
 					lastTapValid = false; // two fingers: not a double tap
+					const bool wasJoystick = mode == Mode::joystick;
+					clearFloating();
 					if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch)
 						release(buttonleft, handx, handy);
 					else if (mode == Mode::grabbing)
@@ -340,7 +367,10 @@ struct TouchTranslator {
 					midy = midy0 = (y1 + y2) / 2;
 					pinchtime = now;
 					rightpressed = false;
-					twofingermoved = false;
+					// a second finger during a floating-pad pan
+					// cancels the pan; it must not become a
+					// two-finger-tap right click/drop on lift
+					twofingermoved = wasJoystick;
 					move(handx, handy);
 				}
 				break;
@@ -366,6 +396,29 @@ struct TouchTranslator {
 					imgui(0, x, y, x - lastx, y - lasty);
 					lastx = x;
 					lasty = y;
+				} else if (mode == Mode::joystick && id == finger) {
+					// floating pad owns this drag: publish the
+					// thumb place for C2ToolBar's pan; the Hand
+					// does not move and nothing clicks
+					lastx = x;
+					lasty = y;
+					publishFloating(x, y);
+					imgui(0, handx, handy);
+				} else if (mode == Mode::pending && floatingCandidate && id == finger) {
+					lastx = x;
+					lasty = y;
+					if (std::hypot(x - startx, y - starty) > kSlop) {
+						// left-side drag: the pad jumps to where
+						// the thumb landed and pans from there
+						mode = Mode::joystick;
+						floatingEngaged = true;
+						publishFloating(x, y);
+						lastTapValid = false;
+					}
+					// under the slop the Hand does not drift
+					// with the thumb, so a tap/long hold that
+					// follows is exactly as before
+					imgui(0, handx, handy);
 				} else if ((mode == Mode::pending || mode == Mode::pressed || mode == Mode::grabbing || mode == Mode::dragging) && id == finger) {
 					const float dx = x - lastx, dy = y - lasty;
 					lastx = x;
@@ -465,12 +518,34 @@ struct TouchTranslator {
 					// the finger still down does nothing until it lifts
 					finger = id == finger ? finger2 : finger;
 					mode = Mode::ignore;
+				} else if (mode == Mode::joystick && id == finger) {
+					// floating-pad release/cancel: pad returns
+					// home, no click, no carrying drop, Hand
+					// untouched
+					clearFloating();
+					lastx = x;
+					lasty = y;
+					imgui(0, handx, handy);
+					lastTapValid = false;
+					mode = Mode::idle;
+				} else if (mode == Mode::pending && floatingCandidate && id == finger &&
+					std::hypot(x - startx, y - starty) > kSlop) {
+					// left drag whose movement arrived only in
+					// the lift coordinates (coalesced motion):
+					// it was a joystick drag, not a tap -- no
+					// click/drop and the Hand does not jump
+					clearFloating();
+					lastx = x;
+					lasty = y;
+					imgui(0, handx, handy);
+					lastTapValid = false;
+					mode = Mode::idle;
 				} else if (id == finger) {
 					// final finger delta moves the Hand too, so a
 					// quick swipe's last step is not lost; a tap's
 					// tiny drift is mouse drift, click at the Hand
 					const float finaldx = x - lastx, finaldy = y - lasty;
-					if (mode == Mode::pending || mode == Mode::pressed ||
+					if ((mode == Mode::pending && !floatingCandidate) || mode == Mode::pressed ||
 						mode == Mode::grabbing || mode == Mode::dragging) {
 						handx += finaldx;
 						handy += finaldy;
@@ -550,6 +625,7 @@ struct TouchTranslator {
 							move(handx, handy);
 						lastTapValid = false;
 					}
+					clearFloating();
 					mode = Mode::idle;
 				}
 				break;
@@ -593,6 +669,22 @@ struct TouchTranslator {
 	bool rightpressed = false; // two-finger right press has landed
 	bool twofingermoved = false; // two fingers are dragging/pinching, not tapping
 
+	// Publish/clear the floating pad for C2ToolBar's drawing
+	// and panning. Clearing returns the pad to its home
+	// location above the kit bar.
+	void publishFloating(float fx, float fy) {
+		FloatingJoystickState& s = floatingJoystickState();
+		s.active = floatingEngaged;
+		s.centreX = floatingCentreX;
+		s.centreY = floatingCentreY;
+		s.fingerX = fx;
+		s.fingerY = fy;
+	}
+	void clearFloating() {
+		floatingCandidate = false;
+		floatingEngaged = false;
+		floatingJoystickState().active = false;
+	}
 	void clampHand() {
 		if (displayW > 0) {
 			if (handx < 0) handx = 0;

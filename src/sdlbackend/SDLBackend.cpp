@@ -999,6 +999,7 @@ void touchHandle(const SDL_Event& event, SDL_Window* window, int yoffset, int re
 		using Mode = TouchTranslator::Mode;
 		if ((g_touch.mode == Mode::pending || g_touch.mode == Mode::pressed ||
 				g_touch.mode == Mode::grabbing || g_touch.mode == Mode::dragging ||
+				g_touch.mode == Mode::joystick ||
 				g_touch.mode == Mode::twofinger) && renderw > 0 && renderh > 0)
 			SDL_WarpMouseInWindow(window, g_touch.handx / renderw * windoww,
 				g_touch.handy / renderh * windowh);

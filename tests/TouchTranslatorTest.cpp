@@ -1374,6 +1374,18 @@ int main() {
 		check(up.y < 0 && down.y > 0 && left.x < 0 && right.x > 0,
 			"joystick camera travel up=up down=down left=left right=right");
 		check(joystickPanDelta(right, 832, 384, 0).x == 0, "joystick no dt no travel");
+		// floating joystick (c2-android66): same pad centred
+		// where the thumb landed on the left side; exact middle
+		// and right side stay Hand territory
+		TouchRect fj = floatingJoystickRect(200, 180);
+		check(fj.w == joy.w && fj.h == joy.h && fj.x + fj.w / 2 == 200 &&
+				fj.y + fj.h / 2 == 180,
+			"floating joystick same size, centred on thumb landing");
+		check(floatingJoystickCandidate(0, 832) &&
+				floatingJoystickCandidate(415, 832) &&
+				!floatingJoystickCandidate(416, 832) &&
+				!floatingJoystickCandidate(700, 832),
+			"floating joystick left half only, middle is Hand");
 		// eye view moved over + larger, movable/resizable
 		// (c2-android51): default right of gear/joystick, below
 		// selector, 292 wide; clamp/resize keep it on-screen
@@ -1784,25 +1796,61 @@ int main() {
 				!anyButton(ev, buttonleft),
 			"dragging lift: final segment moves hand, no click");
 	}
-	// c2-android49 (James: "Actually add joystick back in
-	// preferred it"): left-side pan is gone -- a left swipe
-	// moves the Hand like a right swipe (virtual mouse), the
-	// joystick pad pans. No click on swipe lift either side.
+	// c2-android66 (James: joystick look/home unchanged, "let
+	// it jump wherever peoples thumb comfortably lands on the
+	// left side"): a left-side world drag engages the floating
+	// pad centred on touch-down and pans (state published for
+	// C2ToolBar); the Hand does not move, release returns the
+	// pad home with no click/drop. Left tap still
+	// selects/clicks, still long hold still grabs, right swipe
+	// still moves the Hand, interface touch never floats.
 	{
 		Rig r;
 		r.t.displayW = 832; r.t.displayH = 384;
 		float hx = 400, hy = 200;
 		r.t.handScreenPos = [&](float& x, float& y) { x = hx; y = hy; return true; };
+		bool carrying = true; // release must not drop either
+		r.t.handCarrying = [&] { return carrying; };
 		r.t.handle(Finger::down, 1, 100, 300, 0);
 		r.drain();
-		r.t.handle(Finger::motion, 1, 160, 260, 50); // left swipe past slop
+		check(r.t.floatingCandidate && !floatingJoystickState().active,
+			"left touch-down is a floating candidate, pad not yet jumped");
+		r.t.handle(Finger::motion, 1, 110, 295, 30); // under slop
+		r.drain();
+		check(!floatingJoystickState().active && r.t.handx == 400 && r.t.handy == 200,
+			"left touch under slop: no pad, Hand does not drift");
+		r.t.handle(Finger::motion, 1, 160, 260, 50); // past slop: engage
 		auto ev = r.drain();
-		check(r.t.handx == 460 && r.t.handy == 160 && !anyButton(ev, buttonleft),
-			"left swipe moves hand by finger delta, no pan, no click");
-		r.t.handle(Finger::up, 1, 210, 260, 80);
+		check(r.t.mode == TouchTranslator::Mode::joystick &&
+				floatingJoystickState().active &&
+				floatingJoystickState().centreX == 100 &&
+				floatingJoystickState().centreY == 300 &&
+				floatingJoystickState().fingerX == 160 &&
+				floatingJoystickState().fingerY == 260 &&
+				r.t.handx == 400 && r.t.handy == 200 &&
+				!anyButton(ev, buttonleft) && !anyButton(ev, buttonright),
+			"left drag: pad jumps to thumb landing, Hand untouched, no click");
+		r.t.handle(Finger::motion, 1, 500, 200, 80); // cross middle: pad keeps drag
+		r.drain();
+		check(floatingJoystickState().active &&
+				floatingJoystickState().fingerX == 500 &&
+				r.t.handx == 400,
+			"floating drag crossing middle stays joystick");
+		r.t.handle(Finger::up, 1, 500, 200, 100);
 		ev = r.drain();
-		check(r.t.handx == 510 && !anyButton(ev, buttonleft),
-			"left swipe lift: final segment moves hand, no click");
+		check(!floatingJoystickState().active && !r.t.floatingCandidate &&
+				r.t.mode == TouchTranslator::Mode::idle &&
+				!anyButton(ev, buttonleft) && !anyButton(ev, buttonright),
+			"floating release: pad home, no click, no carrying drop");
+		carrying = false;
+		// coalesced left drag: movement only in lift coords
+		r.t.handle(Finger::down, 1, 100, 100, 500);
+		r.drain();
+		r.t.handle(Finger::up, 1, 240, 100, 550);
+		ev = r.drain();
+		check(!anyButton(ev, buttonleft) && !anyButton(ev, buttonright) &&
+				r.t.handx == 400 && !floatingJoystickState().active,
+			"left coalesced drag lift: no click/drop, Hand untouched");
 		// left tap still clicks at the Hand; long hold grabs
 		hx = 400; hy = 200;
 		r.t.handle(Finger::down, 1, 100, 100, 1000);
@@ -1812,13 +1860,57 @@ int main() {
 		for (auto& e : ev)
 			if (is(e, eventmousebuttondown, buttonleft) && e.x == 400 && e.y == 200)
 				clicked = true;
-		check(clicked, "left tap still clicks at hand");
+		check(clicked && !floatingJoystickState().active,
+			"left tap still clicks at hand, pad stays home");
 		r.t.handle(Finger::down, 1, 100, 100, 2000);
 		r.t.tick(2500);
 		ev = r.drain();
-		check(anyButton(ev, buttonright), "left long hold still grabs");
+		check(anyButton(ev, buttonright) && !r.t.floatingCandidate,
+			"left long hold still grabs, pad stays home");
 		r.t.handle(Finger::up, 1, 100, 100, 2600);
 		r.drain();
+		// right swipe still moves the Hand (virtual mouse)
+		hx = 400; hy = 200;
+		r.t.handle(Finger::down, 1, 500, 300, 3000);
+		r.drain();
+		check(!r.t.floatingCandidate, "right touch-down is not a floating candidate");
+		r.t.handle(Finger::motion, 1, 560, 260, 3050);
+		r.drain();
+		check(r.t.handx == 460 && r.t.handy == 160 &&
+				!floatingJoystickState().active,
+			"right swipe still moves Hand by finger delta");
+		r.t.handle(Finger::up, 1, 560, 260, 3100);
+		r.drain();
+		// interface touch on the left never floats (fake kit
+		// corner in Rig is x>900; use a left UI rect here)
+		r.t.overInterface = [](float x, float y) { return x < 60 && y < 60; };
+		r.t.handle(Finger::down, 1, 30, 30, 4000);
+		r.t.handle(Finger::motion, 1, 120, 30, 4050);
+		r.drain();
+		check(r.t.mode == TouchTranslator::Mode::ui &&
+				!floatingJoystickState().active,
+			"left interface drag stays interface, no floating pad");
+		r.t.handle(Finger::up, 1, 120, 30, 4100);
+		r.drain();
+		// second finger during a floating pan cancels it and
+		// must not become a two-finger-tap right click
+		r.t.overInterface = [](float, float) { return false; };
+		r.t.handle(Finger::down, 1, 100, 300, 5000);
+		r.t.handle(Finger::motion, 1, 170, 300, 5050);
+		r.drain();
+		check(floatingJoystickState().active, "floating pan engaged before second finger");
+		r.t.handle(Finger::down, 2, 600, 300, 5100);
+		r.drain();
+		check(!floatingJoystickState().active, "second finger cancels floating pad");
+		r.t.handle(Finger::up, 2, 600, 300, 5150);
+		ev = r.drain();
+		check(!anyButton(ev, buttonright),
+			"second finger lift after floating pan: no right click");
+		r.t.handle(Finger::up, 1, 170, 300, 5200);
+		ev = r.drain();
+		check(r.t.mode == TouchTranslator::Mode::idle &&
+				!anyButton(ev, buttonleft) && !anyButton(ev, buttonright),
+			"remaining finger lift after floating cancel: idle, no click");
 	}
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;

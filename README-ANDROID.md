@@ -621,3 +621,21 @@ tapped. It now uses wrappingMetaRoomNear (points within one
 world width either side), so the tap x wraps onto the
 creature. Miss logs now also name how far the nearest
 creature was, in world px.
+
+## c2-android66: floating joystick on the left side
+
+James: "Keeping the joystick look as it currently is, have its
+initial location where it is, but let it jump wherever peoples
+thumb comfortably lands on the left side there".
+
+The pad keeps its exact look and its home location above the
+kit bar. A world drag starting on the left half centres the
+same pad on the touch-down place and pans push-direction
+(up is up, down is down, left is left, right is right);
+release returns it home with no click and no carrying drop.
+The pad takes the touch only once it becomes a drag, so a
+left tap still selects/clicks and a still left long hold
+still grabs; a right-side swipe still moves the Hand, and
+interface touches (kits, bars, gear, selector, Eye View, the
+home pad itself) never float. A second finger during a
+floating pan cancels it without a right click.

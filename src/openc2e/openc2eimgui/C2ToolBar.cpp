@@ -2567,14 +2567,32 @@ void DrawC2TouchControls() {
 
 	// --- Joystick pad, above the kit bar (c2-android12; back
 	// c2-android49, James: "Actually add joystick back in
-	// preferred it" -- left-side pan is gone, swiping moves the
-	// Hand again). Push up, camera goes up; down, down; left,
-	// left; right, right. Interface touch (##joystick), so it
-	// never moves the Hand or clicks; holding it still never
+	// preferred it"). Push up, camera goes up; down, down; left,
+	// left; right, right. Home location and look unchanged
+	// (c2-android66, James: "Keeping the joystick look as it
+	// currently is, have its initial location where it is, but
+	// let it jump wherever peoples thumb comfortably lands on
+	// the left side there"): a left-side world drag centres the
+	// same pad on the touch-down place until release returns it
+	// home. Interface touch (##joystick) at home, floating
+	// state from the translator elsewhere; either way it never
+	// moves the Hand or clicks, and holding it still never
 	// becomes a long-press (SDLBackend uiLongPressAllowed).
 	{
-		TouchRect r = joystickRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
-		if (!TouchControlCovered(r)) {
+		const FloatingJoystickState& floating = floatingJoystickState();
+		static bool wasFloating = false;
+		if (floating.active && !wasFloating)
+			zlog::logf("floating joystick: pad jumped to thumb at %.0f,%.0f (release returns home)",
+				floating.centreX, floating.centreY);
+		if (!floating.active && wasFloating)
+			zlog::logf("floating joystick: released, pad back home above kit bar");
+		wasFloating = floating.active;
+		TouchRect r = floating.active
+			? floatingJoystickRect(floating.centreX, floating.centreY)
+			: joystickRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
+		// a floating pad the thumb is actively using must not
+		// vanish because it overlaps another overlay
+		if (floating.active || !TouchControlCovered(r)) {
 			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
 			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
@@ -2584,7 +2602,7 @@ void DrawC2TouchControls() {
 						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
 						ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoBackground)) {
 				ImGui::InvisibleButton("##joypad", ImVec2(r.w, r.h));
-				const bool active = ImGui::IsItemActive();
+				const bool active = floating.active || ImGui::IsItemActive();
 				const ImVec2 centre(r.x + r.w / 2, r.y + r.h / 2);
 				const float radius = r.w / 2 - 4;
 				JoyVec defl{0, 0};
@@ -2592,7 +2610,11 @@ void DrawC2TouchControls() {
 				static float remx = 0, remy = 0; // fractional travel kept
 				static bool brokeFollow = false;
 				if (active) {
-					float dx = io.MousePos.x - centre.x, dy = io.MousePos.y - centre.y;
+					// floating: the thumb place from the
+					// translator (ImGui's mouse sits at the Hand);
+					// home pad: the finger on the pad itself
+					float dx = (floating.active ? floating.fingerX : io.MousePos.x) - centre.x;
+					float dy = (floating.active ? floating.fingerY : io.MousePos.y) - centre.y;
 					defl = joystickDeflection(dx, dy, radius);
 					float mag = std::hypot(dx, dy);
 					float travel = radius * 0.58f;

@@ -18,14 +18,50 @@ struct TouchRect {
 // bar so the two never overlap): translucent, finger-sized,
 // pans/travels the map -- push up, camera goes up; down, down;
 // left, left; right, right. Kit bar is 52 tall at the bottom
-// left (kitPanelRect); the pad sits 8pt above it.
+// left (kitPanelRect); the pad sits 8pt above it. That is its
+// initial/home location (c2-android66, James: "Keeping the
+// joystick look as it currently is, have its initial location
+// where it is, but let it jump wherever peoples thumb
+// comfortably lands on the left side there"): a left-side world
+// drag makes the same pad jump so its centre is where the thumb
+// landed, and release returns it home. A left tap still
+// selects/clicks and a still long hold still grabs -- the pad
+// only takes the touch once it becomes a drag, so those keep
+// their meanings; a right-side swipe still moves the Hand.
+inline constexpr float kJoystickSize = 124.0f;
 inline TouchRect joystickRect(float displayW, float displayH, float statusH) {
 	(void)displayW;
-	const float size = 124.0f, margin = 10.0f;
-	float y = displayH - statusH - margin - 52.0f - 8.0f - size;
+	const float margin = 10.0f;
+	float y = displayH - statusH - margin - 52.0f - 8.0f - kJoystickSize;
 	if (y < 0)
 		y = 0;
-	return {margin, y, size, size};
+	return {margin, y, kJoystickSize, kJoystickSize};
+}
+// Left half of the display is floating-joystick territory;
+// the exact middle belongs to the Hand (right-side cursor).
+inline bool floatingJoystickCandidate(float x, float displayW) {
+	return displayW > 0 && x >= 0 && x < displayW / 2.0f;
+}
+// Same 124pt pad, centred exactly where the thumb landed. It
+// may extend past a screen edge if the thumb lands right at
+// one; the centre (and the knob's travel from it) is the
+// thumb's place, never shifted.
+inline TouchRect floatingJoystickRect(float centreX, float centreY) {
+	return {centreX - kJoystickSize / 2.0f, centreY - kJoystickSize / 2.0f,
+		kJoystickSize, kJoystickSize};
+}
+// Shared between the touch translator (which owns the finger)
+// and the overlay drawing/panning in C2ToolBar. active only
+// while a left-side drag has engaged the pad; inactive means
+// the pad is drawn at its home location above the kit bar.
+struct FloatingJoystickState {
+	bool active = false;
+	float centreX = 0, centreY = 0; // where the thumb landed
+	float fingerX = 0, fingerY = 0; // where the thumb is now
+};
+inline FloatingJoystickState& floatingJoystickState() {
+	static FloatingJoystickState state;
+	return state;
 }
 
 struct JoyVec {

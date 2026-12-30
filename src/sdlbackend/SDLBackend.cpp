@@ -556,20 +556,25 @@ bool touchOverInterface(float x, float y) {
 // only button changes queue, one frame each.
 float g_touch_down_x = 0, g_touch_down_y = 0; // finger-down place (scrollbar/long-press checks)
 
-// Independent nested scrolling (c2-android60, James: every
-// scrollable area fully scrolls independently). A scroll drag
-// belongs to the innermost window under the finger where the
-// drag started, for the whole drag: crossing into a neighbouring
-// pane must not hand the drag to that pane, and reaching the
-// starting pane's limit chains only the leftover delta to its
-// ancestors (consumeScrollDelta, TouchControls.h), never to a
-// sibling. The chain is captured by window ID at the scroll
-// decision and re-resolved per delta, so a window closing
-// mid-drag cannot dangle.
-std::vector<ImGuiID> g_touch_scroll_chain; // innermost first
-std::string g_touch_scroll_owner; // innermost window name, for exclusions/log
+// Independent nested scrolling (c2-android60, tightened
+// c2-android64, James: "All scrollable areas everywhere must
+// scroll independently of the parent window"). A scroll drag
+// has exactly one owner for the whole drag: the innermost
+// scrollable area under the finger where the drag started
+// (independentScrollOwner, TouchControls.h). Crossing into a
+// neighbouring pane must not hand the drag to that pane, and
+// reaching the owner's limit discards the leftover delta --
+// it never chains to the parent or any ancestor. The parent
+// scrolls only when the drag starts on it or on a child with
+// no scroll range of its own. Ancestors are captured by
+// window ID at the scroll decision only to pick that owner;
+// the owner ID is then fixed, so a window closing mid-drag
+// cannot dangle or hand the drag upward.
+std::vector<ImGuiID> g_touch_scroll_chain; // innermost first, for owner pick
+ImGuiID g_touch_scroll_owner_id = 0; // the one window this drag may scroll
+std::string g_touch_scroll_owner; // owner window name, for log
 std::string g_touch_scroll_root; // its root window name
-bool g_touch_scroll_popup = false; // chain ends at a popup (combo/menu/dialog)
+bool g_touch_scroll_popup = false; // owner chain ends at a popup (combo/menu/dialog)
 
 ImGuiWindow* touchWindowAtPoint(float x, float y) {
 	ImGuiContext* g = ImGui::GetCurrentContext();
@@ -617,33 +622,40 @@ ImGuiWindow* touchWindowAtPoint(float x, float y) {
 
 bool touchCaptureScrollChain(float x, float y) {
 	g_touch_scroll_chain.clear();
+	g_touch_scroll_owner_id = 0;
 	g_touch_scroll_owner.clear();
 	g_touch_scroll_root.clear();
 	g_touch_scroll_popup = false;
-	ImGuiWindow* owner = touchWindowAtPoint(x, y);
-	if (!owner)
+	ImGuiWindow* innermost = touchWindowAtPoint(x, y);
+	if (!innermost)
 		return false;
-	g_touch_scroll_owner = owner->Name ? owner->Name : "";
-	for (ImGuiWindow* w = owner; w; w = w->ParentWindow) {
+	std::vector<ImGuiWindow*> chain;
+	for (ImGuiWindow* w = innermost; w; w = w->ParentWindow) {
+		chain.push_back(w);
 		g_touch_scroll_chain.push_back(w->ID);
 		g_touch_scroll_root = w->Name ? w->Name : "";
 		if (w->Flags & ImGuiWindowFlags_Popup) {
 			g_touch_scroll_popup = true;
-			break; // a popup scrolls itself; never chain to the kit behind it
+			break; // never look past a popup to the kit behind it
 		}
+	}
+	std::vector<ScrollPaneRange> ranges;
+	for (ImGuiWindow* w : chain)
+		ranges.push_back({w->ScrollMax.x, w->ScrollMax.y,
+			!(w->Flags & ImGuiWindowFlags_NoScrollWithMouse)});
+	const int ownerAt = independentScrollOwner(ranges.data(), (int)ranges.size());
+	if (ownerAt >= 0) {
+		g_touch_scroll_owner_id = chain[ownerAt]->ID;
+		g_touch_scroll_owner = chain[ownerAt]->Name ? chain[ownerAt]->Name : "";
 	}
 	return true;
 }
 
 bool touchScrollChainHasRange(bool vertical) {
-	ImGuiContext* g = ImGui::GetCurrentContext();
-	if (!g)
+	if (!ImGui::GetCurrentContext() || !g_touch_scroll_owner_id)
 		return false;
-	for (ImGuiID id : g_touch_scroll_chain)
-		if (ImGuiWindow* w = ImGui::FindWindowByID(id))
-			if ((vertical ? w->ScrollMax.y : w->ScrollMax.x) > 0)
-				return true;
-	return false;
+	ImGuiWindow* w = ImGui::FindWindowByID(g_touch_scroll_owner_id);
+	return w && (vertical ? w->ScrollMax.y : w->ScrollMax.x) > 0;
 }
 
 // Is this point on a scrollbar (right or bottom strip) of the
@@ -675,22 +687,17 @@ void touchToImGui(int what, float x, float y, float xrel, float yrel, int /*clic
 		io.AddMouseButtonEvent(ImGuiMouseButton_Right, what == 3);
 	else if (what == 5) {
 		// Touch-drag content scroll (c2-android17; independent
-		// nested scrolling c2-android60): the captured chain
-		// from where the drag started consumes the finger delta
-		// innermost-first, 1:1. A pane at its limit passes only
-		// the leftover to its ancestors, so a pane taller than
-		// the visible kit still reaches both ends from a drag
-		// on itself, and a neighbouring pane is never scrolled
-		// by this drag. Each axis chains separately.
-		float remainX = xrel, remainY = yrel;
-		for (ImGuiID id : g_touch_scroll_chain) {
-			if (remainX == 0 && remainY == 0)
-				break;
-			ImGuiWindow* w = ImGui::FindWindowByID(id);
-			if (!w || w->Hidden)
-				continue;
-			const ScrollConsume cx = consumeScrollDelta(w->Scroll.x, w->ScrollMax.x, remainX);
-			const ScrollConsume cy = consumeScrollDelta(w->Scroll.y, w->ScrollMax.y, remainY);
+		// of the parent window c2-android64): only the captured
+		// owner -- the innermost scrollable area where the drag
+		// started -- consumes the finger delta, 1:1, clamped to
+		// its own extent. Leftover at its limit is discarded:
+		// the parent window never moves from an inner drag, and
+		// a neighbouring pane is never scrolled by this drag.
+		ImGuiWindow* w = g_touch_scroll_owner_id
+			? ImGui::FindWindowByID(g_touch_scroll_owner_id) : nullptr;
+		if (w && !w->Hidden) {
+			const ScrollConsume cx = consumeScrollDelta(w->Scroll.x, w->ScrollMax.x, xrel);
+			const ScrollConsume cy = consumeScrollDelta(w->Scroll.y, w->ScrollMax.y, yrel);
 			if (cx.scroll != w->Scroll.x || cy.scroll != w->Scroll.y) {
 				ImGui::SetScrollX(w, cx.scroll);
 				ImGui::SetScrollY(w, cy.scroll);
@@ -702,8 +709,6 @@ void touchToImGui(int what, float x, float y, float xrel, float yrel, int /*clic
 						cx.scroll, cy.scroll, w->ScrollMax.x, w->ScrollMax.y);
 				}
 			}
-			remainX = cx.remainingFingerDelta;
-			remainY = cy.remainingFingerDelta;
 		}
 	}
 }
@@ -808,17 +813,17 @@ void touchInit() {
 			!touchOnScrollbar(g_touch_down_x, g_touch_down_y);
 	};
 	// Touch-drag scrolls kit content (c2-android17; every
-	// scrollable area independently, c2-android60). The chain
-	// captured here -- innermost pane/list/table/popup under
-	// the finger at the drag's start, then its ancestors --
-	// owns the whole drag. Vertical-dominant drags scroll;
+	// scrollable area independently of its parent,
+	// c2-android64). The owner captured here -- innermost
+	// scrollable pane/list/table/popup under the finger at the
+	// drag's start -- owns the whole drag alone.
+	// Vertical-dominant drags scroll;
 	// horizontal drags scroll a horizontally overflowing area
 	// too, but keep their item where the item itself is a
 	// horizontal control already being edited (sliders/drags)
 	// or the Hatchery egg strip. Scrollbar strip, overlays and
 	// text editing never scroll-drag; a scrollable popup
-	// (combo/menu list) does, without chaining to the kit
-	// behind it.
+	// (combo/menu list) does, without moving the kit behind it.
 	g_touch.uiScrollAllowed = [](float sx, float sy, float dx, float dy) {
 		if (!touchCaptureScrollChain(sx, sy))
 			return false;

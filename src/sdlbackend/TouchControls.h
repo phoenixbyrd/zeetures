@@ -374,21 +374,34 @@ inline void toggleBarExclusive(bool& thisOpen, bool& otherOpen) {
         otherOpen = false;
 }
 
-// Independent nested scrolling (c2-android60, James: "Each
-// scrollable area should fully scroll independently of other
-// elements... That goes for every scrollable area"). A child
-// pane can be taller than the visible part of its fullscreen
-// kit (Agent Injector's panes were 470pt on a ~384pt display):
-// scrolling the child to its own limit still left its bottom
-// clipped, and only scrolling the neighbouring pane -- whose
-// drag fell through to the parent kit -- revealed it. The drag
-// therefore consumes its finger delta innermost-first and any
-// leftover at a pane's limit chains to that pane's ancestors
-// (never to a sibling), so one drag on the area itself reaches
-// both ends. fingerDelta is the finger's movement on one axis;
-// content moves with the finger, so scroll changes by
-// -fingerDelta. Returns the new scroll and the unconsumed
-// finger delta to offer the next ancestor.
+// Independent nested scrolling (c2-android60, tightened
+// c2-android64, James: "All scrollable areas everywhere must
+// scroll independently of the parent window"). One drag has
+// exactly one owner: the innermost scrollable area under the
+// finger where the drag started. That owner consumes the whole
+// drag on both axes; leftover delta at its limit is discarded,
+// never chained to its parent or any ancestor, so an inner
+// area reaching its end cannot move the window around it (his
+// Mind Kit log: the options pane hit its 36pt limit and the
+// leftover scrolled the parent kit). The parent scrolls only
+// when the drag starts on the parent itself or on a child with
+// no scroll range of its own (not a scrollable area), in which
+// case the first scrollable ancestor is the owner.
+struct ScrollPaneRange {
+    float maxX;
+    float maxY;
+    bool scrollable; // false: NoScrollWithMouse / not a scroll area
+};
+inline int independentScrollOwner(const ScrollPaneRange* panes, int count) {
+    for (int i = 0; i < count; i++)
+        if (panes[i].scrollable && (panes[i].maxX > 0 || panes[i].maxY > 0))
+            return i;
+    return -1;
+}
+// fingerDelta is the finger's movement on one axis; content
+// moves with the finger, so scroll changes by -fingerDelta,
+// clamped to the owner's own extent. remainingFingerDelta is
+// reported for the tests/log; the caller discards it.
 struct ScrollConsume {
     float scroll;
     float remainingFingerDelta;

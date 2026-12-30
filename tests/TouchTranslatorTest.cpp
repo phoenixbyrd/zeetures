@@ -1590,40 +1590,56 @@ int main() {
 		for (auto& s : r3.imgui) { scrolls3 += s == "scroll"; ups3 += s == "up"; }
 		check(scrolls3 == 0 && ups3 == 1, "plain kit tap unchanged by scroll-drag");
 	}
-	// c2-android60: every scrollable area fully scrolls
-	// independently -- a pane consumes a drag innermost-first and
-	// only the leftover at its limit chains to its parent, so a
-	// pane taller than the visible kit reaches both ends from a
-	// drag on itself (Agent Injector left list), never needing
-	// the neighbouring pane scrolled.
+	// c2-android64: every scrollable area scrolls independently
+	// of the parent window -- one drag, one owner (the innermost
+	// scrollable area where it started); leftover at its limit
+	// is discarded, never chained to the parent. (James's Mind
+	// Kit log: options pane hit its 36pt limit and the leftover
+	// scrolled the parent kit to 88.)
 	{
-		// mid-range: the pane takes the whole delta
+		// nested scrollable panes: the inner one owns the drag
+		ScrollPaneRange nested[] = {{4, 36, true}, {0, 249, true}};
+		check(independentScrollOwner(nested, 2) == 0,
+			"independent scroll: inner pane owns drag, not parent");
+		// a child with no scroll range is not a scrollable area:
+		// the parent itself is the owner
+		ScrollPaneRange plainChild[] = {{0, 0, true}, {0, 249, true}};
+		check(independentScrollOwner(plainChild, 2) == 1,
+			"independent scroll: non-scrollable child leaves parent as owner");
+		// a NoScrollWithMouse child (Hatchery card) likewise
+		ScrollPaneRange noScroll[] = {{80, 120, false}, {0, 249, true}};
+		check(independentScrollOwner(noScroll, 2) == 1,
+			"independent scroll: NoScrollWithMouse child leaves parent as owner");
+		// horizontal-only inner area still owns the whole drag:
+		// the parent does not move on the other axis either
+		ScrollPaneRange horizOnly[] = {{120, 0, true}, {0, 249, true}};
+		check(independentScrollOwner(horizOnly, 2) == 0,
+			"independent scroll: horizontal-only pane owns drag outright");
+		// nothing scrollable under the finger: no owner
+		ScrollPaneRange none[] = {{0, 0, true}, {0, 0, true}};
+		check(independentScrollOwner(none, 2) == -1,
+			"independent scroll: no scrollable area, no owner");
+		// mid-range: the owner takes the whole delta
 		ScrollConsume mid = consumeScrollDelta(100, 200, -30);
 		check(mid.scroll == 130 && mid.remainingFingerDelta == 0,
-			"nested scroll: pane mid-range consumes whole drag");
-		// reaching the bottom: leftover chains to the parent
+			"independent scroll: owner mid-range consumes whole drag");
+		// reaching the bottom: owner clamps at its own extent;
+		// the leftover is discarded by the caller, parent unmoved
 		ScrollConsume bottom = consumeScrollDelta(190, 200, -30);
 		check(bottom.scroll == 200 && bottom.remainingFingerDelta == -20,
-			"nested scroll: leftover at pane bottom chains to parent");
-		ScrollConsume parent = consumeScrollDelta(0, 186, bottom.remainingFingerDelta);
-		check(parent.scroll == 20 && parent.remainingFingerDelta == 0,
-			"nested scroll: parent reveals clipped pane bottom");
-		// at the bottom already: the whole drag chains
+			"independent scroll: owner clamps at bottom, leftover discarded");
+		// at the bottom already: owner stays, nothing chains up
 		ScrollConsume atBottom = consumeScrollDelta(200, 200, -30);
 		check(atBottom.scroll == 200 && atBottom.remainingFingerDelta == -30,
-			"nested scroll: pane at bottom passes drag to parent");
-		// back to the top: leftover chains the other way
+			"independent scroll: owner at bottom does not pass drag to parent");
+		// back to the top: same at the other end
 		ScrollConsume top = consumeScrollDelta(10, 200, 30);
 		check(top.scroll == 0 && top.remainingFingerDelta == 20,
-			"nested scroll: leftover at pane top chains to parent");
-		// a pane with nothing to scroll passes everything through
-		ScrollConsume none = consumeScrollDelta(0, 0, -30);
-		check(none.scroll == 0 && none.remainingFingerDelta == -30,
-			"nested scroll: non-scrollable pane passes drag to parent");
+			"independent scroll: owner clamps at top, leftover discarded");
 		// horizontal axis is the same math
 		ScrollConsume horiz = consumeScrollDelta(50, 60, -25);
 		check(horiz.scroll == 60 && horiz.remainingFingerDelta == -15,
-			"nested scroll: horizontal leftover chains too");
+			"independent scroll: horizontal owner clamps, leftover discarded");
 	}
 	// kit pinch (c2-android22): second finger on interface zooms/pans canvas
 	{

@@ -294,6 +294,11 @@ inline float clampZoomLevel(float z) {
 // setting icon that opens preferences"; the hamburger menu
 // button next to power is gone -- kits live on the kit bar).
 inline TouchRect settingsOverlayRect() { return {4, 4, 44, 44}; }
+// Guide ? button right of the settings gear (c2-android69,
+// James: "? button that opens the guide fullscreen with an x
+// to close keeping the same theme... to the right of the
+// settings button"): same 44x44 square, 4pt gap.
+inline TouchRect helpOverlayRect() { return {52, 4, 44, 44}; }
 // Power button top-right; + / - stack under power.
 // c2-android15 (James: "make the power button and zoom buttons
 // a bit smaller and more square"): 44x44 squares, right-aligned.

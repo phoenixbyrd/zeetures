@@ -871,6 +871,7 @@ void touchInit() {
 			g_touch_window_name != "##creaturenav" &&
 			g_touch_window_name != "##joystick" &&
 			g_touch_window_name != "##settingsoverlay" &&
+			g_touch_window_name != "##helpoverlay" &&
 			g_touch_window_name != "##actionpanel" &&
 			// resting on power/zoom is not a context click:
 			// a still hold there must not right-click (and
@@ -908,6 +909,7 @@ void touchInit() {
 			g_touch_scroll_root == "##creaturenav" ||
 			g_touch_scroll_root == "##joystick" ||
 			g_touch_scroll_root == "##settingsoverlay" ||
+			g_touch_scroll_root == "##helpoverlay" ||
 			g_touch_scroll_root == "##actionpanel" ||
 			g_touch_scroll_root == "MainMenuBar" ||
 			g_touch_scroll_root == "Statusbar")

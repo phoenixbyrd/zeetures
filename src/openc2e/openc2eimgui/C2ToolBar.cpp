@@ -2285,6 +2285,52 @@ void DrawC2MenuOverlay() {
 		ImGui::PopStyleVar(3);
 		ImGui::PopStyleColor(5);
 	}
+	// Guide ? button, right of the settings gear (c2-android69,
+	// James: "? button that opens the guide fullscreen with an
+	// x to close keeping the same theme as everything else,
+	// place that to the right of the settings button"). Opens
+	// the built-in Help guide; on Android BeginWindow makes it
+	// fullscreen with a finger-sized X, Back closes it, and the
+	// overlays hide while it is open (FullscreenKitOpen above).
+	// Same translucent teal panel/button treatment as the gear;
+	// drawn ? glyph, no tooltip.
+	{
+		TouchRect r = helpOverlayRect();
+		ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
+		ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0f);
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.45f));
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+		if (ImGui::Begin("##helpoverlay", nullptr,
+				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoBringToFrontOnFocus)) {
+			// c2-android19: never claim the front over an open popup
+			if (!ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup))
+				ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+			ImVec2 pos = ImGui::GetCursorScreenPos();
+			if (ImGui::Button("##helpbutton", ImVec2(r.w - 8, r.h - 8))) {
+				SetHelpOpen(true);
+				zlog::logf("guide ? tapped: opening Help guide fullscreen");
+			}
+			// drawn ?: arc over the top into the stem, dot below
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			ImVec2 c(pos.x + (r.w - 8) / 2, pos.y + (r.h - 8) / 2);
+			const ImU32 col = IM_COL32(255, 255, 255, 255);
+			dl->PathArcTo(ImVec2(c.x, c.y - 5), 6.5f, 3.14159265f, 7.85398163f, 24);
+			dl->PathStroke(col, 0, 2.8f);
+			dl->AddLine(ImVec2(c.x, c.y + 1.5f), ImVec2(c.x, c.y + 5.5f), col, 2.8f);
+			dl->AddCircleFilled(ImVec2(c.x, c.y + 10.5f), 1.9f, col, 16);
+		}
+		ImGui::End();
+		ImGui::PopStyleVar(3);
+		ImGui::PopStyleColor(5);
+	}
 	// Power overlay (c2-android13, James: "Hardwire an exit/power
 	// button icon that saves and exits the game, zoom buttons
 	// under it): drawn power symbol, always out/front; tap asks
@@ -2440,7 +2486,7 @@ static bool TouchControlCovered(const TouchRect& r) {
 		if (w->Flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Tooltip))
 			continue;
 		const std::string name = w->Name;
-		if (name == "##kitpanel" || name == "##joystick" || name == "##creaturenav" || name == "##settingsoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" || name == "##actionpanel" ||
+		if (name == "##kitpanel" || name == "##joystick" || name == "##creaturenav" || name == "##settingsoverlay" || name == "##helpoverlay" || name == "##zoomoverlay" || name == "##poweroverlay" || name == "##actionpanel" ||
 			name == "MainMenuBar" || name == "Statusbar")
 			continue;
 		if (w->Pos.x < r.x + r.w && w->Pos.x + w->Size.x > r.x &&

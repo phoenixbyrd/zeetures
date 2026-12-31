@@ -733,6 +733,10 @@ int main() {
 		TouchRect m = settingsOverlayRect();
 		check(m.x == 4 && m.y == 4 && m.w == 44 && m.h == 44,
 			"settings gear rect top-left 44x44 square");
+		// c2-android69: guide ? right of the settings gear
+		TouchRect h = helpOverlayRect();
+		check(h.x == m.x + m.w + 4 && h.y == m.y && h.w == 44 && h.h == 44,
+			"guide ? rect right of settings gear, same 44x44 square");
 		DoubleTapDelivery d;
 		d.arm(325, 141, 1000, "Hatchery");
 		check(d.apply(true, 1100, 324, 141, "Hatchery/nursery_814CB4A6") == 1,

@@ -1611,7 +1611,8 @@ int main() {
 		check(sg.x == 4 && sg.y == pw.y && sg.w == sg.h && sg.x + sg.w < pw.x, "settings gear square top-left, clear of power");
 		// action bar (c2-android41/44/45/47): collapsed one 44x44
 		// toggle at bottom right where the selector lived;
-		// tap extends left revealing grab/drop/touch/tickle/spank/eye
+		// tap extends left revealing grab/drop/touch/tickle/spank/push/eye/
+		// invisible/say/halo/unfollow/export/import (c2-android71)
 		// in a row, tap again retracts right
 		TouchRect nav = creatureNavRect(832, 384, 35);
 		TouchRect collapsed = actionPanelRect(832, 384, 35, 0);
@@ -1621,7 +1622,7 @@ int main() {
 			"action bar collapsed is one 44x44 toggle at bottom right");
 		check(collapsed.y + collapsed.h == 384 - 35 - 10 &&
 			expanded.y == collapsed.y, "action bar bottom right where selector lived");
-		check(expanded.w == 8 + 44 * 7 + 5 * 6 && expanded.x + expanded.w == 832 - 10 &&
+		check(expanded.w == 8 + 44 * 14 + 5 * 13 && expanded.x + expanded.w == 832 - 10 &&
 			expanded.x < collapsed.x, "action bar extends out to the left at bottom right");
 		check(half.w > collapsed.w && half.w < expanded.w && half.x + half.w == 832 - 10,
 			"action bar slide keeps right edge anchored");
@@ -1631,13 +1632,13 @@ int main() {
 		check(tog.x + tog.w == expanded.w - 4 && tog.w == 44 && tog.h == 44,
 			"action panel toggle rightmost 44x44, matching zoom/power");
 		bool rowOk = true;
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0; i < 13; i++) {
 			TouchRect b = actionButtonLocal(expanded.w, i);
 			rowOk &= b.w == 44 && b.h == 44 && b.y == tog.y &&
 				b.x == 4 + i * 49;
 		}
-		check(rowOk, "grab/drop/touch/tickle/spank/eye row of 44x44 squares, 5px gaps");
-		check(actionButtonLocal(collapsed.w, 5).x < 4 &&
+		check(rowOk, "thirteen action buttons row of 44x44 squares, 5px gaps");
+		check(actionButtonLocal(collapsed.w, 12).x < 4 &&
 			actionButtonLocal(expanded.w, 0).x == 4,
 			"action buttons hidden collapsed, revealed expanded");
 		check(grabEnabled(false, true, false) && grabEnabled(false, false, true) &&
@@ -1653,6 +1654,11 @@ int main() {
 		check(tickleSpankEnabled(false, false, true) && tickleSpankEnabled(true, false, true) &&
 			tickleSpankEnabled(false, true, true) && tickleSpankEnabled(true, true, true),
 			"tickle/spank also when hand hovering over a creature");
+		check(pushEnabled(false, true, true, false) && pushEnabled(false, false, false, true) &&
+			!pushEnabled(true, true, true, true) && !pushEnabled(false, true, false, false),
+			"push empty-handed on selected+following or hovered creature");
+		check(sayEnabled(true) && !sayEnabled(false), "say only with speech history");
+		check(unfollowEnabled(true) && !unfollowEnabled(false), "unfollow only while following");
 	}
 	{
 		TouchRect kit = fullscreenKitRect(832, 384);

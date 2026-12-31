@@ -2229,11 +2229,50 @@ void DrawC2Toolbar() {
 #ifdef __ANDROID__
 static bool s_powerConfirmAsk = false;
 static bool s_powerConfirmShown = false;
+// Say speech history (c2-android71): long-hold the action bar's
+// Say button; tap a line to say it again (it moves to the
+// front, as in the toolbar's Speech History list).
+static bool s_sayHistoryAsk = false;
+static void DrawSayHistory() {
+	if (s_sayHistoryAsk) {
+		s_sayHistoryAsk = false;
+		ImGui::OpenPopup("Speech History");
+	}
+	const ImGuiViewport* vp = ImGui::GetMainViewport();
+	ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	ImGui::SetNextWindowSize(ImVec2(std::min(460.0f, vp->WorkSize.x * 0.92f), std::min(320.0f, vp->WorkSize.y * 0.9f)), ImGuiCond_Appearing);
+	if (ImGui::BeginPopupModal("Speech History", nullptr, ImGuiWindowFlags_NoSavedSettings)) {
+		const auto& hist = speechHistory();
+		if (hist.empty())
+			ImGui::TextDisabled("Nothing said yet");
+		// copy: saying a line reorders the history
+		std::vector<std::string> lines;
+		for (auto& line : hist)
+			lines.push_back(line.text);
+		if (ImGui::BeginChild("##sayhistorylist", ImVec2(0, -52), ImGuiChildFlags_Borders)) {
+			for (size_t i = 0; i < lines.size(); i++) {
+				ImGui::PushID((int)i);
+				if (ImGui::Selectable(lines[i].c_str(), i == 0, 0, ImVec2(0, 44))) {
+					handSays(lines[i]);
+					zlog::logf("action bar: say history line said again");
+					ImGui::CloseCurrentPopup();
+				}
+				ImGui::PopID();
+			}
+		}
+		ImGui::EndChild();
+		if (ImGui::Button("Close", ImVec2(120, 44)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+			ImGui::CloseCurrentPopup();
+		ImGui::EndPopup();
+	}
+}
 #endif
 void DrawC2MenuOverlay() {
 #ifdef __ANDROID__
 	DrawPreferences();
 	DrawSavedGameKeptSafe(); // (its menu-bar home never draws on Android)
+	ImportCreatureTick(); // export/import dialogs + results (c2-android71; its menu-bar home never draws on Android)
+	DrawSayHistory();
 	// Fullscreen kit open (c2-android16): overlays hide so the
 	// kit's X top-right is never covered; Back/X closes the kit.
 	if (ImGuiUtils::FullscreenKitOpen())
@@ -2998,6 +3037,9 @@ void DrawC2TouchControls() {
 	// hand with a down chevron = drop, pointing hand = touch, angel
 	// = tickle, devil = spank, and the toolbar's eye-view icon =
 	// eye (c2-android45, moved here from the creature selector).
+	// c2-android71 (James: "Add missing"): push, invisible hand,
+	// say, halo, unfollow, export and import join the bar, with
+	// the game's own toolbar strip icons where they exist.
 	// No words, no tooltips.
 	{
 		static float s_actionPanelProgress = 0.0f;
@@ -3047,6 +3089,13 @@ void DrawC2TouchControls() {
 			bool grabOn = grabEnabled(carrying, pickable != nullptr, following);
 			bool dropOn = dropEnabled(carrying);
 			bool touchOn = touchEnabled(carrying, touchable, following);
+			bool pushOn = pushEnabled(carrying, selAlive, following, (bool)hovered) &&
+				target && !target->carriedby && !target->invehicle;
+			bool sayOn = sayEnabled(!speechHistory().empty());
+			bool haloOn = HaloShown();
+			bool haloCan = CanToggleHalo();
+			bool unfollowOn = unfollowEnabled((bool)engine.camera->trackedAgent());
+			bool exportOn = selAlive && sel && !sel->isDying();
 			ImGui::SetNextWindowPos(ImVec2(r.x, r.y), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Always);
 			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4, 4));
@@ -3259,6 +3308,93 @@ void DrawC2TouchControls() {
 					ImGui::EndDisabled();
 					draw(pos, b.on);
 				};
+				// toggles (invisible hand, halo) wear the amber
+				// active treatment the eye button uses
+				auto toggleButton = [&](const Btn& b, bool active, auto draw, auto pressFn) {
+					if (active)
+						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.62f, 0.15f, 0.85f));
+					button(b, draw, pressFn);
+					if (active)
+						ImGui::PopStyleColor();
+				};
+				// the game's own toolbar icon strips from the exe
+				// (stdicons 0xe3, hand icons 0xe4, favourites 0xe5;
+				// 22x21 cells), as the top toolbar draws them
+				auto drawStrip = [&](ImVec2 pos, int resource, int cellX, bool on, auto fallback) {
+					static Texture strips[3];
+					int slot = resource == 0xe3 ? 0 : resource == 0xe4 ? 1 : 2;
+					if (!strips[slot])
+						strips[slot] = GetTextureFromExeFileWithTransparentTopLeft(resource);
+					Texture& t = strips[slot];
+					if (t) {
+						ImVec2 size(38, 36);
+						ImVec2 p(pos.x + (44 - size.x) / 2, pos.y + (44 - size.y) / 2);
+						ImVec2 uv0(cellX / (float)t.width, 0);
+						ImVec2 uv1((cellX + 22) / (float)t.width, 21.0f / t.height);
+						ImGui::GetWindowDrawList()->AddImage(t.as<ImTextureID>(),
+							p, p + size, uv0, uv1,
+							IM_COL32(255, 255, 255, on ? 255 : 110));
+					} else {
+						fallback(ImVec2(pos.x + 4, pos.y + 4), on);
+					}
+				};
+				// drawn fallbacks for the c2-android71 buttons
+				auto drawPush = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					ImVec2 c(pos.x + 18, pos.y + 18);
+					dl->AddCircle(c, 7.0f, col, 24, 2.0f); // creature
+					for (float sx : {c.x - 15.0f, c.x + 15.0f}) {
+						float dir = sx < c.x ? 1.0f : -1.0f;
+						dl->AddLine(ImVec2(sx, c.y), ImVec2(sx + dir * 6, c.y), col, 2.2f);
+						dl->AddLine(ImVec2(sx + dir * 6, c.y), ImVec2(sx + dir * 2, c.y - 4), col, 2.2f);
+						dl->AddLine(ImVec2(sx + dir * 6, c.y), ImVec2(sx + dir * 2, c.y + 4), col, 2.2f);
+					}
+				};
+				auto drawInvisible = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					dl->AddRect(ImVec2(pos.x + 10, pos.y + 8), ImVec2(pos.x + 26, pos.y + 28), col, 6.0f, 0, 2.0f);
+					dl->AddLine(ImVec2(pos.x + 5, pos.y + 31), ImVec2(pos.x + 31, pos.y + 5), col, 2.4f);
+				};
+				auto drawSay = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					dl->AddRect(ImVec2(pos.x + 4, pos.y + 5), ImVec2(pos.x + 32, pos.y + 24), col, 6.0f, 0, 2.0f);
+					dl->AddLine(ImVec2(pos.x + 11, pos.y + 24), ImVec2(pos.x + 9, pos.y + 31), col, 2.0f);
+					dl->AddLine(ImVec2(pos.x + 9, pos.y + 31), ImVec2(pos.x + 18, pos.y + 24), col, 2.0f);
+					for (int i = 0; i < 3; i++)
+						dl->AddCircleFilled(ImVec2(pos.x + 11 + i * 7, pos.y + 14.5f), 1.8f, col, 10);
+				};
+				auto drawHalo = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					dl->AddEllipse(ImVec2(pos.x + 18, pos.y + 10), ImVec2(11, 4.5f), col, 0, 28, 2.4f);
+					dl->AddCircle(ImVec2(pos.x + 18, pos.y + 24), 7.0f, col, 24, 2.0f);
+				};
+				auto drawUnfollow = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					dl->AddCircle(ImVec2(pos.x + 18, pos.y + 18), 11.0f, col, 28, 2.0f);
+					dl->AddCircleFilled(ImVec2(pos.x + 18, pos.y + 18), 3.0f, col, 14);
+					dl->AddLine(ImVec2(pos.x + 7, pos.y + 29), ImVec2(pos.x + 29, pos.y + 7), col, 2.4f);
+				};
+				auto drawExport = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					dl->AddLine(ImVec2(pos.x + 18, pos.y + 22), ImVec2(pos.x + 18, pos.y + 5), col, 2.4f);
+					dl->AddLine(ImVec2(pos.x + 11, pos.y + 12), ImVec2(pos.x + 18, pos.y + 5), col, 2.4f);
+					dl->AddLine(ImVec2(pos.x + 25, pos.y + 12), ImVec2(pos.x + 18, pos.y + 5), col, 2.4f);
+					dl->AddRect(ImVec2(pos.x + 5, pos.y + 24), ImVec2(pos.x + 31, pos.y + 32), col, 3.0f, 0, 2.0f);
+				};
+				auto drawImport = [&](ImVec2 pos, bool on) {
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					const ImU32 col = colFor(on);
+					dl->AddLine(ImVec2(pos.x + 18, pos.y + 5), ImVec2(pos.x + 18, pos.y + 22), col, 2.4f);
+					dl->AddLine(ImVec2(pos.x + 11, pos.y + 15), ImVec2(pos.x + 18, pos.y + 22), col, 2.4f);
+					dl->AddLine(ImVec2(pos.x + 25, pos.y + 15), ImVec2(pos.x + 18, pos.y + 22), col, 2.4f);
+					dl->AddRect(ImVec2(pos.x + 5, pos.y + 24), ImVec2(pos.x + 31, pos.y + 32), col, 3.0f, 0, 2.0f);
+				};
 				button({"##grab", 0, grabOn},
 					[&](ImVec2 pos, bool on) { drawSprite(pos, 6, on, drawGrab); },
 					[&] { pressHand(buttonright, "grab", !pickable); });
@@ -3283,6 +3419,28 @@ void DrawC2TouchControls() {
 				button({"##spank", 4, tsEnabled},
 					[&](ImVec2 pos, bool on) { drawSprite(pos, 16, on, drawSpank); },
 					[&] { pressTickleSpank(false); });
+				// Push (c2-android71): the original push hand's
+				// shove, as an action-bar press -- away from the
+				// Hand; with the Hand centred on a followed
+				// creature, the way it faces.
+				button({"##push", 5, pushOn},
+					[&](ImVec2 pos, bool on) { drawStrip(pos, 0xe4, 44, on, drawPush); },
+					[&] {
+						if (!pushOn || !target || !hand)
+							return;
+						float cx = target->x + target->getWidth() / 2.0f;
+						int dir;
+						if (std::fabs(hand->pointerX() - cx) < 8.0f) {
+							auto* sk = dynamic_cast<SkeletalCreature*>(target.get());
+							dir = sk && !sk->facesEast() ? -1 : 1;
+						} else {
+							dir = hand->pointerX() < cx ? 1 : -1;
+						}
+						shoveCreature(target.get(), dir);
+						hand->playShove(dir);
+						zlog::logf("action bar: push %s (%s)", dir > 0 ? "east" : "west",
+							hovered ? "hand hovering" : "selected+following");
+					});
 				// Eye (c2-android45): toggles Creature's Eye View
 				// for the selected creature, following selection
 				// changes -- the same toggle the selector's eye
@@ -3320,7 +3478,7 @@ void DrawC2TouchControls() {
 					};
 					if (eyeOpen)
 						ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.62f, 0.15f, 0.85f));
-					button({"##eyeviewtoggle", 5, (bool)world.selectedcreature || eyeOpen},
+					button({"##eyeviewtoggle", 6, (bool)world.selectedcreature || eyeOpen},
 						drawEye,
 						[&] {
 							SetEyeViewOpen(!eyeOpen);
@@ -3329,6 +3487,78 @@ void DrawC2TouchControls() {
 					if (eyeOpen)
 						ImGui::PopStyleColor();
 				}
+				// Invisible Hand (c2-android71): the Pointer
+				// toolbar's toggle; creatures can't see the Hand.
+				toggleButton({"##invisiblehand", 7, true}, world.handInvisible,
+					[&](ImVec2 pos, bool on) { drawStrip(pos, 0xe4, 0, on, drawInvisible); },
+					[&] {
+						world.handInvisible = !world.handInvisible;
+						if (hand)
+							if (auto* sp = dynamic_cast<SpritePart*>(hand->part(0)))
+								sp->setStippled(world.handInvisible);
+						zlog::logf("action bar: invisible hand %s", world.handInvisible ? "on (creatures can't see it)" : "off");
+					});
+				// Say (c2-android71): tap repeats the Hand's last
+				// line; long-hold opens the speech history to
+				// pick an older line to say again.
+				{
+					TouchRect lr = actionButtonLocal(r.w, 8);
+					if (lr.x >= kActionPad - 0.5f) {
+						ImGui::SetCursorPos(ImVec2(lr.x, lr.y));
+						ImVec2 pos = ImGui::GetCursorScreenPos();
+						static float s_sayHeldFor = 0.0f;
+						static bool s_sayLongFired = false;
+						ImGui::BeginDisabled(!sayOn);
+						bool clicked = ImGui::Button("##sayagain", ImVec2(kActionBtn, kActionBtn));
+						if (ImGui::IsItemActive()) {
+							s_sayHeldFor += io.DeltaTime;
+							if (s_sayHeldFor >= 0.5f && !s_sayLongFired) {
+								s_sayLongFired = true;
+								s_sayHistoryAsk = true;
+								zlog::logf("action bar: say long-hold, speech history opened");
+							}
+						} else {
+							s_sayHeldFor = 0.0f;
+						}
+						ImGui::EndDisabled();
+						if (clicked && !s_sayLongFired) {
+							handSaysAgain();
+							zlog::logf("action bar: say again");
+						}
+						if (!ImGui::IsItemActive() && !clicked)
+							s_sayLongFired = false;
+						drawStrip(pos, 0xe5, 0, sayOn, drawSay);
+					}
+				}
+				// Halo (c2-android71): the toolbar's Halo toggle
+				// over the selected creature.
+				toggleButton({"##halo", 9, haloCan}, haloOn,
+					[&](ImVec2 pos, bool on) { drawStrip(pos, 0xe3, 66, on, drawHalo); },
+					[&] {
+						ToggleHalo();
+						zlog::logf("action bar: halo %s", haloOn ? "hidden" : "shown");
+					});
+				// Unfollow (c2-android71): explicit stop following;
+				// the track icon with a slash badge.
+				button({"##unfollow", 10, unfollowOn},
+					[&](ImVec2 pos, bool on) {
+						drawStrip(pos, 0xe3, 44, on, drawUnfollow);
+						ImDrawList* dl = ImGui::GetWindowDrawList();
+						dl->AddLine(ImVec2(pos.x + 9, pos.y + 35), ImVec2(pos.x + 35, pos.y + 9),
+							IM_COL32(230, 90, 80, on ? 255 : 110), 3.0f);
+					},
+					[&] {
+						engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+						zlog::logf("action bar: unfollow (camera stays)");
+					});
+				// Export / import creature (c2-android71): the
+				// File menu's actions, through the system picker.
+				button({"##exportcreature", 11, exportOn},
+					[&](ImVec2 pos, bool on) { drawExport(ImVec2(pos.x + 4, pos.y + 4), on); },
+					[&] { RequestExportCreature(); });
+				button({"##importcreature", 12, true},
+					[&](ImVec2 pos, bool on) { drawImport(ImVec2(pos.x + 4, pos.y + 4), on); },
+					[&] { RequestImportCreature(); });
 				// Toggle: Hand sprite + direction chevron badge --
 				// pointing left while collapsed (tap extends the
 				// panel left), right while open (tap retracts).

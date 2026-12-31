@@ -325,13 +325,15 @@ inline TouchRect kitCloseRect(float displayW) { return {displayW - 44, 0, 44, 38
 // the status bar. Collapsed it is one 44x44
 // toggle (same square size as the power/zoom buttons), its
 // chevron pointing left (tap: extends left). Expanded, the
-// six action buttons slide out to its left in one row -- grab,
-// drop, touch, tickle, spank, eye (c2-android45) -- and the toggle chevron points
+// thirteen action buttons slide out to its left in one row --
+// grab, drop, touch, tickle, spank, push, eye, invisible hand,
+// say, halo, unfollow, export, import (c2-android71: the
+// missing actions James asked to add) -- and the toggle chevron points
 // right (tap: retracts right). progress 0..1 animates the slide;
 // action buttons are anchored to the toggle, so they are revealed
 // nearest-first as the panel extends.
 inline constexpr float kActionBtn = 44.0f, kActionGap = 5.0f, kActionPad = 4.0f;
-inline constexpr int kActionCount = 6; // grab drop touch tickle spank eye
+inline constexpr int kActionCount = 13; // grab drop touch tickle spank push eye invisible say halo unfollow export import
 inline TouchRect actionPanelRect(float displayW, float displayH, float statusH, float progress) {
     if (progress < 0) progress = 0;
     if (progress > 1) progress = 1;
@@ -350,7 +352,7 @@ inline TouchRect actionPanelRect(float displayW, float displayH, float statusH, 
 inline TouchRect actionPanelToggleLocal(float panelW) {
     return {panelW - kActionPad - kActionBtn, kActionPad, kActionBtn, kActionBtn};
 }
-// Action button i (0 grab .. 5 eye) inside the panel, anchored
+// Action button i (0 grab .. 12 import) inside the panel, anchored
 // to the toggle so the row slides out to the left. x < pad means
 // not yet revealed by the slide.
 inline TouchRect actionButtonLocal(float panelW, int i) {
@@ -375,6 +377,17 @@ inline bool dropEnabled(bool carrying) { return carrying; }
 inline bool touchEnabled(bool carrying, bool touchableUnderHand, bool selectedFollowing) {
     return !carrying && (touchableUnderHand || selectedFollowing);
 }
+// Push (c2-android71): same target rule as tickle/spank, and the
+// Hand must be empty (the original push hand shoves only with
+// nothing carried).
+inline bool pushEnabled(bool carrying, bool selected, bool following, bool hovering) {
+    return !carrying && tickleSpankEnabled(selected, following, hovering);
+}
+// Say (c2-android71): repeats the Hand's last line, so it needs
+// a speech history to repeat from.
+inline bool sayEnabled(bool hasHistory) { return hasHistory; }
+// Unfollow (c2-android71): only while the camera is following.
+inline bool unfollowEnabled(bool following) { return following; }
 
 // Kit bar (c2-android48, James: "at bottom on left side opposite
 // action bar, make a similar bar extending to the right that

@@ -677,3 +677,17 @@ hovering it, drop presses while carrying a creature) only
 selects and follows it. Tickle, spank, touch, grab and drop on
 creatures are action-bar actions. Objects, eggs and background
 presses are unchanged.
+
+## c2-android71: missing action-bar actions added
+
+James: "Add missing" (the c2-android70 audit list). The action
+bar now also carries push/shove, Invisible Hand toggle, Say
+(tap repeats the Hand's last line; long-hold opens the speech
+history to pick an older line), Halo toggle, explicit
+unfollow, and export/import creature -- thirteen 44x44 buttons
+in the same row and theme, with the game's own toolbar strip
+icons where they exist. Export asks first, then the system
+picker chooses where the .zex goes; import picks a .zex/.exp
+through the system picker. Android picker content:// URIs are
+staged through SDL file I/O into Exported Creatures, so a
+failed export copy keeps the staged file and names it.

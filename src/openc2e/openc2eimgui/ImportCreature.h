@@ -15,3 +15,10 @@ void ImportCreatureMenuItem();
 // file (WorldSave::ExportCreature); asks first, as it leaves the world
 void ExportCreatureMenuItem();
 void ImportCreatureTick();
+// Action-bar routes (c2-android71, James: add the missing
+// actions): export asks first, as the menu item does; import
+// opens the system file picker. On Android the picker is the
+// Storage Access Framework and answers with a content:// URI,
+// staged through SDL file I/O in ImportCreature.cpp.
+void RequestExportCreature();
+void RequestImportCreature();

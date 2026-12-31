@@ -40,6 +40,8 @@
 #include "creatures/CreatureSpeech.h"
 
 #include <SDL3/SDL_dialog.h>
+#include <SDL3/SDL_iostream.h> // Android content:// staging (c2-android71)
+#include "sdlbackend/ZLog.h"
 #include <algorithm>
 #include <cstring>
 #include <fmt/core.h>
@@ -273,6 +275,74 @@ AgentRef s_exporting;
 bool s_askExport = false;
 std::vector<std::string> s_exportTo;
 
+#ifdef __ANDROID__
+// The Android system picker (Storage Access Framework) answers
+// with a content:// URI, not a filesystem path, and the import
+// and export code reads and writes real files. Stage through
+// SDL file I/O, which opens content:// URIs on Android: an
+// import is copied into Exported Creatures first, an export is
+// written there first and then copied out to the picked place,
+// so a failed copy never loses the creature -- the staged file
+// stays and the message names it.
+bool isContentUri(const std::string& path) {
+	return path.rfind("content://", 0) == 0;
+}
+std::string uriDisplayName(const std::string& uri) {
+	std::string name = uri.substr(uri.find_last_of('/') + 1);
+	std::string out;
+	for (size_t i = 0; i < name.size(); i++) {
+		if (name[i] == '%' && i + 2 < name.size()) {
+			int v = 0;
+			if (sscanf(name.c_str() + i + 1, "%2x", &v) == 1) {
+				out += (char)v;
+				i += 2;
+				continue;
+			}
+		}
+		out += name[i] == ':' ? '/' : name[i];
+	}
+	size_t slash = out.find_last_of('/');
+	if (slash != std::string::npos)
+		out = out.substr(slash + 1);
+	std::string safe;
+	for (char ch : out)
+		safe += (std::isalnum((unsigned char)ch) || ch == ' ' || ch == '-' || ch == '_' || ch == '.') ? ch : '_';
+	return safe.empty() ? std::string("creature.zex") : safe;
+}
+bool stageContentUri(const std::string& uri, fs::path& staged, std::string& err) {
+	size_t size = 0;
+	void* data = SDL_LoadFile(uri.c_str(), &size);
+	if (!data || size == 0) {
+		err = "the picked file could not be read";
+		if (data)
+			SDL_free(data);
+		return false;
+	}
+	std::error_code ec;
+	fs::path dir = getUserDataDir() / "Exported Creatures";
+	fs::create_directories(dir, ec);
+	staged = dir / uriDisplayName(uri);
+	if (staged.extension().empty())
+		staged += ".zex";
+	std::ofstream out(staged, std::ios::binary | std::ios::trunc);
+	out.write((const char*)data, (std::streamsize)size);
+	SDL_free(data);
+	out.close();
+	if (!out) {
+		err = "the picked file could not be staged in Exported Creatures";
+		return false;
+	}
+	zlog::logf("import creature: staged %s (%zu bytes) from the system picker", staged.string().c_str(), size);
+	return true;
+}
+bool copyFileToContentUri(const fs::path& file, const std::string& uri) {
+	std::vector<uint8_t> bytes = readAll(file);
+	if (bytes.empty())
+		return false;
+	return SDL_SaveFile(uri.c_str(), bytes.data(), bytes.size());
+}
+#endif
+
 void chosenExport(void*, const char* const* files, int) {
 	if (!files || !*files)
 		return;
@@ -289,17 +359,46 @@ std::string creatureName(Agent* a) {
 	return name.empty() ? mon : name;
 }
 
-void exportTo(std::string path, std::string& message) {
+bool exportTo(std::string path, std::string& message) {
+#ifdef __ANDROID__
+	if (isContentUri(path)) {
+		// export to the staged file first; only a copy out to
+		// the picked place can fail after that, and then the
+		// staged file is kept and named (never lost).
+		auto a0 = s_exporting.lock();
+		std::string name0 = a0 ? creatureName(a0.get()) : "creature";
+		std::string safe0;
+		for (char ch : name0)
+			safe0 += (std::isalnum((unsigned char)ch) || ch == ' ' || ch == '-' || ch == '_') ? ch : '_';
+		std::error_code ec;
+		fs::path dir = getUserDataDir() / "Exported Creatures";
+		fs::create_directories(dir, ec);
+		fs::path staged = dir / ((safe0.empty() ? std::string("creature") : safe0) + ".zex");
+		if (!exportTo(staged.string(), message))
+			return false; // export itself failed; message says why
+		if (copyFileToContentUri(staged, path)) {
+			fs::remove(staged, ec);
+			message = fmt::format("{} was exported to the file you picked ({}). The import button brings them back, in this world or another.", name0, uriDisplayName(path));
+			zlog::logf("export creature: %s copied out to the picked file %s", name0.c_str(), uriDisplayName(path).c_str());
+		} else {
+			message = fmt::format("{} was exported, but copying to the file you picked failed. They are kept in {} -- the import button brings them back.", name0, staged.string());
+			zlog::logf("export creature: copy out failed; staged file kept at %s", staged.string().c_str());
+		}
+		return true;
+	}
+#endif
 	if (fs::path(path).extension().empty())
 		path += ".zex";
 	auto a = s_exporting.lock();
 	std::string name = a ? creatureName(a.get()) : "";
 	std::string err;
-	if (WorldSave::ExportCreature(a, path, err))
-		message = fmt::format("{} was exported to {}. File > Import Creature brings them back, in this world or another.", name, path);
+	bool ok = WorldSave::ExportCreature(a, path, err);
+	if (ok)
+		message = fmt::format("{} was exported to {}. Import Creature brings them back, in this world or another.", name, path);
 	else
 		message = err;
 	s_exporting = AgentRef();
+	return ok;
 }
 
 void chosen(void*, const char* const* files, int) {
@@ -411,24 +510,36 @@ bool ImportExportedCreature(const fs::path& path, std::string& message) {
 	return true;
 }
 
+void RequestExportCreature() {
+	auto sel = world.selectedcreature.lock();
+	auto* ca = sel ? dynamic_cast<CreatureAgent*>(sel.get()) : nullptr;
+	if (engine.version != 2 || !ca || !ca->getCreature() || !ca->getCreature()->isAlive() || sel->isDying())
+		return;
+	s_exporting = AgentRef(sel);
+	s_askExport = true;
+	zlog::logf("export creature: asked from the action bar");
+}
+
+void RequestImportCreature() {
+	static const SDL_DialogFileFilter filters[] = {{"Exported creatures (zex, exp)", "zex;exp"}, {"All files", "*"}};
+	FileDialogs::open("creatures", chosen, nullptr, filters, 2, false, getUserDataDir() / "Exported Creatures");
+	zlog::logf("import creature: file picker opened from the action bar");
+}
+
 void ExportCreatureMenuItem() {
 	auto sel = world.selectedcreature.lock();
 	auto* ca = sel ? dynamic_cast<CreatureAgent*>(sel.get()) : nullptr;
 	bool can = engine.version == 2 && ca && ca->getCreature() && ca->getCreature()->isAlive() && !sel->isDying();
-	if (ImGui::MenuItem("Export Current Creature...", nullptr, false, can)) {
-		s_exporting = AgentRef(sel);
-		s_askExport = true;
-	}
+	if (ImGui::MenuItem("Export Current Creature...", nullptr, false, can))
+		RequestExportCreature();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip(can ? "Saves the selected creature to a file and takes them out of this world. File > Import Creature brings them back, here or in another world."
+		ImGuiUtils::SetTooltip(can ? "Saves the selected creature to a file and takes them out of this world. Import Creature brings them back, here or in another world."
 							  : "Select a living creature first.");
 }
 
 void ImportCreatureMenuItem() {
-	if (ImGui::MenuItem("Import Creature...")) {
-		static const SDL_DialogFileFilter filters[] = {{"Exported creatures (zex, exp)", "zex;exp"}, {"All files", "*"}};
-		FileDialogs::open("creatures", chosen, nullptr, filters, 2, false, getUserDataDir() / "Exported Creatures");
-	}
+	if (ImGui::MenuItem("Import Creature..."))
+		RequestImportCreature();
 }
 
 void ImportCreatureTick() {
@@ -466,9 +577,14 @@ void ImportCreatureTick() {
 		auto a = s_exporting.lock();
 		std::string name = a ? creatureName(a.get()) : "";
 		ImGui::TextUnformatted(fmt::format("Export {}?", name).c_str());
-		ImGui::TextUnformatted("They leave this world and go into a file. File > Import Creature brings them back,");
+		ImGui::TextUnformatted("They leave this world and go into a file. Import Creature brings them back,");
 		ImGui::TextUnformatted("here or in another Creatures 2 world, as they were: their body, mind, words, and life story.");
-		if (ImGui::Button("Export...") && a) {
+		#ifdef __ANDROID__
+		const bool exportClicked = ImGui::Button("Export...", ImVec2(170, 52));
+#else
+		const bool exportClicked = ImGui::Button("Export...");
+#endif
+		if (exportClicked && a) {
 			std::error_code ec;
 			fs::path dir = getUserDataDir() / "Exported Creatures";
 			fs::create_directories(dir, ec);
@@ -480,7 +596,11 @@ void ImportCreatureTick() {
 			ImGui::CloseCurrentPopup();
 		}
 		ImGui::SameLine();
+		#ifdef __ANDROID__
+		if (ImGui::Button("Cancel", ImVec2(140, 52))) {
+#else
 		if (ImGui::Button("Cancel")) {
+#endif
 			s_exporting = AgentRef();
 			ImGui::CloseCurrentPopup();
 		}
@@ -501,7 +621,11 @@ void ImportCreatureTick() {
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 440);
 		ImGui::TextUnformatted(s_message.c_str());
 		ImGui::PopTextWrapPos();
+#ifdef __ANDROID__
+		if (ImGui::Button("OK", ImVec2(140, 52)))
+#else
 		if (ImGui::Button("OK"))
+#endif
 			ImGui::CloseCurrentPopup();
 		ImGui::EndPopup();
 	}
@@ -512,6 +636,16 @@ void ImportCreatureTick() {
 	}
 	for (auto& f : picked) {
 		std::string msg;
+#ifdef __ANDROID__
+		if (isContentUri(f)) {
+			fs::path staged;
+			std::string err;
+			if (stageContentUri(f, staged, err))
+				ImportExportedCreature(staged, msg);
+			else
+				msg = fmt::format("Couldn't import {}: {}.", uriDisplayName(f), err);
+		} else
+#endif
 		ImportExportedCreature(f, msg);
 		s_message = msg;
 		// (not for the developer aid's import: the pop-up covered the
@@ -526,7 +660,11 @@ void ImportCreatureTick() {
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 440);
 		ImGui::TextUnformatted(s_message.c_str());
 		ImGui::PopTextWrapPos();
+#ifdef __ANDROID__
+		if (ImGui::Button("OK", ImVec2(140, 52)))
+#else
 		if (ImGui::Button("OK"))
+#endif
 			ImGui::CloseCurrentPopup();
 		ImGui::EndPopup();
 	}

@@ -392,8 +392,8 @@ int main() {
 		r.t.tick(3000); // past deferred window, never carried
 		check(r.drain().empty(), "empty grab deferred drop expires silently");
 	}
-	// second finger during a grab cancels it cleanly (drop), then the
-	// two-finger gesture takes over
+	// second finger during a grab cancels it WITHOUT dropping
+	// (c2-android70 pinch boundaries), then two-finger takes over
 	{
 		Rig r;
 		bool carrying = false;
@@ -406,9 +406,12 @@ int main() {
 		r.drain();
 		r.t.handle(Finger::down, 2, 250, 100, 700);
 		auto ev = r.drain();
-		check(ev.size() >= 4 && is(ev[1], eventmousebuttonup, buttonright) &&
-				is(ev[2], eventmousebuttondown, buttonright),
-			"second finger during grab drops first");
+		check(!anyButton(ev, buttonright) || ev[0].type == eventmousebuttonup,
+			"second finger during grab: no drop press");
+		bool dropPress = false;
+		for (auto& e : ev)
+			if (e.type == eventmousebuttondown && (e.button & buttonright)) dropPress = true;
+		check(!dropPress, "second finger during grab drops nothing");
 		check(r.t.mode == TouchTranslator::Mode::twofinger, "then two-finger mode");
 	}
 	// one-finger drag: cursor follows, motion only, no pan, no click
@@ -522,13 +525,14 @@ int main() {
 				panned = true;
 		check(!panned, "then does not pan");
 	}
-	// pinch: does nothing (c2-android13), no pan, no click on lift
+	// pinch: smooth continuous zoom (c2-android70), no pan, no click on lift
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
 		r.t.handle(Finger::down, 2, 200, 100, 10);
 		r.drain();
 		r.t.handle(Finger::motion, 2, 300, 100, 100);
+		r.t.tick(160); // pinch proof (50ms sustained spread)
 		auto ev = r.drain();
 		bool zoomed = false, panned = false, righted = false;
 		for (auto& e : ev) {
@@ -539,13 +543,13 @@ int main() {
 			if (e.button & buttonright)
 				righted = true;
 		}
-		check(!zoomed, "pinch emits no zoom event (c2-android13)");
+		check(zoomed, "pinch emits zoom ratio (c2-android70)");
 		check(!panned, "pinch does not pan by midpoint");
 		check(!righted, "pinch is not a right click");
 		r.t.handle(Finger::up, 2, 300, 100, 600);
 		check(r.drain().empty(), "pinch lift is not a tap");
 	}
-	// pinch after fingers held down: no press landed, no zoom, no touch
+	// pinch after fingers held down: no press landed, zoom only, no touch
 	{
 		Rig r;
 		r.t.handle(Finger::down, 1, 100, 100, 0);
@@ -553,8 +557,85 @@ int main() {
 		r.t.tick(110);
 		check(!anyButton(r.drain(), buttonright), "pinch start: fingers down alone send no touch");
 		r.t.handle(Finger::motion, 2, 300, 100, 200); // spread 100 -> 200
+		r.t.tick(260);
 		auto ev = r.drain();
-		check(ev.empty(), "pinch: nothing at all, no zoom event, no touch");
+		check(ev.size() == 1 && ev[0].type == eventpinch && ev[0].pinch > 1.9f,
+			"pinch: one zoom event, no touch");
+	}
+	// smooth pinch: incremental ratios multiply to the total spread,
+	// anchored at the midpoint; tap jitter under 2% never zooms
+	{
+		Rig r;
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::down, 2, 200, 100, 10);
+		r.drain();
+		r.t.handle(Finger::motion, 2, 201, 100, 30); // 1% jitter
+		check(r.drain().empty(), "pinch jitter under threshold: no zoom");
+		float total = 1;
+		int pinches = 0;
+		for (int i = 1; i <= 10; i++) {
+			r.t.handle(Finger::motion, 2, 200 + i * 10, 100, 30 + i * 16);
+			for (auto& e : r.drain())
+				if (e.type == eventpinch) { total *= e.pinch; pinches++; }
+		}
+		check(pinches >= 5, "smooth pinch: a zoom event per motion");
+		check(total > 1.95f && total < 2.05f, "smooth pinch ratios multiply to total spread");
+		r.t.handle(Finger::up, 2, 300, 100, 300);
+		check(r.drain().empty(), "smooth pinch lift: no tap/right click");
+	}
+	// pinch boundaries trigger nothing else: grab, then second
+	// finger + pinch + lifts = no drop, no click, no select
+	{
+		Rig r;
+		bool carrying = false;
+		r.t.handCarrying = [&] { return carrying; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(500); // long hold grab
+		carrying = true; // pickup script ran
+		auto grab = r.drain();
+		check(anyButton(grab, buttonright), "pinch boundary setup: long hold grabbed");
+		r.t.handle(Finger::down, 2, 200, 100, 510);
+		auto second = r.drain();
+		int rightPresses = 0;
+		for (auto& e : second)
+			if (e.type == eventmousebuttondown && (e.button & buttonright)) rightPresses++;
+		check(rightPresses == 0, "pinch second finger: no drop press");
+		r.t.handle(Finger::motion, 2, 300, 100, 560);
+		r.t.tick(620);
+		auto pinch = r.drain();
+		bool zoomed = false, pressed = false;
+		for (auto& e : pinch) {
+			if (e.type == eventpinch) zoomed = true;
+			if (e.type == eventmousebuttondown) pressed = true;
+		}
+		check(zoomed && !pressed, "pinch after grab: zoom only, no press");
+		r.t.handle(Finger::up, 2, 300, 100, 700);
+		r.t.handle(Finger::up, 1, 100, 100, 720);
+		check(r.drain().empty(), "pinch lifts: no click/select/drop/touch");
+	}
+	// finger held on a creature: select+follow only, no grab press
+	{
+		Rig r;
+		int touches = 0;
+		r.t.onWorldCreatureTouch = [&](float, float) { touches++; return true; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.drain();
+		r.t.tick(500); // long hold threshold
+		check(touches == 1, "long hold on creature: creature touch consulted");
+		check(r.drain().empty(), "long hold on creature: no grab press");
+		r.t.handle(Finger::up, 1, 100, 100, 600);
+		check(r.drain().empty(), "long hold on creature lift: no click/drop");
+	}
+	// two-finger tap on a creature: select+follow only, no right press
+	{
+		Rig r;
+		r.t.onWorldCreatureTouch = [](float x, float) { return x == 100; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.handle(Finger::down, 2, 200, 100, 10);
+		r.drain();
+		r.t.handle(Finger::up, 2, 200, 100, 100);
+		check(!anyButton(r.drain(), buttonright),
+			"two-finger tap on creature: no pickup/drop press");
 	}
 	// second finger during a cursor drag: becomes two-finger, no click
 	{
@@ -1520,6 +1601,8 @@ int main() {
 		check(zoomStepLevel(1.0f, 1) == 1.0f, "zoom + clamps at 100");
 		check(zoomStepLevel(1.0f, -1) == 0.75f, "zoom - 100 to 75");
 		check(zoomStepLevel(0.25f, -1) == 0.25f, "zoom - clamps at 25");
+		check(zoomStepLevel(0.6f, 1) == 0.75f, "zoom + from pinch 60 to 75");
+		check(zoomStepLevel(0.6f, -1) == 0.5f, "zoom - from pinch 60 to 50");
 		check(clampZoomLevel(3.0f) == 1.0f && clampZoomLevel(0.1f) == 0.25f, "saved zoom clamps 25-100");
 		TouchRect zp = zoomPlusRect(832), zm = zoomMinusRect(832);
 		TouchRect pw = powerOverlayRect(832);
@@ -2006,8 +2089,8 @@ int main() {
 		check(anyButton(r.drain(), buttonright),
 			"takeover tap lift drops the late pickup itself");
 	}
-	// Deferred drop: the two-finger right press that ends a grab
-	// is the player's own pickup/drop; no deferred second press.
+	// Second finger ending a grab: no drop, no deferred drop,
+	// lifts inert (c2-android70 pinch boundaries).
 	{
 		Rig r;
 		bool carrying = false;
@@ -2019,10 +2102,10 @@ int main() {
 		r.drain();
 		r.t.handle(Finger::up, 2, 200, 100, 600); // two-finger tap: right press
 		auto ev = r.drain();
-		check(anyButton(ev, buttonright), "two-finger tap after grab right-presses");
+		check(ev.empty(), "two-finger lift after grab: no right press/drop");
 		carrying = true;
 		r.t.tick(700);
-		check(r.drain().empty(), "two-finger right press clears deferred drop");
+		check(r.drain().empty(), "no deferred drop after grab cancelled by second finger");
 		r.t.handle(Finger::up, 1, 100, 100, 800);
 		r.drain();
 	}

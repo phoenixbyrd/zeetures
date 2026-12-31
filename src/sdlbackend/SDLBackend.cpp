@@ -1016,6 +1016,29 @@ void touchInit() {
 			how == 0 ? "drawn pixel" : how == 1 ? "near miss" : "box");
 		return true;
 	};
+	// Finger held / two-finger tap directly on a creature:
+	// select+follow only, no grab/drop at the Hand
+	// (c2-android70). Same drawn-pixel hit test as the tap.
+	g_touch.onWorldCreatureTouch = [](float x, float y) {
+		if (engine.version >= 3 || !engine.camera || engine.zoom <= 0)
+			return false;
+		int wx = (int)engine.camera->getX() + (int)std::lround(x / engine.zoom);
+		int wy = (int)engine.camera->getY() +
+			(int)std::lround((y - g_touch.yoffset) / engine.zoom);
+		int tol = (int)std::lround(24.0f / engine.zoom);
+		if (tol < 12) tol = 12;
+		if (tol > 64) tol = 64;
+		int how = -1;
+		float nearest = -1.0f;
+		Agent* c = world.creatureTapAt(wx, wy, tol, how, nearest);
+		if (!c)
+			return false;
+		world.selectCreature(AgentRef(c).lock());
+		engine.camera->trackAgent(AgentRef(c), 0, 0, flexible, none);
+		zlog::logf("finger touch on creature at %.0f,%.0f world %d,%d zoom %.2f: creature %d %d %d selected + camera follow only (c2-android70)",
+			x, y, wx, wy, engine.zoom, (int)c->family, (int)c->genus, c->species);
+		return true;
+	};
 	g_touch.onDoubleTap = [](float x, float y) {
 		// Only interface double taps arm ImGui delivery. A world
 		// double tap is the Hand's clicks=2 press (PointerAgent:

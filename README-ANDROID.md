@@ -657,3 +657,23 @@ keeping worlds and data. Phone checks: install over
 c2-android66 with world intact, quirks visible in play, babies
 seek milk, Popularity tab, Preferences tabs scroll, hand
 commands heeded, autosave and quit save/reload unchanged.
+
+## c2-android70: smooth pinch zoom; creature touch selects only
+
+James: "Add pinch to zoom back but make sure it's smooth, also
+tapping or touching a creature only selects and follows it, all
+actions done with action bar on creatures."
+
+Pinch in the world zooms continuously, 1:1 with finger spread,
+anchored at the pinch midpoint, clamped 25-100%; the +/-
+buttons still step 25/50/75/100 (from a pinch zoom between
+levels, + goes to the next level above, - below). A two-finger
+drag does not zoom-flicker: the pinch engages only when both
+fingers moved or the changed spread is sustained ~50ms.
+
+Any non-action-bar press on a creature (finger tap/long hold/
+two-finger tap on it, tap/long hold/two-finger at a Hand
+hovering it, drop presses while carrying a creature) only
+selects and follows it. Tickle, spank, touch, grab and drop on
+creatures are action-bar actions. Objects, eggs and background
+presses are unchanged.

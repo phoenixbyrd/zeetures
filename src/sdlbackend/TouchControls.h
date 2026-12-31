@@ -277,13 +277,19 @@ inline int creatureCycleIndex(int current, int count, int dir) {
 // menu, get rid of pinch, increments of 25% to 100% only"):
 // levels are exactly 25/50/75/100 percent.
 inline float zoomStepLevel(float current, int dir) {
+    // Buttons step to the next 25/50/75/100 level; pinch zoom
+    // is continuous (c2-android70), so from between levels +
+    // goes to the next level above and - to the next below.
     static const float levels[] = {0.25f, 0.5f, 0.75f, 1.0f};
-    int i = 0;
-    while (i < 3 && levels[i] < current - 0.001f) i++;
-    i += dir > 0 ? 1 : dir < 0 ? -1 : 0;
-    if (i < 0) i = 0;
-    if (i > 3) i = 3;
-    return levels[i];
+    if (dir > 0) {
+        for (float l : levels) if (l > current + 0.001f) return l;
+        return 1.0f;
+    }
+    if (dir < 0) {
+        for (int i = 3; i >= 0; i--) if (levels[i] < current - 0.001f) return levels[i];
+        return 0.25f;
+    }
+    return current;
 }
 inline float clampZoomLevel(float z) {
     if (z < 0.25f) return 0.25f;

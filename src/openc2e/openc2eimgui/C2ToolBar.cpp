@@ -3095,7 +3095,11 @@ void DrawC2TouchControls() {
 					e.type = eventmousebuttondown;
 					e.button = button;
 					e.clicks = 1;
+					// action-bar presses may act on creatures;
+					// every other press only selects (c2-android70)
+					hand->actionBarCreatureAction = true;
 					hand->handleEvent(e);
+					hand->actionBarCreatureAction = false;
 					// a left press is a world tap, which unfollows
 					// (c2-android15); the touch button is not a tap
 					// elsewhere, so following stays as it was --

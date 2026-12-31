@@ -80,11 +80,16 @@
 //                          past the slop still distinguishes it from
 //                          a two-finger tap, and a right press
 //                          already sent is cancelled first
-//   pinch                  in the world: nothing (c2-android13:
-//                          zoom is the +/- overlay buttons,
-//                          25-100%). On a kit canvas (c2-android22,
-//                          Brain Viewer): pinch zoom + midpoint
-//                          pan, fed to the interface as what=6.
+//   pinch                  in the world: smooth continuous zoom
+//                          (c2-android70, James: "Add pinch to
+//                          zoom back but make sure it's smooth"):
+//                          every motion past a small engagement
+//                          threshold emits its exact spread ratio
+//                          anchored at the pinch midpoint; the
+//                          +/- buttons still step 25/50/75/100%.
+//                          On a kit canvas (c2-android22, Brain
+//                          Viewer): pinch zoom + midpoint pan,
+//                          fed to the interface as what=6.
 //
 // Holding still past kGrabMs is the grab above; a swipe that moves
 // past the slop before then is only a cursor move, never a grab. A touch that starts on the
@@ -211,6 +216,13 @@ struct TouchTranslator {
 	// click lands elsewhere. False preserves the Hand click.
 	// Args: finger x/y, whether this is a double tap.
 	std::function<bool(float, float, bool)> onWorldTap;
+	// caller-provided (c2-android70, James: tapping or touching
+	// a creature only selects and follows it, all actions are
+	// done with the action bar): a still long hold or a
+	// two-finger tap whose finger is on a creature; return true
+	// when it selected+followed, consuming the gesture so no
+	// grab/drop/right press lands at the Hand.
+	std::function<bool(float, float)> onWorldCreatureTouch;
 	// kit pinch: scale ratio, midpoint pan dx/dy, midpoint x/y
 	std::function<void(float, float, float, float, float)> onUiPinch; // logging (c2-android2) // what,x,y,xrel,yrel,clicks
 
@@ -247,6 +259,18 @@ struct TouchTranslator {
 	static constexpr float kParkedMousePos = -10000.0f;
 
 	void tick(uint64_t now) {
+		// One-finger pinch proof: spread stayed changed ~50ms
+		// with no second-finger motion restoring it (a
+		// two-finger drag moves fingers sequentially, spread
+		// transiently changing then returning; engaging on the
+		// first motion would zoom-flicker on every such drag).
+		if (mode == Mode::twofinger && !pinchEngaged && pinchCandidateSince &&
+				now - pinchCandidateSince >= 50 && pinchdist0 > 1 && pinchdist > 1 &&
+				std::fabs(pinchdist / pinchdist0 - 1) > 0.02f) {
+			pinchEngaged = true;
+			twofingermoved = true;
+			push(eventpinch, midx, midy, 0, 0, 0, pinchdist / pinchdist0);
+		}
 		// Deferred drop (c2-android27): a grab lift before the queued
 		// pickup script ran left the thing in hand with no finger
 		// down. If carrying appears shortly after such a lift, drop
@@ -288,6 +312,14 @@ struct TouchTranslator {
 			// what it carries, two-finger tap still drops too.
 			grabchecked = true;
 			clearFloating(); // still hold is a grab/drop, not the pad
+			if (onWorldCreatureTouch && onWorldCreatureTouch(startx, starty)) {
+				// finger held on a creature: select+follow only
+				// (c2-android70); grab is the action bar's job.
+				// Remaining finger inert till lift, no click.
+				mode = Mode::ignore;
+				lastTapValid = false;
+				return;
+			}
 			if (handCarrying && handCarrying()) {
 				move(handx, handy);
 				press(buttonright, handx, handy); // drop (script 5)
@@ -365,15 +397,27 @@ struct TouchTranslator {
 					pinchtime = now;
 				} else if ((mode == Mode::pending || mode == Mode::pressed || mode == Mode::grabbing || mode == Mode::dragging || mode == Mode::joystick) && id != finger) {
 					// a second finger: two-finger tap (right click) or
-					// pinch (does nothing, c2-android13); plain two-finger
-					// drag no longer pans (joystick does, c2-android12)
+					// pinch zoom (c2-android70); plain two-finger
+					// drag no longer pans (joystick does, c2-android12).
+					// Pinch boundaries trigger nothing else (James):
+					// first finger down sends no press, second finger
+					// cancels without click/select/drop, and once a
+					// pinch engages both lifts are inert.
 					lastTapValid = false; // two fingers: not a double tap
 					const bool wasJoystick = mode == Mode::joystick;
+					const bool wasGrabbing = mode == Mode::grabbing;
 					clearFloating();
 					if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch)
 						release(buttonleft, handx, handy);
-					else if (mode == Mode::grabbing)
-						endGrab(handx, handy, now); // drop, then two-finger gesture
+					else if (mode == Mode::grabbing) {
+						// second finger cancels the grab WITHOUT
+						// dropping (c2-android70: pinch first/last
+						// touch triggers nothing else): release the
+						// button state only, keep whatever the Hand
+						// picked up, arm no deferred drop
+						release(buttonright, handx, handy);
+						pendingDropUntil = 0;
+					}
 					mode = Mode::twofinger;
 					finger2 = id;
 					x1 = lastx;
@@ -385,10 +429,13 @@ struct TouchTranslator {
 					midy = midy0 = (y1 + y2) / 2;
 					pinchtime = now;
 					rightpressed = false;
+					pinchEngaged = false;
+					pinchCandidateSince = 0;
+					pinchMoved1 = pinchMoved2 = false;
 					// a second finger during a floating-pad pan
 					// cancels the pan; it must not become a
 					// two-finger-tap right click/drop on lift
-					twofingermoved = wasJoystick;
+					twofingermoved = wasJoystick || wasGrabbing;
 					move(handx, handy);
 				}
 				break;
@@ -479,9 +526,11 @@ struct TouchTranslator {
 					imgui(0, midx, midy);
 				} else if (mode == Mode::twofinger && (id == finger || id == finger2)) {
 					if (id == finger) {
+						if (std::hypot(x - x1, y - y1) > 1) pinchMoved1 = true;
 						x1 = x;
 						y1 = y;
 					} else {
+						if (std::hypot(x - x2, y - y2) > 1) pinchMoved2 = true;
 						x2 = x;
 						y2 = y;
 					}
@@ -496,11 +545,32 @@ struct TouchTranslator {
 							rightpressed = false;
 						}
 					}
-					if (twofingermoved) {
-						// pinch does nothing (c2-android13: zoom is
-						// the +/- overlay buttons); midpoint movement
-						// does not pan (joystick pad pans, c2-android12)
-					} else if (rightpressed) {
+					// Smooth pinch zoom (c2-android70): engage once
+					// the spread has changed ~2% from touch-down
+					// (so a two-finger tap's jitter never zooms),
+					// emitting the whole accumulated ratio then;
+					// after that every motion emits its exact
+					// incremental ratio, anchored at the current
+					// midpoint -- 1:1 with the fingers, no steps.
+					// Midpoint movement alone still does not pan
+					// (joystick pad pans, c2-android12).
+					if (pinchdist0 > 1 && dist > 1) {
+						const bool spreadChanged = std::fabs(dist / pinchdist0 - 1) > 0.02f;
+						if (!pinchEngaged && spreadChanged &&
+								((pinchMoved1 && pinchMoved2) ||
+								 (pinchCandidateSince && now - pinchCandidateSince >= 50))) {
+							pinchEngaged = true;
+							twofingermoved = true;
+							push(eventpinch, nmidx, nmidy, 0, 0, 0, dist / pinchdist0);
+						} else if (!pinchEngaged && spreadChanged && !pinchCandidateSince) {
+							pinchCandidateSince = now;
+						} else if (!pinchEngaged && !spreadChanged) {
+							pinchCandidateSince = 0; // was a drag, spread restored
+						} else if (pinchEngaged && pinchdist > 1 && dist != pinchdist) {
+							push(eventpinch, nmidx, nmidy, 0, 0, 0, dist / pinchdist);
+						}
+					}
+					if (rightpressed && !twofingermoved) {
 						move(handx, handy, buttonright);
 					}
 					pinchdist = dist;
@@ -551,9 +621,14 @@ struct TouchTranslator {
 						// drop armed by the grab this gesture ended
 						// must not add a second right press after it.
 						pendingDropUntil = 0;
-						move(handx, handy);
-						press(buttonright, handx, handy);
-						release(buttonright, handx, handy);
+						// a finger on a creature: select+follow
+						// only, no pickup/drop (c2-android70)
+						if (!(onWorldCreatureTouch &&
+								(onWorldCreatureTouch(x1, y1) || onWorldCreatureTouch(x2, y2)))) {
+							move(handx, handy);
+							press(buttonright, handx, handy);
+							release(buttonright, handx, handy);
+						}
 					}
 					// the finger still down does nothing until it lifts
 					finger = id == finger ? finger2 : finger;
@@ -709,6 +784,9 @@ struct TouchTranslator {
 	uint64_t pinchtime = 0;
 	bool rightpressed = false; // two-finger right press has landed
 	bool twofingermoved = false; // two fingers are dragging/pinching, not tapping
+	bool pinchEngaged = false; // world pinch passed its engagement threshold (c2-android70)
+	uint64_t pinchCandidateSince = 0; // spread crossed threshold, awaiting proof it is not a two-finger drag
+	bool pinchMoved1 = false, pinchMoved2 = false; // each finger has moved since two-finger start
 
 	// Publish/clear the floating pad for C2ToolBar's drawing
 	// and panning. Clearing returns the pad to its home

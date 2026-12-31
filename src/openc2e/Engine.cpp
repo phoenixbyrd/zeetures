@@ -4053,7 +4053,19 @@ void Engine::processEvents() {
 				static uint32_t lastStep = 0;
 				static const float step = std::log(std::max(1.05f, devenv("OPENC2E_PINCH_STEP") ? (float)atof(devenv("OPENC2E_PINCH_STEP")) : 1.5f));
 #ifdef __ANDROID__
-				if (false) { // c2-android13: pinch zoom removed, +/- overlay instead
+				if (version <= 2 && event.pinch > 0) {
+					// Smooth continuous pinch (c2-android70, James):
+					// exact spread ratio, anchored at the pinch
+					// midpoint (translator puts it in x/y), clamped
+					// 25-100% by setZoom; +/- buttons still step
+					// 25/50/75/100. setZoom keeps the Hand's screen
+					// place, so zooming never teleports it.
+					int ax = event.x > 0 ? (int)std::lround(event.x)
+						: (int)std::lround(handViewX(camera.get(), world.hand()) * zoom);
+					int ay = event.y > 0 ? (int)std::lround(event.y)
+						: (int)std::lround((world.hand()->pointerY() - (int)camera->getY()) * zoom);
+					setZoom(zoom * event.pinch, ax, ay);
+				} else if (false) {
 #else
 				if (version <= 2 && event.pinch > 0) {
 #endif

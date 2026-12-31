@@ -80,6 +80,12 @@ class PointerAgent : public SimpleAgent {
   public:
 	std::string name;
 	bool handle_events;
+	// c2-android70 (James: tapping/touching a creature only
+	// selects and follows it; all actions are done with the
+	// action bar): set only while the action bar itself fires
+	// a press, so grab/drop/touch there still act on creatures
+	// while every other press on a creature just selects it.
+	bool actionBarCreatureAction = false;
 
 	int holdingWire; // 0 for no, 1 for from output port, 2 for from input port
 	AgentRef wireOriginAgent;

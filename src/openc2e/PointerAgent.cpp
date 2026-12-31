@@ -572,6 +572,46 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 		return;
 	} else if (event.type == eventmousebuttondown) {
 		ClipRecorder::noteWorldPress(event.button, x, y); // (Help > Record a Clip)
+#ifdef __ANDROID__
+		// c2-android70 (James): tapping or touching a creature
+		// only selects and follows it -- tickle, spank, push,
+		// grab and drop on a creature are action-bar actions.
+		// Any non-action-bar press whose target is a creature
+		// (tap at the Hand, long-hold grab, two-finger pickup,
+		// tap/long-hold/two-finger drop of a carried creature)
+		// selects+follow it and does nothing else. Objects,
+		// eggs and background keep their normal presses; a kit
+		// picking a creature (pickNext) is not an action.
+		if (engine.version < 3 && !actionBarCreatureAction && !pickNext &&
+				(event.button == buttonleft || event.button == buttonright)) {
+			Agent* creature = nullptr;
+			if (carrying && dynamic_cast<CreatureAgent*>(carrying.get()))
+				creature = carrying.get(); // drop is the action bar's job
+			else {
+				CompoundPart* top = world.partAt(x, y, true, false, true);
+				if (top && dynamic_cast<CreatureAgent*>(top->getParent()))
+					creature = top->getParent();
+				else if (!top)
+					creature = world.creatureAt(x, y);
+				else if (event.button == buttonright) {
+					// pickup lookup may find a creature under an
+					// object drawn over it; that press would grab
+					// the creature, so it selects instead
+					Agent* pick = world.agentAt(x, y, false, true);
+					if (pick && dynamic_cast<CreatureAgent*>(pick))
+						creature = pick;
+				}
+			}
+			if (creature) {
+				world.selectCreature(AgentRef(creature).lock());
+				engine.camera->trackAgent(AgentRef(creature), 0, 0, flexible, none);
+				zlog::logf("creature press (%s) at %d,%d: creature %d %d %d selected + camera follow only (actions are action-bar, c2-android70)",
+					event.button == buttonleft ? "left" : "right", x, y,
+					(int)creature->family, (int)creature->genus, creature->species);
+				return;
+			}
+		}
+#endif
 		if (pickNext && (event.button == buttonleft || event.button == buttonright)) {
 			Agent* picked = event.button == buttonleft ? world.agentAt(x, y, true) : nullptr;
 			auto f = std::move(pickNext);

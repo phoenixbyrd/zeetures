@@ -1,11 +1,16 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1603 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1622 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [Unreleased](#unreleased): 1 commits, 30 December 2026
+- [0.109.3](#version-01093): 5 commits, 30 December 2026
+- [0.109.2](#version-01092): 4 commits, 30 December 2026
+- [0.109.1](#version-01091): 2 commits, 30 December 2026
+- [0.109.0](#version-01090): 7 commits, 30 December 2026
 - [0.108.0](#version-01080): 19 commits, 29 December 2026
 - [0.107.0](#version-01070): 6 commits, 29 December 2026
 - [0.106.0](#version-01060): 26 commits, 29 December 2026
@@ -236,6 +241,200 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Unreleased
+
+Changes since the last version.
+
+### 30 December 2026
+
+#### Discord announcements say both ways to update
+
+[`1ccdc904`](https://github.com/DotairZee/zeetures/commit/1ccdc904598586152275da45624d6d38d3c24807)
+
+Each one now says that players can update in the game (Help &gt; Check for Updates) or download the new version from the site.
+
+## Version 0.109.3
+
+The Mind Kit's Choosing page says which scent a creature is following, and no longer says "following a scent" of creatures who are caring, sharing, or keeping away from one. Mistakes corrected in the windows, the tips, and the Help.
+
+### 30 December 2026
+
+#### Version 0.109.3
+
+[`319b33a4`](https://github.com/DotairZee/zeetures/commit/319b33a45a8d66990bcbf1b8a04af4703b20481f)
+
+#### Fix mistakes in the English
+
+[`c1e53fad`](https://github.com/DotairZee/zeetures/commit/c1e53fad98d71d32e73e5c74ec81c7d3ca3715e3)
+
+- Mind Kit: six reasons a choice ended had no words of their own, and read
+  "arrived grew too strong".
+- Preferences: the nursing and swimming tips named Help topics that do not
+  exist. The Speech History tip named the wrong key; it now shows the
+  player's own.
+- Breed Builder: "Steady" stood for the low end of Reactivity and the high
+  end of Steadiness; the first is now "Composed".
+- The names of Hebrew and Arabic in the list of word lists have their
+  brackets the right way round.
+- Help: each Cryolab recipe starts with its name again, not its cost; the
+  Cryolab is in the Tools menu; the sources are in About Zeetures; clearer
+  lines on airlocks and the Hatchery's shelves; no raw asterisks, as the
+  Help window draws no italics.
+
+#### The Mind Kit says which scent a creature follows
+
+[`9ba3c16f`](https://github.com/DotairZee/zeetures/commit/9ba3c16ff9c2c8fc16359310c43c559fc0adabb9)
+
+- On the Choosing page, "following a scent" now names it: "following the scent of a male norn", "of a norn in need", "of the grendel lair", or "the smell of food". A scent with no words of its own (a breed's, or a player's) goes by its name, and the tooltip gives the name the Ecology Kit lists it under.
+- "Following a scent" was also shown for things that were not that: avoiding a scent, caring for someone, bringing or sharing food, nursing, standing up for a friend, and quirks. Each now says what it is.
+- Trips led by one creature's own scent name the creature, and a few trips no longer show the mind's own codes.
+- A step towards a remembered or favourite place no longer reads "going to where they last saw one".
+- Suggested by a playtester.
+
+#### Download links lead to the releases page, without the tag
+
+[`3ff0ff9e`](https://github.com/DotairZee/zeetures/commit/3ff0ff9eada3d3f7ce28427f7517cab6c31c4468)
+
+The README, the updater's "open the page" buttons, the Windows installer's
+updates link, and the Discord announcement now use /releases, which shows
+the newest version. The updater still downloads from the "nightly" tag's
+address, which every installed copy knows.
+
+#### Releases announce themselves in the Discord server
+
+[`d99c5d49`](https://github.com/DotairZee/zeetures/commit/d99c5d4911a74b935c751879cc994c9128e4cd45)
+
+Discord's own GitHub message shows a release's tag, which is always
+"nightly" because every installed copy's updater looks there. The release
+workflow now posts a message of its own once the downloads are public: the
+version, its summary from changelog.py, and the download page. It needs the
+repository secret DISCORD_WEBHOOK and posts nothing without it; a failure to
+post does not fail the release, and the same version is not announced twice.
+
+## Version 0.109.2
+
+Creatures heed the hand again: they weigh an order at once, and it counts for more. The Mind Kit's Choosing page shows what they were told and what came of it. Outdated statements in the Help corrected.
+
+### 30 December 2026
+
+#### Version 0.109.2
+
+[`e059c324`](https://github.com/DotairZee/zeetures/commit/e059c3248beba3c9b8ed1c7dd7454998f5269bb5)
+
+#### Creatures heed the hand again, and the Mind Kit shows what they were told
+
+[`f7048baf`](https://github.com/DotairZee/zeetures/commit/f7048baf15e356a456cf3deebc4ba369804c7b08)
+
+- Told to do something, a creature now thinks about it at once, instead of first finishing what it was doing. The hand's word also counts for more: the pulls of everyday life had outgrown it, and creatures did as told only about one time in four. Pressing needs can still win.
+- "Food" now means anything they can eat, not only the kind the word was made for: told to "eat food" beside a fruit, they did nothing.
+- Never slapped for it, a creature's obedience now fades with unpraised orders to half its inborn strength at most.
+- The Mind Kit's Choosing page says what you last told them and what came of it, lists it among what they weighed, and shows the pull of your word in green.
+- Reported by a playtester.
+
+#### Releases: called "Zeetures update VERSION", not nightly
+
+[`54fb7e04`](https://github.com/DotairZee/zeetures/commit/54fb7e049230d92bd88f03aeb0e27d7e8c30341e)
+
+Each release's title, notes, and archive names say which version it is, and
+no longer call it a nightly build; the README and the archives' readme say
+the same. The archives are now zeetures-linux-x86_64.tar.gz and so on; one
+kept from an earlier release is still found by its old name.
+
+The release's tag stays "nightly": every installed copy's updater looks for
+new versions there, and the links already shared point to it.
+
+#### Help: statements that no longer matched the program
+
+[`7b8e9199`](https://github.com/DotairZee/zeetures/commit/7b8e9199f4beb9c63f14be56bb68526cb28ce9b4)
+
+- At the limit on creatures, grendels' and ettins' eggs come first only while fewer than two of them live (or than the game is set to hatch).
+- The limit and each species' fertility are set in File &gt; Preferences &gt; World, not the Hatchery; the Breeder's Kit's button is "Follow their kind's setting".
+- The water pumps and Old Albia's stove and shower are scenery, and do not move.
+- Children say at most two words at a time.
+- Creatures 2 names 156 chemicals, four of them only "unknown toxin".
+- A scent's usual fade halves it in about 17 seconds, not a minute (also in pheromones.txt).
+- A tip put both cactus seed launchers in the glass tube; one is at the desert's east end.
+- The Cryolab passes a change down as a dominant or a recessive gene, not at fixed odds.
+- Preferences: its Sound section is described; the illness setting is kept by each world.
+
+## Version 0.109.1
+
+Shorter tabs in Preferences, which scroll when they hold more than fits.
+
+### 30 December 2026
+
+#### Version 0.109.1
+
+[`01d29ba5`](https://github.com/DotairZee/zeetures/commit/01d29ba55f84bb1ad438d3b6c55cd35435d747a7)
+
+#### Preferences: shorter tabs that scroll
+
+[`deaddb0a`](https://github.com/DotairZee/zeetures/commit/deaddb0a2043db21cdde92be876b569632caff5a)
+
+- Every tab in Preferences keeps to a modest height, and scrolls when it holds more. World and Creatures were about 770 pixels tall and are now about 450 and 410.
+- In World, "The game" stays in sight under the part that scrolls. The buttons for new worlds, copying, saving, and loading stay in sight in every tab, Words included.
+- Keys has one scroll bar for the whole tab, not a second one for its list.
+
+## Version 0.109.0
+
+A hundred quirks: small ways each creature can differ, some from their family, some by chance, and some learned from life; a Popularity tab that ranks everyone by how they feel about you; hungry Kai babies who seek out milk; a rooms layer; tennis balls within reach at last; and fixes to the incubator, lifts, and locked objects. With thanks to the playtester late.
+
+### 30 December 2026
+
+#### Version 0.109.0
+
+[`1ac1e600`](https://github.com/DotairZee/zeetures/commit/1ac1e6005bf2d70a447472aa3d7e024762662544)
+
+#### A hundred quirks, and tennis balls within reach
+
+[`f9d9a3dd`](https://github.com/DotairZee/zeetures/commit/f9d9a3dddb4f4f25afe6be06b4c7a426bf3d7ea3)
+
+- Creatures have quirks: a hundred small ways to differ, such as ball-mad, night owl, sleepwalker, generous, or afraid of heights. Nobody shows more than four, and needs come first.
+- 28 run in the family, 30 are partly inherited, 18 are pure chance, and 24 are learned from life. Learned fears wear off in time. All are written in the genes, so they go with an exported creature.
+- See them on the Health Kit's Body page and the Owner's Kit's Temperament page. The Cryolab adds or removes them. The Breed Builder gives them to a whole breed (step by step, or Genome &gt; Quirks in Advanced). Preferences &gt; World turns them off.
+- 21 new achievements, and a Help topic with all hundred.
+- Some toys, the start world's tennis balls among them, lay one pixel below every creature's reach, so nobody could play with them. Creatures now reach things lying just below their feet.
+- The idea, and the generous and caretaker quirks, are from the playtester "late".
+
+#### Milk-seeking: a gene that sends hungry babies to find milk
+
+[`9ac0cbbe`](https://github.com/DotairZee/zeetures/commit/9ac0cbbe8276411e1703024f9546558ff8c1e45b)
+
+- Every Kai Norn has it, those in older worlds too. A hungry Kai baby heads for the nearest milk: a parent with some to give, a bottle, or the Baby's Milk dispenser, even from out of sight.
+- One copy is enough, and it is inherited. The Health Kit's Body tab shows it, or its lack in a baby who lives on milk, and the Breed Builder can give it to any breed or leave it out.
+- Babies who can digest only milk no longer follow the smell of solid food.
+- Help covers all of this, the Popularity tab, and what becomes of fruit left in lifts.
+
+#### Fix eggs, fruit, and locks: the incubator, lifts, and the milk dispenser
+
+[`b766c489`](https://github.com/DotairZee/zeetures/commit/b766c4891ab7b979a1f39471c1c146bf05e8dab5)
+
+- The incubator takes one egg at a time: a second one, by hand or from the Hatchery, is refused until the first has hatched and its baby is out. (Reported by late)
+- The halo stays over the head of a creature carried quickly by the hand. (Reported by late)
+- Fruit, seeds, and roots left in a lift, a boat, or the incubator wither away after two and a half minutes instead of staying there forever.
+- The Baby's Milk dispenser stays where it is put, or where the hand first places it, unless stationary objects are made movable in Preferences.
+- An object locked in place stays locked with that preference off, too.
+
+#### Popularity tab in the Observation Kit
+
+[`905f6042`](https://github.com/DotairZee/zeetures/commit/905f60429e8b7ac9c80cf522a83bb7d5049fc8e9)
+
+- Every creature in the world by how they feel about the hand, in two scrolling lists side by side: those who like you most, and those who like you least. Point at one to see why, or click to select them and go to them. (Idea: late)
+- New achievement: Crowd Pleaser.
+
+#### The hidden floor in the sky by the great tree's treehouse is gone
+
+[`1c026998`](https://github.com/DotairZee/zeetures/commit/1c0269981a7e1046e602dff8ffa36cc62b55e0a2)
+
+- Two of the sky's rooms met there with no doorway between them, so a strip of air 46 pixels wide, above the treehouse's landing, held up whatever fell on it. Things fall through it now, down to the landing. Found by late, a playtester, with the yo-yo. It was the only gap of its kind in the sky.
+
+#### Preferences: a rooms layer, on or off
+
+[`1acee7c6`](https://github.com/DotairZee/zeetures/commit/1acee7c6f2f529ad68f4a4ff44bb0af44da9b5e3)
+
+- Preferences &gt; Display has a "Rooms layer" checkbox, which outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, and yellow for the rest. It shows where the floors and walls are, seen or not. It is off to begin with, and each world remembers it.
+- Photos and the Creature's View leave the outlines out.
 
 ## Version 0.108.0
 
@@ -17293,7 +17492,7 @@ output instead. (The Ubuntu 22.04 build with GCC 12 compiled and ran.)
 
 ## Version 0.18.0
 
-Install and play with no command line: a Windows installer, a Mac app in a disk image (Apple Silicon and Intel) and Linux AppImages. Zeetures finds Creatures 2 in the usual Steam and GOG folders, or asks for its folder once and remembers it (File > Creatures 2 Folder changes it). The nightly keeps a system's download from the night before when its build fails, so macOS no longer drops out.
+Install and play with no command line: a Windows installer, a Mac app in a disk image (Apple Silicon and Intel) and Linux AppImages. Zeetures finds Creatures 2 in the usual Steam and GOG folders, or asks for its folder once and remembers it (File > Creatures 2 Folder changes it). A release keeps a system's download from the one before when its build fails, so macOS no longer drops out.
 
 ### 20 November 2026
 
@@ -20620,7 +20819,7 @@ the nightly release notes link to it.
 
 ## Version 0.6.1
 
-The first version published as Zeetures, with nightly builds for Linux, Windows and macOS. Notices kept through restarts, the hand's hot spot at the fingertip, scent dose bands and habituation, a narrower notice list, 32-bit Windows and Linux builds, and the README brought up to date.
+The first version published as Zeetures, with builds for Linux, Windows and macOS. Notices kept through restarts, the hand's hot spot at the fingertip, scent dose bands and habituation, a narrower notice list, 32-bit Windows and Linux builds, and the README brought up to date.
 
 ### 15 November 2026
 

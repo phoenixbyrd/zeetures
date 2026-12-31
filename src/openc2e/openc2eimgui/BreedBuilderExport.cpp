@@ -20,6 +20,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/Lightning.h"
 #include "creatures/Recipes.h"
+#include "creatures/Quirks.h"
 
 #include <SDL3/SDL_filesystem.h>
 #include <algorithm>
@@ -94,6 +95,13 @@ std::vector<std::string> OwnThings() {
 		out.push_back("Ready-made rules: " + named(recipes));
 	if (!t.ways.empty())
 		out.push_back(HabitsNow() < 0 ? "Habits of their own" : HabitsNow() == 0 ? "None of their kind's habits" : "Another kind's habits");
+	if (!t.quirks.empty()) {
+		std::vector<std::string> all;
+		for (auto& [k, v] : t.quirks)
+			if (v == BreedTraits::QUIRK_ALWAYS)
+				all.push_back(Quirks::name(Quirks::fromKey(k)));
+		out.push_back(all.empty() || all.size() > 4 ? fmt::format("Quirks of their own ({})", t.quirks.size()) : "Quirks: " + named(all));
+	}
 	if (!t.rules.empty())
 		out.push_back("Rules of their own");
 	if (!morphs.empty())
@@ -102,6 +110,8 @@ std::vector<std::string> OwnThings() {
 		out.push_back("Babies who live on milk alone");
 	else if (auto it = t.founders.find("richmilk"); it != t.founders.end() && it->second > 0.4f)
 		out.push_back("Rich milk");
+	if (auto it = t.founders.find("milkseeking"); it != t.founders.end())
+		out.push_back(it->second > 0 ? "Hungry babies look for milk" : "Hungry babies do not look for milk");
 	if (t.egg.kind != BreedTraits::Egg::USUAL)
 		out.push_back("An egg of their own");
 	if (!t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty())
@@ -391,6 +401,7 @@ void ExportWindow() {
 		row("Flight", t.flight > 0, t.flight ? std::string(Flight::styleName(t.flight)) + ", where creatures may fly" : "none");
 		row("Hopping", t.hops > 0, t.hops ? std::string(Hopping::styleName(t.hops)) + ", where creatures may hop" : "none");
 		row("Gifts", gifts > 0, gifts ? fmt::format("{}, inherited", gifts) : "none");
+		row("Quirks", !t.quirks.empty(), t.quirks.empty() ? "as any creature comes by them" : fmt::format("{} set, inherited", t.quirks.size()));
 		row("Colour morphs and milk", BreedTraits::foundersSet(t), t.founders.empty() ? "by the game's own chances" : !BreedTraits::foundersSet(t) ? "colours by the game's own chances, and no Rich milk" : "how many of the founders carry them");
 		row("Rules", recipes || !t.rules.empty(), recipes || !t.rules.empty() ? fmt::format("{}{}{}", recipes ? fmt::format("{} ready-made", recipes) : "", recipes && !t.rules.empty() ? ", and " : "", t.rules.empty() ? "" : "their own") : "none");
 		row("Egg", t.egg.kind != BreedTraits::Egg::USUAL, t.egg.kind == BreedTraits::Egg::USUAL ? "any of the game's" : t.egg.kind == BreedTraits::Egg::STOCK ? "always the same one of the game's" : t.egg.picture.empty() ? "their own design" : "their own design and picture");

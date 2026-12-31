@@ -62,3 +62,22 @@ ClipRecorder::beforeQuit() both kept), BreedBuilderExport.cpp and
 CrashReport.cpp (upstream side taken: installed-breed sources in
 the export readme, and ReportFiles folder/stamp/system text
 replacing the local copies; same folder behaviour on Android).
+
+Update 2026-12-31: upstream 66333c8f6e73533a49d87794a17b0d0f987e3476
+(v0.109.3, 24 commits past 1276248f, covering v0.109.0-v0.109.3)
+merged into fork android branch and incorporated in
+c2-android67 (0.109.3-c2-android67). Upstream changes include a
+hundred creature quirks, milk-seeking babies, a Popularity tab,
+Preferences rooms layer and scrolling tabs, creatures heeding the
+hand again with the Mind Kit showing what they were told and which
+scent they follow, and fixes for eggs/fruit/locks, the incubator,
+lifts and the milk dispenser. Two merge conflicts resolved by
+keeping both: C2ToolBar.cpp (Android independently-scrolling keys
+table kept over upstream tab-scroll) and CryolabKit.cpp (upstream
+genus parameter plus Android FitScrollHeight). Fork creature-mind
+could not be fast-forwarded this run: GitHub refused the push and
+the merge-upstream API because upstream changed
+.github/workflows/nightly.yml and the token lacks workflow scope;
+android carries the merge, creature-mind stays at 1276248f until
+the token gains workflow scope. The workflow file change itself
+was kept out of the android merge for the same reason.

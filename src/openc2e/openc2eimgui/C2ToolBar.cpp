@@ -74,6 +74,7 @@
 #include "creatures/Creature.h"
 #include "creatures/oldCreature.h"
 #include "creatures/SkeletalCreature.h"
+#include "creatures/Quirks.h"
 #include "Camera.h"
 #include "Engine.h"
 #include "EmbeddedFiles.h"
@@ -379,7 +380,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.108.0"
+#define OPENC2E_FORK_VERSION "0.109.3"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -1625,6 +1626,7 @@ static void LoadViewSettings() {
 	s_show_special = readFlag("toolbar-special", s_show_special);
 	s_text_labels = readFlag("text-labels", s_text_labels);
 	s_object_tips = readFlag("object-tooltips", s_object_tips);
+	world.showrooms = readFlag("rooms-layer", devenv("OPENC2E_SHOW_ROOMS") != nullptr);
 	s_smooth_scrolling = readFlag("smooth-scrolling", s_smooth_scrolling);
 	SetC2StatusBarShown(readFlag("status-bar", IsC2StatusBarShown()));
 #ifndef __ANDROID__
@@ -2075,7 +2077,7 @@ void DrawC2Toolbar() {
 		ImGui::SetNextItemWidth(150);
 		// what the hand said lately (newest first; only the hand's, as in
 		// C1: a playtester, 2026-12-10). The box shows the newest, which
-		// is what Say and Ctrl+S say again; picking an older line brings
+		// is what Say and Ctrl+R say again; picking an older line brings
 		// it to the front, so that one is said next.
 		const auto& hist = speechHistory();
 		std::string toSay = hist.empty() ? std::string() : hist.front().text;
@@ -2091,8 +2093,10 @@ void DrawC2Toolbar() {
 		}
 		if (!picked.empty())
 			recordSpeech((Agent*)world.hand(), picked); // (to the front: said next)
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.");
+		if (ImGui::IsItemHovered()) {
+			const std::string key = ShortcutText("sayagain"); // (the player's own)
+			ImGuiUtils::SetTooltip("%s", key.empty() ? "Speech History: what you said lately; the line shown is the one Say says again.\nChoose an older line to make it the one said next." : fmt::format("Speech History: what you said lately; the line shown is the one Say and {} say again.\nChoose an older line to make it the one said next.", key).c_str());
+		}
 		// (as tall as the lists and the Places button, so the toolbar
 		// is no taller than they are; owner, 2026-11-23)
 		bool say = s_text_labels ? ToolButton(icon_say, !toSay.empty(), "Say") : ImageButtonFit(icon_say, !toSay.empty(), ImGui::GetFrameHeight());
@@ -3962,7 +3966,8 @@ static void DrawPreferences() {
 	if (!s_prefs_open)
 		return;
 	// each section sizes the window to what it holds (owner, 2026-11-23: no
-	// unused space); Words, a long scrolling list, is tall and can be resized
+	// unused space), up to a height past which it scrolls (owner, 2026-12-30);
+	// Words, a long list that scrolls by itself, is tall and can be resized
 	static std::string shownTab;
 	bool words = shownTab == "Words";
 	static bool wasWords = false;
@@ -3971,10 +3976,10 @@ static void DrawPreferences() {
 	const ImGuiStyle& st = ImGui::GetStyle();
 	float tabsW = st.WindowPadding.x * 2;
 	for (const char* n : tabNames)
-		tabsW += ImGui::CalcTextSize(n).x + st.FramePadding.x * 2 + st.ItemInnerSpacing.x;
+		tabsW += ImGui::CalcTextSize(n).x + st.FramePadding.x * 2 + 1 + st.ItemInnerSpacing.x;
 	if (words) {
 		if (!wasWords)
-			ImGui::SetNextWindowSize(ImVec2(std::max(tabsW, 430.0f), 420));
+			ImGui::SetNextWindowSize(ImVec2(std::max(tabsW, 430.0f), std::min(420.0f, ImGui::GetMainViewport()->WorkSize.y * 0.8f)));
 		ImGui::SetNextWindowSizeConstraints(ImVec2(std::max(tabsW, 400.0f), 300), ImVec2(FLT_MAX, FLT_MAX));
 	} else {
 		ImGui::SetNextWindowSizeConstraints(ImVec2(tabsW, 0), ImVec2(FLT_MAX, FLT_MAX));
@@ -3985,6 +3990,7 @@ static void DrawPreferences() {
 		ImGui::End();
 		return;
 	}
+	static float belowTabs = 0; // how tall the part under the tabs is
 	auto tab = [&](const char* name) {
 		ImGuiTabItemFlags f = testTab == name ? ImGuiTabItemFlags_SetSelected : 0;
 		bool open = ImGui::BeginTabItem(name, nullptr, f);
@@ -3994,8 +4000,15 @@ static void DrawPreferences() {
 			shownTab = name;
 		return open;
 	};
+	// a tab's scrolling part: as tall as what it holds, up to this
+	auto scroll = [&](const char* name) {
+		const float most = std::min(ImGui::GetFrameHeightWithSpacing() * 13, ImGui::GetMainViewport()->WorkSize.y * 0.45f);
+		ImGui::SetNextWindowSizeConstraints(ImVec2(tabsW - st.WindowPadding.x * 2, 0), ImVec2(FLT_MAX, most));
+		ImGui::BeginChild(name, ImVec2(0, 0), ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
+	};
 	if (ImGui::BeginTabBar("prefs")) {
 		if (tab("World")) {
+			scroll("World");
 			ImGui::SeparatorText("Saving");
 			int cur = autosaveMinutes();
 			std::string shown = cur == 0 ? "Only when quitting" : fmt::format("Every {} minute{}", cur, cur == 1 ? "" : "s");
@@ -4158,7 +4171,7 @@ static void DrawPreferences() {
 					if (ImGui::Checkbox(fmt::format("{}##nursing", kinds[k]).c_str(), &nurse))
 						Nursing::setKindNurses(k, nurse);
 					if (ImGui::IsItemHovered())
-						ImGuiUtils::SetTooltip("Ticked, %s mothers nurse their own babies, and %s fathers nurse babies whose mother is not around.\nUnticked, only %s babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.%s",
+						ImGuiUtils::SetTooltip("Ticked, %s mothers nurse their own babies, and %s fathers nurse babies whose mother is not around.\nUnticked, only %s babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Breeding and eggs.%s",
 							k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin",
 							k == 0 ? "\n(Geats, a fourth kind few packs use, follow norns.)" : "");
 				}
@@ -4183,7 +4196,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Creatures can swim", &swim))
 					NewVerbs::setSwimming(swim);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches \"swim\".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.");
+					ImGuiUtils::SetTooltip("Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches \"swim\".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.");
 			}
 			// (HandHolding.h; owner, 2026-12-28)
 			{
@@ -4192,6 +4205,14 @@ static void DrawPreferences() {
 					HandHolding::setCreaturesDo(hold);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.");
+			}
+			// (Quirks.h; 2026-12-30: on by default)
+			{
+				bool quirks = Quirks::on();
+				if (ImGui::Checkbox("Creatures have quirks", &quirks))
+					Quirks::setOn(quirks);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.");
 			}
 			// (Flight.h; owner, 2026-12-22: off by default)
 			{
@@ -4278,6 +4299,8 @@ static void DrawPreferences() {
 				// "let's just disable it for now"; C1Layer::grendelMother)
 				ImGui::EndDisabled();
 			}
+			ImGui::EndChild();
+			// (always in sight, under the part that scrolls: owner, 2026-12-30)
 			ImGui::SeparatorText("The game");
 			bool packs = readPlayerSetting("breed-packs") != "off";
 			if (ImGui::Checkbox("Recommended breed packs", &packs))
@@ -4288,6 +4311,7 @@ static void DrawPreferences() {
 			ImGui::EndTabItem();
 		}
 		if (tab("Creatures")) {
+			scroll("Creatures");
 			ImGui::SeparatorText("Bubbles");
 			bool bubbles = speechBubblesShown();
 			if (ImGui::Checkbox("Speech bubbles", &bubbles))
@@ -4562,13 +4586,18 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, the Syringe's Custom mixtures share 255 cc between their chemicals, so the more\nchemicals in one, the less of each. Saved ones that hold more are scaled down to fit when used.\nUnticked, each chemical can have up to 255 cc. The game's own mixtures are as they always were.");
 			}
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Words")) {
+			// (its list takes the room there is, over the buttons below)
+			ImGui::BeginChild("Words", ImVec2(0, -(belowTabs > 0 ? belowTabs : ImGui::GetFrameHeightWithSpacing() * 2 + st.ItemSpacing.y)));
 			DrawWordEditor();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Display")) {
+			scroll("Display");
 			ImGui::SeparatorText("Letters in the world");
 			{
 				// speech bubbles, the teaching computers, notices (PixelText)
@@ -4650,6 +4679,12 @@ static void DrawPreferences() {
 			}
 #endif
 			PrefCheck("Tooltips for objects", s_object_tips, "object-tooltips", "Name what the hand rests on: a creature, or the kind of object");
+			// (owner, 2026-12-30; it could only be turned on from the other
+			// games' Debug menu, or for developers)
+			PrefCheck("Rooms layer", world.showrooms, "rooms-layer",
+				"Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, "
+				"and yellow for the rest. It shows where the floors and walls are, seen or not.\n"
+				"Photos and the Creature's View leave it out.");
 			bool full = get_backend()->isFullscreen();
 			if (ImGui::Checkbox("Full screen (F12)", &full))
 				get_backend()->setFullscreen(full);
@@ -4695,9 +4730,11 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("A tip about something to try, a few seconds after a world opens.\nHelp > Tip of the Day shows one any time. For every world on this computer.");
 			}
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Sound")) {
+			scroll("Sound");
 			// each kind of sound: on or off (as File > Sound) and how loud
 			struct Row {
 				const char* name;
@@ -4753,9 +4790,11 @@ static void DrawPreferences() {
 				}
 				ImGui::EndTable();
 			}
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Status Bar")) {
+			scroll("Status Bar");
 			bool statusbar = IsC2StatusBarShown();
 			if (ImGui::Checkbox("Status bar", &statusbar)) {
 				SetC2StatusBarShown(statusbar);
@@ -4783,23 +4822,31 @@ static void DrawPreferences() {
 			ImGui::SeparatorText("Notifications");
 			KitAllNoticeSwitches();
 			ImGui::EndDisabled();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Keys")) {
+			scroll("Keys");
 			DrawKeysPreferences();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		// where everything is kept (FilesPreferences.h; owner, 2026-12-19)
 		if (tab("Files")) {
+			scroll("Files");
 			DrawFilesPreferences();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		if (tab("Updates")) {
+			scroll("Updates");
 			UpdaterPreferences();
+			ImGui::EndChild();
 			ImGui::EndTabItem();
 		}
 		ImGui::EndTabBar();
 	}
+	const float tabsEnd = ImGui::GetCursorPosY();
 	// (owner, 2026-12-12: new worlds can start with these preferences)
 	if (!engine.currentworlddir.empty()) {
 		ImGui::Separator();
@@ -4893,6 +4940,7 @@ static void DrawPreferences() {
 				ImGuiUtils::SetTooltip("New worlds start with the game's own preferences again.");
 		}
 	}
+	belowTabs = ImGui::GetCursorPosY() - tabsEnd;
 	ImGui::End();
 }
 

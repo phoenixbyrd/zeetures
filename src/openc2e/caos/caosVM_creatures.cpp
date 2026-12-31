@@ -32,6 +32,7 @@
 #include "GenomeDigests.h"
 #include "World.h"
 #include "creatures/Nature.h"
+#include "creatures/Quirks.h"
 #include "BirthPortrait.h"
 #include "WorldSave.h"
 #include "caosVM.h"
@@ -985,7 +986,7 @@ class blockUntilApproached : public blockCond {
 			return false; // TODO: CAs
 		}
 
-		if (agentsTouching(parent, it)) {
+		if (withinReach(parent.get(), it.get())) {
 			static const bool watch = devenv("OPENC2E_WATCH_CREATURES") != nullptr;
 			if (watch)
 				fmt::print("* WATCH REACHED unid {} {} {} {}\n", parent->getUNID(), (int)it->family, (int)it->genus, it->species);
@@ -1226,7 +1227,7 @@ void v_CAGE(caosVM* vm) {
 void v_BYIT(caosVM* vm) {
 	vm->getTargCreature();
 
-	if (vm->_it_ && agentsTouching(vm->targ, vm->_it_)) // TODO
+	if (vm->_it_ && withinReach(vm->targ.get(), vm->_it_.get())) // TODO
 		vm->result.setInt(1);
 	else
 		vm->result.setInt(0);
@@ -1426,6 +1427,7 @@ void c_NEW_CREA_c1(caosVM* vm) {
 	BreedTraits::hatching(c, realmoniker);
 	Experiments::hatched(AgentRef(a).lock(), realmoniker);
 	BreedTraits::hatched(a, c, world.history->findMoniker(genome));
+	Quirks::settle(c, world.history->findMoniker(genome));
 	Nature::settle(c, world.history->findMoniker(genome)); // (after all that sets what a founder is)
 	// a mother whose genome uses Oxytocin gets it now (Nursing.h)
 	if (!world.history->quiet)
@@ -2524,4 +2526,17 @@ void v_DIGE(caosVM* vm) {
 		if (auto g = ca->getCreature()->getGenome())
 			yes = genomeDigests(*g, chemical, ca->getCreature()->isFemale()) ? 1 : 0;
 	vm->result.setInt(yes);
+}
+
+/**
+ MILK (integer) creature (agent)
+ %status ok
+ %variants c2
+
+ Zeetures: 1 if the creature is a baby whose genes make them look for milk when they are hungry (the Milk-seeking gene, which every Kai norn has), else 0; 0 for anything that is not a creature. The Baby's Milk vendor gives such a baby a bottle without being pressed (additions/milk-vendor.cos).
+*/
+void v_MILK(caosVM* vm) {
+	VM_PARAM_AGENT(creature)
+	auto* ca = dynamic_cast<CreatureAgent*>(creature.get());
+	vm->result.setInt(ca && Nursing::seeksMilk(dynamic_cast<oldCreature*>(ca->getCreature())) ? 1 : 0);
 }

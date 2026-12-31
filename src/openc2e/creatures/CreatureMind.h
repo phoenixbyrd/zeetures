@@ -175,6 +175,24 @@ struct WaterRoomNear {
 	float x = 0, y = 0, distance = 0;
 };
 
+// What a quirk would have it do (Quirks.h, QuirkWishes.cpp): use a thing or
+// someone in sight (DO), go somewhere, keep away from somewhere, stay where it
+// is, or put down what it carries; and tastes and dislikes, which add to or
+// take from doing `decision` to a thing of `category`
+struct QuirkWish {
+	enum Kind { DO, GO, AWAY, STAY, PUT } kind = GO;
+	std::string quirk;
+	float want = 0;
+	bool fear = false;
+	AgentRef target;
+	int category = -1, decision = 0;
+	float x = 0, y = 0;
+};
+struct QuirkPull {
+	int category = -1, decision = 0;
+	float by = 0;
+};
+
 struct MindPerception {
 	int creatureId = 0; // the creature agent's UNID, for logging
 	std::string self; // its moniker (C2), or empty
@@ -300,9 +318,12 @@ struct MindPerception {
 		std::string who; // a moniker; "" none
 		AgentRef agent;
 		bool mother = false, feeds = false, seen = false, contact = false, nursing = false;
+		bool sensed = false; // (out of sight, but where they are known: Nursing::seeksMilk)
 		float x = 0, y = 0, milk = 0, hunger = 0;
 	};
 	Nurse nurse, nursingBaby, orphan;
+	std::vector<QuirkWish> quirkWishes;
+	std::vector<QuirkPull> quirkPulls;
 	// signature scents (Pheromones::signatureIn) of the creatures the mind
 	// asked for (CreatureMind::wantedSignatures), by moniker: here and through
 	// the doorways each way
@@ -521,9 +542,19 @@ struct MindView {
 		int tried = 0; // times it has done this to this kind of thing
 		bool chosen = false;
 		bool food = false, forage = false, route = false, escape = false, scent = false, travel = false;
+		// (scent: food smell, which is no urge)
 		std::string place; // a trip from the sense of place ("mate:<moniker>", "favourite:<need>", "leave:<need>", "explore")
+		std::string urge; // what it is for, when not for a need of its own ("follow:<scent>", "avoid:<scent>", "tend:<moniker>", "quirk:<key>"...)
+		float told = 0; // the pull of the hand's word
+		bool toldTo = false; // the hand told it to do this
 	};
 	std::vector<Option> options;
+	// the hand's last order: the verb and the kind of thing named (-1: none),
+	// the mind tick it was heard, and what came of it
+	enum Told { TOLD_WAITING, TOLD_NO_INSTINCT, TOLD_CANNOT, TOLD_OUTWEIGHED, TOLD_OBEYED };
+	int toldVerb = -1, toldNoun = -1;
+	unsigned int toldAt = 0;
+	Told toldHow = TOLD_WAITING;
 	unsigned int choseAt = 0; // when it last chose
 	bool busy = false; // still doing what it chose
 

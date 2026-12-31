@@ -639,3 +639,21 @@ still grabs; a right-side swipe still moves the Hand, and
 interface touches (kits, bars, gear, selector, Eye View, the
 home pad itself) never float. A second finger during a
 floating pan cancels it without a right click.
+
+## c2-android67: upstream v0.109.0-v0.109.3 merged
+
+Daily upstream check 2026-12-31: 24 upstream commits
+(1276248f..66333c8f) merged into the android branch, no Android
+changes dropped. Highlights: a hundred creature quirks (with
+tennis balls within reach), hungry babies seeking milk, a
+Popularity tab in the Observation Kit, Preferences rooms layer
+and shorter scrolling tabs, creatures heeding the hand again,
+Mind Kit showing what they were told and which scent they
+follow, and fixes for eggs, fruit and locks (incubator, lifts,
+milk dispenser) plus the hidden floor by the treehouse gone.
+Two merge conflicts resolved as recorded in UPSTREAM.md.
+Version 0.109.3-c2-android67, installs over c2-android66
+keeping worlds and data. Phone checks: install over
+c2-android66 with world intact, quirks visible in play, babies
+seek milk, Popularity tab, Preferences tabs scroll, hand
+commands heeded, autosave and quit save/reload unchanged.

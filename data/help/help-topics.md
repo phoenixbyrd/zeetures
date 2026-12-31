@@ -112,8 +112,8 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 
 - **Nothing happens when I type.** Click on the world, so that no box in a window has the keyboard.
 - **Creatures take no notice of me.** They may be asleep, unconscious, or too far away; the hand may be invisible (Pointer toolbar); or they may know none of your words yet. See [[Talking to creatures]].
-- **No eggs hatch.** The world may be at its limit, set at the foot of the [[Hatchery]]. Eggs in water wait until they are on dry land if "Eggs grow and hatch in water" is unticked (File > Preferences > World).
-- **Nobody breeds.** See the list in [[Breeding and eggs]]: their age, their feelings for each other, kinship, the Hatchery's fertility setting, the season, and radiation all count.
+- **No eggs hatch.** The world may be at its limit, set in File > Preferences > World (the foot of the [[Hatchery]] says so). Eggs in water wait until they are on dry land if "Eggs grow and hatch in water" is unticked (File > Preferences > World).
+- **Nobody breeds.** See the list in [[Breeding and eggs]]: their age, their feelings for each other, kinship, whether their species is set fertile (File > Preferences > World), the season, and radiation all count.
 - **A creature is unconscious.** They have run out of energy. Food dropped on them is eaten for them. See [[Illness and medicine]].
 - **The game runs slowly.** Large populations are the main cause: lower the limit in File > Preferences > World. At more than 1x, the Speed box's tooltip says when the world cannot keep up.
 - **An add-on does not look right.** Its pictures may be missing: import the whole package, not only its COB. See [[Breeds, objects, and genomes]].
@@ -241,15 +241,16 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
 
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+- **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 - **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, whether W, A, S, and D move the view, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
 
-The toolbars, bubbles, and full screen stay in their menus, too, to flip while you play; the halo is on the toolbar and in the Camera menu, and sound is under File > Sound.
+The toolbars, bubbles, and full screen stay in their menus, too, to flip while you play; the halo is on the toolbar and in the Camera menu, and the sounds can be turned on and off under File > Sound, too.
 
 ## Words and languages
 
@@ -288,17 +289,17 @@ The hand is you, as far as creatures know. They can see it, hear it, be touched 
 
 Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
 
-- **Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+- **Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: there is one airlock at the submarine's dock, one at the west sea, and two at the volcano. Locking the submarine doors keeps the grendels' side of them apart from the sea.
 - **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
 - **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
 - **They stay as you leave them,** and are saved with the world.
 
 ### Moving machines and other fixed things
 
-With **Make all stationary objects movable** ticked (File > Preferences > World; unticked as it comes), the hand can move the things that are fixed in place: the machines and dispensers, the computers, the incubators, the clock and the calendar, the fountain and the pumps, the launchers, the ant nest and the doghouse, Old Albia's projector, jukebox, stove, beehives and the rest, and the fixed things that add-ons bring. Right-click one to pick it up, carry it where you like, and right-click again to put it down. The hand holds it where you took hold of it. A machine made of several pieces moves as one: the projector takes its picture with it, and the medicine maker its tap and button.
+With **Make all stationary objects movable** ticked (File > Preferences > World; unticked as it comes), the hand can move the things that are fixed in place: the machines and dispensers, the computers, the incubators, the clock and the calendar, the drinking fountain, the launchers, the ant nest and the doghouse, Old Albia's projector, jukebox, beehives and the rest, and the fixed things that add-ons bring. Right-click one to pick it up, carry it where you like, and right-click again to put it down. The hand holds it where you took hold of it. A machine made of several pieces moves as one: the projector takes its picture with it, and the medicine maker its tap and button.
 
 - **Creatures still cannot carry them off,** and they work wherever you put them.
-- **Some things never move:** vehicles, lifts and the buttons that call them, the teleporters, doors, plants, the machinery built into the labs, and the scenery itself.
+- **Some things never move:** vehicles, lifts and the buttons that call them, the teleporters, doors, plants, the machinery built into the labs, and the scenery itself, which includes the water pumps and Old Albia's stove and shower.
 - **The teaching computers:** while it is ticked, a right click picks a computer up instead of opening its list of words. Untick it to have the list back.
 - **The cave fungus's mushroom patches** are among these things: without the setting they stay where they grow.
 - **What you move stays where you put it,** and is saved with the world. The setting is kept with each world. Untick the setting and everything stays where it is, but the hand can no longer pick these things up.
@@ -444,7 +445,7 @@ If you are showing nothing and have not touched them lately, a creature takes th
 
 Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 
-It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
+It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About Zeetures, under Research behind Zeetures.
 
 ### Words mean what was there
 
@@ -658,6 +659,148 @@ There is also a seasonal rhythm: how strongly a creature fattens in autumn and s
 
 The traits and the seasonal rhythm are on the [[Owner's Kit]]'s Temperament page, and the mind's own genes on the [[Mind Kit]]'s Genes page.
 
+## Quirks
+
+Small ways a creature has of their own: one is mad about tennis balls, one cannot pass a button without pressing it, one says goodnight to someone before bed. There are a hundred. Most creatures show one or two, some none, and nobody more than four.
+
+A quirk never comes before a need. A hungry, tired, or frightened creature sees to that first, and goes back to their ball afterwards.
+
+### Where quirks come from
+
+- **Some run in the family.** A parent who has one gives it to about half their young.
+- **Some are partly inherited.** Several genes add up to them, and chance has a say: likelier with one parent who has it, likelier still with two, and now and then out of nowhere.
+- **Some are pure chance.** A baby has it or not, whatever their parents are like, and does not pass it on.
+- **Some are learned,** from what a creature lives through, and are not passed on. The fears are among them. About one baby in ten has a faint echo of a parent's fear, and hands it no further.
+
+However they came by it, it is written into their genes. It stays with them when they are exported, and goes with them into another world.
+
+Of two opposites, such as Early riser and Night owl, only one shows, and the other is carried unseen. So is anything beyond the four a creature shows. They may still pass it on.
+
+### Fears, and getting over them
+
+A fear is learned from a fright, and wears off if nothing comes of it for long enough. It wears off sooner when they meet the thing they dread and nothing bad happens: a calm night, a lift that only goes up, water they only stand beside. It stays in the genes, and a new fright brings it back.
+
+### Seeing and changing them
+
+- The [[Health Kit]]'s Body page and the [[Owner's Kit]]'s Temperament page name each quirk a creature shows, and where it came from, and any they carry unseen.
+- The [[Cryolab]] can write one into a creature's genes, or take one out.
+- The [[Breed Builder]] can give a whole breed one, or see that they never have it.
+- **Creatures have quirks,** in File > Preferences > World, turns them all off and on. Off, nobody acts on theirs, but they are still passed on.
+
+### Quirks that run in the family
+
+- **Adventurous eater:** tries whatever food they have eaten least.
+- **Big appetite:** eats sooner than most, and more.
+- **Burrower:** likes caves and the dark.
+- **Caretaker:** looks after the young, the old, the ill, the hurt, and the pregnant, and brings them what they need.
+- **Cheese fiend:** will cross a room for cheese.
+- **Cool-seeker:** finds the coolest spot about.
+- **Cosy:** finds the warmest spot about.
+- **Daydreamer:** stops, and stares at nothing for a while.
+- **Decorator:** sets toys and gadgets out in a row. (Ettins only.)
+- **Early riser:** up at first light.
+- **Fickle:** soon forgets friends who are away.
+- **Fidget:** cannot keep still.
+- **Heavy sleeper:** sleeps longer than most.
+- **Light eater:** waits longer than most before eating.
+- **Light sleeper:** wakes if anyone comes near.
+- **Loyal:** their friendships hardly fade, however long apart.
+- **Midnight snacker:** gets up in the night for a bite.
+- **Musical:** plays instruments more than anything.
+- **Night owl:** wide awake long after dark.
+- **Picky:** has one food they will not touch until they are very hungry.
+- **Racer:** loves the toy car.
+- **Root-lover:** carrots and potatoes over anything else.
+- **Sleepwalker:** now and then walks in their sleep.
+- **Sleepyhead:** naps in the middle of the day.
+- **Sun-seeker:** basks outdoors on sunny days.
+- **Sweet tooth:** honey first, always.
+- **Tinkerer:** takes every machine as a personal challenge. (Ettins only.)
+- **Water baby:** drawn to the water, to paddle at its edge.
+
+### Quirks that are partly inherited
+
+- **Baby-lover:** fusses over babies and small children, whoever they belong to.
+- **Ball-mad:** seeks out tennis balls and bouncy balls, and plays with them most.
+- **Bashful:** backs away from strangers.
+- **Bookworm:** loves the learning machines.
+- **Button-pusher:** cannot pass a button without pressing it.
+- **Chatterbox:** talks to themself all day.
+- **Cheerful:** bright and glad, and says so.
+- **Collector:** gathers one kind of thing in one place.
+- **Cuddler:** tickles their friends, often.
+- **Dancer:** dances to music, and when happy.
+- **Easily bored:** soon tired of anything they have done before.
+- **Elder's friend:** keeps the old company.
+- **Flower-sniffer:** stops at flowers, and is happier for it.
+- **Garden-lover:** happiest among plants.
+- **Generous:** picks up what they like best, and gives it to someone else.
+- **Gossip:** seeks out company to talk to, about anything.
+- **Greeter:** goes to meet each new hatchling, and says hello.
+- **Grumbler:** grumbles about nothing much.
+- **Hand-holder:** takes a friend by the hand far more often than most.
+- **Jealous of toys:** cross when another takes the toy they were using.
+- **Loves heights:** likes the highest ground they can reach.
+- **Nut-cracker:** goes after nuts and acorns.
+- **Prankster:** tickles the sleeping, then runs away.
+- **Quiet one:** hardly speaks, even when they know the words.
+- **Romantic:** seeks out their mate, just to be near.
+- **Show-off:** carries a prize to where others can see it. (Grendels only.)
+- **Spinner:** sets a spinning top going, then watches it.
+- **Stargazer:** sits outside on clear nights.
+- **Teacher:** says words to the young.
+- **Wanderer:** never stays long in the same place.
+
+### Quirks of pure chance
+
+- **Beachcomber:** wanders the shores.
+- **Bug-watcher:** follows butterflies and other small flying things.
+- **Copycat:** does whatever the nearest creature is doing.
+- **Dog walker:** attached to the toy dog, and follows it about.
+- **Fetches:** carries a ball to the hand, and drops it there.
+- **Fish-watcher:** sits by the water and looks in at the fish.
+- **Gatekeeper:** waits about by lifts, as if to see who comes.
+- **Good audience:** goes to listen when someone else plays.
+- **Lift rider:** works lifts for the fun of it.
+- **Machine-gazer:** stands and watches machines.
+- **Night light:** goes to where there is light before the night.
+- **Picnicker:** carries food outdoors before eating it.
+- **Rain-lover:** goes out into the rain when others go in.
+- **Says goodnight:** goes to someone before bed, to say so.
+- **Snow-lover:** goes out to play in the snow.
+- **Storm-watcher:** finds a high place outdoors when a storm comes.
+- **Tidy:** carries stray things back to where they came from.
+- **Wind-chaser:** goes out when it blows hard.
+
+### Quirks learned from life
+
+What teaches each one is in italics.
+
+- **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
+- **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
+- **Afraid of the dark:** wants light and company at night. Since they were hurt or frightened in the night.
+- **Afraid of thunder:** hides under cover when there is a thunderstorm. Since lightning struck, close by.
+- **Bee-shy:** runs from bees and anything else that stings. Since they were stung.
+- **Bodyguard:** stays near a friend, and stands up for them. Since they saw a friend hurt.
+- **Boxer:** takes their anger out on the punch bag. Since the punch bag calmed them down, time after time.
+- **Clingy:** never wants to be alone. Since a lonely childhood.
+- **Comfort eater:** eats when lonely, bored, or frightened. Since food made hard times easier.
+- **Gardener:** carries seeds to open ground. Since many good meals from plants.
+- **Gentle giant:** never hits a norn, and keeps near one they like. Since a norn was kind to them when they were young. (Grendels only.)
+- **Hand-shy:** keeps away from the hand. Since the hand slapped them too often.
+- **Hates wet feet:** keeps well away from water. Since they nearly drowned.
+- **Holds a grudge:** never forgives the one who hurt them, and keeps away. Since one creature hurt them more than once.
+- **Homebody:** goes back to the same spot every night. Since a safe, well-fed childhood there.
+- **Matchmaker:** takes one lonely creature by the hand to meet another. Since they were lonely for so long, and then were not.
+- **Mourner:** goes back to the place where someone they loved died. Since someone they loved died there.
+- **One true toy:** has a favourite toy, and keeps going back to it. Since they played with it so much as a child.
+- **Peacemaker:** steps between two who are fighting. Since they grew up around fights.
+- **Pet of the hand:** comes to the hand whenever it is near and still. Since the hand tickled them so often when small.
+- **Pet-keeper:** has one small animal they look after. Since it kept them company.
+- **Sailor:** loves boats, balloons, and submarines. Since several good trips.
+- **Shadow:** follows one friend about. Since that friend comforted them, again and again.
+- **Superstitious:** keeps doing what they did just before something good happened. Since the day it seemed to bring them luck.
+
 ## Relationships
 
 Each creature remembers every other they have met, and feels something about each. Feelings go one way: A may adore B, who cannot stand A.
@@ -692,14 +835,14 @@ To stop it, untick "Creatures hold hands" in File > Preferences > World.
 
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 
-The [[Owner's Kit]]'s Relationships page shows it all as a map and a list.
+The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 
 ## Growing up and growing old
 
 There are seven stages: baby, child, adolescent, youth, adult, old, and senile. How long each lasts is in the genome; a usual norn lives about nine or ten hours of play. Each creature ages at a slightly different pace.
 
 - **Babies** speak only their own tongue, are tended by others, and take things in by watching.
-- **Children** learn words fastest, explore the most, and say one word at a time.
+- **Children** learn words fastest, explore the most, and say at most two words at a time.
 - **Adolescents** can breed, though not often. Temperament is settling.
 - **Youths and adults** are at their strongest. Adults are the most fertile.
 - **The old** are less fertile, learn more slowly, and need more rest and company in winter.
@@ -721,7 +864,7 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 
 ### What helps it grow
 
-- **Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
+- **Conversation.** Talk with a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
 - **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 - **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
 - **Food.** A hungry, dazed brain builds nothing.
@@ -791,9 +934,9 @@ Two creatures of one kind and opposite sexes may mate from adolescence on. They 
 - **kinship:** parents and children, brothers and sisters, and other close kin do not breed while either has an unrelated partner alive;
 - **the season:** more in spring and less in winter;
 - **radiation:** the more either has lately been in, the less;
-- **you:** "All creatures fertile" (File > Preferences > World), the Infertile box in the Breeder's Kit, and the limit on the number of creatures.
+- **you:** whether their species is ticked beside "Fertile:" (File > Preferences > World), the Infertile box in the Breeder's Kit, and the limit on the number of creatures.
 
-When the world is at its limit, a willing pair of norns still mates, but no egg comes of it. Grendels and ettins come first: their eggs hatch even at the limit, and the norns' eggs wait for room. Either way, a mating leaves both content: their desire rests for about ten minutes, and they go their own ways.
+When the world is at its limit, a willing pair still mates, but no egg comes of it, and eggs already laid wait for room. Only grendels and ettins come first, and only while they are few: while fewer than two grendels live, a grendel can still conceive and their eggs hatch, whatever the limit, and the same goes for ettins. If you have the game hatch more than two of them at a time (File > Preferences > World), that number counts instead. Either way, a mating leaves both content: their desire rests for about ten minutes, and they go their own ways.
 
 ### The child
 
@@ -822,22 +965,23 @@ Creatures avoid their own close kin while there is anyone else. In a world with 
 
 ### Eggs
 
-- An egg hatches where it lies after a while, or at once in the incubator. In water too it hatches where it lies, and a baby who cannot breathe water must find their way out. Untick "Eggs grow and hatch in water" in File > Preferences > World, and an egg in water waits until it is on dry land.
+- An egg hatches where it lies after a while, or at once in the incubator, which takes one egg at a time. In water too it hatches where it lies, and a baby who cannot breathe water must find their way out. Untick "Eggs grow and hatch in water" in File > Preferences > World, and an egg in water waits until it is on dry land.
 - A notice on the status bar follows it: click to see it.
 - "Find eggs in world" in the [[Hatchery]] goes from one to the next.
 - Radiation around an egg, or around its mother, adds mutations, which the child can pass on.
-- At the limit on creatures, norns' eggs wait; grendels' and ettins' come first.
+- At the limit on creatures, eggs wait for room; grendels' and ettins' come first only while few of them live.
 
 ### Nursing
 
-Where nursing is on (see *Switching it on* below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+Where nursing is on (see Switching it on below, and always for Kai Norns), a mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
 
 - **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
 - **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
-- **Kai Norns** (genome by Lis Morris, pictures by Wafuru) cannot digest solid food until they are children, and only a Kai Norn's milk feeds them. A Kai baby nursed by anyone else is comforted but not fed, so a Kai orphan needs a Kai father or the Baby's Milk vendor. Kai Norns hatch with two copies of Rich milk. A Kai mother turns broody and stops coming into season when their baby hatches, not when they lay, and nurses for about twenty minutes of play, about as long as the baby stays a baby. While it lasts, they keep close to their baby, and closer the hungrier the baby is. If no milk is to be had anywhere near, a Kai baby eats solid food to quiet their hunger, but gets nothing from it until they are a child, and lives on what they hatched with.
+- **Milk-seeking** is the gene that sends a hungry baby to find milk: a parent who has some to give, a bottle, or the Baby's Milk vendor, whichever is nearest. One copy is enough, and it is inherited like the rest. Every Kai Norn has it. A baby who lives on milk but did not inherit it needs milk brought to them. The Body tab shows it, and the [[Breed Builder]] can give it to a breed or leave it out.
+- **Kai Norns** (genome by Lis Morris, pictures by Wafuru) cannot digest solid food until they are children, and only a Kai Norn's milk feeds them. A Kai baby nursed by anyone else is comforted but not fed, so a Kai orphan needs a Kai father or the Baby's Milk vendor. Kai Norns hatch with two copies of Rich milk, and two of **Milk-seeking**. A Kai mother turns broody and stops coming into season when their baby hatches, not when they lay, and nurses for about twenty minutes of play, about as long as the baby stays a baby. While it lasts, they keep close to their baby, and closer the hungrier the baby is. If no milk is to be had anywhere near, a Kai baby eats solid food to quiet their hunger, but gets nothing from it until they are a child, and lives on what they hatched with.
 - Any baby can still be fed from the Baby's Milk vendor beside the incubator.
 - A nursing baby makes a soft suckling sound, each kind in their own way.
-- **Switching it on:** Preferences has a *Nursing* box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
+- **Switching it on:** Preferences has a Nursing box each for norns, grendels, and ettins (for this world), all unticked to begin with. Babies whose genes need milk, such as Kai Norns, are always nursed. Tick a kind and all of that kind's mothers and fathers nurse as described here; unticked, that kind's other babies live on solid food and the Baby's Milk vendor, as in Creatures 2.
 
 ### Helping
 
@@ -859,7 +1003,7 @@ An illness is a nuisance more than a danger to a creature that is well fed. It l
 
 ### Illness that harms
 
-In the original game, illness could wear down a creature's organs and kill them. Zeetures leaves that off. To have it, tick **Illness can damage organs, as in Creatures 2** (Options, World; it applies to every world). Then, while a creature is ill, the organs their genes name for each germ wear down, at the pace measured in the original game, and **the harm lasts**: an organ stays as worn as it was when the illness ended. A long or severe illness, or two at once, can kill. **Creatures can die of illness with this on.** The [[Science Kit]] shows each organ's health.
+In the original game, illness could wear down a creature's organs and kill them. Zeetures leaves that off. To have it, tick **Illness can damage organs, as in Creatures 2** (File > Preferences > World; each world keeps its own choice). Then, while a creature is ill, the organs their genes name for each germ wear down, at the pace measured in the original game, and **the harm lasts**: an organ stays as worn as it was when the illness ended. A long or severe illness, or two at once, can kill. **Creatures can die of illness with this on.** The [[Science Kit]] shows each organ's health.
 
 ### What helps
 
@@ -980,7 +1124,7 @@ Every creature carries 256 chemicals, each at a level from 0 to 255. Their genes
 
 ### The unnamed chemicals
 
-Creatures 2 names 152 chemicals and leaves 100 unnamed (shown by number). Its own creatures use none of them, but some breed packs do, and Zeetures shows their names:
+Creatures 2 names 156 chemicals (four of them only "unknown toxin") and leaves 100 unnamed (shown by number). Its own creatures use none of them, but some breed packs do, and Zeetures shows their names:
 
 - **The Canny Norns,** and the Kai and Goat Norns made from them: **SeaASH** (132), a third connection-growing signal like ConASH, and an **Echo** for each drive (200-216, Pain Echo to Stress Echo): when a drive is eased, besides Reward, its echo tells the brain which one. Names from the Canny Norns' own chemical list.
 - **The Kai Norns** (Joelle Vara and Lis Morris), whose mothers nurse their babies: **Broodiness** (199), the mother's drive to care for their baby, with **Broodiness Increase** (192), **Broodiness Decrease** (193), and **Broodiness Echo** (197); **Oxytocin** (198), released in a mother when their baby hatches (in Zeetures; in the pack, when they lay), which makes them broody and pauses their cycle; **Maternal Pheromone** (196), the scent that tells a baby they are nursing; **Milk** (194), from a Kai nurser or the milk vendor; and **Milk Byproducts** (195), half-digested milk. Names from the pack's own list.
@@ -998,7 +1142,7 @@ Creatures 2 names 152 chemicals and leaves 100 unnamed (shown by number). Its ow
 
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 
-Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first: they hatch, and the norns' eggs wait for room (see [[Breeding and eggs]]). In the [[Hatchery]] all three kinds have their shelves. What each kind does is in [[Grendel and ettin personalities]].
+Grendels and ettins grow from babies as norns do, and shrink a little when senile. At the limit on creatures their eggs come first while few of their species live; after that they wait for room, as norns' eggs do (see [[Breeding and eggs]]). In the [[Hatchery]], norns, grendels, and ettins each have shelves of their own. What each kind does is in [[Grendel and ettin personalities]].
 
 ## Grendel and ettin personalities
 
@@ -1109,6 +1253,7 @@ Two seed shooters, like the cactus seed launchers, grow more of them: one in the
 
 ### Plants of the old world
 
+- **Fruit, seeds, and roots left in a lift, a boat, or the incubator** wither away in two or three minutes. They do not sprout in there.
 - **Tomato and nut plants** grow, fruit, and wither, in the caves and the desert. Their fruit is food only while it is fresh; once it shrivels, it cannot be eaten. Where the soil suits them they seed a new plant, and otherwise they rot back into the soil.
 - **Fruit trees** in the gardens and the terrarium flower, and bees and butterflies pollinate them. A push drops ripe fruit. Fruit left lying goes rotten within a few minutes.
 - **Carrots and potatoes** grow in the garden at the bottom of the world, where it is warm and the soil is right. Their raw roots hurt, and bring on a passing sneeze, cough, sleepiness, or fever. A root left lying grows into a new plant.
@@ -1182,7 +1327,7 @@ Name each scent of your own on a line first. The name is one word. The game's ow
 
 - **scent lullaby spread 0.12 fade 0.03**
 - **spread:** how freely it flows through an open doorway, 0 to 0.24 (usually 0.12).
-- **fade:** the share of it lost each step, 0 to 1 (usually 0.02, about a minute to fade by half). There are two steps a second.
+- **fade:** the share of it lost each step, 0 to 1 (usually 0.02, about 17 seconds to fade by half). There are two steps a second.
 - **habituate:** those who stay in it get used to it, over this many ticks. Ten ticks are a second.
 
 ### Who a rule is for
@@ -1478,6 +1623,7 @@ A family tree with photos, living and dead: every ancestor the world's records r
 - **Seven traits,** each from 0% to 100%. The middle mark, 50%, is average: the share of creatures with less.
 - **What life has made of them** since they hatched, and what their genes' chemistry gives them.
 - **Their seasonal rhythm.**
+- **Quirks:** those they show, where each came from, and any they carry unseen. See [[Quirks]].
 - **Comfort:** how well they know toys (from how often they have played with them, and how that went), how much a toy calms them when they are frightened (at their temperament and age), and how many times one has. Hover over each for more.
 
 See [[Temperament]], and [[What creatures need]] for fear and comfort.
@@ -1524,6 +1670,7 @@ How they are built: walking pace, size against others of their age, the breeds e
 
 - **Colour:** the colour morphs their genes give them, and any they carry unseen; then their **tint**, how their own pigment genes colour them, with the tints of their parents who are in the world. The two squares show a plain orange-brown fur without the tint and with it. Rest the pointer on the line for the genes' amounts.
 - **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
+- **Quirks:** those they show and where each came from, and any they carry unseen. Rest the pointer on one for how it is passed on. See [[Quirks]].
 - **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
 
 ### Flight
@@ -1553,7 +1700,7 @@ Notices kept here: deaths, and those who grew old together.
 ### Reproductive
 
 - **Sex drive, fertility, and, for females, receptiveness** as they are now.
-- **Infertile:** ticked, this creature cannot conceive or father young. Their own setting always beats "All creatures fertile" in Preferences; Follow the Hatchery gives it up again.
+- **Infertile:** ticked, this creature cannot conceive or father young. Their own setting always beats "Fertile:" in Preferences; **Follow their kind's setting** gives it up again.
 - **Pregnancy:** how far along they are.
 - **Hormones:** the chemicals behind it all.
 
@@ -1657,6 +1804,16 @@ Every living creature in a row. Click a heading to sort by it. Click a row to se
 - **Life stage and Age** sort differently. Each creature grows up at their own pace, so two creatures the same age in days can be at different stages.
 - The species and columns you choose are kept with the world.
 
+### Popularity
+
+How every creature feels about you (the hand), in two lists side by side: those who like you most first, and those who like you least first. Everyone is in both, so either can be scrolled from one end to the other.
+
+- **The bar** runs from the middle: to the left in red for dislike, to the right in green for liking, with the number beside it. Small feelings are drawn larger than they are, so that they show.
+- **Those who have not met you** are last in both lists.
+- **Point at a creature** to see what you did to make them feel so. **Click** to select them and go to them.
+
+What builds liking and what takes it away: see The hand in [[Relationships]].
+
 ### Alarms
 
 An alarm watches a chemical in one creature, or in any, and tells you when it goes above or below a level.
@@ -1679,7 +1836,7 @@ Adds objects (COBs) to the world: toys, plants, food, machines, and anything els
 - **Into the hand:** tick it and a new object comes to the hand instead of the incubator, unless it has a place of its own (the Stone of Ancient Knowledge goes to its spot).
 - **Doozer:** one of the game's own doozers, the little critters that teach the names of things, added by Zeetures. It always comes to the hand.
 - **Water fountain:** one of the game's own water fountains, for creatures to drink from, added by Zeetures. It always comes to the hand, and the hand can move it afterwards, unlike the fountain the world starts with. Built into every world, either is put in each world once, and then kept where it goes, like one you added.
-- **Baby's Milk:** a nursery machine for babies, after Lis Morris's Baby's Milk vendor from her Kai Norns, with pictures of its own. It stands beside the incubator. Press it, or let a baby press it, and it drops a bottle of milk out of its hatch (up to six lie about at once). A baby drinks from a bottle five times, and an empty bottle vanishes once it lands. Milk is good for every baby: each sip fills them up at once with goodness they need not digest, eases their loneliness and fear a little, as being fed by a parent does, so they learn that the bottle is good, and, like a mother's first milk, gives them a little of every antibody, which helps keep illness away for a while and then fades (it never makes a baby immune, nor cures one who is already ill). Kai babies, who cannot eat solid food until they are children, live on it: their sips are real milk, and a hungry one standing beside the machine is given a bottle without pressing it. Children and grown creatures do not want it: they do not see the bottles as food, and one made to drink finds it unpleasant and gets nothing from it. Any copy of the original vendor in a world is swapped for this one.
+- **Baby's Milk:** a nursery machine for babies, after Lis Morris's Baby's Milk vendor from her Kai Norns, with pictures of its own. It stands beside the incubator, or wherever you first put it down with **Into the hand** ticked, and stays there unless **Make all stationary objects movable** is ticked (File > Preferences > World). Press it, or let a baby press it, and it drops a bottle of milk out of its hatch (up to six lie about at once). A baby drinks from a bottle five times, and an empty bottle vanishes once it lands. Milk is good for every baby: each sip fills them up at once with goodness they need not digest, eases their loneliness and fear a little, as being fed by a parent does, so they learn that the bottle is good, and, like a mother's first milk, gives them a little of every antibody, which helps keep illness away for a while and then fades (it never makes a baby immune, nor cures one who is already ill). Kai babies, who cannot eat solid food until they are children, live on it: their sips are real milk, and a hungry one standing beside the machine is given a bottle without pressing it. Children and grown creatures do not want it: they do not see the bottles as food, and one made to drink finds it unpleasant and gets nothing from it. Any copy of the original vendor in a world is swapped for this one.
 - **Yo-yo:** a toy that hangs from the hand on a string, added by Zeetures. It always comes to the hand. Click where there is nothing to let the string out, and again to wind it in; right-click to put the yo-yo down. Wound in, it goes wherever the hand goes. Let out, it falls, swings, and stops against floors and walls as any object does, so it also finds the ones you cannot see: let it out, carry it about, and where it comes to rest on nothing, with its string gone slack, there is an invisible floor.
 - **Remove from world** runs the object's own removal script, so every one of it goes, not only yours.
 - **Remove one...** takes out a single object: press it, then click the object in the world. The hand outlines what is under it and says whether a click removes it. Only objects added from the injector (or made by one that was) can go this way; right-click or press Esc to stop.
@@ -1791,15 +1948,23 @@ Their life goes on at a tenth of its pace: they age, and their body works, ten t
 
 ### Opening the Cryolab
 
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Tools menu. It opens only while a creature is frozen, and closes once they are let out.
 
 ### Choosing a change
 
 - **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
 - **Every change has a cost**, named on its page (and in the Health Kit while they have it): a giant is hungrier and slower and falls harder, the tiny feel the cold, the ageless have no young and catch up on their ageing afterwards, a healer may catch what they cure, and so on. Lightning's changes cost the same when a storm gives them, and a creature carrying a change unseen pays nothing.
 - **How long:** a few minutes, an hour, a game day, a season, a lifetime, or forever. A lifetime ends when they die; forever stays even if they are raised from the dead. Some changes happen once, and have no length.
-- **Pass down to their young:** their babies may be born with it too. Off unless you tick it. Each baby has a one-in-three chance of showing it from each parent who has it, so a baby of two such parents shows it a little more than half the time. One baby in six carries it unseen instead: it does nothing to them, but they pass it on at the same odds, so a change can skip a generation and come back in the grandchildren. This holds for babies bred, spliced, or laid alone, and for an egg they carry while frozen; one remade by the Metamorph Device is the same creature, and keeps what they had. The Health Kit and the Cryolab's In force list name what a creature carries unseen.
+- **Pass down to their young:** the change is written into their genes, so their babies may be born with it too. Off unless you tick it; then choose beside it how it is inherited. A creature has two copies of each gene, one from each parent. **Dominant:** they get one copy, and one is enough to show it. About half their babies show it, and those without it cannot pass it on. **Recessive:** they get two copies, and it shows only in a creature with two. Their babies with an ordinary mate all carry it unseen: it does nothing to them, but they may pass it on, and when two carriers breed, about one baby in four shows it. So a change can skip a generation and come back in the grandchildren. This holds for babies bred, spliced, or laid alone, and for an egg they carry while frozen; one remade by the Metamorph Device is the same creature, and keeps what they had. The Health Kit and the Cryolab's In force list name what a creature carries unseen.
 - **Add to the changes** puts it on the list waiting for the thaw. Click the cross beside one to take it off.
+
+### Quirks
+
+After lightning's changes and the recipes, the list has all the [[Quirks]] that the creature's kind can have, grouped by where quirks come from. **Find**, at the top of the list, looks through everything in it.
+
+- **A quirk is written into their genes** for good. It shows from the thaw on, before those they were born with; if they already show four, the faintest is hidden.
+- **Pass down to their young** works as for any change. Without it, it stays with this creature alone.
+- **In force now** lists the quirks they show, however they came by them, and **Remove** takes one out at the thaw. **Quirks they have unseen** lists the rest.
 
 ### More changes
 
@@ -1814,35 +1979,35 @@ A recipe changes how the creature smells to others, and how they answer what the
 
 Presence:
 
-- Everyone keeps away, and they grow lonely. **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
-- Easing others costs them: they take on some of the stress they soothe. **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
-- It runs both ways: they catch the moods of those near them, too. **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-- Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-- Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
+- **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. Everyone keeps away, and they grow lonely. How strong: strong or faint. Who flees them: every creature, their own kind, or other kinds.
+- **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. Easing others costs them: they take on some of the stress they soothe. How strong: strong or gentle. The frightened: seek them out, or stay where they are.
+- **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. It runs both ways: they catch the moods of those near them, too. Which moods: fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+- **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. Their own kind smell something not quite right about them, and now and then turn them away. Smells like: a grendel, an ettin, or a norn.
+- **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. Those who serve them neglect themselves, and the one served grows lazy. Who serves them: every creature, or their own kind. How strong: strong or faint. The spell: fades over about an hour in their company (time apart renews it), or never fades.
 - **Assimilation.** A germ that turns others into the carrier's own breed: see below.
-- Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
+- **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. Learning to shield themselves takes strength: they tire and hunger sooner. How quickly: each blow hurts half as much, or a quarter less.
 
 Habits:
 
-- They come out of winter thin and very hungry. **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-- Always moving on, they need longer to count another as a friend. **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
+- **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. They come out of winter thin and very hungry. Rhythm: strong or mild. In winter: sleeps long and huddles, sleeps long, or huddles.
+- **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. Always moving on, they need longer to count another as a friend. How restless: restless, or never still.
 
 Bonds and care:
 
-- **Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
-- Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
-- Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-- They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
+- **Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
+- **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
+- **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
+- **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 
 ### Assimilation
 
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 
-- *How fast:* a part each game day, every few minutes, or each season.
-- *It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
-- *Who passes it on:* the one given it and every creature they turn, or the one given it alone.
-- *Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
-- *Their minds:* the turned serve the carrier, or keep their own minds.
+- How fast: a part each game day, every few minutes, or each season.
+- It spreads: by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
+- Who passes it on: the one given it and every creature they turn, or the one given it alone.
+- Antibodies: it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+- Their minds: the turned serve the carrier, or keep their own minds.
 
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 
@@ -1920,6 +2085,7 @@ All that a breed is given is in its genes, so its young have it too, and pass it
 - **Founders:** unrelated, from a small herd, or all of one family. Related founders suit a rare breed, but their line weakens sooner when bred only with itself (see [[Breeding and eggs]], Inbreeding).
 - **Growing up** (Advanced, Habits and family): how soon they age, how grown their brain is when they hatch, and how well it stands up to harm.
 - **Hidden weaknesses** (the same page): which harmful genes the first of them carry unseen.
+- **Quirks:** at Nature, give them all one or two to be known by. In Advanced, on the Genome tab's **Quirks** page, set each of the hundred: never, half of them, or all of them; a learned one can be easily learned, or theirs from birth. See [[Quirks]].
 - **White patches** (Advanced, Colour): where a piebald one is white.
 
 ### Advanced

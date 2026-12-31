@@ -12,6 +12,8 @@
 #include "sdlbackend/ZLog.h"
 #include "openc2e/ExodusSaveFormat.h"
 #include "openc2e/CalendarDay.h"
+#include "common/UiPinch.h"
+#include <chrono>
 
 #include <cstdio>
 #include <cstdlib>
@@ -33,10 +35,13 @@ using Finger = TouchTranslator::Finger;
 struct Rig {
 	TouchTranslator t;
 	std::vector<std::string> imgui;
+	struct ImEv { int what; float x, y; int clicks; };
+	std::vector<ImEv> imguiEv;
 	Rig() {
 		t.overInterface = [](float x, float y) { return x > 900 && y < 100; }; // fake kit corner
-		t.toImGui = [this](int what, float, float, float, float, int) {
+		t.toImGui = [this](int what, float x, float y, float, float, int clicks) {
 			imgui.push_back(what == 1 ? "down" : what == 2 ? "up" : what == 3 ? "rdown" : what == 4 ? "rup" : what == 5 ? "scroll" : "motion");
+			imguiEv.push_back({what, x, y, clicks});
 		};
 	}
 	std::vector<BackendEvent> drain() {
@@ -1911,6 +1916,178 @@ int main() {
 		check(r.t.mode == TouchTranslator::Mode::idle &&
 				!anyButton(ev, buttonleft) && !anyButton(ev, buttonright),
 			"remaining finger lift after floating cancel: idle, no click");
+	}
+
+	// Cancelled left release parks MousePos offscreen (scroll /
+	// long-press / pinch / system cancel), so the widget under
+	// the finger cannot activate on the release; a genuine tap
+	// release still lands at the finger.
+	{
+		auto parkedUp = [](const Rig& r) {
+			for (size_t i = 0; i < r.imguiEv.size(); i++)
+				if (r.imguiEv[i].what == 2)
+					return r.imguiEv[i].x <= TouchTranslator::kParkedMousePos &&
+						i > 0 && r.imguiEv[i - 1].what == 0 &&
+						r.imguiEv[i - 1].x <= TouchTranslator::kParkedMousePos;
+			return false;
+		};
+		// scroll cancel
+		Rig r;
+		r.t.uiScrollAllowed = [](float, float, float, float) { return true; };
+		r.t.handle(Finger::down, 1, 950, 50, 0);
+		r.t.handle(Finger::motion, 1, 950, 90, 100);
+		check(parkedUp(r), "scroll cancel: left up parked offscreen");
+		r.t.handle(Finger::up, 1, 950, 90, 200);
+		// long-press cancel, then right click at the finger
+		Rig r2;
+		r2.t.handle(Finger::down, 1, 950, 50, 0);
+		r2.t.tick(600);
+		check(parkedUp(r2), "long-press: left up parked offscreen");
+		bool rightAtFinger = false;
+		for (auto& e : r2.imguiEv)
+			if (e.what == 3 && e.x == 950 && e.y == 50)
+				rightAtFinger = true;
+		check(rightAtFinger, "long-press: right press still at the finger");
+		r2.t.handle(Finger::up, 1, 950, 50, 700);
+		// pinch cancel (second finger on the interface)
+		Rig r3;
+		r3.t.handle(Finger::down, 1, 950, 50, 0);
+		r3.t.handle(Finger::down, 2, 1050, 50, 10);
+		check(parkedUp(r3), "ui pinch cancel: left up parked offscreen");
+		r3.t.handle(Finger::up, 2, 1050, 50, 100);
+		r3.t.handle(Finger::up, 1, 950, 50, 150);
+		// system cancel on the interface
+		Rig r4;
+		r4.t.handle(Finger::down, 1, 950, 50, 0);
+		r4.t.handle(Finger::canceled, 1, 950, 50, 100);
+		check(parkedUp(r4), "ui system cancel: left up parked offscreen");
+		check(r4.t.mode == TouchTranslator::Mode::idle, "idle after ui cancel");
+		// a cancel arms no double tap: the next quick tap is single
+		r4.t.handle(Finger::down, 1, 950, 50, 200);
+		int downClicks = 0;
+		for (auto& e : r4.imguiEv)
+			if (e.what == 1)
+				downClicks = e.clicks;
+		check(downClicks == 1, "ui cancel does not arm a double tap");
+		r4.t.handle(Finger::up, 1, 950, 50, 300);
+		// genuine tap release at the finger, not parked
+		Rig r5;
+		r5.t.handle(Finger::down, 1, 950, 50, 0);
+		r5.t.handle(Finger::up, 1, 950, 50, 100);
+		bool genuineUp = false;
+		for (auto& e : r5.imguiEv)
+			if (e.what == 2 && e.x == 950 && e.y == 50)
+				genuineUp = true;
+		check(genuineUp && !parkedUp(r5), "genuine ui tap release at the finger");
+	}
+	// Deferred drop: a new finger down takes over (no deferred
+	// drop under the new touch); late pickup from the same grab
+	// with no new finger still drops (covered above).
+	{
+		Rig r;
+		bool carrying = false;
+		r.t.handCarrying = [&] { return carrying; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(400); // grab, pickup queued
+		r.drain();
+		r.t.handle(Finger::up, 1, 100, 100, 1000); // lift: deferred drop armed
+		r.drain();
+		r.t.handle(Finger::down, 1, 300, 300, 1100); // new finger takes over
+		r.drain();
+		carrying = true; // pickup lands under the new touch
+		r.t.tick(1200);
+		check(r.drain().empty(), "new finger down clears deferred drop");
+		// that touch's own tap lift drops it instead
+		r.t.handle(Finger::up, 1, 300, 300, 1300);
+		check(anyButton(r.drain(), buttonright),
+			"takeover tap lift drops the late pickup itself");
+	}
+	// Deferred drop: the two-finger right press that ends a grab
+	// is the player's own pickup/drop; no deferred second press.
+	{
+		Rig r;
+		bool carrying = false;
+		r.t.handCarrying = [&] { return carrying; };
+		r.t.handle(Finger::down, 1, 100, 100, 0);
+		r.t.tick(400); // grab, pickup queued
+		r.drain();
+		r.t.handle(Finger::down, 2, 200, 100, 500); // ends grab: deferred armed
+		r.drain();
+		r.t.handle(Finger::up, 2, 200, 100, 600); // two-finger tap: right press
+		auto ev = r.drain();
+		check(anyButton(ev, buttonright), "two-finger tap after grab right-presses");
+		carrying = true;
+		r.t.tick(700);
+		check(r.drain().empty(), "two-finger right press clears deferred drop");
+		r.t.handle(Finger::up, 1, 100, 100, 800);
+		r.drain();
+	}
+	// UI long-press excursion latch: wander past the slop and
+	// return still is a drag, not a still hold.
+	{
+		Rig r; // scroll not allowed: press stays down, no scroll
+		r.t.handle(Finger::down, 1, 950, 50, 0);
+		r.t.handle(Finger::motion, 1, 950, 95, 100); // past slop
+		r.t.handle(Finger::motion, 1, 950, 50, 200); // back to start
+		r.t.tick(700);
+		bool rd = false;
+		for (auto& s : r.imgui) rd |= s == "rdown";
+		check(!rd, "ui wander-and-return is not a long-press");
+		r.t.handle(Finger::up, 1, 950, 50, 800);
+		// small drift within the slop still long-presses
+		Rig r2;
+		r2.t.handle(Finger::down, 1, 950, 50, 0);
+		r2.t.handle(Finger::motion, 1, 958, 56, 100);
+		r2.t.tick(600);
+		bool rd2 = false;
+		for (auto& s : r2.imgui) rd2 |= s == "rdown";
+		check(rd2, "ui drift within slop still long-presses");
+		r2.t.handle(Finger::up, 1, 958, 56, 700);
+	}
+	// Back closes Eye View before quit, after popup/keyboard/kit
+	{
+		check(androidBackAction(false, false, false, true) == BackAction::closeEyeView,
+			"Back closes Eye View before quit");
+		check(androidBackAction(false, false, true, true) == BackAction::closeKit,
+			"Back closes kit over Eye View first");
+		check(androidBackAction(true, false, false, true) == BackAction::closePopup,
+			"Back closes popup over Eye View first");
+		check(androidBackAction(false, false, false, false) == BackAction::quit,
+			"Back quits with Eye View closed");
+	}
+	// Stale UI pinch: only Brain Viewer / Owner's Kit consume;
+	// a pending gesture nobody took promptly is discarded.
+	{
+		check(UiPinch::GestureWindowAllowed("Brain Viewer") &&
+			UiPinch::GestureWindowAllowed("Owner's Kit###kit_owners") &&
+			UiPinch::GestureWindowAllowed("Owner's Kit###kit_owners/relmapview_1234"),
+			"pinch allowed on Brain Viewer and Owner's Kit");
+		check(!UiPinch::GestureWindowAllowed("Hatchery") &&
+			!UiPinch::GestureWindowAllowed("##zoomoverlay") &&
+			!UiPinch::GestureWindowAllowed("") &&
+			!UiPinch::GestureWindowAllowed(nullptr),
+			"pinch not allowed on other windows/overlays");
+		UiPinch::Clear();
+		UiPinch::AddGesture(2.0f, 10, 5, 100, 100);
+		auto g = UiPinch::TakeGesture();
+		check(g.scale > 1.99f && g.scale < 2.01f && g.dx == 10 && g.dy == 5,
+			"fresh pinch gesture taken whole");
+		UiPinch::AddGesture(2.0f, 10, 5, 100, 100);
+		UiPinch::pendingSince() = std::chrono::steady_clock::now() -
+			std::chrono::milliseconds(UiPinch::kMaxAgeMs + 1000);
+		g = UiPinch::TakeGesture();
+		check(g.scale == 1.0f && g.dx == 0 && g.dy == 0,
+			"stale pinch discarded at take, not applied later");
+		// stale leftovers do not merge into the next pinch
+		UiPinch::AddGesture(4.0f, 40, 0, 0, 0);
+		UiPinch::pendingSince() = std::chrono::steady_clock::now() -
+			std::chrono::milliseconds(UiPinch::kMaxAgeMs + 1000);
+		UiPinch::AddGesture(1.5f, 3, 0, 0, 0);
+		g = UiPinch::TakeGesture();
+		check(g.scale > 1.49f && g.scale < 1.51f && g.dx == 3,
+			"stale pinch does not merge into a fresh one");
+		UiPinch::Clear();
+		check(UiPinch::Take() == 1.0f, "cleared pinch takes as none");
 	}
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;

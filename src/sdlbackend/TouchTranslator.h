@@ -96,6 +96,7 @@
 #include "common/backend/BackendEvent.h"
 #include "TouchControls.h" // floating joystick state (c2-android66)
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <deque>
@@ -238,6 +239,12 @@ struct TouchTranslator {
 	static constexpr float kDoubleTapDist = 56; // ...and this near it: double click
 	static constexpr float kPinchTapRatio = 0.15f; // spread change that makes it a pinch, not a tap
 	static constexpr uint64_t kUiLongPressMs = 500; // still hold on the interface: right click (context)
+	// Cancelled left release (scroll/long-press/pinch/system
+	// cancel): MousePos is parked far offscreen before the left
+	// up, so ImGui cannot activate the widget under the finger
+	// on that release. SDLBackend recognises this sentinel and
+	// queues the parked position ahead of the button event.
+	static constexpr float kParkedMousePos = -10000.0f;
 
 	void tick(uint64_t now) {
 		// Deferred drop (c2-android27): a grab lift before the queued
@@ -257,6 +264,7 @@ struct TouchTranslator {
 			}
 		}
 		if (mode == Mode::ui && !uiRightSent && !uiScrolling && now - starttime >= kUiLongPressMs &&
+			uiMaxExcursion <= kSlop &&
 			std::hypot(lastx - startx, lasty - starty) <= kSlop &&
 			(!uiLongPressAllowed || uiLongPressAllowed())) {
 			// Android long-press = context/right click inside kits
@@ -264,7 +272,7 @@ struct TouchTranslator {
 			// reachable by touch; a drag past the slop is a scroll
 			// instead and never fires this)
 			uiRightSent = true;
-			imgui(2, lastx, lasty); // left up first
+			cancelUiLeft(); // left up parked offscreen: no widget activation
 			imgui(3, lastx, lasty); // right down
 			imgui(4, lastx, lasty); // right up
 		}
@@ -298,6 +306,15 @@ struct TouchTranslator {
 	void handle(Finger type, int64_t id, float x, float y, uint64_t now) {
 		switch (type) {
 			case Finger::down:
+				// A new finger takes over from a grab whose pickup
+				// script had not landed at lift: the deferred drop
+				// must not fire under this touch (its own tap /
+				// long hold / two-finger press decides). With no
+				// new finger, a late pickup from that same grab
+				// still drops in tick() as before. (A second
+				// finger ending a grab re-arms it in endGrab,
+				// below, after this clear.)
+				pendingDropUntil = 0;
 				if (mode == Mode::idle) {
 					finger = id;
 					startx = lastx = x;
@@ -317,6 +334,7 @@ struct TouchTranslator {
 						uiRightSent = false;
 						uiScrolling = false;
 						uiScrollDecided = false;
+						uiMaxExcursion = 0;
 						imgui(0, x, y);
 						imgui(1, x, y, 0, 0, thisDouble ? 2 : 1);
 					} else {
@@ -336,7 +354,7 @@ struct TouchTranslator {
 					// the click/scroll the first finger started.
 					lastTapValid = false;
 					if (!uiRightSent && !uiScrolling)
-						imgui(2, lastx, lasty);
+						cancelUiLeft(); // pinch cancels the click, parked
 					uiScrolling = false;
 					mode = Mode::uipinch;
 					finger2 = id;
@@ -376,6 +394,12 @@ struct TouchTranslator {
 				break;
 			case Finger::motion:
 				if (mode == Mode::ui && id == finger) {
+					// Long-press excursion latch: wandering past the
+					// slop and coming back is still a drag, never a
+					// still hold, however still the finger is at
+					// the long-press threshold.
+					uiMaxExcursion = std::max(uiMaxExcursion,
+						std::hypot(x - startx, y - starty));
 					// Touch-drag scrolls kit content (c2-android17):
 					// ImGui only scrolls via scrollbar/wheel, and the
 					// scrollbar alone was unusable by finger. Past
@@ -387,7 +411,7 @@ struct TouchTranslator {
 						uiScrollDecided = true;
 						if (uiScrollAllowed && uiScrollAllowed(startx, starty, x - startx, y - starty)) {
 							uiScrolling = true;
-							imgui(2, lastx, lasty); // cancel the click
+							cancelUiLeft(); // cancel the click, parked offscreen
 							imgui(5, x, y, x - startx, y - starty);
 						}
 					} else if (uiScrolling) {
@@ -494,23 +518,39 @@ struct TouchTranslator {
 					finger = id == finger ? finger2 : finger;
 					mode = Mode::ignore; // remaining finger inert till lift
 				} else if (mode == Mode::ui && id == finger) {
-					imgui(0, x, y);
-					if (!uiRightSent && !uiScrolling)
-						imgui(2, x, y, 0, 0, thisDouble ? 2 : 1);
-					if (uiRightSent || uiScrolling)
-						lastTapValid = false; // a long-press/scroll is not a tap
-					else
-						recordTap(x, y);
+					if (canceled) {
+						// system cancel is not a release on the
+						// widget: park MousePos before the left up
+						// so nothing activates, and arm no double tap
+						if (!uiRightSent && !uiScrolling)
+							cancelUiLeft();
+						else
+							imgui(0, kParkedMousePos, kParkedMousePos);
+						lastTapValid = false;
+					} else {
+						imgui(0, x, y);
+						if (!uiRightSent && !uiScrolling)
+							imgui(2, x, y, 0, 0, thisDouble ? 2 : 1);
+						if (uiRightSent || uiScrolling)
+							lastTapValid = false; // a long-press/scroll is not a tap
+						else
+							recordTap(x, y);
+					}
 					uiScrolling = false;
 					mode = Mode::idle;
 				} else if (mode == Mode::twofinger && (id == finger || id == finger2)) {
 					if (rightpressed) {
+						pendingDropUntil = 0; // this press decides, no deferred drop after it
 						move(handx, handy, buttonright);
 						release(buttonright, handx, handy);
 						rightpressed = false;
 					} else if (!canceled && !twofingermoved && now - pinchtime < kTwoFingerTapMs && stillTap()) {
 						// a very quick two-finger tap: the press never
-						// landed, click at the Hand now
+						// landed, click at the Hand now. It is the
+						// player's own pickup/drop, so a deferred
+						// drop armed by the grab this gesture ended
+						// must not add a second right press after it.
+						pendingDropUntil = 0;
 						move(handx, handy);
 						press(buttonright, handx, handy);
 						release(buttonright, handx, handy);
@@ -646,6 +686,7 @@ struct TouchTranslator {
 	bool uiRightSent = false; // long-press right click sent for this UI touch
 	bool uiScrolling = false; // this UI touch became a content scroll-drag
 	bool uiScrollDecided = false; // scroll-drag decided for this UI touch
+	float uiMaxExcursion = 0; // farthest this UI touch strayed from its start (long-press latch)
 	bool thisDouble = false; // this touch is the second tap of a double tap
 	bool lastTapValid = false;
 	uint64_t lastTapTime = 0; // first tap's finger-down time
@@ -758,6 +799,16 @@ struct TouchTranslator {
 	}
 	void release(unsigned int button, float x, float y) {
 		push(eventmousebuttonup, x, y, button);
+	}
+	// Cancel the interface left press without activating the
+	// widget under the finger: park MousePos offscreen, then
+	// release there. (SDLBackend queues the parked position
+	// ahead of the button event and holds it until ImGui has
+	// processed the release; a plain release at the finger
+	// place is a click on that widget.)
+	void cancelUiLeft() {
+		imgui(0, kParkedMousePos, kParkedMousePos);
+		imgui(2, kParkedMousePos, kParkedMousePos);
 	}
 	void imgui(int what, float x, float y, float xrel = 0, float yrel = 0, int clicks = 1) {
 		if (toImGui)
@@ -979,14 +1030,19 @@ struct NoScriptLogCap {
 // close the topmost thing first (menu/combo/dialog popup, then the
 // on-screen keyboard, then the topmost kit), and only when nothing
 // is open does Back save and exit to the Play screen.
-enum class BackAction { closePopup, dismissKeyboard, closeKit, quit };
-inline BackAction androidBackAction(bool popupOpen, bool textInput, bool kitOpen) {
+enum class BackAction { closePopup, dismissKeyboard, closeKit, closeEyeView, quit };
+inline BackAction androidBackAction(bool popupOpen, bool textInput, bool kitOpen,
+	bool eyeViewOpen = false) {
 	if (popupOpen)
 		return BackAction::closePopup;
 	if (textInput)
 		return BackAction::dismissKeyboard;
 	if (kitOpen)
 		return BackAction::closeKit;
+	// Eye View floats over the world under the kits: Back
+	// closes it before it ever means quit.
+	if (eyeViewOpen)
+		return BackAction::closeEyeView;
 	return BackAction::quit;
 }
 

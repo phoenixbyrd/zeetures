@@ -982,11 +982,11 @@ void ReturnToChooser(const WorldNotOpened& note) {
 	RelaunchIntoWorld("");
 }
 
-std::string RunWorldChooser() {
+std::string RunWorldChooser(bool newWorld) {
 	const std::optional<WorldNotOpened> notOpened = TakeWorldNotOpened(worldNotOpenedFile());
 	std::string chosen;
 	bool quit = false;
-	bool creating = ListWorlds().empty();
+	bool creating = newWorld || ListWorlds().empty();
 	std::string byDefault = DefaultWorld();
 	if (!byDefault.empty() && !FindWorld(byDefault))
 		byDefault.clear(); // (renamed or deleted since)
@@ -994,12 +994,14 @@ std::string RunWorldChooser() {
 	// (a protected world is never opened without its password: the chooser
 	// asks, with it selected)
 	const bool lockedDefault = !byDefault.empty() && WorldProtected(FindWorld(byDefault)->dir);
-	if (!byDefault.empty() && !failed && !lockedDefault && !notOpened) {
+	if (!newWorld && !byDefault.empty() && !failed && !lockedDefault && !notOpened) {
 		setWorldSetting("default-world-opening", byDefault);
 		return byDefault;
 	}
 	DefaultWorldOpened();
-	bool always = failed || lockedDefault || (notOpened && !byDefault.empty()); // (kept ticked, not lost)
+	// (kept ticked, not lost: a new world asked for by name becomes the
+	// launch world in its place, as one made from this chooser does)
+	bool always = failed || lockedDefault || (notOpened && !byDefault.empty()) || (newWorld && !byDefault.empty());
 	DrawNewWorldForm(true);
 	// developer aid: OPENC2E_TEST_CHOOSER_SHOT=FILE.bmp takes a picture of the
 	// chooser, then quits
@@ -1013,8 +1015,15 @@ std::string RunWorldChooser() {
 			quit = true;
 		BackendEvent e;
 		while (get_backend()->pollEvent(e)) {
-			if (e.type == eventquit)
-				quit = true;
+			if (e.type == eventquit) {
+				// Android Back arrives as a quit request: from the
+				// new-world form it goes back to the list of worlds
+				// (as its Back button does), not out of the game
+				if (creating && !ListWorlds().empty())
+					creating = false;
+				else
+					quit = true;
+			}
 		}
 		if (quit)
 			return false;
@@ -1070,7 +1079,7 @@ std::string RunWorldChooser() {
 		ImGui::Begin("Choose a World", nullptr, ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
 		static int s_selected = 0;
 		static char s_password[128] = "";
-		static std::string s_asking = lockedDefault && !failed ? byDefault : std::string(); // the protected world being opened
+		static std::string s_asking = lockedDefault && !failed && !newWorld ? byDefault : std::string(); // the protected world being opened
 		static bool s_wrong = false;
 		static bool s_focus_pw = !s_asking.empty();
 		auto worlds = ListWorlds();
@@ -1111,12 +1120,17 @@ std::string RunWorldChooser() {
 				ImGuiUtils::SetTooltip("Skips this window from now on.\nPreferences > World turns it off again.");
 			if (ImGui::Button("Open"))
 				chosen = worlds[s_selected].name;
-			// a protected world: its password first
-			if (!chosen.empty() && WorldProtected(worlds[s_selected].dir) && s_asking != chosen) {
-				s_asking = chosen;
-				s_password[0] = 0;
-				s_wrong = false;
-				s_focus_pw = true;
+			// A protected world: its password first. Open (or a
+			// double click) never chooses it outright, not even
+			// pressed again while its password is being asked:
+			// only "Open it" below, with the password right, does.
+			if (!chosen.empty() && WorldProtected(worlds[s_selected].dir)) {
+				if (s_asking != chosen) {
+					s_asking = chosen;
+					s_password[0] = 0;
+					s_wrong = false;
+					s_focus_pw = true;
+				}
 				chosen.clear();
 			}
 			if (!s_asking.empty()) {

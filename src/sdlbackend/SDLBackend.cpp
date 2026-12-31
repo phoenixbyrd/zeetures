@@ -41,12 +41,14 @@
 #include "openc2e/Camera.h" // virtual-mouse Hand sync (c2-android42)
 #include "openc2e/MetaRoom.h"
 #include "openc2e/openc2eimgui/C2Kits.h"
+#include "openc2e/openc2eimgui/C2EyeView.h" // Android Back closes Eye View before quit
 #include "openc2e/openc2eimgui/ImGuiUtils.h" // Android Back closes topmost kit (c2-android7)
 #include "openc2e/World.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
 
 #include <array>
+#include <cfloat>
 #include <cassert>
 #include <deque>
 #include <cmath>
@@ -479,8 +481,16 @@ static bool ImGuiConsumeEvent(const SDL_Event& event, SDL_Window* gameWindow) {
 		// a pinch over the interface is the interface's (UiPinch.h);
 		// on Android pinch does nothing at all (c2-android13)
 #ifndef __ANDROID__
-		if (event.type == SDL_EVENT_PINCH_UPDATE)
-			UiPinch::Add(event.pinch.scale);
+		if (event.type == SDL_EVENT_PINCH_UPDATE) {
+			// only the Brain Viewer / Relationships canvases
+			// consume a pinch; anywhere else it must not sit
+			// pending and jump one of them when opened later
+			ImGuiWindow* hov = ImGui::GetCurrentContext()->HoveredWindow;
+			if (hov && UiPinch::GestureWindowAllowed(hov->Name))
+				UiPinch::Add(event.pinch.scale);
+			else
+				UiPinch::Clear();
+		}
 #endif
 		return true;
 	}
@@ -675,17 +685,62 @@ bool touchOnScrollbar(float x, float y) {
 	return false;
 }
 
+// Cancelled left release (TouchTranslator::cancelUiLeft): the
+// release is queued behind a parked, offscreen MousePos so the
+// widget under the finger cannot activate on it. Position is
+// normally set outright (see above), which would let the next
+// finger motion put MousePos back on the widget before ImGui
+// processes the queued release -- so while a parked release is
+// still queued/unprocessed, motion does not move MousePos, and
+// any real button press queues its position behind the release
+// in order. The latch clears once the release has processed.
+bool g_touch_mouse_parked = false;
+void touchParkClearIfReleased() {
+	if (!g_touch_mouse_parked || !ImGui::GetCurrentContext())
+		return;
+	ImGuiContext* g = ImGui::GetCurrentContext();
+	if (ImGui::GetIO().MouseDown[ImGuiMouseButton_Left])
+		return;
+	for (const ImGuiInputEvent& e : g->InputEventsQueue)
+		if (e.Type == ImGuiInputEventType_MouseButton &&
+			e.MouseButton.Button == ImGuiMouseButton_Left)
+			return; // release still queued
+	g_touch_mouse_parked = false;
+}
+
 void touchToImGui(int what, float x, float y, float xrel, float yrel, int /*clicks*/) {
 	if (!ImGui::GetCurrentContext())
 		return;
+	touchParkClearIfReleased();
 	ImGuiIO& io = ImGui::GetIO();
 	io.AddMouseSourceEvent(ImGuiMouseSource_TouchScreen);
-	io.MousePos = ImVec2(x, y);
-	if (what == 1 || what == 2)
-		io.AddMouseButtonEvent(ImGuiMouseButton_Left, what == 1);
-	else if (what == 3 || what == 4) // long-press context (c2-android7)
-		io.AddMouseButtonEvent(ImGuiMouseButton_Right, what == 3);
-	else if (what == 5) {
+	if (what == 2 && x <= TouchTranslator::kParkedMousePos) {
+		io.AddMousePosEvent(-FLT_MAX, -FLT_MAX); // parked: no hover, no activation
+		io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+		g_touch_mouse_parked = true;
+		return;
+	}
+	if (g_touch_mouse_parked) {
+		if (what >= 1 && what <= 4) {
+			// queue position + button behind the parked
+			// release, in order (long-press right click,
+			// or a fresh tap right after a cancel)
+			io.AddMousePosEvent(x, y);
+			io.AddMouseButtonEvent(what <= 2 ? ImGuiMouseButton_Left : ImGuiMouseButton_Right,
+				what == 1 || what == 3);
+			return;
+		}
+		if (what == 0)
+			return; // motion keeps MousePos parked until the release processes
+		// what == 5 falls through: scroll delta applies, MousePos stays parked
+	} else {
+		io.MousePos = ImVec2(x, y);
+		if (what == 1 || what == 2)
+			io.AddMouseButtonEvent(ImGuiMouseButton_Left, what == 1);
+		else if (what == 3 || what == 4) // long-press context (c2-android7)
+			io.AddMouseButtonEvent(ImGuiMouseButton_Right, what == 3);
+	}
+	if (what == 5) {
 		// Touch-drag content scroll (c2-android17; independent
 		// of the parent window c2-android64): only the captured
 		// owner -- the innermost scrollable area where the drag
@@ -794,7 +849,16 @@ void touchInit() {
 	g_touch.toImGui = touchToImGui;
 	// kit pinch (c2-android22): Brain Viewer / relationship map
 	g_touch.onUiPinch = [](float ratio, float dx, float dy, float cx, float cy) {
-		UiPinch::AddGesture(ratio, dx, dy, cx, cy);
+		// Only the Brain Viewer / Owner's Kit Relationships
+		// canvases consume a pinch. A pinch on any other kit
+		// or overlay is dropped (and any stale pending
+		// gesture cleared), never applied to a canvas
+		// opened later. g_touch_window_name is the window
+		// the first finger routed to.
+		if (UiPinch::GestureWindowAllowed(g_touch_window_name.c_str()))
+			UiPinch::AddGesture(ratio, dx, dy, cx, cy);
+		else
+			UiPinch::Clear();
 	};
 	// Overlay controls: holding a bar button or resting on
 	// Prev/Next must not become a long-press right click.
@@ -808,6 +872,11 @@ void touchInit() {
 			g_touch_window_name != "##joystick" &&
 			g_touch_window_name != "##settingsoverlay" &&
 			g_touch_window_name != "##actionpanel" &&
+			// resting on power/zoom is not a context click:
+			// a still hold there must not right-click (and
+			// its parked left release must not fire them)
+			g_touch_window_name != "##poweroverlay" &&
+			g_touch_window_name != "##zoomoverlay" &&
 			// holding the scrollbar thumb still is a drag taking
 			// shape, not a context click (c2-android17)
 			!touchOnScrollbar(g_touch_down_x, g_touch_down_y);
@@ -853,8 +922,15 @@ void touchInit() {
 		const bool vertical = std::fabs(dy) >= std::fabs(dx);
 		if (g_touch_scroll_popup)
 			return touchScrollChainHasRange(vertical);
+		// a drag canvas's own drag (Relationships map pan, Breed
+		// Builder joint/egg): never a scroll of the kit around it
+		if (ImGuiUtils::TouchDragCanvasAt(sx, sy))
+			return false;
 		if (vertical)
-			return true;
+			// only where the owner can actually move that way:
+			// a vertical drag with no owner, or no vertical
+			// range, must not cancel the click it started as
+			return touchScrollChainHasRange(true);
 		if (g->HoveredId == 0 && g->ActiveId == 0)
 			return true;
 		// A horizontal drag over rows in a horizontally
@@ -1197,22 +1273,37 @@ retry:
 				// cheaper layers are closed
 				BackAction act = androidBackAction(popup, text, false);
 				if (act == BackAction::quit && engine.version == 2) {
-					std::string kit = Openc2eImgui::CloseTopmostC2Kit();
+					// the highest kit in front, C2 and fullscreen
+					// together; a C2 kit not drawn yet is the fallback
+					std::string kit = ImGuiUtils::CloseTopmostFullscreenKit();
 					if (kit.empty())
-						kit = ImGuiUtils::CloseTopmostFullscreenKit();
+						kit = Openc2eImgui::CloseTopmostC2Kit();
 					if (!kit.empty()) {
 						zlog::logf("Android back button: closed kit %s", kit.c_str());
 						goto retry;
 					}
+					// Eye View floats over the world under the
+					// kits: Back closes it before quit. (Tip /
+					// Update / Clip windows have no open/close
+					// API and are not on the fullscreen-kit
+					// stack, so Back cannot close those yet.)
+					act = androidBackAction(false, false, false,
+						Openc2eImgui::IsEyeViewOpen());
 				}
 				switch (act) {
 					case BackAction::closePopup:
-						ImGui::ClosePopupToLevel(0, true);
-						zlog::logf("Android back button: closed popup/menu");
+						// only the top popup level: a menu under a
+						// dialog (or a combo over a modal) stays open
+						ImGui::ClosePopupToLevel(g->OpenPopupStack.Size - 1, true);
+						zlog::logf("Android back button: closed top popup/menu");
 						goto retry;
 					case BackAction::dismissKeyboard:
 						ImGui::ClearActiveID();
 						zlog::logf("Android back button: dismissed keyboard");
+						goto retry;
+					case BackAction::closeEyeView:
+						Openc2eImgui::SetEyeViewOpen(false);
+						zlog::logf("Android back button: closed Eye View");
 						goto retry;
 					default:
 						zlog::logf("Android back button: quit request (gate decides)");

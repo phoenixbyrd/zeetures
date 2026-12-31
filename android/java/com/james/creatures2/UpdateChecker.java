@@ -65,6 +65,27 @@ final class UpdateChecker {
         return false;
     }
 
+    /**
+     * Both builds must be known before "newer / up to date" means
+     * anything. An unknown tag (no c2-androidNN) or an installed
+     * versionName without one is a check error, never "up to
+     * date": the caller must not advance the daily baseline, so
+     * the next open retries instead of skipping a day.
+     */
+    static void requireKnownBuilds(String installedVersionName, Release latest)
+            throws java.io.IOException {
+        if (latest == null || latest.androidBuild < 0)
+            throw new java.io.IOException("The latest release tag ("
+                    + (latest == null ? "none" : latest.tag)
+                    + ") doesn't name a c2-android build, so Zeetures "
+                    + "can't tell whether it's newer.");
+        if (androidBuild(installedVersionName) < 0)
+            throw new java.io.IOException("This Zeetures build ("
+                    + installedVersionName
+                    + ") doesn't name a c2-android build, so Zeetures "
+                    + "can't tell whether an update is newer.");
+    }
+
     /** Fetch + parse the fork's latest release. Throws on any failure. */
     static Release fetchLatest() throws Exception {
         HttpURLConnection conn =
@@ -102,6 +123,13 @@ final class UpdateChecker {
             rel.apkUrl = assetUrl(json, "creatures2.apk");
         if (rel.tag == null || rel.apkUrl == null)
             throw new java.io.IOException("Latest release has no Zeetures.apk asset");
+        // Unknown tag = check error, not "up to date" (see
+        // requireKnownBuilds): refuse it here so no caller can
+        // mistake it for a completed check.
+        if (rel.androidBuild < 0)
+            throw new java.io.IOException("The latest release tag ("
+                    + rel.tag + ") doesn't name a c2-android build, "
+                    + "so Zeetures can't tell whether it's newer.");
         if (rel.changelog == null || rel.changelog.trim().isEmpty())
             rel.changelog = "(No changelog in the release notes.)";
         if (rel.name == null || rel.name.trim().isEmpty())

@@ -2391,14 +2391,24 @@ static void LatestBorgLink() {
 // "do not allow players to install older versions of the borg norns"): the
 // player is sent to the latest. True while it says so; `done` when read.
 static bool OldBorgDialog(ImportPlan& plan, bool& done) {
-	if (!plan.oldBorg)
+	static bool shown = false; // (shown, then closed from outside: Back/Escape is the answer, not a reopen)
+	if (!plan.oldBorg) {
+		shown = false;
 		return false;
+	}
 	const char* title = "An earlier version of the Borg Norns";
-	if (!ImGui::IsPopupOpen(title))
+	if (!ImGui::IsPopupOpen(title)) {
+		if (shown) {
+			shown = false;
+			done = true;
+			return true;
+		}
 		ImGui::OpenPopup(title);
+	}
 	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
 	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 		return true;
+	shown = true;
 	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30);
 	if (plan.borgVersion.empty())
 		ImGui::TextWrapped("%s holds an earlier version of the Borg Norns, which Creatures 2 does not install.", plan.source.c_str());
@@ -2413,6 +2423,7 @@ static bool OldBorgDialog(ImportPlan& plan, bool& done) {
 	ImGui::Spacing();
 	if (ImGui::Button("OK", ImVec2(90, 0))) {
 		done = true;
+		shown = false;
 		ImGui::CloseCurrentPopup();
 	}
 	ImGui::EndPopup();
@@ -2448,11 +2459,19 @@ void DrawOldBorgNotice() {
 			return;
 		state = 1;
 	}
-	if (!ImGui::IsPopupOpen(title))
+	static bool shown = false; // (shown, then closed from outside: Back/Escape dismisses it for now)
+	if (!ImGui::IsPopupOpen(title)) {
+		if (shown) {
+			shown = false;
+			state = 0; // not marked told: it says so again next launch
+			return;
+		}
 		ImGui::OpenPopup(title);
+	}
 	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
 	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 		return;
+	shown = true;
 	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30);
 	ImGui::TextWrapped("%s, installed here, are an earlier version of the Borg Norns. They have been disabled: the Hatchery has no eggs of them. Any already living in your worlds are safe.", label.c_str());
 	ImGui::Spacing();
@@ -2465,6 +2484,7 @@ void DrawOldBorgNotice() {
 	if (ImGui::Button("OK", ImVec2(90, 0))) {
 		setOldBorgNote("told", key);
 		state = 0;
+		shown = false;
 		ImGui::CloseCurrentPopup();
 	}
 	ImGui::EndPopup();

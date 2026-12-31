@@ -62,8 +62,10 @@ std::optional<WorldNotOpened> TakeWorldNotOpened(const std::filesystem::path& fi
 void ReturnToChooser(const WorldNotOpened& note);
 
 // Start-up chooser, run before the world loads. Returns "" if the user quits.
-// A world the player chose to open at every launch is returned at once.
-std::string RunWorldChooser();
+// A world the player chose to open at every launch is returned at once,
+// unless newWorld: the player asked for a new world (the launcher's
+// "New world..."), so the chooser opens on its new-world form instead.
+std::string RunWorldChooser(bool newWorld = false);
 // the world opened at launch without asking ("": ask)
 std::string DefaultWorld();
 void SetDefaultWorld(const std::string& name);

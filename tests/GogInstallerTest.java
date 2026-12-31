@@ -216,6 +216,8 @@ public class GogInstallerTest {
         check("Exodus refusal installs nothing",
                 !new File(base3, "Creatures3").exists()
                         && !new File(base3, "DockingStation").exists());
+        check("Exodus refusal cleans the work folder",
+                !new File(base3, ".install-tmp").exists());
         // the cfg we write must parse under the engine's own grammar
         File cfgDir = new File(tmp, "cfg-check");
         cfgDir.mkdirs();
@@ -288,6 +290,62 @@ public class GogInstallerTest {
             System.out.println("  empty installer error: " + e.getMessage());
         }
         check("no-data installer rejected plainly", threw);
+        check("no-data failure cleans the work folder",
+                !new File(tmp, "w2").exists());
+
+        // ---- zip cap: an entry inflating past its declared
+        // size (including a declared zero) is stopped during
+        // extraction, and the work folder is cleaned up ----
+        for (int declared : new int[] {0, 10}) {
+            File lying = makeInstaller(tmp, "lying-" + declared + ".sh", new String[][] {
+                    {"data/noarch/game/Creatures2/Eden.sfc", eden},
+                    {"data/noarch/game/Creatures2/Images/x.s16", "s"},
+            });
+            byte[] bytes = Files.readAllBytes(lying.toPath());
+            int central = -1;
+            for (int i = 0; i + 28 < bytes.length; i++) {
+                if (bytes[i] == 'P' && bytes[i + 1] == 'K'
+                        && bytes[i + 2] == 1 && bytes[i + 3] == 2) {
+                    central = i;
+                    break;
+                }
+            }
+            // central directory uncompressed-size field, little-endian
+            bytes[central + 24] = (byte) declared;
+            bytes[central + 25] = 0;
+            bytes[central + 26] = 0;
+            bytes[central + 27] = 0;
+            Files.write(lying.toPath(), bytes);
+            File lyingBase = new File(tmp, "phone-lying-" + declared + "/Creatures2");
+            File lyingWork = new File(lyingBase, ".install-tmp");
+            String capError = null;
+            try {
+                GogInstaller.install(lying, lyingWork, lyingBase, null);
+            } catch (java.io.IOException e) {
+                capError = e.getMessage();
+            }
+            check("entry declaring " + declared + " bytes capped during unpack",
+                    capError != null && capError.contains("more than the "
+                            + declared + " bytes"));
+            check("cap failure cleans the work folder", !lyingWork.exists());
+            check("cap failure installs nothing",
+                    !new File(lyingBase, "Creatures2/Eden.sfc").exists());
+        }
+
+        // ---- data-root score is relative to the work folder:
+        // the work path itself contains "Creatures2", which must
+        // not give every candidate the name bonus ----
+        File scoreWork = new File(tmp, "Creatures2/.install-tmp");
+        File shallowGeneric = new File(scoreWork, "game");
+        File deepNamed = new File(scoreWork, "data/noarch/game/Creatures 2");
+        for (File root : new File[] {shallowGeneric, deepNamed}) {
+            new File(root, "Images").mkdirs();
+            Files.writeString(new File(root, "Eden.sfc").toPath(), eden);
+        }
+        File chosen = GogInstaller.findDataRoot(scoreWork);
+        check("data root name bonus scored relative to work folder",
+                chosen != null && chosen.getAbsolutePath()
+                        .equals(deepNamed.getAbsolutePath()));
 
         System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILURES");
         System.exit(failures == 0 ? 0 : 1);

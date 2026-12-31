@@ -230,6 +230,7 @@ void BigEgg(Egg& e, float zoom) {
 			ImGuiUtils::SetTooltip("A picture laid over the egg can be dragged about here.");
 		return;
 	}
+	ImGuiUtils::MarkTouchDragCanvas(a, b); // its drag moves the picture on the egg
 	int lx = egg.w, ly = egg.h, hx = 0, hy = 0;
 	for (int y = 0; y < egg.h; y++)
 		for (int x = 0; x < egg.w; x++)

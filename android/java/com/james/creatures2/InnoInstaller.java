@@ -69,9 +69,17 @@ public final class InnoInstaller {
         GogInstaller.deleteTree(workDir);
         if (!workDir.mkdirs() && !workDir.isDirectory())
             throw new IOException("Couldn't create the work folder " + workDir);
-        long[] totals = extractAll(installer, workDir, progress);
-        return GogInstaller.installFromExtractedTree(workDir, destBase, progress,
-                totals[0], totals[0]);
+        try {
+            long[] totals = extractAll(installer, workDir, progress);
+            return GogInstaller.installFromExtractedTree(workDir, destBase, progress,
+                    totals[0], totals[0]);
+        } catch (IOException | RuntimeException e) {
+            // Scratch space emptied on failure too (the shared
+            // tail already cleans up after itself; an extract
+            // failure before the tail must not leave a tree).
+            GogInstaller.deleteTree(workDir);
+            throw e;
+        }
     }
 
     /**

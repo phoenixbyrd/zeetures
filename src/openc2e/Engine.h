@@ -50,6 +50,7 @@ class Engine {
 	std::vector<std::string> cmdline_bootstrap;
 	std::vector<std::string> cmdline_args;
 	std::string cmdline_world;
+	bool cmdline_new_world = false; // --new-world: the chooser's new-world form, past any launch world
 	bool cmdline_no_world_chooser = false;
 
 	std::string gamename;

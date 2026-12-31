@@ -294,6 +294,7 @@ void RelationshipsPage() {
 	ImVec2 origin = ImGui::GetCursorScreenPos();
 	ImGui::SetNextItemAllowOverlap(); // (the Reset view button sits on it)
 	ImGui::InvisibleButton("relmap", ImVec2(size + 40, size + 20));
+	ImGuiUtils::MarkTouchDragCanvas(origin, origin + ImVec2(size + 40, size + 20)); // its drag pans the map
 	const bool overMap = ImGui::IsItemHovered();
 	const ImGuiIO& io = ImGui::GetIO();
 	ImVec2 base(origin.x + size / 2 + 20, origin.y + size / 2 + 10); // the centre at zoom 1, no pan

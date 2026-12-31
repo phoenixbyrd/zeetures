@@ -102,22 +102,27 @@ public final class GogInstaller {
             throw new IOException("Couldn't create the work folder " + workDir);
 
         long done = 0;
-        try (RandomAccessFile raf = new RandomAccessFile(installer, "r")) {
-            byte[] buf = new byte[64 * 1024];
-            for (Entry e : wanted) {
-                String rel = e.name.replace('\\', '/');
-                File out = safeChild(workDir, rel);
-                File parent = out.getParentFile();
-                if (parent != null && !parent.mkdirs() && !parent.isDirectory())
-                    throw new IOException("Couldn't create folder " + parent);
-                extractEntry(raf, e, out, buf);
-                done += e.uncompressedSize;
-                if (progress != null)
-                    progress.onProgress(done, total, rel);
+        try {
+            try (RandomAccessFile raf = new RandomAccessFile(installer, "r")) {
+                byte[] buf = new byte[64 * 1024];
+                for (Entry e : wanted) {
+                    String rel = e.name.replace('\\', '/');
+                    File out = safeChild(workDir, rel);
+                    File parent = out.getParentFile();
+                    if (parent != null && !parent.mkdirs() && !parent.isDirectory())
+                        throw new IOException("Couldn't create folder " + parent);
+                    extractEntry(raf, e, out, buf);
+                    done += e.uncompressedSize;
+                    if (progress != null)
+                        progress.onProgress(done, total, rel);
+                }
             }
+            return installFromExtractedTree(workDir, destBase, progress, done, total);
+        } finally {
+            // Scratch space is emptied on failure too, not just on
+            // success: a half-unpacked tree must not linger.
+            deleteTree(workDir);
         }
-
-        return installFromExtractedTree(workDir, destBase, progress, done, total);
     }
 
     /**
@@ -129,11 +134,23 @@ public final class GogInstaller {
      */
     static Result installFromExtractedTree(File workDir, File destBase, Progress progress,
                                            long done, long total) throws IOException {
+        try {
+            return installFromExtractedTreeInner(workDir, destBase, progress, done, total);
+        } finally {
+            // Emptied either way, including a copy that fails
+            // halfway: no half-unpacked tree left behind.
+            deleteTree(workDir);
+        }
+    }
+
+    private static Result installFromExtractedTreeInner(File workDir, File destBase,
+                                                        Progress progress,
+                                                        long done, long total)
+            throws IOException {
         File c2Root = findDataRoot(workDir);
         File c3Root = findCatalogueRoot(workDir, "Creatures 3.catalogue");
         File dsRoot = findCatalogueRoot(workDir, "Docking Station.catalogue");
         if (c2Root == null && c3Root == null && dsRoot == null) {
-            deleteTree(workDir);
             throw new IOException("No Creatures 2 game data found in that installer. "
                     + "Looked for Eden.sfc beside an Images folder. "
                     + "Is it the Creatures: The Albian Years installer from GOG?");
@@ -142,7 +159,6 @@ public final class GogInstaller {
         if (c2Root == null) {
             // This app is Creatures 2 only; Exodus lives in the
             // separate Zeetures app beside it.
-            deleteTree(workDir);
             throw new IOException("That installer isn't Creatures 2. This app needs "
                     + "Creatures: The Albian Years from GOG.");
         }
@@ -186,7 +202,6 @@ public final class GogInstaller {
                 dirs.add(dest);
             }
         }
-        deleteTree(workDir);
         return new Result(kind, dirs, count[0], placeholder);
     }
 
@@ -304,10 +319,18 @@ public final class GogInstaller {
                 && !content.contains("Main Directory");
     }
 
-    /** The folder holding Eden.sfc and Images, shallowest first. */
+    /**
+     * The folder holding Eden.sfc and Images, shallowest first.
+     * Scoring is relative to {@code dir} (the work folder): the
+     * work folder's own path -- /sdcard/Creatures2/.install-tmp
+     * on the phone -- contains "creatures2", so scoring the
+     * absolute path gave every candidate the name bonus and the
+     * bonus meant nothing.
+     */
     public static File findDataRoot(File dir) {
         List<File> dirs = new ArrayList<>();
         collectDirs(dir, 0, dirs);
+        String base = dir.getAbsolutePath();
         File best = null;
         int bestScore = Integer.MAX_VALUE;
         for (File d : dirs) {
@@ -316,9 +339,13 @@ public final class GogInstaller {
             File images = childIgnoreCase(d, "Images");
             if (images == null || !images.isDirectory())
                 continue;
-            String path = d.getAbsolutePath().toLowerCase();
-            int score = depth(d);
-            if (path.contains("creatures 2") || path.contains("creatures2"))
+            String rel = d.getAbsolutePath().substring(base.length())
+                    .replace('\\', '/').toLowerCase();
+            int score = 0;
+            for (int i = 0; i < rel.length(); i++)
+                if (rel.charAt(i) == '/')
+                    score++;
+            if (rel.contains("creatures 2") || rel.contains("creatures2"))
                 score -= 100;
             if (score < bestScore) {
                 bestScore = score;
@@ -429,11 +456,21 @@ public final class GogInstaller {
              BufferedOutputStream bout = new BufferedOutputStream(new FileOutputStream(out))) {
             int n;
             while ((n = bin.read(buf)) > 0) {
+                // Cap during the loop, at the declared size --
+                // including a declared zero: an entry that
+                // inflates past its header must be stopped as
+                // it grows, not measured after it has filled
+                // the disk.
+                if (n > e.uncompressedSize - written)
+                    throw new IOException("Unpacking " + e.name
+                            + " gave more than the " + e.uncompressedSize
+                            + " bytes its header declares. "
+                            + "The installer may be damaged.");
                 bout.write(buf, 0, n);
                 written += n;
             }
         }
-        if (e.uncompressedSize > 0 && written != e.uncompressedSize)
+        if (written != e.uncompressedSize)
             throw new IOException("Unpacking " + e.name + " gave " + written
                     + " bytes, expected " + e.uncompressedSize + ". The installer may be damaged.");
     }

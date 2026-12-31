@@ -604,6 +604,72 @@ void PreferenceFilesTick() {
 } // namespace
 
 // Items that openc2e can't do yet are shown grayed out, as C2 itself does.
+// A save this version could not read was moved aside at the load: say so
+// before anything else (owner, 2026-11-21), the world held still meanwhile.
+// Its own function, not the menu bar's: on Android the menu bar never
+// draws (DrawC2Toolbar returns early), so DrawC2MenuOverlay calls this
+// too -- the player must be told on the phone as well.
+static void DrawSavedGameKeptSafe() {
+	static std::string s_set_aside_error;
+	static bool s_set_aside_was_paused = false;
+	static bool s_set_aside_told = false;
+	if (WorldSave::LastSetAside().happened && !s_set_aside_told && engine.worldready) {
+		s_set_aside_told = true;
+		s_set_aside_error.clear();
+		s_set_aside_was_paused = world.paused;
+		world.paused = true;
+		ImGui::OpenPopup("Saved Game Kept Safe");
+	}
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+	if (ImGui::BeginPopupModal("Saved Game Kept Safe", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+		auto& aside = WorldSave::LastSetAside();
+		ImGui::PushTextWrapPos(ImGui::GetFontSize() * 34);
+		if (aside.missing > 0) {
+			ImGui::TextWrapped("%d %s of \"%s\" could not be loaded.", aside.missing, aside.missing == 1 ? "creature" : "creatures", engine.currentworld.c_str());
+			ImGui::Spacing();
+			ImGui::TextWrapped("Their breed's files may be missing or damaged: a breed pack removed, perhaps. The rest of the world is here.");
+		} else {
+			ImGui::TextWrapped("Creatures 2 could not read the saved game of \"%s.\"", engine.currentworld.c_str());
+			ImGui::Spacing();
+			ImGui::TextWrapped("It may be damaged, or have been saved by a newer version of Creatures 2. The world has started again from its original map.");
+		}
+		ImGui::Spacing();
+		if (!aside.kept.empty()) {
+			ImGui::TextWrapped("Your saved game has not been lost. It is kept in the world's folder as:");
+			ImGui::TextColored(ImVec4(1, 0.85f, 0.45f, 1), "%s", aside.kept.filename().string().c_str());
+		} else
+			ImGui::TextWrapped("Your saved game has not been lost: it is still in place, and saving is switched off so that nothing can overwrite it.");
+		if (!s_set_aside_error.empty())
+			ImGui::TextColored(ImVec4(1, 0.5f, 0.45f, 1), "%s", s_set_aside_error.c_str());
+		ImGui::PopTextWrapPos();
+		ImGui::Separator();
+		if (ImGui::Button(aside.missing > 0 ? "Quit Without Saving" : "Quit and Put It Back")) {
+			if (WorldSave::PutBackSetAsideSave(s_set_aside_error)) {
+				engine.autosave = false; // (nothing is written over it)
+				engine.done = true;
+			}
+		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip(aside.missing > 0 ? "Closes Creatures 2 without saving, so that you can\nput the breed's files back and try again." : "Closes Creatures 2 without saving and puts the saved game back,\nso that another version can open it.");
+		ImGui::SameLine();
+		if (ImGui::Button("Open World Folder"))
+		{
+			std::string url;
+			for (char ch : aside.worlddir.generic_string())
+				url += ch == ' ' ? std::string("%20") : std::string(1, ch);
+			// (a Windows path starts with its drive: file:///C:/...)
+			SDL_OpenURL(((url.empty() || url[0] != '/' ? "file:///" : "file://") + url).c_str());
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Carry On")) {
+			world.paused = s_set_aside_was_paused;
+			ImGui::CloseCurrentPopup();
+		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip(aside.missing > 0 ? "Plays on without them.\nThe saved game with them in it stays in the folder." : "Plays the world from its original map.\nThe old saved game stays in the folder.");
+		ImGui::EndPopup();
+	}
+}
 static void DrawC2MenuBar() {
 #ifdef __ANDROID__
 	// c2-android6: compact menu rows + popup height clamp so every
@@ -636,9 +702,6 @@ static void DrawC2MenuBar() {
 		s_open_new_world |= k.find("newworld") != std::string::npos;
 		s_open_save_base |= k.find("savebase") != std::string::npos;
 	}
-static std::string s_set_aside_error;
-static bool s_set_aside_was_paused = false;
-
 	menuConstraints();
 	if (ImGui::BeginMenu("File")) {
 #ifdef __ANDROID__
@@ -1213,65 +1276,7 @@ static bool s_set_aside_was_paused = false;
 		ImGui::EndPopup();
 	}
 
-	// a save this version could not read was moved aside at the load: say so
-	// before anything else (owner, 2026-11-21), the world held still meanwhile
-	static bool s_set_aside_told = false;
-	if (WorldSave::LastSetAside().happened && !s_set_aside_told && engine.worldready) {
-		s_set_aside_told = true;
-		s_set_aside_error.clear();
-		s_set_aside_was_paused = world.paused;
-		world.paused = true;
-		ImGui::OpenPopup("Saved Game Kept Safe");
-	}
-	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-	if (ImGui::BeginPopupModal("Saved Game Kept Safe", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-		auto& aside = WorldSave::LastSetAside();
-		ImGui::PushTextWrapPos(ImGui::GetFontSize() * 34);
-		if (aside.missing > 0) {
-			ImGui::TextWrapped("%d %s of \"%s\" could not be loaded.", aside.missing, aside.missing == 1 ? "creature" : "creatures", engine.currentworld.c_str());
-			ImGui::Spacing();
-			ImGui::TextWrapped("Their breed's files may be missing or damaged: a breed pack removed, perhaps. The rest of the world is here.");
-		} else {
-			ImGui::TextWrapped("Creatures 2 could not read the saved game of \"%s.\"", engine.currentworld.c_str());
-			ImGui::Spacing();
-			ImGui::TextWrapped("It may be damaged, or have been saved by a newer version of Creatures 2. The world has started again from its original map.");
-		}
-		ImGui::Spacing();
-		if (!aside.kept.empty()) {
-			ImGui::TextWrapped("Your saved game has not been lost. It is kept in the world's folder as:");
-			ImGui::TextColored(ImVec4(1, 0.85f, 0.45f, 1), "%s", aside.kept.filename().string().c_str());
-		} else
-			ImGui::TextWrapped("Your saved game has not been lost: it is still in place, and saving is switched off so that nothing can overwrite it.");
-		if (!s_set_aside_error.empty())
-			ImGui::TextColored(ImVec4(1, 0.5f, 0.45f, 1), "%s", s_set_aside_error.c_str());
-		ImGui::PopTextWrapPos();
-		ImGui::Separator();
-		if (ImGui::Button(aside.missing > 0 ? "Quit Without Saving" : "Quit and Put It Back")) {
-			if (WorldSave::PutBackSetAsideSave(s_set_aside_error)) {
-				engine.autosave = false; // (nothing is written over it)
-				engine.done = true;
-			}
-		}
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip(aside.missing > 0 ? "Closes Creatures 2 without saving, so that you can\nput the breed's files back and try again." : "Closes Creatures 2 without saving and puts the saved game back,\nso that another version can open it.");
-		ImGui::SameLine();
-		if (ImGui::Button("Open World Folder"))
-		{
-			std::string url;
-			for (char ch : aside.worlddir.generic_string())
-				url += ch == ' ' ? std::string("%20") : std::string(1, ch);
-			// (a Windows path starts with its drive: file:///C:/...)
-			SDL_OpenURL(((url.empty() || url[0] != '/' ? "file:///" : "file://") + url).c_str());
-		}
-		ImGui::SameLine();
-		if (ImGui::Button("Carry On")) {
-			world.paused = s_set_aside_was_paused;
-			ImGui::CloseCurrentPopup();
-		}
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip(aside.missing > 0 ? "Plays on without them.\nThe saved game with them in it stays in the folder." : "Plays the world from its original map.\nThe old saved game stays in the folder.");
-		ImGui::EndPopup();
-	}
+	DrawSavedGameKeptSafe();
 
 	// New World: create one, then restart into it
 	DrawWorldPicker();
@@ -2228,6 +2233,7 @@ static bool s_powerConfirmShown = false;
 void DrawC2MenuOverlay() {
 #ifdef __ANDROID__
 	DrawPreferences();
+	DrawSavedGameKeptSafe(); // (its menu-bar home never draws on Android)
 	// Fullscreen kit open (c2-android16): overlays hide so the
 	// kit's X top-right is never covered; Back/X closes the kit.
 	if (ImGuiUtils::FullscreenKitOpen())
@@ -2959,7 +2965,18 @@ void DrawC2TouchControls() {
 		TouchRect r = actionPanelRect(io.DisplaySize.x, io.DisplaySize.y, statusH, s_actionPanelProgress);
 		if (!TouchControlCovered(r)) {
 			std::shared_ptr<Agent> sel = world.selectedcreature.lock();
-			bool following = sel && engine.camera->trackedAgent().lock() == sel;
+			// Tickle/spank (and centring on the selected
+			// creature) need a living selected creature: a
+			// dead one can stay selected and followed, and
+			// must not stay tickle/spank-enabled.
+			auto creatureAlive = [](const std::shared_ptr<Agent>& a) {
+				if (!a)
+					return false;
+				CreatureAgent* ca = dynamic_cast<CreatureAgent*>(a.get());
+				return ca && ca->getCreature() && ca->getCreature()->isAlive();
+			};
+			const bool selAlive = creatureAlive(sel);
+			bool following = selAlive && engine.camera->trackedAgent().lock() == sel;
 			PointerAgent* hand = world.hand();
 			bool carrying = hand && hand->carrying;
 			// Hand hovering over a living creature (same lookup
@@ -2969,11 +2986,8 @@ void DrawC2TouchControls() {
 			bool touchable = false;
 			if (hand) {
 				Agent* h = world.creatureAt(hand->pointerX(), hand->pointerY());
-				if (h && h != hand) {
-					CreatureAgent* ca = dynamic_cast<CreatureAgent*>(h);
-					if (ca && ca->getCreature() && ca->getCreature()->isAlive())
-						hovered = AgentRef(h).lock();
-				}
+				if (h && h != hand && creatureAlive(AgentRef(h).lock()))
+					hovered = AgentRef(h).lock();
 				// same lookup the right-button pickup uses
 				pickable = world.agentAt(hand->pointerX(), hand->pointerY(), false, true);
 				if (pickable == hand)
@@ -2983,7 +2997,7 @@ void DrawC2TouchControls() {
 			}
 			std::shared_ptr<Agent> target = hovered ? hovered
 				: (following ? sel : std::shared_ptr<Agent>());
-			bool tsEnabled = tickleSpankEnabled((bool)sel, following, (bool)hovered);
+			bool tsEnabled = tickleSpankEnabled(selAlive, following, (bool)hovered);
 			bool grabOn = grabEnabled(carrying, pickable != nullptr, following);
 			bool dropOn = dropEnabled(carrying);
 			bool touchOn = touchEnabled(carrying, touchable, following);
@@ -3002,7 +3016,7 @@ void DrawC2TouchControls() {
 					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
 					ImGuiWindowFlags_NoBringToFrontOnFocus)) {
 				auto pressTickleSpank = [&](bool tickle) {
-					if (!tsEnabled || !target || target->paused)
+					if (!tsEnabled || !target || target->paused || !creatureAlive(target))
 						return;
 					int scriptid = tickle ? 1 : 0;
 					target->queueScript(scriptid, hand);
@@ -3030,6 +3044,7 @@ void DrawC2TouchControls() {
 							cy - (hand->pointerY() - hand->y));
 					}
 					AgentRef tracked = engine.camera->trackedAgent();
+					std::shared_ptr<Agent> selBefore = world.selectedcreature.lock();
 					BackendEvent e{};
 					e.type = eventmousebuttondown;
 					e.button = button;
@@ -3037,9 +3052,22 @@ void DrawC2TouchControls() {
 					hand->handleEvent(e);
 					// a left press is a world tap, which unfollows
 					// (c2-android15); the touch button is not a tap
-					// elsewhere, so following stays as it was
-					if (button == buttonleft && tracked && !engine.camera->trackedAgent())
-						engine.camera->trackAgent(tracked, 0, 0, flexible, none);
+					// elsewhere, so following stays as it was --
+					// but only when the press left the selection
+					// alone. Touching a different creature selects
+					// it: follow that one, never restore follow
+					// on the previously selected creature.
+					if (button == buttonleft) {
+						std::shared_ptr<Agent> selAfter = world.selectedcreature.lock();
+						if (selAfter != selBefore) {
+							if (selAfter) {
+								engine.camera->trackAgent(AgentRef(selAfter), 0, 0, flexible, none);
+								zlog::logf("hand action overlay: touch selected a new creature, camera follow moved to it");
+							}
+						} else if (tracked && !engine.camera->trackedAgent()) {
+							engine.camera->trackAgent(tracked, 0, 0, flexible, none);
+						}
+					}
 					zlog::logf("hand action overlay: %s at hand %d,%d (carrying now=%d)",
 						what, hand->pointerX(), hand->pointerY(), hand->carrying ? 1 : 0);
 				};

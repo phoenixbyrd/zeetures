@@ -2710,6 +2710,7 @@ void DrawingBox(ImVec2 size) {
 	float z = FitPic(dl, t, a + ImVec2(room, room), b - ImVec2(room, room), 8, corner);
 	if (z <= 0)
 		return;
+	ImGuiUtils::MarkTouchDragCanvas(a, b); // its drag moves a joint
 	v->joints.resize(JointCount(s_part));
 	int marks = JointCount(s_part);
 	auto mark = [&](int k) -> const Pt& { return v->joints[k]; };

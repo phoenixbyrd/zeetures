@@ -208,23 +208,86 @@ ImGuiWindowFlags FullscreenKitFlags(const char* title) {
 
 void KitWindowBegan() {
 #ifdef __ANDROID__
-	// Topmost: above toolbar, world, joystick, nav and overlays
-	// (overlays also hide while a kit is open). Taller title bar
-	// padding was pushed by the caller around Begin for a
-	// finger-sized X; here we just claim the front.
+	// A kit claims the front only as it appears or takes focus --
+	// never every frame. Claiming it every frame made z-order
+	// draw order: a Help window opened from a link inside the
+	// Breed Builder (drawn after Help) was buried again the same
+	// frame, and the Breeder's Kit opened from the Owner's Kit
+	// (drawn after it) likewise. Appearing/focused is enough to
+	// sit above toolbar, world and overlays (overlays also hide
+	// while a kit is open), and the kit opened last stays front
+	// until another is opened or focused.
 	// But never over an open popup (c2-android19): a combo/menu/
 	// modal popup brings itself to the front when it appears, and
 	// claiming the front again on the next frame buried it behind
 	// the fullscreen kit (Mind Kit creature selector, James's
 	// screenshot) -- dim, unselectable, taps routed to the kit.
-	// While any popup is open the kit stays where it is; the
-	// popup keeps the front until it closes (Back closes it
-	// first), then the kit reclaims the front next frame.
-	if (ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup))
+	// A kit appearing under a popup waits: it claims the front
+	// once the popup closes (Back closes the popup first).
+	ImGuiWindow* w = ImGui::GetCurrentWindow();
+	if (!w)
 		return;
-	if (ImGuiWindow* w = ImGui::GetCurrentWindow())
+	static ImGuiID s_pendingFront = 0;
+	if (ImGui::IsPopupOpen((ImGuiID)0, ImGuiPopupFlags_AnyPopup)) {
+		if (w->Appearing)
+			s_pendingFront = w->ID;
+		return;
+	}
+	if (w->Appearing || w->ID == s_pendingFront ||
+		ImGui::IsWindowFocused(ImGuiFocusedFlags_RootWindow | ImGuiFocusedFlags_ChildWindows)) {
 		ImGui::BringWindowToDisplayFront(w);
+		if (w->ID == s_pendingFront) {
+			s_pendingFront = 0;
+			ImGui::FocusWindow(w); // (else the kit focused before reclaims the front next frame)
+		}
+	}
 #endif
+}
+
+void RegisterKitWindow(const char* title, bool* is_open) {
+#ifdef __ANDROID__
+	rollKitFrame();
+	s_kitOpenThisFrame = true;
+	s_kitStack.push_back({title, is_open});
+#else
+	(void)title;
+	(void)is_open;
+#endif
+}
+
+namespace {
+struct DragCanvas {
+	ImVec2 min, max;
+	int frame;
+};
+std::vector<DragCanvas> s_dragCanvases;
+} // namespace
+
+void MarkTouchDragCanvas(ImVec2 min, ImVec2 max) {
+#ifdef __ANDROID__
+	const int frame = ImGui::GetFrameCount();
+	if (!s_dragCanvases.empty() && s_dragCanvases.front().frame != frame)
+		s_dragCanvases.clear();
+	s_dragCanvases.push_back({min, max, frame});
+#else
+	(void)min;
+	(void)max;
+#endif
+}
+
+bool TouchDragCanvasAt(float x, float y) {
+#ifdef __ANDROID__
+	// marked last frame at the oldest (the scroll decision is made
+	// while polling, before this frame's kits are drawn)
+	const int frame = ImGui::GetFrameCount();
+	for (const auto& c : s_dragCanvases)
+		if (c.frame >= frame - 1 && x >= c.min.x && x < c.max.x && y >= c.min.y && y < c.max.y)
+			return true;
+#else
+	(void)x;
+	(void)y;
+#endif
+	return false;
 }
 
 bool FullscreenKitOpen() {
@@ -248,16 +311,36 @@ float FitScrollHeight(float desired, float reserveBelow) {
 
 std::string CloseTopmostFullscreenKit() {
 #ifdef __ANDROID__
-	while (!s_kitStack.empty()) {
-		auto [title, open] = s_kitStack.back();
-		s_kitStack.pop_back();
-		if (open && *open) {
-			*open = false;
-			return title;
+	// Highest in z-order wins, not last begun: draw order is not
+	// stacking order (Help opened over the Owner's Kit is drawn
+	// before the Breed Builder, and Back must close Help first).
+	// C2 kits register here too (RegisterKitWindow), so one Back
+	// closes the one kit actually in front, whichever kind it is.
+	ImGuiContext* g = ImGui::GetCurrentContext();
+	if (!g)
+		return "";
+	int best = -1, bestZ = -1;
+	for (int i = 0; i < (int)s_kitStack.size(); i++) {
+		const auto& [title, open] = s_kitStack[i];
+		if (!open || !*open)
+			continue;
+		for (int z = 0; z < g->Windows.Size; z++) {
+			ImGuiWindow* w = g->Windows[z];
+			if (w->WasActive && !w->Hidden && w->Name && title == w->Name && z > bestZ) {
+				best = i;
+				bestZ = z;
+			}
 		}
 	}
-#endif
+	if (best < 0)
+		return "";
+	auto [title, open] = s_kitStack[best];
+	s_kitStack.erase(s_kitStack.begin() + best);
+	*open = false;
+	return title;
+#else
 	return "";
+#endif
 }
 
 bool BeginWindow(const char* title, bool* is_open, ImGuiWindowFlags flags) {

@@ -2497,7 +2497,14 @@ static void FamilyPage() {
 	float contentW = std::max(L.width * k, viewW), contentH = height * k;
 	const float bar = ImGui::GetStyle().ScrollbarSize;
 	bool barX = contentW > viewW + 0.5f, barY = contentH > viewH + 0.5f;
+#ifdef __ANDROID__
+	// No NoScrollWithMouse here: a finger drag on the tree must
+	// scroll the tree itself (it is the touch-scroll owner), not
+	// the Owner's Kit around it.
+	ImGuiWindowFlags flags = ImGuiWindowFlags_HorizontalScrollbar;
+#else
 	ImGuiWindowFlags flags = ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_HorizontalScrollbar;
+#endif
 	auto drawStart = std::chrono::steady_clock::now();
 	ImGui::BeginChild("tree", ImVec2(viewW + (barY ? bar : 0), viewH + (barX ? bar : 0)), false, flags);
 	if (zoomed)

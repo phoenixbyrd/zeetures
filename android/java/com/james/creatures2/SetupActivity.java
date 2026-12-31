@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.res.AssetManager;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -22,8 +23,10 @@ import android.os.Environment;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.system.Os;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -89,11 +92,21 @@ public class SetupActivity extends Activity {
     private LinearLayout buttons;
     private LinearLayout playButtons; // Play (or Install) alone, under the banner (c2-android52)
     private boolean busy = false;
-    // Daily update check (c2-android30): once per open of this
-    // screen; pendingInstallApk waits out the unknown-apps grant.
-    private boolean updateCheckStarted = false;
+    private boolean launching = false;
+    // Daily update check (c2-android30): once per qualifying
+    // open of this screen, keyed by the baseline that made it
+    // due -- when a check completes and the baseline advances,
+    // the next qualifying open of this same activity checks
+    // again instead of being blocked for its whole lifetime.
+    // A failed check clears the key so the next open retries.
+    // pendingInstallApk waits out the unknown-apps grant and is
+    // persisted (path + tag) so recreation/process death while
+    // in Settings does not lose the downloaded update.
+    private long updateCheckStartedForBaseline = 0;
     private boolean updateFetchRunning = false;
     private File pendingInstallApk = null;
+    private String pendingInstallTag = null;
+    private String pendingPromptShownTag = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,6 +119,9 @@ public class SetupActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // Back from the game (or a launch that never left):
+        // Play is tappable again and the screen rebuilds.
+        launching = false;
         if (!busy)
             refresh();
         maybeCheckForUpdate();
@@ -122,17 +138,62 @@ public class SetupActivity extends Activity {
         return getSharedPreferences("zeetures_update", MODE_PRIVATE);
     }
 
-    private void maybeCheckForUpdate() {
-        // Returning from the unknown-apps settings with a
-        // downloaded update waiting: install it now if allowed.
-        if (pendingInstallApk != null && pendingInstallApk.exists()
-                && canInstallPackages()) {
-            File apk = pendingInstallApk;
-            pendingInstallApk = null;
-            launchInstaller(apk);
+    /** Persist the downloaded update waiting on the install grant. */
+    private void persistPendingInstall(File apk, String tag) {
+        pendingInstallApk = apk;
+        pendingInstallTag = tag;
+        updatePrefs().edit()
+                .putString("pending_install_path", apk.getAbsolutePath())
+                .putString("pending_install_tag", tag)
+                .apply();
+    }
+
+    private void clearPendingInstall() {
+        pendingInstallApk = null;
+        pendingInstallTag = null;
+        pendingPromptShownTag = null;
+        updatePrefs().edit()
+                .remove("pending_install_path")
+                .remove("pending_install_tag")
+                .apply();
+    }
+
+    /** Restore a persisted pending install (recreation / process death). */
+    private void restorePendingInstall() {
+        if (pendingInstallApk != null)
+            return;
+        SharedPreferences prefs = updatePrefs();
+        String path = prefs.getString("pending_install_path", null);
+        if (path == null || path.isEmpty())
+            return;
+        File apk = new File(path);
+        if (!apk.isFile()) {
+            clearPendingInstall();
             return;
         }
-        if (updateCheckStarted || busy)
+        pendingInstallApk = apk;
+        pendingInstallTag = prefs.getString("pending_install_tag", null);
+    }
+
+    private void maybeCheckForUpdate() {
+        if (launching)
+            return;
+        // Returning from the unknown-apps settings (or a fresh
+        // activity) with a downloaded update waiting: recheck
+        // the persisted pending install before anything else.
+        // Install it now if allowed; if not, ask again (once
+        // per activity) rather than checking/downloading anew.
+        restorePendingInstall();
+        if (pendingInstallApk != null) {
+            if (canInstallPackages()) {
+                launchInstaller(pendingInstallApk, pendingInstallTag);
+            } else if (!String.valueOf(pendingInstallTag)
+                    .equals(pendingPromptShownTag)) {
+                showInstallPermissionDialog(pendingInstallApk, pendingInstallTag);
+            }
+            return;
+        }
+        if (busy)
             return;
         long now = System.currentTimeMillis();
         SharedPreferences prefs = updatePrefs();
@@ -145,23 +206,34 @@ public class SetupActivity extends Activity {
         }
         if (!UpdateChecker.isDue(baseline, now, TimeZone.getDefault()))
             return;
-        if (updateFetchRunning)
+        if (updateFetchRunning
+                || updateCheckStartedForBaseline == baseline)
             return;
-        updateCheckStarted = true;
         final String installed;
         try {
             installed = getPackageManager()
                     .getPackageInfo(getPackageName(), 0).versionName;
         } catch (Exception e) {
+            // Not keyed as started: the next open retries.
             return;
         }
+        updateCheckStartedForBaseline = baseline;
         fetchUpdate(installed, false);
     }
 
     /** Manual check (c2-android32): immediate, ignores daily trigger. */
     private void checkForUpdateManually() {
-        if (busy || updateFetchRunning)
+        if (busy || launching || updateFetchRunning)
             return;
+        // A downloaded update already waiting on the install
+        // grant is the answer to a manual check: surface it
+        // instead of fetching/downloading a second copy.
+        restorePendingInstall();
+        if (pendingInstallApk != null) {
+            pendingPromptShownTag = null;
+            maybeCheckForUpdate();
+            return;
+        }
         final String installed;
         try {
             installed = getPackageManager()
@@ -184,6 +256,10 @@ public class SetupActivity extends Activity {
         new Thread(() -> {
             try {
                 UpdateChecker.Release latest = UpdateChecker.fetchLatest();
+                // Unknown tag/build is a check error, never
+                // "up to date": this throws before the baseline
+                // can advance, so the next open retries.
+                UpdateChecker.requireKnownBuilds(installed, latest);
                 boolean newer = UpdateChecker.isNewer(installed, latest);
                 if (!newer) {
                     // Checked, nothing newer: next automatic check tomorrow.
@@ -194,12 +270,20 @@ public class SetupActivity extends Activity {
                 }
                 runOnUiThread(() -> {
                     updateFetchRunning = false;
+                    if (isFinishing() || isDestroyed())
+                        return;
+                    if (busy || launching) {
+                        // No prompt over an install/launch: an
+                        // automatic check retries on a later open
+                        // (baseline untouched when newer).
+                        if (!manual && newer)
+                            updateCheckStartedForBaseline = 0;
+                        return;
+                    }
                     if (manual) {
                         progress.setVisibility(View.GONE);
                         refresh();
                     }
-                    if (isFinishing() || isDestroyed())
-                        return;
                     if (newer)
                         showUpdatePrompt(installed, latest);
                     else if (manual)
@@ -211,22 +295,30 @@ public class SetupActivity extends Activity {
                 runOnUiThread(() -> {
                     updateFetchRunning = false;
                     if (!manual) {
-                        // Offline or GitHub unreachable: silent, baseline
-                        // untouched so the next open retries.
-                        updateCheckStarted = false;
+                        // Offline, GitHub unreachable, or an
+                        // unknown tag: silent, baseline untouched
+                        // and the started key cleared, so the
+                        // next open retries.
+                        updateCheckStartedForBaseline = 0;
                         return;
                     }
+                    if (isFinishing() || isDestroyed())
+                        return;
                     progress.setVisibility(View.GONE);
                     refresh();
-                    if (!isFinishing() && !isDestroyed())
-                        showUpdateCheckMessage("Couldn't check for updates",
-                                "Check your internet connection and try again.");
+                    String detail = e.getMessage();
+                    showUpdateCheckMessage("Couldn't check for updates",
+                            detail != null && detail.contains("doesn't name")
+                                    ? detail
+                                    : "Check your internet connection and try again.");
                 });
             }
         }, "zeetures-update-check").start();
     }
 
     private void showUpdateCheckMessage(String title, String message) {
+        if (isFinishing() || isDestroyed())
+            return;
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setMessage(message)
@@ -236,6 +328,8 @@ public class SetupActivity extends Activity {
 
     private void showUpdatePrompt(String installed,
                                   UpdateChecker.Release latest) {
+        if (isFinishing() || isDestroyed())
+            return;
         TextView tv = new TextView(this);
         tv.setText("Installed: " + installed + "\nLatest: " + latest.tag
                 + "\n\nChangelog\n\n" + latest.changelog);
@@ -252,6 +346,8 @@ public class SetupActivity extends Activity {
                 .setNegativeButton("Later", (d, w) -> {
                     // Dismissed for this open; next qualifying open
                     // (after 1 AM tomorrow or later) asks again.
+                    // The started key is the old baseline, so the
+                    // advanced baseline lets that open check.
                     updatePrefs().edit()
                             .putLong("update_baseline_millis",
                                     System.currentTimeMillis())
@@ -261,13 +357,82 @@ public class SetupActivity extends Activity {
                 .show();
     }
 
+    /**
+     * The downloaded file must be this app, at a higher version
+     * than the installed one (and the build the release tag
+     * names), before the installer ever sees it.
+     */
+    private void verifyDownloadedApk(File apk, String expectedTag)
+            throws java.io.IOException {
+        PackageInfo archive = getPackageManager()
+                .getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+        if (archive == null)
+            throw new java.io.IOException(
+                    "the downloaded update isn't a readable APK");
+        if (!getPackageName().equals(archive.packageName))
+            throw new java.io.IOException("the downloaded update is for "
+                    + archive.packageName + ", not Zeetures");
+        final PackageInfo installed;
+        try {
+            installed = getPackageManager().getPackageInfo(getPackageName(), 0);
+        } catch (Exception e) {
+            throw new java.io.IOException(
+                    "Zeetures couldn't read its own version");
+        }
+        int archiveBuild = UpdateChecker.androidBuild(archive.versionName);
+        int installedBuild = UpdateChecker.androidBuild(installed.versionName);
+        int expectedBuild = UpdateChecker.androidBuild(expectedTag);
+        if (archive.getLongVersionCode() <= installed.getLongVersionCode()
+                || archiveBuild < 0 || installedBuild < 0
+                || archiveBuild <= installedBuild)
+            throw new java.io.IOException("the downloaded update ("
+                    + archive.versionName + ") isn't newer than the "
+                    + "installed Zeetures (" + installed.versionName + ")");
+        if (expectedBuild >= 0 && archiveBuild != expectedBuild)
+            throw new java.io.IOException("the downloaded update ("
+                    + archive.versionName + ") doesn't match the "
+                    + "release tag " + expectedTag);
+    }
+
+    private void showInstallPermissionDialog(File apk, String tag) {
+        if (isFinishing() || isDestroyed())
+            return;
+        pendingPromptShownTag = String.valueOf(tag);
+        new AlertDialog.Builder(this)
+                .setTitle("Allow Zeetures to install updates")
+                .setMessage("The update is downloaded. Android "
+                        + "needs your permission for Zeetures to "
+                        + "install it \u2014 allow it on the next "
+                        + "screen, then come back and the "
+                        + "installer opens.")
+                .setPositiveButton("Open settings", (d, w) -> {
+                    try {
+                        Intent intent = new Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName()));
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        status.setVisibility(View.VISIBLE);
+                        status.setText("Could not open Settings: "
+                                + e.getMessage());
+                    }
+                })
+                .setNegativeButton("Later", (d, w) -> clearPendingInstall())
+                .show();
+    }
+
     private void downloadUpdate(UpdateChecker.Release latest) {
-        setBusy(true, "Downloading Zeetures update\u2026", true);
+        if (busy || launching || pendingInstallApk != null)
+            return;
+        // No progress line yet: it exists only once the download
+        // is actually flowing (HTTP 200 + first byte, below).
+        setBusy(true, "Downloading Zeetures update\u2026", false);
         new Thread(() -> {
+            File tmp = null;
             try {
                 File dest = UpdateApkProvider.updateFile(this);
                 dest.getParentFile().mkdirs();
-                File tmp = new File(dest.getParentFile(), "Zeetures.apk.part");
+                tmp = new File(dest.getParentFile(), "Zeetures.apk.part");
                 HttpURLConnection conn = (HttpURLConnection)
                         new URL(latest.apkUrl).openConnection();
                 conn.setConnectTimeout(15000);
@@ -278,6 +443,8 @@ public class SetupActivity extends Activity {
                     throw new java.io.IOException("download HTTP " + code);
                 long total = conn.getContentLengthLong();
                 long done = 0;
+                boolean progressShown = false;
+                int lastPct = -1;
                 try (InputStream in = new BufferedInputStream(conn.getInputStream());
                      OutputStream out = new BufferedOutputStream(
                              new FileOutputStream(tmp))) {
@@ -286,61 +453,81 @@ public class SetupActivity extends Activity {
                     while ((n = in.read(buf)) > 0) {
                         out.write(buf, 0, n);
                         done += n;
-                        if (total > 0) {
-                            final int pct = (int) (done * 100 / total);
+                        if (total > 0 && done > total)
+                            throw new java.io.IOException(
+                                    "the update download gave more than "
+                                            + "the " + total + " bytes promised");
+                        // First byte in hand: only now may the
+                        // progress line appear.
+                        final int pct = total > 0
+                                ? (int) (done * 100 / total) : -1;
+                        if (!progressShown || pct != lastPct) {
+                            progressShown = true;
+                            lastPct = pct;
                             runOnUiThread(() -> {
                                 progress.setVisibility(View.VISIBLE);
-                                progress.setIndeterminate(false);
-                                progress.setMax(100);
-                                progress.setProgress(pct);
-                                status.setText("Downloading Zeetures update\u2026 "
-                                        + pct + "%");
+                                progress.setIndeterminate(pct < 0);
+                                if (pct >= 0) {
+                                    progress.setMax(100);
+                                    progress.setProgress(pct);
+                                    status.setText(
+                                            "Downloading Zeetures update\u2026 "
+                                                    + pct + "%");
+                                }
                             });
                         }
                     }
                 } finally {
                     conn.disconnect();
                 }
+                if (done == 0)
+                    throw new java.io.IOException("the update download was empty");
+                if (total > 0 && done != total)
+                    throw new java.io.IOException("the update download was "
+                            + "incomplete: " + done + " of " + total + " bytes");
+                // Package + higher version verified on the .part
+                // file, before it replaces anything or the
+                // installer is offered it.
+                verifyDownloadedApk(tmp, latest.tag);
                 if (dest.exists())
                     dest.delete();
                 if (!tmp.renameTo(dest))
                     throw new java.io.IOException("could not save the update");
+                // Persisted before the completion UI, so a
+                // finishing/destroyed activity still leaves the
+                // update waiting for the next open's recheck.
+                persistPendingInstall(dest, latest.tag);
                 runOnUiThread(() -> {
                     busy = false;
                     progress.setVisibility(View.GONE);
+                    if (isFinishing() || isDestroyed())
+                        return;
                     refresh();
-                    if (canInstallPackages()) {
-                        launchInstaller(dest);
-                    } else {
-                        pendingInstallApk = dest;
-                        new AlertDialog.Builder(this)
-                                .setTitle("Allow Zeetures to install updates")
-                                .setMessage("The update is downloaded. Android "
-                                        + "needs your permission for Zeetures to "
-                                        + "install it \u2014 allow it on the next "
-                                        + "screen, then come back and the "
-                                        + "installer opens.")
-                                .setPositiveButton("Open settings", (d, w) -> {
-                                    Intent intent = new Intent(
-                                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                            Uri.parse("package:" + getPackageName()));
-                                    startActivity(intent);
-                                })
-                                .setNegativeButton("Later", (d, w) ->
-                                        pendingInstallApk = null)
-                                .show();
-                    }
+                    if (canInstallPackages())
+                        launchInstaller(dest, latest.tag);
+                    else
+                        showInstallPermissionDialog(dest, latest.tag);
                 });
             } catch (Exception e) {
+                // Failed download: the next qualifying open of
+                // this activity may offer the update again.
+                updateCheckStartedForBaseline = 0;
                 runOnUiThread(() -> {
                     busy = false;
                     progress.setVisibility(View.GONE);
+                    if (isFinishing() || isDestroyed())
+                        return;
                     refresh();
                     status.setVisibility(View.VISIBLE);
                     status.setText("Update download didn't work: "
                             + e.getMessage()
                             + "\nYou can keep playing this version.");
                 });
+            } finally {
+                // A failed download leaves no .part behind (after
+                // a successful rename this file no longer exists).
+                if (tmp != null && tmp.exists())
+                    tmp.delete();
             }
         }, "zeetures-update-download").start();
     }
@@ -350,7 +537,20 @@ public class SetupActivity extends Activity {
                 || getPackageManager().canRequestPackageInstalls();
     }
 
-    private void launchInstaller(File apk) {
+    private void launchInstaller(File apk, String tag) {
+        if (isFinishing() || isDestroyed())
+            return; // pending install stays persisted for next open
+        try {
+            // Verified again at the installer door: the file on
+            // disk may not be the one that was downloaded.
+            verifyDownloadedApk(apk, tag);
+        } catch (Exception e) {
+            clearPendingInstall();
+            status.setVisibility(View.VISIBLE);
+            status.setText("Update not installed: " + e.getMessage()
+                    + "\nYou can keep playing this version.");
+            return;
+        }
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(UpdateApkProvider.uriFor(this),
                 "application/vnd.android.package-archive");
@@ -358,7 +558,9 @@ public class SetupActivity extends Activity {
                 | Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(intent);
+            clearPendingInstall();
         } catch (Exception e) {
+            clearPendingInstall();
             status.setVisibility(View.VISIBLE);
             status.setText("Could not open the installer: " + e.getMessage());
         }
@@ -450,50 +652,47 @@ public class SetupActivity extends Activity {
     }
 
     /**
-     * Saved worlds, newest first. The engine keeps them in
-     * <data>/Worlds/<name>/ (world.sfc + save/state.txt); "My Worlds"
-     * is checked too for hand-copied layouts. (c2-android17: this
-     * list drives Continue and the tap-to-load world cards; the old
-     * code looked only in My Worlds and never found the real ones.)
+     * Saved worlds, newest first, matching the engine's own
+     * listing (WorldChooser::ListWorlds): a folder under
+     * <data>/Worlds/ holding a regular world.sfc file. "My
+     * Worlds" is not where the engine keeps played worlds, and
+     * a save/state.txt alone is not a world the engine will
+     * list, so neither counts here. state.txt, when present,
+     * still supplies the creature/egg counts and save time.
      */
     private List<WorldInfo> listWorlds(File data) {
         List<WorldInfo> out = new ArrayList<>();
-        for (String folder : new String[] {"Worlds", "My Worlds"}) {
-            File worlds = GogInstaller.childIgnoreCase(data, folder);
-            if (worlds == null || !worlds.isDirectory())
+        File worlds = GogInstaller.childIgnoreCase(data, "Worlds");
+        if (worlds == null || !worlds.isDirectory())
+            return out;
+        File[] kids = worlds.listFiles();
+        if (kids == null)
+            return out;
+        for (File world : kids) {
+            if (!world.isDirectory() || world.getName().startsWith("."))
                 continue;
-            File[] kids = worlds.listFiles();
-            if (kids == null)
+            File worldFile = new File(world, "world.sfc");
+            if (!worldFile.isFile())
                 continue;
-            for (File world : kids) {
-                if (!world.isDirectory() || world.getName().startsWith("."))
-                    continue;
-                File state = new File(world, "save/state.txt");
-                if (!new File(world, "world.sfc").exists() && !state.exists())
-                    continue;
-                boolean dup = false;
-                for (WorldInfo w : out)
-                    dup |= w.name.equalsIgnoreCase(world.getName());
-                if (dup)
-                    continue;
-                WorldInfo info = new WorldInfo();
-                info.name = world.getName();
-                info.mtime = state.exists() ? state.lastModified() : world.lastModified();
-                if (state.exists()) {
-                    try (java.io.BufferedReader r = new java.io.BufferedReader(
-                            new java.io.FileReader(state))) {
-                        String line;
-                        while ((line = r.readLine()) != null) {
-                            if (line.equals("creature"))
-                                info.creatures++;
-                            else if (line.equals("egg"))
-                                info.eggs++;
-                        }
-                    } catch (Exception ignored) {
+            WorldInfo info = new WorldInfo();
+            info.name = world.getName();
+            File state = new File(world, "save/state.txt");
+            info.mtime = state.isFile()
+                    ? state.lastModified() : worldFile.lastModified();
+            if (state.isFile()) {
+                try (java.io.BufferedReader r = new java.io.BufferedReader(
+                        new java.io.FileReader(state))) {
+                    String line;
+                    while ((line = r.readLine()) != null) {
+                        if (line.equals("creature"))
+                            info.creatures++;
+                        else if (line.equals("egg"))
+                            info.eggs++;
                     }
+                } catch (Exception ignored) {
                 }
-                out.add(info);
             }
+            out.add(info);
         }
         out.sort((a, b) -> Long.compare(b.mtime, a.mtime));
         return out;
@@ -896,7 +1095,7 @@ public class SetupActivity extends Activity {
     }
 
     private void refresh() {
-        if (busy)
+        if (busy || launching)
             return;
         // The loading progress bar must never linger on the
         // Play screen: launch()/update checks show it, and
@@ -932,8 +1131,14 @@ public class SetupActivity extends Activity {
             status.setVisibility(View.GONE);
             if (!worlds.isEmpty()) {
                 WorldInfo newest = worlds.get(0);
-                addButton("Continue \u2014 " + newest.name,
+                Button continueButton = addButton("Continue \u2014 " + newest.name,
                         v -> launch(new File[] { data }, newest.name), true);
+                // A long world name ellipsizes inside the screen
+                // instead of pushing the button off both edges.
+                continueButton.setSingleLine(true);
+                continueButton.setEllipsize(TextUtils.TruncateAt.END);
+                continueButton.setMaxWidth(
+                        getResources().getDisplayMetrics().widthPixels - dp(48));
                 TextView head = new TextView(this);
                 head.setText("Your worlds");
                 head.setTextColor(Color.rgb(170, 225, 205));
@@ -952,7 +1157,7 @@ public class SetupActivity extends Activity {
                     card.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
                     card.setTextSize(16);
                 }
-                addButton("New world\u2026", v -> launch(new File[] { data }, null));
+                addButton("New world\u2026", v -> launch(new File[] { data }, null, true));
             } else {
                 // Play only, in its under-banner container (c2-android52)
                 addButton("Play Zeetures",
@@ -1043,10 +1248,14 @@ public class SetupActivity extends Activity {
     // Diagnostic log (android11, Downloads path android12): the game
     // writes quit/script events to Download/zeetures.log automatically;
     // view it from here, or attach that file directly.
+    /** The newest regular log file of the two locations. */
     private File logFile() {
-        if (LOG_FILE.exists())
-            return LOG_FILE;
-        if (LOG_FALLBACK.exists())
+        boolean primary = LOG_FILE.isFile();
+        boolean fallback = LOG_FALLBACK.isFile();
+        if (primary && fallback)
+            return LOG_FALLBACK.lastModified() > LOG_FILE.lastModified()
+                    ? LOG_FALLBACK : LOG_FILE;
+        if (fallback)
             return LOG_FALLBACK;
         return LOG_FILE;
     }
@@ -1061,7 +1270,7 @@ public class SetupActivity extends Activity {
 
     private void addLogButton() {
         File log = logFile();
-        if (log.exists())
+        if (log.isFile())
             addTextButton("Diagnostic log", v -> showLog());
     }
 
@@ -1092,7 +1301,7 @@ public class SetupActivity extends Activity {
         String header = log.equals(LOG_FILE)
                 ? "Log: Download/zeetures.log\n\n"
                 : "Log: " + log.getAbsolutePath()
-                        + " (Download/zeetures.log was not writable)\n\n";
+                        + " (the newest of the two log files)\n\n";
         String text = header + readLogTail(48 * 1024);
         TextView tv = new TextView(this);
         tv.setText(text);
@@ -1126,7 +1335,7 @@ public class SetupActivity extends Activity {
         items.add("Reinstall from GOG installer");
         if (!worlds.isEmpty())
             items.add("Start fresh (delete saved worlds)");
-        if (logFile().exists())
+        if (logFile().isFile())
             items.add("Diagnostic log");
         new AlertDialog.Builder(this)
                 .setTitle("Repair / reinstall")
@@ -1156,14 +1365,34 @@ public class SetupActivity extends Activity {
                 .show();
     }
 
+    /** Disable a container and everything tappable inside it. */
+    private static void setEnabledRecursive(View view, boolean enabled) {
+        view.setEnabled(enabled);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++)
+                setEnabledRecursive(group.getChildAt(i), enabled);
+        }
+    }
+
     private void launch(File[] dataDirs, String worldName) {
+        launch(dataDirs, worldName, false);
+    }
+
+    // newWorld: "New world..." -- the chooser's new-world form,
+    // past any world chosen to open at launch (EXTRA_NEW_WORLD)
+    private void launch(File[] dataDirs, String worldName, boolean newWorld) {
+        if (busy || launching)
+            return;
+        launching = true;
         // Native-feeling transition: say what is happening and stop
-        // double-taps while the world restores.
+        // double-taps while the world restores. Both containers:
+        // Play lives in playButtons, the world cards in buttons.
         status.setVisibility(View.VISIBLE);
         status.setText("Loading your world\u2026");
         progress.setVisibility(View.GONE); // bar is update-download only
-        for (int i = 0; i < buttons.getChildCount(); i++)
-            buttons.getChildAt(i).setEnabled(false);
+        setEnabledRecursive(buttons, false);
+        setEnabledRecursive(playButtons, false);
         for (File dir : dataDirs) {
             try {
                 GogInstaller.repairMachineCfg(dir);
@@ -1184,12 +1413,23 @@ public class SetupActivity extends Activity {
         intent.putExtra(Creatures2Activity.EXTRA_DATA_PATHS, paths);
         if (worldName != null)
             intent.putExtra(Creatures2Activity.EXTRA_WORLD, worldName);
-        startActivity(intent);
+        else if (newWorld)
+            intent.putExtra(Creatures2Activity.EXTRA_NEW_WORLD, true);
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            launching = false;
+            refresh();
+            status.setVisibility(View.VISIBLE);
+            status.setText("Could not start Zeetures: " + e.getMessage());
+        }
     }
 
     // ---- installer import ----
 
     private void pickInstaller() {
+        if (busy || launching)
+            return;
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
@@ -1202,10 +1442,11 @@ public class SetupActivity extends Activity {
         if (requestCode != REQ_PICK_INSTALLER || resultCode != RESULT_OK || data == null)
             return;
         Uri uri = data.getData();
-        if (uri == null)
+        if (uri == null || busy || launching)
             return;
-        setBusy(true, "Copying the installer in…", false);
+        setBusy(true, "Copying the installer in\u2026", false);
         new Thread(() -> {
+            File tmp = null;
             try {
                 // keep the original name: error messages name the
                 // missing .bin part after it
@@ -1219,7 +1460,7 @@ public class SetupActivity extends Activity {
                     }
                 } catch (Exception ignored) {
                 }
-                File tmp = new File(BASE, name);
+                tmp = new File(BASE, name);
                 if (tmp.exists())
                     tmp = new File(BASE, ".installer-tmp-" + name);
                 try (InputStream in = new BufferedInputStream(getContentResolver().openInputStream(uri));
@@ -1230,15 +1471,22 @@ public class SetupActivity extends Activity {
                         out.write(buf, 0, n);
                 }
                 installFromFileSync(tmp);
-                tmp.delete();
             } catch (Exception e) {
                 showError(e);
+            } finally {
+                // The copied installer is ours and goes either
+                // way: a failed import must not leave a copy in
+                // /sdcard/Creatures2 masquerading as game data.
+                if (tmp != null)
+                    tmp.delete();
             }
         }, "creatures2-install").start();
     }
 
     private void installFromFile(File installer) {
-        setBusy(true, "Unpacking " + installer.getName() + "…", false);
+        if (busy || launching)
+            return;
+        setBusy(true, "Unpacking " + installer.getName() + "\u2026", false);
         new Thread(() -> {
             try {
                 installFromFileSync(installer);
@@ -1257,12 +1505,21 @@ public class SetupActivity extends Activity {
             progress.setVisibility(View.GONE);
             status.setText("Unpacking\u2026 " + current);
         });
-        GogInstaller.Result result = InnoInstaller.isWindowsExe(installer)
-                ? InnoInstaller.install(installer, work, BASE, onProgress)
-                : GogInstaller.install(installer, work, BASE, onProgress);
+        final GogInstaller.Result result;
+        try {
+            result = InnoInstaller.isWindowsExe(installer)
+                    ? InnoInstaller.install(installer, work, BASE, onProgress)
+                    : GogInstaller.install(installer, work, BASE, onProgress);
+        } finally {
+            // Work folder emptied on failure too, whichever
+            // installer path ran.
+            deleteTree(work);
+        }
         runOnUiThread(() -> {
             busy = false;
             progress.setVisibility(View.GONE);
+            if (isFinishing() || isDestroyed())
+                return;
             status.setText("Creatures 2 installed: " + result.filesInstalled
                     + " files into " + result.dataDirs.get(0).getParent() + "."
                     + (result.placeholderExe
@@ -1287,7 +1544,12 @@ public class SetupActivity extends Activity {
         runOnUiThread(() -> {
             status.setVisibility(View.VISIBLE);
             status.setText(message);
-            buttons.removeAllViews();
+            if (on) {
+                // Both containers: Play/Install in playButtons
+                // must not stay tappable while busy.
+                buttons.removeAllViews();
+                playButtons.removeAllViews();
+            }
             progress.setVisibility(on && showProgress
                     ? View.VISIBLE : View.GONE);
             progress.setIndeterminate(on && showProgress);
@@ -1298,9 +1560,12 @@ public class SetupActivity extends Activity {
         runOnUiThread(() -> {
             busy = false;
             progress.setVisibility(View.GONE);
+            if (isFinishing() || isDestroyed())
+                return;
             status.setVisibility(View.VISIBLE);
             status.setText("That didn't work: " + e.getMessage());
             buttons.removeAllViews();
+            playButtons.removeAllViews();
             addButton("Try another installer", v -> pickInstaller());
             addButton("Back", v -> refresh());
         });

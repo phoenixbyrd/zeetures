@@ -63,6 +63,16 @@ void ClampKitWindow(const char* title);
 // the X), content scrolls both ways. No-op / 0 off Android.
 ImGuiWindowFlags FullscreenKitFlags(const char* title);
 void KitWindowBegan();
+// Android: a kit window begun outside BeginWindow (the C2 kits) joins
+// the same stack, so Back closes whichever kit is highest, C2 or not.
+void RegisterKitWindow(const char* title, bool* is_open);
+// Android touch: a canvas whose own drag is the point (the
+// Relationships map's pan, the Breed Builder's joint and egg
+// canvases) marks its rect every frame it is drawn; a finger drag
+// starting there is the canvas's, never a touch-scroll of the kit
+// around it (SDLBackend's uiScrollAllowed asks).
+void MarkTouchDragCanvas(ImVec2 min, ImVec2 max);
+bool TouchDragCanvasAt(float x, float y);
 // True while a fullscreen kit was begun this frame (or last frame,
 // for controls drawn before the kits).
 bool FullscreenKitOpen();
@@ -74,9 +84,9 @@ bool FullscreenKitOpen();
 // move to reveal its clipped bottom. Desktop keeps the desired
 // height. reserveBelow leaves room for controls under the pane.
 float FitScrollHeight(float desired, float reserveBelow = 0);
-// Android Back: close the most recently begun fullscreen kit
-// (Hatchery/Injector/Breed Builder/Preferences/Help/...), return
-// its title or "" if none. C2 kits have their own closer.
+// Android Back: close the highest kit window in z-order, C2 kits
+// and fullscreen kits together (RegisterKitWindow), return its
+// title or "" if none is drawn.
 std::string CloseTopmostFullscreenKit();
 
 // Kits in their own windows (experimental): with ImGui's multi-viewports on,

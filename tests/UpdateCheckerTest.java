@@ -108,6 +108,49 @@ public class UpdateCheckerTest {
         }
         check("release without APK asset rejected", threw);
 
+        // Unknown tag (no c2-androidNN) is a check error, never
+        // "up to date": parseRelease refuses it even with an APK
+        // asset present, so no caller can advance the baseline.
+        threw = false;
+        try {
+            UpdateChecker.parseRelease("{\"tag_name\":\"v0.107.0\","
+                    + "\"body\":\"notes\",\"assets\":[{\"name\":\"Zeetures.apk\","
+                    + "\"browser_download_url\":\"https://example.invalid/Zeetures.apk\"}]}");
+        } catch (Exception e) {
+            threw = e.getMessage() != null
+                    && e.getMessage().contains("doesn't name a c2-android build");
+        }
+        check("unknown tag rejected as check error", threw);
+
+        // requireKnownBuilds: unknown on either side throws;
+        // known builds on both sides pass.
+        UpdateChecker.Release unknown = new UpdateChecker.Release();
+        unknown.tag = "v0.107.0";
+        unknown.androidBuild = -1;
+        threw = false;
+        try {
+            UpdateChecker.requireKnownBuilds("0.106.0-c2-android31", unknown);
+        } catch (Exception e) {
+            threw = true;
+        }
+        check("requireKnownBuilds rejects unknown tag", threw);
+        check("unknown tag is not newer (and not up-to-date either)",
+                !UpdateChecker.isNewer("0.106.0-c2-android31", unknown));
+        threw = false;
+        try {
+            UpdateChecker.requireKnownBuilds("0.106.0", rel);
+        } catch (Exception e) {
+            threw = true;
+        }
+        check("requireKnownBuilds rejects unknown installed build", threw);
+        boolean knownOk = true;
+        try {
+            UpdateChecker.requireKnownBuilds("0.105.0-c2-android30", rel);
+        } catch (Exception e) {
+            knownOk = false;
+        }
+        check("requireKnownBuilds accepts known builds", knownOk);
+
         System.out.println("UpdateCheckerTest: " + passed + "/" + (passed + failed));
         if (failed > 0)
             System.exit(1);

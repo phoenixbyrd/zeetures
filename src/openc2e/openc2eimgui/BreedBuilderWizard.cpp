@@ -708,16 +708,27 @@ void Duplicate(const Yours& y) {
 }
 
 std::string s_deleting; // (the folder of the one asked about)
+bool s_deleteShown = false; // (shown, then closed from outside: Back/Escape cancels, not reopens)
 void AskToDelete() {
 	const char* const title = "Delete this breed?";
-	if (!s_deleting.empty() && !ImGui::IsPopupOpen(title))
+	if (s_deleting.empty())
+		s_deleteShown = false;
+	else if (!ImGui::IsPopupOpen(title)) {
+		if (s_deleteShown) { // Back closed it: that is the answer
+			s_deleting.clear();
+			s_deleteShown = false;
+			return;
+		}
 		ImGui::OpenPopup(title);
+	}
 	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
 	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
 		return;
+	s_deleteShown = true;
 	const auto y = std::find_if(s_yours.begin(), s_yours.end(), [](auto& o) { return o.folder == s_deleting; });
 	if (y == s_yours.end()) { // (gone already)
 		s_deleting.clear();
+		s_deleteShown = false;
 		ImGui::CloseCurrentPopup();
 		ImGui::EndPopup();
 		return;
@@ -744,6 +755,7 @@ void AskToDelete() {
 		done = true;
 	if (done) {
 		s_deleting.clear();
+		s_deleteShown = false;
 		ImGui::CloseCurrentPopup();
 	}
 	ImGui::EndPopup();

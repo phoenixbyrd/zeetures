@@ -1878,6 +1878,7 @@ void DrawC2Kits() {
 		flags &= ~(ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar |
 			ImGuiWindowFlags_NoScrollWithMouse);
 		flags |= ImGuiUtils::FullscreenKitFlags(title.c_str());
+		ImGuiUtils::RegisterKitWindow(title.c_str(), &st.open); // Back closes the highest kit, C2 or not
 		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12, 9));
 		bool kitBegun = ImGui::Begin(title.c_str(), &open, flags);
 		ImGui::PopStyleVar();

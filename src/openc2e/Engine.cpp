@@ -703,31 +703,37 @@ void Engine::setZoom(float z, int anchorx, int anchory) {
 	}
 	float wx = camera->getX() + anchorx / zoom, wy = camera->getY() + anchory / zoom;
 	const float oldzoom = zoom;
+	// The hand keeps its place in the window at the new zoom, in
+	// every branch: capture its screen offset before anything
+	// moves (x the short way round a wrapping world, handViewX),
+	// restore it after the camera has finished moving. (The
+	// anchor branch used to park the hand on the anchor point
+	// itself, and edge-follow then moved the camera again with
+	// no second restore, so the hand jumped on zoom.)
+	PointerAgent* hand = world.hand();
+	const float handScreenX = hand ? handViewX(camera.get(), hand) * oldzoom : 0;
+	const float handScreenY = hand ? (hand->pointerY() - (float)camera->getY()) * oldzoom : 0;
+	auto restoreHand = [&] {
+		if (hand)
+			hand->moveTo((int)std::lround(camera->getX() + handScreenX / zoom) - (hand->pointerX() - (int)hand->x),
+				(int)std::lround(camera->getY() + handScreenY / zoom) - (hand->pointerY() - (int)hand->y));
+	};
 	zoom = z;
 	if (camera->trackedAgent() && Camera::followStyle() == followcenter) {
 		// following a creature: it stays followed, and the view centres on it
-		// at the new zoom (owner, 2026-11-27: zooming stopped the tracking);
-		// the hand keeps its place in the window
-		float hx = 0, hy = 0;
-		if (world.hand()) {
-			hx = (world.hand()->pointerX() - (float)camera->getX()) * oldzoom;
-			hy = (world.hand()->pointerY() - (float)camera->getY()) * oldzoom;
-		}
+		// at the new zoom (owner, 2026-11-27: zooming stopped the tracking)
 		camera->updateTracking();
-		if (world.hand())
-			world.hand()->moveTo((int)std::lround(camera->getX() + hx / zoom) - (world.hand()->pointerX() - (int)world.hand()->x),
-				(int)std::lround(camera->getY() + hy / zoom) - (world.hand()->pointerY() - (int)world.hand()->y));
+		restoreHand();
 		refreshdisplay = true;
 		return;
 	}
 	camera->moveTo((int)std::lround(wx - anchorx / zoom), (int)std::lround(wy - anchory / zoom), jump);
-	if (world.hand())
-		world.hand()->moveTo((int)std::lround(wx) - (world.hand()->pointerX() - (int)world.hand()->x), (int)std::lround(wy) - (world.hand()->pointerY() - (int)world.hand()->y));
 	// following a creature by the view's edge: the zoom goes about the
 	// pointer as usual, then the view moves if the creature is now too near
-	// an edge or out of view (the hand keeps its place in the window)
+	// an edge or out of view
 	if (camera->trackedAgent())
 		camera->updateTracking();
+	restoreHand();
 	refreshdisplay = true;
 }
 
@@ -4577,12 +4583,14 @@ bool Engine::parseCommandLine(int argc, char* argv[]) {
 	desc.add_options()("a,autokill", "Enable autokill");
 	desc.add_options()("autostop", "Enable autostop (or disable it, for CV)");
 	desc.add_options()("world", "C1/C2: open the named world from the Worlds folder (skips the world chooser)", cxxopts::value<std::string>(cmdline_world));
+	desc.add_options()("new-world", "C1/C2: open the world chooser on its new-world form (past any world chosen to open at launch)");
 	desc.add_options()("no-autosave", "C1/C2: don't save the world automatically on quit or when switching worlds");
 	desc.add_options()("no-world-chooser", "C1/C2: don't show the world chooser; load the game's Eden.sfc as before");
 	desc.add_options()("mind", "The creature mind for C1/C2 creatures (options: " + availableCreatureMinds() + ", original); default homeostat, Zeetures's own; original is openc2e's unfinished copy of the original brain", cxxopts::value<std::string>(mindname));
 	for (int i = 0; i < argc; i++)
 		cmdline_args.push_back(argv[i]);
 	auto vm = desc.parse(argc, argv);
+	cmdline_new_world = vm.count("new-world");
 	cmdline_no_world_chooser = vm.count("no-world-chooser");
 	autosave = !vm.count("no-autosave");
 	cmdline_enable_sound = !vm.count("silent");
@@ -5074,7 +5082,7 @@ bool Engine::initialSetup() {
 	// C1/C2 worlds: open the requested world, or let the player choose one
 	// (unless a world file was given with -b, or the chooser is turned off)
 	if (version < 3 && cmdline_bootstrap.empty() && (!cmdline_world.empty() || !cmdline_no_world_chooser)) {
-		std::string name = cmdline_world.empty() ? Openc2eImgui::RunWorldChooser() : cmdline_world;
+		std::string name = cmdline_world.empty() ? Openc2eImgui::RunWorldChooser(cmdline_new_world) : cmdline_world;
 		if (name.empty()) {
 			shutdown();
 			return false;

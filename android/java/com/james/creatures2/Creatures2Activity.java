@@ -28,6 +28,9 @@ public class Creatures2Activity extends SDLActivity {
 
     public static final String EXTRA_DATA_PATHS = "dataPaths";
     public static final String EXTRA_WORLD = "world";
+    // "New world..." on the Play screen: open the chooser on its
+    // new-world form, past any world chosen to open at launch
+    public static final String EXTRA_NEW_WORLD = "newWorld";
 
     // ---- rocking-egg loading overlay (c2-android44/47, James:
     // "loading egg just rocking, no crack lines") ----
@@ -43,6 +46,8 @@ public class Creatures2Activity extends SDLActivity {
         if (a == null)
             return;
         a.runOnUiThread(() -> {
+            if (instance != a || a.isFinishing() || a.isDestroyed())
+                return;
             if (a.loadingEgg == null) {
                 a.loadingEgg = new LoadingEggView(a);
                 a.addContentView(a.loadingEgg, new FrameLayout.LayoutParams(
@@ -129,10 +134,25 @@ public class Creatures2Activity extends SDLActivity {
 
             paint.setColor(Color.rgb(235, 245, 240));
             paint.setTextAlign(Paint.Align.CENTER);
-            paint.setTextSize(Math.min(w, h) * 0.055f);
+            float baseTextSize = Math.min(w, h) * 0.055f;
+            paint.setTextSize(baseTextSize);
             String dots = (int) (t * 2) % 3 == 0 ? "." : (int) (t * 2) % 3 == 1 ? ".." : "...";
             String label = world.isEmpty() ? "Loading" + dots
                     : "Loading " + world + dots;
+            // A long world name shrinks to fit the screen, then
+            // ellipsizes: it must never run off both edges.
+            float maxWidth = w * 0.92f;
+            float measured = paint.measureText(label);
+            if (measured > maxWidth) {
+                float shrunk = Math.max(baseTextSize * 0.55f,
+                        baseTextSize * maxWidth / measured);
+                paint.setTextSize(shrunk);
+                if (paint.measureText(label) > maxWidth) {
+                    int fit = paint.breakText(label, true,
+                            maxWidth - paint.measureText("\u2026"), null);
+                    label = label.substring(0, Math.max(0, fit)) + "\u2026";
+                }
+            }
             canvas.drawText(label, cx, cy + size * 0.72f, paint);
 
             if (running)
@@ -148,6 +168,30 @@ public class Creatures2Activity extends SDLActivity {
         // activity being restarted on its own after process death)
         SetupActivity.prepareNativeEnvironment();
         super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        boolean finishing = isFinishing();
+        // No egg overlay or stale instance may outlive this
+        // activity: native code calls show/hide through the
+        // static instance.
+        if (instance == this)
+            instance = null;
+        if (loadingEgg != null) {
+            loadingEgg.stop();
+            ViewGroup parent = (ViewGroup) loadingEgg.getParent();
+            if (parent != null)
+                parent.removeView(loadingEgg);
+            loadingEgg = null;
+        }
+        super.onDestroy();
+        // The game runs in its own process and SDL/native state
+        // cannot restart cleanly inside it: a finishing destroy
+        // ends the process so the next Play starts fresh. A
+        // non-finishing destroy (recreation) must not.
+        if (finishing)
+            System.exit(0);
     }
 
     @Override
@@ -171,6 +215,8 @@ public class Creatures2Activity extends SDLActivity {
         String world = getIntent().getStringExtra(EXTRA_WORLD);
         if (world != null && !world.isEmpty())
             args.add("--world=" + world);
+        else if (getIntent().getBooleanExtra(EXTRA_NEW_WORLD, false))
+            args.add("--new-world");
         return args.toArray(new String[0]);
     }
 }

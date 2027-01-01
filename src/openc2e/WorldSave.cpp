@@ -28,9 +28,11 @@
 #include "HandMovable.h"
 #include "ObjectLocks.h"
 #include <chrono>
+#include "common/PlainFileName.h"
 #include "common/devenv.h"
 #include "creatures/BrainProfiles.h"
 #include "creatures/Collective.h"
+#include "creatures/CoatEffects.h"
 #include "creatures/Disease.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
@@ -113,8 +115,25 @@ static fs::path stateFile(const fs::path& worlddir) {
 	return worlddir / "save" / "state.txt";
 }
 
+// A crash between the save swap's two renames leaves no save/,
+// only save.old/ -- the last good save. Put it back instead of
+// starting from the world file and deleting it at the next save
+// (c2-android72 audit).
+static void recoverStrandedSave(const fs::path& worlddir) {
+	if (worlddir.empty())
+		return;
+	std::error_code ec;
+	fs::path dest = worlddir / "save", old = worlddir / "save.old";
+	if (!fs::exists(dest / "state.txt", ec) && fs::exists(old / "state.txt", ec) && !fs::exists(dest, ec)) {
+		fs::rename(old, dest, ec);
+		if (!ec)
+			fmt::print("* Recovered this world's save from save.old (a save was interrupted)\n");
+	}
+}
+
 bool HasSavedState(const fs::path& worlddir) {
 	FinishSaving();
+	recoverStrandedSave(worlddir);
 	return !worlddir.empty() && fs::exists(stateFile(worlddir));
 }
 
@@ -445,8 +464,9 @@ static void readInjectedLine(SavedInjected& o, const std::string& key, std::istr
 		if (l >> p.id >> p.sprite >> p.firstimg >> p.x >> p.y >> p.z >> p.base >> p.pose >> p.framerate >> p.frameno >> animkey >> n) {
 			for (size_t i = 0; i < n; i++) {
 				int f;
-				if (l >> f)
-					p.anim.push_back((unsigned char)f);
+				if (!(l >> f))
+					break; // (a count larger than what follows it)
+				p.anim.push_back((unsigned char)f);
 			}
 			o.parts.push_back(p);
 		}
@@ -1069,6 +1089,7 @@ static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::stri
 	Inbreeding::save(out); // (the vigour genes, and those born dying: Inbreeding.h)
 	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
 	Quirks::save(out); // (quirks: Quirks.h)
+	CoatEffects::save(out);
 	Nature::save(out); // (temperament's, the mind's, and the kinds' ways: Nature.h)
 	Collective::save(out); // (who has lost the link; blows they know)
 	Flight::save(out); // (who can fly, and how: Flight.h)
@@ -1270,6 +1291,7 @@ static bool writeSnapshot(const Snapshot& snapshot, std::string& error, std::str
 
 	fs::path dest = worlddir / "save";
 	fs::path old = worlddir / "save.old";
+	recoverStrandedSave(worlddir); // never delete a stranded good save
 	fs::remove_all(old, ec);
 	if (fs::exists(dest))
 		fs::rename(dest, old, ec);
@@ -1769,8 +1791,11 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		if (!t.empty() && t.back() == '\r')
 			t.pop_back();
 	};
-	if (key == "genome")
+	if (key == "genome") {
 		l >> c->genome;
+		if (!isPlainFileName(c->genome)) // (it names a file in save/genomes)
+			c->genome.clear();
+	}
 	else if (key == "female")
 		l >> c->female;
 	else if (key == "variant")
@@ -1783,8 +1808,10 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		l >> c->foot;
 	else if (key == "middle")
 		l >> c->midx >> c->midy;
-	else if (key == "stage")
+	else if (key == "stage") {
 		l >> c->stage;
+		c->stage = std::clamp(c->stage, 0, 6); // an unbounded stage hangs ageing on load
+	}
 	else if (key == "age")
 		l >> c->age;
 	else if (key == "ticks")
@@ -1795,8 +1822,11 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		l >> c->biochem >> c->lifeDecayDue;
 	else if (key == "asleep")
 		l >> c->asleep;
-	else if (key == "baby")
+	else if (key == "baby") {
 		l >> c->baby;
+		if (!isPlainFileName(c->baby))
+			c->baby.clear();
+	}
 	else if (key == "temperament")
 		std::getline(l, c->temperament);
 	else if (key == "temperament-born")
@@ -1861,7 +1891,11 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		}
 	}
 	else if (key == "moniker")
+	{
 		l >> c->moniker;
+		if (!isPlainFileName(c->moniker)) // (it names files of theirs)
+			c->moniker.clear();
+	}
 	else if (key == "parents") {
 		l >> c->mother >> c->father;
 		std::string how;
@@ -1886,7 +1920,12 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		l >> c->born >> c->bornknown;
 		c->hasborn = true;
 	} else if (key == "photo")
-		c->photos.push_back(unescapeLine(restOfLine(l)));
+	{
+		// (only a photo in the world's own folder: a world or creature from
+		// somebody else could name any file here, to be exported or deleted)
+		if (std::string photo = unescapeLine(restOfLine(l)); isPhotoName(photo))
+			c->photos.push_back(photo);
+	}
 	else if (key == "story") {
 		storyEntry e;
 		l >> e.tick >> e.kind >> e.other;
@@ -1900,7 +1939,10 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 	else if (key == "epitaph")
 		c->epitaph = unescapeLine(restOfLine(l));
 	else if (key == "gravephoto")
-		c->gravephoto = unescapeLine(restOfLine(l));
+	{
+		if (std::string photo = unescapeLine(restOfLine(l)); isPhotoName(photo))
+			c->gravephoto = photo;
+	}
 	else if (key == "chemicals") {
 		int v;
 		while (l >> v)
@@ -2067,6 +2109,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Collective::readLine(key, l);
 		} else if (key.rfind("inbred", 0) == 0 || key.rfind("vigour", 0) == 0) {
 			Inbreeding::readLine(key, l);
+		} else if (key.rfind("coat-", 0) == 0) {
+			CoatEffects::readLine(key, l);
 		} else if (key.rfind("quirk", 0) == 0) {
 			Quirks::readLine(key, l);
 		} else if (key.rfind("nature", 0) == 0) {
@@ -2547,6 +2591,7 @@ static void writeOwnGenes(std::ostream& out, const std::string& mon, const std::
 	Inbreeding::save(all, true);
 	Nature::save(all);
 	Quirks::save(all);
+	CoatEffects::save(all);
 	Flight::save(all);
 	Hopping::save(all);
 	for (std::string line; std::getline(all, line);) {
@@ -2567,7 +2612,7 @@ static void readOwnGenes(const std::vector<std::string>& lines, const std::strin
 		l >> key >> who;
 		// (it may have another moniker in this world)
 		std::istringstream as(key == "heredity-loci" || who != was ? line.substr(std::min(line.size(), key.size() + 1)) : mon + " " + restOfLine(l));
-		if (!Heredity::readLine(key, as) && !Inbreeding::readLine(key, as) && !Nature::readLine(key, as) && !Quirks::readLine(key, as) && !Flight::readLine(key, as))
+		if (!Heredity::readLine(key, as) && !Inbreeding::readLine(key, as) && !Nature::readLine(key, as) && !Quirks::readLine(key, as) && !CoatEffects::readLine(key, as) && !Flight::readLine(key, as))
 			Hopping::readLine(key, as);
 	}
 	Heredity::importing(false);
@@ -2723,8 +2768,10 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 		std::error_code ec;
 		fs::path dir = engine.currentworlddir / "photos";
 		fs::create_directories(dir, ec);
-		std::string stem = fs::path(path).stem().string(), ext = fs::path(path).extension().string();
-		std::string name = stem + ext;
+		std::string name = plainFileName(path);
+		if (name.empty())
+			continue;
+		const std::string stem = fs::path(name).stem().string(), ext = fs::path(name).extension().string();
 		for (int n = 1; fs::exists(dir / name, ec) && n < 1000; n++)
 			name = fmt::format("{}_{}{}", stem, n, ext);
 		std::ofstream f(dir / name, std::ios::binary);
@@ -2736,7 +2783,7 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 	if (!s.gravephoto.empty())
 		s.gravephoto.clear();
 	// a baby she carries: its genome back in the user Genetics folder
-	if (!babyName.empty() && !babyData.empty()) {
+	if (isPlainFileName(babyName) && !babyData.empty()) {
 		std::error_code ec;
 		fs::path dir = getUserDataDir() / "Genetics";
 		fs::create_directories(dir, ec);

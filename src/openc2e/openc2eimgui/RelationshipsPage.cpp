@@ -12,7 +12,9 @@
 #include "common/devenv.h"
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
+#include "Cues.h"
 #include "ImGuiUtils.h"
+#include "UiLanguage.h"
 #include "World.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
@@ -93,7 +95,7 @@ void feelingBar(ImVec2 at, float wide, float high, float liking) {
 	const float y = at.y, middle = std::floor(at.x + wide / 2), end = std::floor(middle + reach(liking) * wide / 2);
 	dl->AddRectFilled(ImVec2(at.x, y), ImVec2(at.x + wide, y + high), IM_COL32(60, 60, 66, 255));
 	if (end != middle)
-		dl->AddRectFilled(ImVec2(std::min(middle, end), y), ImVec2(std::max(middle, end), y + high), liking < 0 ? IM_COL32(214, 69, 58, 255) : IM_COL32(76, 175, 80, 255));
+		dl->AddRectFilled(ImVec2(std::min(middle, end), y), ImVec2(std::max(middle, end), y + high), liking < 0 ? Cues::fill(Cues::Bad, IM_COL32(214, 69, 58, 255)) : Cues::fill(Cues::Good, IM_COL32(76, 175, 80, 255)));
 	for (float begins : {-0.2f, 0.2f}) {
 		const float x = std::floor(middle + reach(begins) * wide / 2);
 		dl->AddRectFilled(ImVec2(x, y + high - 3), ImVec2(x + 1, y + high), IM_COL32(150, 150, 156, 255));
@@ -176,11 +178,12 @@ void PopularityPage() {
 				return least ? x.b->affinity < y.b->affinity : x.b->affinity > y.b->affinity;
 			return x.name != y.name ? x.name < y.name : x.agent->getUNID() < y.agent->getUNID();
 		});
-		const float wide = em * 21 + ImGui::GetStyle().CellPadding.x * 6 + ImGui::GetStyle().ScrollbarSize;
+		const float name = UiLanguage::room(em * 11, {"Like you most", "Like you least"}, 4);
+		const float wide = name + em * 10 + ImGui::GetStyle().CellPadding.x * 6 + ImGui::GetStyle().ScrollbarSize;
 		if (!ImGui::BeginTable(id, 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY, ImVec2(wide, listH)))
 			return;
 		ImGui::TableSetupScrollFreeze(0, 1);
-		ImGui::TableSetupColumn(head, ImGuiTableColumnFlags_WidthFixed, em * 11);
+		ImGui::TableSetupColumn(head, ImGuiTableColumnFlags_WidthFixed, name);
 		ImGui::TableSetupColumn("##bar", ImGuiTableColumnFlags_WidthFixed, em * 7);
 		ImGui::TableSetupColumn("##number", ImGuiTableColumnFlags_WidthFixed, em * 3);
 		ImGui::TableHeadersRow();
@@ -402,7 +405,10 @@ void RelationshipsPage() {
 		if (r.hand) {
 			const float h = 2.0f * dot;
 			dl->AddCircleFilled(p, h, IM_COL32(40, 44, 58, 255));
-			dl->AddCircle(p, h, feared ? IM_COL32(170, 60, 200, 255) : feelingColor(r.mine), 24, feared ? 3.0f : 2.0f);
+			if (feared && Cues::on())
+				Cues::brokenRing(dl, p, h, Cues::word(Cues::Bad, IM_COL32(170, 60, 200, 255)), 3);
+			else
+				dl->AddCircle(p, h, feared ? IM_COL32(170, 60, 200, 255) : feelingColor(r.mine), 24, feared ? 3.0f : 2.0f);
 			const float tw = (float)s_hands.width, th = (float)s_hands.height;
 			if (s_hands && tw >= 44 && th >= 21) {
 				const float s = 1.6f * h / 22.0f, x = std::round(p.x - 11 * s), y = std::round(p.y - 10.5f * s);
@@ -411,9 +417,12 @@ void RelationshipsPage() {
 			continue;
 		}
 		dl->AddCircleFilled(p, dot, IM_COL32(235, 235, 225, 255));
-		dl->AddCircle(p, dot, feared ? IM_COL32(170, 60, 200, 255) : feelingColor(r.mine), 16, feared ? 3.0f : 2.0f);
+		if (feared && Cues::on())
+			Cues::brokenRing(dl, p, dot + 1, Cues::word(Cues::Bad, IM_COL32(170, 60, 200, 255)), 3);
+		else
+			dl->AddCircle(p, dot, feared ? IM_COL32(170, 60, 200, 255) : feelingColor(r.mine), 16, feared ? 3.0f : 2.0f);
 		if (r.mine && r.mine->mate)
-			dl->AddCircle(p, dot + 3, IM_COL32(240, 90, 150, 255), 16, 2.0f);
+			dl->AddCircle(p, dot + (Cues::on() ? 5 : 3), Cues::series(5, IM_COL32(240, 90, 150, 255)), 16, 2.0f);
 	}
 	// the names last, over every dot, on a dark backing so they read
 	for (size_t i = 0; i < rows.size(); i++) {
@@ -473,7 +482,7 @@ void RelationshipsPage() {
 		if (clicked && r.agent)
 			KitGoTo(r.agent);
 	}
-	KitNote("Nearer: better liked; on the rim: not met. Line: near half %s's feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.",
+	KitNote(Cues::on() ? "Nearer: better liked; on the rim: not met. Line: near half %s's feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Whole outer ring: mate; broken ring: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about." : "Nearer: better liked; on the rim: not met. Line: near half %s's feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. The hand at the foot is you. Wheel or pinch to zoom, drag to move about.",
 		myName.c_str());
 
 	// ---- the list ----

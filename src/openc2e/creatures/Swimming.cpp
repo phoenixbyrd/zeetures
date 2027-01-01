@@ -841,8 +841,20 @@ float ceilingAt(const Room& r, float x) {
 bool open(const std::shared_ptr<Room>& a, const std::shared_ptr<Room>& b) {
 	return a == b || (world.map->hasDoor(a, b) && world.map->getDoorPerm(a, b) > 0);
 }
+// Whether one standing in a may be in b's water: the same room, a doorway
+// between them, or a room between that opens to both. Not through a wall or
+// a shut door.
+bool reaches(const std::shared_ptr<Room>& a, const std::shared_ptr<Room>& b) {
+	if (open(a, b))
+		return true;
+	for (auto& d : a->getDoors())
+		if (d.first && d.second.perm > 0 && open(d.first, b))
+			return true;
+	return false;
+}
 constexpr int CLIMB_TICKS = 10;
 const bool s_watch = devenv("OPENC2E_WATCH_SWIM") != nullptr; // developer aid: what each swimmer does
+const bool s_throughWalls = devenv("OPENC2E_SWIM_THROUGH_WALLS") != nullptr; // developer aid: may start through a shut door, as before (to compare)
 const bool s_noSwim = devenv("OPENC2E_NO_SWIM") != nullptr; // developer aid: deep water as before swimming (to compare)
 // developer aid: OPENC2E_SWIM_SKILL=s sets every swimmer's three skills to s
 // (0 to 1) as it goes in, for trying novices and strong swimmers
@@ -864,6 +876,7 @@ void paceOf(Creature* c, float& rate, float& ceil) {
 // rooms joined above, open floors between), its bed, and whether there is
 // air above the surface.
 static constexpr float UNDER_ROOF = 14.0f; // px: the middle of its body at least this far under a roof over the water (rock, a dock)
+static constexpr float ON_BED = 8.0f; // px: and at least this far over the bed
 
 bool SkeletalCreature::waterColumn(float x, float y, WaterColumn& c) {
 	if (!world.map)
@@ -878,6 +891,7 @@ bool SkeletalCreature::waterColumn(float x, float y, WaterColumn& c) {
 	// swimming creature on the western dock")
 	if (!r || r->shutForGood())
 		return false;
+	c.room = r;
 	std::shared_ptr<Room> top = r;
 	for (int k = 0; k < 8; k++) {
 		std::shared_ptr<Room> above = world.map->roomAt(x, ceilingAt(*top, x) - 2);
@@ -1346,6 +1360,9 @@ bool SkeletalCreature::amphibianHopIn() {
 // *can* also walk on the seabed, if they like"): spells of each, of half a
 // minute to a minute and a half, two in five of them on the bed.
 bool SkeletalCreature::walksTheBed() {
+	static const bool never = devenv("OPENC2E_NO_BED_WALK") != nullptr; // developer aid: it always swims
+	if (never)
+		return false;
 	if (world.tickcount >= bedSpellUntil) {
 		const unsigned int h = (getUNID() * 2654435761u) ^ (world.tickcount * 40503u);
 		const bool was = bedWalking;
@@ -1466,6 +1483,22 @@ bool SkeletalCreature::swimTick() {
 		WaterColumn c;
 		if (!calculated || !bodyMiddle(mx, my) || !waterColumn(mx, my, c) || !SwimPhysics::deepEnough(c.surface, c.bed) || my < c.surface - 2)
 			return false;
+		// The water it leans over must be water it can get to from where its
+		// feet are: one against the airlock's wall has its middle over the sea
+		// on the other side, and swam away through the shut door (owner's
+		// clip, 2026-12-31: "that shouldn't be possible").
+		// (Falling, as one just let go by the hand, by where its foot is, not
+		// its box: against that wall the box's middle is over the sea too.)
+		std::shared_ptr<Room> stands = !falling ? downfootroom : nullptr;
+		if (!stands) {
+			const int foot = downfoot_left ? 11 : 12;
+			stands = world.map->roomAt(x + (float)attachmentX(foot, 1), y + (float)attachmentY(foot, 1) - 2.0f);
+		}
+		if (stands && c.room && !s_throughWalls && !reaches(stands, c.room)) {
+			if (s_watch && world.tickcount % 20 == 0)
+				fmt::print("* WATCH SWIM t{} unid {} kept from water at {:.0f},{:.0f}: room {} does not open to {}\n", world.tickcount, getUNID(), mx, my, stands->id, c.room->id);
+			return false;
+		}
 		// Under a ceiling it swims only when dropped there (by the hand,
 		// or another that carried it), its feet in the water too, and where
 		// there is a way through the water to air. Otherwise such water is
@@ -1506,8 +1539,8 @@ bool SkeletalCreature::swimTick() {
 		velx = vely = 0;
 		downfootroom.reset();
 		if (s_watch)
-			fmt::print("* WATCH SWIM t{} unid {} in at {:.0f},{:.0f} surface {:.0f} bed {:.0f}{}{}; skill {:.2f} {:.2f} {:.2f} {:.2f}, {} ways out known\n", world.tickcount, getUNID(), mx, my, c.surface, c.bed,
-				c.open ? "" : " (under a ceiling)", oc && oc->mindIntoWater && !(lastCarriedTick && world.tickcount <= lastCarriedTick + 50) ? " (on purpose)" : "", swimSkill().stayUp, swimSkill().stroke, swimSkill().wayOut, swimSkill().under, swimSkill().exits.size());
+			fmt::print("* WATCH SWIM t{} unid {} in at {:.0f},{:.0f} surface {:.0f} bed {:.0f}{}{}; skill {:.2f} {:.2f} {:.2f} {:.2f}, {} ways out known; foot at {:.0f} in room {}\n", world.tickcount, getUNID(), mx, my, c.surface, c.bed,
+				c.open ? "" : " (under a ceiling)", oc && oc->mindIntoWater && !(lastCarriedTick && world.tickcount <= lastCarriedTick + 50) ? " (on purpose)" : "", swimSkill().stayUp, swimSkill().stroke, swimSkill().wayOut, swimSkill().under, swimSkill().exits.size(), x + (float)attachmentX(downfoot_left ? 11 : 12, 1), stands ? (int)stands->id : -1);
 	}
 	const bool awake = !creature->isAsleep() && !(oc && oc->isUnconscious());
 	water.tickX = water.x, water.tickY = water.y; // (drawn gliding from here: swimGlide)
@@ -1819,10 +1852,13 @@ bool SkeletalCreature::swimRoute(float x, float y, float gx, float gy, std::vect
 }
 
 // whether a swimmer in `here` can be at (x, y): water, in that room or
-// one joined to it by a doorway it fits through
+// one joined to it by a doorway it fits through, and over its floor: a sea
+// room's bed is drawn well above the bottom of the room (75 px in the east
+// sea), and a sleeper sank through it to there (owner's clip, 2026-12-31:
+// "when asleep, this creature sank below the floor of the sea")
 bool SkeletalCreature::swimmableFrom(const std::shared_ptr<Room>& here, float x, float y) const {
 	std::shared_ptr<Room> r = world.map->roomAt(x, y);
-	if (!r || r->type != 2)
+	if (!r || r->type != 2 || y > r->floorYatX(x))
 		return false;
 	return r == here || (here && world.map->hasDoor(here, r) && world.map->getDoorPerm(here, r) >= (int)size);
 }
@@ -1878,6 +1914,10 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	// (up in the rock over a roofed stretch: down into the water again)
 	if (!c.open && water.y < c.surface + UNDER_ROOF)
 		water.y = std::min(c.surface + UNDER_ROOF, water.y + 4);
+	// (down in the ground under the bed, as sleepers sank before 0.110.0: up
+	// onto it again)
+	if (water.y > c.bed - ON_BED && c.bed - c.surface > UNDER_ROOF + ON_BED)
+		water.y = std::max(c.bed - ON_BED, water.y - 4);
 
 	// what its mind is going for, if that is under water
 	Agent* want = nullptr;
@@ -1903,7 +1943,7 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 			std::shared_ptr<Room> tr = world.map->roomAt(cx, cy);
 			WaterColumn tc;
 			if (tr && tr->type == 2 && waterColumn(cx, cy, tc) && cy > tc.surface + 20)
-				want = t, gx = cx, gy = cy;
+				want = t, gx = cx, gy = std::min(cy, tc.bed - ON_BED);
 		}
 	}
 

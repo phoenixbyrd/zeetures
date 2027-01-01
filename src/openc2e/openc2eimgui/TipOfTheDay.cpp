@@ -212,6 +212,7 @@ void DrawTipOfTheDay() {
 	ImGuiViewport* vp = ImGui::GetMainViewport();
 	ImGui::SetNextWindowPos(vp->WorkPos + ImVec2(vp->WorkSize.x * 0.5f, 110), ImGuiCond_Appearing, ImVec2(0.5f, 0));
 	ImGui::SetNextWindowSizeConstraints(ImVec2(460, 0), ImVec2(460, FLT_MAX));
+	ImGuiUtils::RegisterBackWindow("Tip of the Day", &s_open);
 	if (!ImGui::Begin("Tip of the Day", &s_open, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse)) {
 		ImGui::End();
 		return;

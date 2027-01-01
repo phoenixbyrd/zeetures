@@ -51,6 +51,7 @@ class Engine {
 	std::vector<std::string> cmdline_args;
 	std::string cmdline_world;
 	bool cmdline_new_world = false; // --new-world: the chooser's new-world form, past any launch world
+	std::string cmdline_ask_world; // --ask-world: chooser with this world selected, asking (protected worlds from the Android launcher)
 	bool cmdline_no_world_chooser = false;
 
 	std::string gamename;

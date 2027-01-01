@@ -691,3 +691,41 @@ picker chooses where the .zex goes; import picks a .zex/.exp
 through the system picker. Android picker content:// URIs are
 staged through SDL file I/O into Exported Creatures, so a
 failed export copy keeps the staged file and names it.
+
+## c2-android72: upstream v0.110.0-v0.111.0 merged; daily audit
+
+Daily upstream check 2027-01-01: 90 upstream commits
+(66333c8f..bf18d1ea) merged, no Android changes dropped.
+Highlights: interface in 24 languages (right-to-left Arabic/
+Hebrew included), colour-blind colours and marks, Choose a
+World copy/protect/delete with a big delete warning, coat
+gifts/drawbacks, talking under water, damaged-file hardening.
+Fork creature-mind still cannot fast-forward (workflow scope);
+android carries the merge.
+
+Audit fixes in this build: right-to-left touch routing (taps
+land on the control seen, not its mirror); swipe+second finger
+and quick/small pinch no longer become pickup/drop; tap on a
+creature while carrying selects only; third/re-grip fingers
+stay inert until all lift; Back works while typing, holding
+Back does not cascade, Back closes Tip/Update/Clip; protected
+worlds ask their password from Continue/world cards too, a
+damaged lock.txt fails closed, folder-switch cannot open a
+protected world silently, Save As/base copies keep protection;
+a stranded save.old is recovered, staged export/import never
+overwrites a kept creature file, import is disabled while
+carrying; loading music honours saved sound settings and
+world sounds no longer unmute against a saved off; art
+re-extracts per APK version staged-then-swapped, Play tap no
+longer freezes waiting for art; a cancelled update install is
+remembered. Deferred, named: world-switch relaunch still exits
+to Play, quit-save failure still silent, installer copy not
+staged/swapped, Eye View corner overlap, COB cache field
+staleness. Zero bugs is not claimed; the phone decides.
+
+Version 0.111.0-c2-android72, installs over c2-android71
+keeping worlds and data. Phone checks: install over with
+world intact; language picker (try Arabic: taps land where
+seen); pinch/swipe boundaries; protected world from Continue
+asks password; Back closes Tip; loading music respects
+settings; colour-blind marks; Choose a World copy/delete.

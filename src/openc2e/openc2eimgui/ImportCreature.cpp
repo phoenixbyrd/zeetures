@@ -16,6 +16,7 @@
  */
 
 #include "FileDialogs.h"
+#include "creatures/TestCreatures.h"
 #include "ImGuiUtils.h"
 #include "ImportCreature.h"
 #include "common/devenv.h"
@@ -309,6 +310,21 @@ std::string uriDisplayName(const std::string& uri) {
 		safe += (std::isalnum((unsigned char)ch) || ch == ' ' || ch == '-' || ch == '_' || ch == '.') ? ch : '_';
 	return safe.empty() ? std::string("creature.zex") : safe;
 }
+// A staged file can be a kept creature's only copy (copy-out
+// failed): never truncate an existing staged file, stage beside
+// it under a fresh name (c2-android72 audit)
+fs::path uniqueStagedPath(const fs::path& dir, const std::string& filename) {
+	fs::path want = dir / filename;
+	std::error_code ec;
+	if (!fs::exists(want, ec))
+		return want;
+	std::string stem = want.stem().string(), ext = want.extension().string();
+	for (int i = 1;; i++) {
+		fs::path cand = dir / (stem + "_" + std::to_string(i) + ext);
+		if (!fs::exists(cand, ec))
+			return cand;
+	}
+}
 bool stageContentUri(const std::string& uri, fs::path& staged, std::string& err) {
 	size_t size = 0;
 	void* data = SDL_LoadFile(uri.c_str(), &size);
@@ -321,9 +337,10 @@ bool stageContentUri(const std::string& uri, fs::path& staged, std::string& err)
 	std::error_code ec;
 	fs::path dir = getUserDataDir() / "Exported Creatures";
 	fs::create_directories(dir, ec);
-	staged = dir / uriDisplayName(uri);
-	if (staged.extension().empty())
-		staged += ".zex";
+	std::string stagedName = uriDisplayName(uri);
+	if (fs::path(stagedName).extension().empty())
+		stagedName += ".zex";
+	staged = uniqueStagedPath(dir, stagedName);
 	std::ofstream out(staged, std::ios::binary | std::ios::trunc);
 	out.write((const char*)data, (std::streamsize)size);
 	SDL_free(data);
@@ -373,7 +390,7 @@ bool exportTo(std::string path, std::string& message) {
 		std::error_code ec;
 		fs::path dir = getUserDataDir() / "Exported Creatures";
 		fs::create_directories(dir, ec);
-		fs::path staged = dir / ((safe0.empty() ? std::string("creature") : safe0) + ".zex");
+		fs::path staged = uniqueStagedPath(dir, (safe0.empty() ? std::string("creature") : safe0) + ".zex");
 		if (!exportTo(staged.string(), message))
 			return false; // export itself failed; message says why
 		if (copyFileToContentUri(staged, path)) {
@@ -513,8 +530,9 @@ bool ImportExportedCreature(const fs::path& path, std::string& message) {
 void RequestExportCreature() {
 	auto sel = world.selectedcreature.lock();
 	auto* ca = sel ? dynamic_cast<CreatureAgent*>(sel.get()) : nullptr;
-	if (engine.version != 2 || !ca || !ca->getCreature() || !ca->getCreature()->isAlive() || sel->isDying())
-		return;
+	if (engine.version != 2 || !ca || !ca->getCreature() || !ca->getCreature()->isAlive() || sel->isDying() ||
+		TestCreatures::is(sel.get()))
+		return; // test creatures are refused here, not after the file pick
 	s_exporting = AgentRef(sel);
 	s_askExport = true;
 	zlog::logf("export creature: asked from the action bar");
@@ -575,7 +593,18 @@ void ImportCreatureTick() {
 	}
 	if (ImGui::BeginPopupModal("Export Creature", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
 		auto a = s_exporting.lock();
-		std::string name = a ? creatureName(a.get()) : "";
+		auto* aca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+		if (!aca || !aca->getCreature() || !aca->getCreature()->isAlive() || a->isDying()) {
+			// died/left while the confirm was up: say so, never
+			// a blank "Export ?" that silently does nothing
+			ImGui::TextUnformatted("That creature is no longer here to export.");
+			if (ImGui::Button("Close")) {
+				s_exporting = AgentRef();
+				ImGui::CloseCurrentPopup();
+			}
+			ImGui::EndPopup();
+		} else {
+		std::string name = creatureName(a.get());
 		ImGui::TextUnformatted(fmt::format("Export {}?", name).c_str());
 		ImGui::TextUnformatted("They leave this world and go into a file. Import Creature brings them back,");
 		ImGui::TextUnformatted("here or in another Creatures 2 world, as they were: their body, mind, words, and life story.");
@@ -603,6 +632,7 @@ void ImportCreatureTick() {
 #endif
 			s_exporting = AgentRef();
 			ImGui::CloseCurrentPopup();
+		}
 		}
 		ImGui::EndPopup();
 	}

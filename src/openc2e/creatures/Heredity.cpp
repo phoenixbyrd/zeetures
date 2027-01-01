@@ -79,6 +79,11 @@ const std::vector<Locus>& loci() {
 			"Unseen unless the coat is monochrome. Two copies soften the tone: black to slate, chocolate to ash, rust to cream, fawn to sandy.", "tone"},
 		{"tonered", "Red tone", nullptr, RECESSIVE, 0.00025f, 0.5f,
 			"Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.", "tone"},
+		// Coats have gifts and drawbacks (CoatEffects.h, 2026-12-31); with
+		// this gene a coat is only a colour. No founder has it: it comes by
+		// mutation, or from a breed made so in the Breed Builder
+		{"plaincoat", "Plain coat", nullptr, DOMINANT, 0.00025f, 0.0f,
+			"Their coat is only a colour: it brings none of the gifts and drawbacks a coat can. One copy is enough.", "coat"},
 		// Rich milk (owner, 2026-12-19): how much milk a nurser gives
 		// (Nursing.h). Uncommon in founders, 0.15 a copy: about 72% of them
 		// have none (a modest top-up beside solid food), 26% one copy (more),
@@ -274,7 +279,7 @@ std::vector<std::string> shownNames(const std::string& moniker, const char* grou
 			continue;
 		std::string name = l.dominance == PARTIAL && n == 1 && l.partName ? l.partName : l.name;
 		if (std::string(l.key) == "speckled")
-			name += fmt::format(" ({} print)", Morphs::printWord(Morphs::printStrength(moniker)));
+			name += Morphs::printNote(Morphs::printStrength(moniker));
 		if (std::string(l.key) == "monochrome")
 			name += fmt::format(" ({})", Morphs::toneOf(moniker).key);
 		if (std::string(l.key) == "starfreckle")
@@ -672,8 +677,13 @@ float printStrength(const std::string& moniker) {
 	return levels[std::clamp(print + copies(moniker, "printdepth"), 1, 4) - 1];
 }
 
-const char* printWord(float k) {
-	return k >= 0.75f ? "full" : k >= 0.6f ? "bold" : k >= 0.45f ? "soft" : "faint";
+// (whole texts, for the other languages: "bold" alone is a temperament there)
+const char* printNote(float k) {
+	return k >= 0.75f ? " (full print)" : k >= 0.6f ? " (bold print)" : k >= 0.45f ? " (soft print)" : " (faint print)";
+}
+
+const char* printIs(float k) {
+	return k >= 0.75f ? "so the print is full" : k >= 0.6f ? "so the print is bold" : k >= 0.45f ? "so the print is soft" : "so the print is faint";
 }
 
 bool anyShown(const std::string& moniker) {
@@ -752,8 +762,14 @@ PartLook lookForMoniker(const std::string& mon, char part) {
 	// then a slate blue over it; dusky or melanistic first makes it darker)
 	if (strength(mon, "axanthic") > 0)
 		mute(1.0f, 0.0f), tinge(78, 100, 138, 0.45f);
-	if (strength(mon, "piebald") > 0 && piebaldParts(mon).find(part) != std::string::npos)
-		mute(1.0f, 0.66f), tinge(255, 250, 240, 0.15f);
+	// (a patch has no pigment: snow white, as an albino's coat, and none of
+	// the colours above; owner, 2026-12-31. The flat white before hid a white
+	// face's eyes)
+	if (strength(mon, "piebald") > 0 && piebaldParts(mon).find(part) != std::string::npos) {
+		look.snow = true;
+		look.mono = Mono();
+		look.steps.clear();
+	}
 	// the jaguar print (owner, 2026-12-18), never on the face: the head and
 	// Creatures Village's ears
 	if (float k = printStrength(mon); k > 0 && part != 'a' && part != 'o' && part != 'p') {

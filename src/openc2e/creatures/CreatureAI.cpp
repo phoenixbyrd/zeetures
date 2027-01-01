@@ -730,12 +730,23 @@ void Creature::chooseAgentsInto(std::vector<AgentRef>& chosenagents, float sight
 	// (over World::agentsNow, a plain array in the same order, and each
 	// object's size asked once: performance, 2026-12-12. Nothing here runs a
 	// script or makes or kills an object, so the array stays as it is.)
+	const bool grendel = engine.version == 2 && parentagent->family == 4 && parentagent->genus == 2;
+	const float lookRange = parentagent->range;
 	for (Agent* a : world.agentsNow()) {
 		// if agent category is -1 or outside of our #categories, continue
 		if (a->category < 0)
 			continue;
 		if (a->category >= (int)chosenagents.size())
 			continue;
+		// (a grendel notices some coats from further off, and some hardly at
+		// all: CoatEffects.h)
+		if (grendel) {
+			parentagent->range = lookRange;
+			if (a->family == 4 && a->genus != 2)
+				if (auto* ca = dynamic_cast<CreatureAgent*>(a))
+					if (auto* seen = dynamic_cast<oldCreature*>(ca->getCreature()))
+						parentagent->range = lookRange * seen->coat.seen;
+		}
 
 		// if we already chose an agent from this category, continue
 		if (chosenagents[a->category])
@@ -760,6 +771,7 @@ void Creature::chooseAgentsInto(std::vector<AgentRef>& chosenagents, float sight
 
 		possibles[a->category].push_back(a->shared_from_this());
 	}
+	parentagent->range = lookRange;
 	if (static const bool check = devenv("OPENC2E_CHECK_LOOK") != nullptr; check) {
 		// (developer aid: the old walk over world.agents beside the new, each look)
 		static unsigned long looks = 0, differ = 0;
@@ -1212,7 +1224,11 @@ static void struckCosts(oldCreature* self, Agent* body, StimulusEvent& felt) {
 			body->vely = -4.0f;
 		}
 	}
-	(void)self;
+	// (an erythristic one's blows hurt it less: CoatEffects.h)
+	if (const float less = CoatEffects::painFactor(self->coat.coat); less < 1)
+		for (size_t k = 0; k < 4; k++)
+			if (felt.chem[k] == 18)
+				felt.amount[k] = (int)std::lround(felt.amount[k] * less);
 }
 
 // the Hive mind (Hive.h): a member in pain, the others of its hive near it
@@ -2625,6 +2641,8 @@ MindPerception oldCreature::buildPerception() {
 			// walking, not being in water: the pond's bed is the way to the
 			// cave behind its waterfall)
 			p.breath = breathLeft();
+			p.spokenAway = spokenAway;
+			spokenAway = 0;
 			p.breathesWater = breathesWater();
 			p.dryness = p.breathesWater ? dryness : 0.0f;
 			// one that breathes only water (an adult MerNorn), out of it, is
@@ -2774,6 +2792,7 @@ MindPerception oldCreature::buildPerception() {
 		}
 	}
 	Quirks::look(this, p);
+	CoatEffects::look(this, p);
 	return p;
 }
 
@@ -3285,6 +3304,7 @@ void oldCreature::tickMind() {
 	}
 
 	resistsleep = out.resistSleep;
+	holdTongue = out.holdTongue;
 	// Asleep with no sleep going on (2026-11-22): a sleep script cut short
 	// by another script (a shiver, a walk) never gets to its ASLP 0, and the
 	// creature slept on with no sleep stimuli, its Sleepiness never falling,

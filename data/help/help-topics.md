@@ -78,6 +78,7 @@ Each world is its own copy of Albia, with its own creatures and history. When Ze
   - **Protect:** gives it a password, asked before it opens (here, in the first window, or at launch), before it is deleted, and before the password is taken off or changed. It keeps the world from being opened in Zeetures; its files are not encrypted. Forgotten, the password cannot be found again: keep it somewhere safe.
   - **Unprotect:** takes the password off, once you have typed it.
   - **Delete:** puts the world in the Trash (the Recycle Bin on Windows), with its save, photos, and settings, after asking; it can be put back from there. The world you are playing cannot be deleted: open another first.
+  - **In the first window** (Choose a World), the same buttons are under the list, with one more: **Copy** makes a second world just like the one chosen, under a name of its own.
 - **Always open this world at launch:** a tick box in the first window, and in File > Preferences > World. Zeetures then starts in that world without asking. Untick it to be asked again. If Zeetures closed while opening the world last time, it asks, so that you are never stuck.
 
 ### What is saved
@@ -238,19 +239,35 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 
 ## Preferences
 
-File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
+File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 
-- **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+- **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 - **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, whether W, A, S, and D move the view, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
 
 The toolbars, bubbles, and full screen stay in their menus, too, to flip while you play; the halo is on the toolbar and in the Camera menu, and the sounds can be turned on and off under File > Sound, too.
+
+## Colour-blind colours and marks
+
+Tick **Colour-blind colours and marks** in File > Preferences > Display if green and red, or any other colours in the kits, are hard for you to tell apart. One set of colours suits every kind of colour blindness, so there is nothing else to choose, and marks beside the colours say the same without any colour. It is the same for every world. Where the Help names green or red, read these instead:
+
+- **Blue is good, pale gold is in between, and orange is bad,** wherever the kits had green, amber, and red.
+- **Bars:** diagonal stripes on the orange ones.
+- **The Mind Kit's Learned page:** a + in the dots of what turned out better, and a - in those that turned out worse. A whole ring: you have tickled them for it. A broken ring: you have slapped them.
+- **Under each choice that has turned out:** an arrow down before a need that eased, and an arrow up before one that grew.
+- **Graphs, kinds of need, and pinned rooms:** each has a symbol of its own, such as a circle, a square, or a triangle, on its line and in the list.
+- **The Ecology Kit's map:** the scale runs from dark blue, the lowest, to yellow, the highest. Norns are round, ettins square, and grendels triangles; a broken orange ring means ill.
+- **The Relationships map:** a broken ring means feared, and a whole outer ring means mate.
+- **The hand's Lock position and Gravity toggle lamps:** orange with a bar across means locked, or staying where you let go. Blue means free, and an arrow down, falling.
+- **The Rooms layer:** white for the room under the hand, light blue for those joined to it, and orange for the rest.
+
+The game's own pictures, such as fruit, eggs, and the lamps on machines, keep their colours.
 
 ## Words and languages
 
@@ -265,6 +282,12 @@ Creatures learn 81 words: what to do (push, eat, come...), things (food, toy, No
 - If two meanings share a word, the list says so: creatures would take it as both.
 
 The teaching computers show the words in use, and creatures say them in speech bubbles.
+
+### The program's language
+
+Zeetures asks for a language the first time it starts. File > Preferences > Display, under Language, changes it at any time: the menus, kits, notices, and this Help, in every world on this computer. The words creatures learn are chosen apart from it, as above.
+
+The translations were made by AI and have not yet been checked by native speakers, so some wording may be wrong. Corrections are welcome.
 
 ### Letters
 
@@ -589,6 +612,10 @@ Amphibians whose breed is born to the water, such as Frog Norns and MerNorns, li
 
 A MerNorn baby breathes only air, so one who hatches on the seabed swims for land at once. Most have breath enough to reach it, even from the deepest water in Albia, but you can always lift them out with the hand.
 
+### Talking under water
+
+Voices are muffled under water. A creature who breathes only air spends the breath they are holding on every word: five seconds' worth for a short remark, and up to twelve for a long one, of the eighty a full breath lasts. They learn from it to keep quiet until they are up again, soonest when they have little breath left. The [[Mind Kit]]'s Genes page says how far they have learned it. (Thanks to late for the idea.)
+
 ### Swimming, or not
 
 **File > Preferences > World > Creatures can swim** is ticked unless you change it, for each world. Unticked, deep water is as it was in Creatures 2: creatures sink and walk along the bottom for as long as their breath lasts, nobody chooses to go in, and the verb computer does not teach "swim." Breeds born to the water, which breathe it or have a fish's tail, swim all the same. What a creature has learned of swimming is kept for when you tick it again.
@@ -774,7 +801,7 @@ A fear is learned from a fright, and wears off if nothing comes of it for long e
 
 ### Quirks learned from life
 
-What teaches each one is in italics.
+The end of each line says what teaches it.
 
 - **Afraid of heights:** keeps back from ledges, and off high places. Since a bad fall.
 - **Afraid of lifts:** will not work a lift if they can help it. Since they were hurt or frightened in one.
@@ -950,6 +977,28 @@ The pictures a creature is drawn with come from their breed, and their genes col
 - The Body tab of the [[Health Kit]] says how a creature is tinted, and their parents too while they are in the world.
 - The colour morphs, such as albino and speckled, are other genes, and show over the tint.
 - To see every creature in their breed's own colours instead, untick "Creatures are tinted by their colour genes" in File > Preferences > Creatures. The genes are inherited all the same.
+
+### What coats do
+
+A coat can be more than a colour. Each brings something good, something awkward, or both, and all of it is mild: nobody dies of their coat.
+
+- **Albino:** they see less far in bright daylight, and strong sun makes them sore. They learn from it, and after a few times they go and find shade before it hurts. At dusk, at night, and in caves they are lively.
+- **Melanistic:** they feel the heat sooner, but they keep warm in the cold, catch fewer illnesses, and get over them faster. A dusky creature, with one copy of the gene, has half of all this.
+- **Piebald:** calmer, and quicker to grow fond of the hand. About half of those with a white face are hard of hearing, and miss some of what is said to them. Say it again.
+- **Erythristic:** they catch the sun a little, and blows and falls hurt them less.
+- **Xanthic:** mates find them attractive while they are well. When they are ill or very hungry, their gold dulls until they are better.
+- **Leucistic:** they keep cooler in the heat, but grendels notice them from further away.
+- **Axanthic:** grendels hardly see them by water and rock, and mates notice them a little less too.
+- **Speckled:** grendels hardly see them among plants while they keep still.
+- **Starfreckle:** their light comforts others in the dark, and draws fish and insects. At night they cannot hide, and grendels notice them from further away.
+- **Monochrome:** nothing. It is only a colour.
+
+Only a coat that shows does anything. One hidden under another, or carried in a single copy, does nothing, except in a dusky creature.
+
+- The Body page of the [[Health Kit]] says what a creature's coat does, and the Fitness page says when it is troubling them.
+- It is all inherited with the coat, and goes with a creature you export.
+- **Plain coat** is a rare gene that makes a coat only a colour. The [[Breed Builder]] can give it to a breed.
+- To make every coat in this world only a colour, untick "Coats have gifts and drawbacks" in File > Preferences > World.
 
 ### Inbreeding
 
@@ -1771,10 +1820,11 @@ What a creature feels, how they decide, and what they know. (It shows nothing fo
 - **What they are doing now, and why.**
 - **What they weighed** at their last choice, and how much each option should have eased their needs. Rest the pointer on one for where the expectation comes from: which need, how often they have tried, how much was curiosity.
 - **How their last choices turned out:** finished, ran out of time, got nowhere, the thing went away, or another need grew too strong.
+- **Your tickles and slaps.** They take one to be for what they are doing at that moment, or did to something or someone just before, so be quick: three seconds later is too late. The page says what your last one was for, and marks it in the lists.
 
 ### Learned
 
-Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one.
+Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 
 ### Genes
 
@@ -1906,7 +1956,7 @@ More than a hundred things to do and to see, from a first hatching to a dynasty 
 
 ### This world
 
-Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
+Each world keeps its own: which have been earned, when, and by whom. Click one that a creature here earned to go to them.
 
 - **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
 - **The order:** by kind, newest first, or oldest first, from the second list at the top. Those not earned yet come after.
@@ -1926,7 +1976,7 @@ A world first opened since achievements came in has them from then on. Nothing t
 
 ### Good to know
 
-- An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+- An achievement's notice opens the kit at it, and goes to the creature that earned it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
 - The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
 
 ## Cryolab
@@ -1937,6 +1987,8 @@ The tall cryo cabinet on the domed lab's floor, beside the glass lift, freezes a
 ### Waking the cabinet
 
 The cabinet sleeps until the Cryolab wakes in a world: after twenty-five splices in the gene lab with two creatures each (a copy of one creature does not count), or once lightning has raised the dead. Until then its little screen counts the splices. When it wakes, the lab's power comes on if it was off, the view swings to the cabinet, its door opens and shows a snowflake, and the snowflake on the toolbar glows for a while. It stays awake in that world for good.
+
+From then on it is active in your other worlds too, new ones included, without the splices or the lightning. To have each world wake it for itself, untick **File > Preferences > World > Cryolab active in every world**, which is there once you have unlocked the Cryolab. A world that has woken it for itself keeps it either way.
 
 ### Freezing a creature
 

@@ -1,11 +1,13 @@
 #include <cfloat>
 #include "common/devenv.h"
 #include "creatures/Collective.h"
+#include "creatures/CoatEffects.h"
 #include "creatures/Experiments.h"
 #include "C2ToolBar.h"
 #include "sdlbackend/ZLog.h"
 #include "sdlbackend/MenuGeometry.h"
 #include "sdlbackend/TouchControls.h" // kit/action bars + creature nav
+#include "Cues.h"
 #include "C1Layer.h"
 #include "HandMovable.h"
 
@@ -15,6 +17,7 @@
 #include <array>
 #include <functional>
 #include <mutex>
+#include <span>
 #include <fstream>
 
 #include "BrainViewer.h"
@@ -89,6 +92,8 @@
 #include "Openc2eImGui.h"
 #include "common/UiPointer.h"
 #include "Scriptorium.h"
+#include "LanguageWindow.h"
+#include "UiLanguage.h"
 #include "caosVM.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/peFile.h"
@@ -161,7 +166,7 @@ static bool ToolButton(TextureRect icon, bool enabled, const char* label) {
 	const ImGuiStyle& st = ImGui::GetStyle();
 	ImFont* font = ImGui::GetFont();
 	float fs = ImGui::GetFontSize(); // (the pixel font does not scale cleanly)
-	ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0, label);
+	ImVec2 ts = font->CalcTextSizeA(fs, FLT_MAX, 0, UiLanguage::shown(label).c_str());
 	ImVec2 p = ImGui::GetCursorScreenPos();
 	float bw = icon.w + st.FramePadding.x * 2, bh = icon.h + st.FramePadding.y * 2;
 	float w = std::max(bw, ts.x + 6);
@@ -274,7 +279,7 @@ static void DrawObjectToolTip() {
 static bool HaloShown() {
 	// (the one found last time, while it is there; else looked for again)
 	static AgentRef last;
-	if (last && !last->isDying() && last->family == 2 && last->genus == 1 && last->species == 3)
+	if (auto held = last.lock(); held && !held->isDying() && held->family == 2 && held->genus == 1 && held->species == 3)
 		return true;
 	static unsigned int looked = 0;
 	unsigned int now = engine.get_ticks_msec();
@@ -282,7 +287,7 @@ static bool HaloShown() {
 		return false;
 	looked = now;
 	for (auto& a : world.agents)
-		if (a && a->family == 2 && a->genus == 1 && a->species == 3) {
+		if (a && !a->isDying() && a->family == 2 && a->genus == 1 && a->species == 3) {
 			last = AgentRef(a);
 			return true;
 		}
@@ -290,7 +295,8 @@ static bool HaloShown() {
 }
 
 static bool CanToggleHalo() {
-	return (bool)world.selectedcreature && world.scriptorium->getScript(0, 1, 0, 0) != nullptr;
+	auto sel = world.selectedcreature.lock();
+	return sel && !sel->isDying() && world.scriptorium->getScript(0, 1, 0, 0) != nullptr;
 }
 
 static void ToggleHalo() {
@@ -317,6 +323,7 @@ static void GoToFavoritePlace(int i) {
 	if (i < 0 || i >= (int)world.favoriteplaces.size())
 		return;
 	auto& f = world.favoriteplaces[i];
+	UiLanguage::keep(f.name);
 	engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 	engine.camera->moveToGlobal(f.x, f.y, UiPanStyle());
 }
@@ -380,7 +387,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.109.3"
+#define OPENC2E_FORK_VERSION "0.111.0"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -729,7 +736,7 @@ static void DrawC2MenuBar() {
 		if (ImGui::BeginMenu("Open World", worlds.size() > 1 || (worlds.size() == 1 && worlds[0].name != engine.currentworld))) {
 			for (auto& w : worlds) {
 				bool current = w.name == engine.currentworld;
-				if (ImGui::MenuItem(w.name.c_str(), nullptr, current, !current)) {
+				if (const ImGui::TextAsIs asIs; ImGui::MenuItem(w.name.c_str(), nullptr, current, !current)) {
 					if (WorldProtected(w.dir))
 						OpenWorldPicker(w.name); // (its password first)
 					else
@@ -895,7 +902,7 @@ static void DrawC2MenuBar() {
 			for (size_t i = 0; i < world.favoriteplaces.size(); i++) {
 				auto& f = world.favoriteplaces[i];
 				ImGui::PushID((int)i);
-				if (!f.name.empty() && ImGui::MenuItem(f.name.c_str())) {
+				if (const ImGui::TextAsIs asIs; !f.name.empty() && ImGui::MenuItem(f.name.c_str())) {
 					f.name.clear();
 					f.x = f.y = 0;
 				}
@@ -1069,8 +1076,8 @@ static void DrawC2MenuBar() {
 		ImGui::TextUnformatted("by DotairZee, developed alongside Claude (Anthropic's AI)");
 		// (owner, 2026-12-03)
 		ImGui::TextUnformatted("Lead playtester: Caitlin Koi");
-		// (owner, 2026-12-17: "credit \"Plague Bunni\" as a playtester")
-		ImGui::TextUnformatted("Playtester: Plague Bunni");
+		// (owner, 2026-12-17 and 2026-12-31; "late" is lower-case)
+		ImGui::TextUnformatted("Playtesters: Plague Bunni, late");
 		// (owner, 2026-11-15: "this build is a labor of love by an old fan";
 		// British spelling, as all the game's own text)
 		ImGui::TextUnformatted("A labour of love by an old fan.");
@@ -2088,9 +2095,13 @@ void DrawC2Toolbar() {
 		std::string toSay = hist.empty() ? std::string() : hist.front().text;
 		std::string picked;
 		ToolbarListRows();
-		if (ImGui::BeginCombo("##Speech History:", toSay.c_str())) {
+		ImGui::g_TextAsIs++; // (what was said, as it was said)
+		const bool speechOpen = ImGui::BeginCombo("##Speech History:", toSay.c_str());
+		ImGui::g_TextAsIs--;
+		if (speechOpen) {
 			if (hist.empty())
 				ImGui::TextDisabled("Nothing said yet");
+			const ImGui::TextAsIs asIs;
 			for (size_t i = 0; i < hist.size(); i++)
 				if (ImGui::Selectable(fmt::format("{}##{}", hist[i].text, i).c_str(), i == 0))
 					picked = hist[i].text;
@@ -2117,7 +2128,7 @@ void DrawC2Toolbar() {
 		std::vector<int> places; // indexes of named slots
 		for (size_t i = 0; i < world.favoriteplaces.size(); i++)
 			if (!world.favoriteplaces[i].name.empty())
-				places.push_back((int)i);
+				places.push_back((int)i), UiLanguage::keep(world.favoriteplaces[i].name);
 		if (s_place >= (int)world.favoriteplaces.size() || (s_place < (int)world.favoriteplaces.size() && world.favoriteplaces[s_place].name.empty()))
 			s_place = places.empty() ? 0 : places[0];
 		const char* preview = places.empty() ? "" : world.favoriteplaces[s_place].name.c_str();
@@ -2233,6 +2244,7 @@ static bool s_powerConfirmShown = false;
 // Say button; tap a line to say it again (it moves to the
 // front, as in the toolbar's Speech History list).
 static bool s_sayHistoryAsk = false;
+static bool s_creatureListOpen = false; // (defined here: menu overlay checks it too)
 static void DrawSayHistory() {
 	if (s_sayHistoryAsk) {
 		s_sayHistoryAsk = false;
@@ -2252,7 +2264,16 @@ static void DrawSayHistory() {
 		if (ImGui::BeginChild("##sayhistorylist", ImVec2(0, -52), ImGuiChildFlags_Borders)) {
 			for (size_t i = 0; i < lines.size(); i++) {
 				ImGui::PushID((int)i);
-				if (ImGui::Selectable(lines[i].c_str(), i == 0, 0, ImVec2(0, 44))) {
+				// the line as said: not translated, and a line
+				// containing ## shows whole (empty selectable +
+				// plain text over it, c2-android72 audit)
+				bool picked = ImGui::Selectable("##sayline", i == 0, 0, ImVec2(0, 44));
+				ImGui::SameLine(8);
+				{
+					const ImGui::TextAsIs asIs;
+					ImGui::TextUnformatted(lines[i].c_str());
+				}
+				if (picked) {
 					handSays(lines[i]);
 					zlog::logf("action bar: say history line said again");
 					ImGui::CloseCurrentPopup();
@@ -2277,6 +2298,8 @@ void DrawC2MenuOverlay() {
 	// kit's X top-right is never covered; Back/X closes the kit.
 	if (ImGuiUtils::FullscreenKitOpen())
 		return;
+	if (s_creatureListOpen)
+		return; // corner overlays must not draw/tap over the dimmed list (android72)
 	ImGuiIO& io = ImGui::GetIO();
 	// Settings gear, top left (c2-android49): drawn gear, same
 	// action-panel treatment as every overlay icon
@@ -2572,7 +2595,6 @@ static void GotoSelectedCreature() {
 		given.empty() ? "(unnamed)" : given.c_str(), GenusName(c->genus));
 }
 
-static bool s_creatureListOpen = false;
 static bool s_creatureListLongHeld = false;
 
 static void SelectCreatureFromList(std::shared_ptr<Agent> c, int idx, int total) {
@@ -3091,7 +3113,11 @@ void DrawC2TouchControls() {
 			bool touchOn = touchEnabled(carrying, touchable, following);
 			bool pushOn = pushEnabled(carrying, selAlive, following, (bool)hovered) &&
 				target && !target->carriedby && !target->invehicle;
-			bool sayOn = sayEnabled(!speechHistory().empty());
+			bool handSpoke = false;
+			for (auto& line : speechHistory())
+				if (hand && line.speaker.lock().get() == (Agent*)hand)
+					handSpoke = true;
+			bool sayOn = sayEnabled(handSpoke); // history from another world: Say would be a silent no-op
 			bool haloOn = HaloShown();
 			bool haloCan = CanToggleHalo();
 			bool unfollowOn = unfollowEnabled((bool)engine.camera->trackedAgent());
@@ -3556,7 +3582,7 @@ void DrawC2TouchControls() {
 				button({"##exportcreature", 11, exportOn},
 					[&](ImVec2 pos, bool on) { drawExport(ImVec2(pos.x + 4, pos.y + 4), on); },
 					[&] { RequestExportCreature(); });
-				button({"##importcreature", 12, true},
+				button({"##importcreature", 12, !carrying}, // importing drops what the Hand carries
 					[&](ImVec2 pos, bool on) { drawImport(ImVec2(pos.x + 4, pos.y + 4), on); },
 					[&] { RequestImportCreature(); });
 				// Toggle: Hand sprite + direction chevron badge --
@@ -3795,6 +3821,8 @@ const Reserved kReserved[] = {
 
 int s_capturing = -1; // the row waiting for its key
 std::string s_keysNote; // a refusal, or a key taken from another action
+int s_noteRow = -1; // the row that is about, shown in it (-1: over the list)
+int s_keysDrawn = -10; // the frame the Keys tab was last drawn in
 
 std::vector<Binding>& bindings() {
 	static std::vector<Binding> b;
@@ -3931,12 +3959,23 @@ bool ShortcutAllowed(int key, bool ctrl, bool shift) {
 	return true;
 }
 
+// (Preferences closed, or another tab opened, while a row waited for its key:
+// it waits no more. It went on waiting before, and no shortcut, W, A, S or D,
+// or typing did anything until the tab was opened again; found 2026-12-31,
+// after late's "i don't seem able to define new keys at all")
 bool CapturingShortcut() {
+	if (s_capturing >= 0 && ImGui::GetFrameCount() > s_keysDrawn + 2) {
+		auto& rows = bindings();
+		if (s_capturing < (int)rows.size() && rows[s_capturing].key < 0)
+			rows.erase(rows.begin() + s_capturing);
+		s_capturing = s_noteRow = -1;
+		s_keysNote.clear();
+	}
 	return s_capturing >= 0;
 }
 
 bool RunShortcut(int key, bool ctrl, bool shift) {
-	if (s_capturing >= 0)
+	if (CapturingShortcut())
 		return true; // (the key is being chosen in Preferences: nothing else)
 	if (!ShortcutAllowed(key, ctrl, shift))
 		return false;
@@ -3966,7 +4005,7 @@ std::string ShortcutText(const char* action) {
 // the function keys (F1 opened Help from a box before)
 static void ShortcutsInWindows() {
 	ImGuiIO& io = ImGui::GetIO();
-	if (s_capturing >= 0 || !io.WantCaptureKeyboard)
+	if (CapturingShortcut() || !io.WantCaptureKeyboard)
 		return;
 	for (auto& b : bindings()) {
 		const KeyDef* k = keyByCode(b.key);
@@ -4009,6 +4048,21 @@ WheelAction WheelActionFor(int mod) {
 	return mod >= 0 && mod < 4 ? wheelActions()[mod] : WHEEL_NOTHING;
 }
 
+// the places of the choices under the keys: past the longest name before them
+// (130 at least), and as wide as the longest choice (or `width`)
+static float choiceAt(std::span<const char* const> names) {
+	float x = 130;
+	for (const char* n : names)
+		x = std::max(x, ImGui::GetCursorStartPos().x + ImGui::CalcTextSize(n).x + ImGui::GetStyle().ItemSpacing.x);
+	return std::ceil(x);
+}
+
+static float choiceWidth(float width, std::span<const char* const> choices) {
+	for (const char* c : choices)
+		width = std::max(width, ImGui::CalcTextSize(c).x + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetFrameHeight());
+	return std::ceil(width);
+}
+
 static void DrawWheelPreferences() {
 	ImGui::SeparatorText("Mouse wheel");
 	WheelAction* w = wheelActions();
@@ -4017,8 +4071,8 @@ static void DrawWheelPreferences() {
 		ImGui::PushID(m);
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(kWheelMods[m]);
-		ImGui::SameLine(130);
-		ImGui::SetNextItemWidth(200);
+		ImGui::SameLine(choiceAt(kWheelMods));
+		ImGui::SetNextItemWidth(choiceWidth(200, kWheelActions));
 		if (ImGui::BeginCombo("##wheel", kWheelActions[w[m]])) {
 			for (int a = WHEEL_UPDOWN; a <= WHEEL_NOTHING; a++)
 				if (ImGui::Selectable(kWheelActions[a], w[m] == a))
@@ -4049,8 +4103,8 @@ static void DrawViewKeysPreferences() {
 	const int now = WasdMovesView() ? 1 : 0;
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted("Moved by");
-	ImGui::SameLine(130);
-	ImGui::SetNextItemWidth(240);
+	ImGui::SameLine(choiceAt({{"Moved by"}}));
+	ImGui::SetNextItemWidth(choiceWidth(240, names));
 	if (ImGui::BeginCombo("##viewkeys", names[now])) {
 		for (int k = 0; k < 2; k++)
 			if (ImGui::Selectable(names[k], now == k) && k != now)
@@ -4064,6 +4118,9 @@ static void DrawViewKeysPreferences() {
 static void DrawKeysPreferences() {
 	auto& rows = bindings();
 	const auto& acts = actionDefs();
+	s_keysDrawn = ImGui::GetFrameCount();
+	static int toRow = 0; // (frames left of scrolling to the row with something to say)
+	bool pressed = false; // (a key that can be one was)
 	// choosing a key: the next key pressed (Esc: keep the old one)
 	if (s_capturing >= (int)rows.size())
 		s_capturing = -1;
@@ -4079,6 +4136,9 @@ static void DrawKeysPreferences() {
 			for (auto& k : keyDefs()) {
 				if (!ImGui::IsKeyPressed(k.imkey, false))
 					continue;
+				pressed = true;
+				s_noteRow = s_capturing;
+				toRow = 3;
 				if (!ShortcutAllowed(k.code, io.KeyCtrl, io.KeyShift)) {
 					s_keysNote = fmt::format("{} on its own is for the hand's speech: hold Ctrl with it.", k.name);
 					break;
@@ -4101,20 +4161,45 @@ static void DrawKeysPreferences() {
 						break;
 					}
 				rows[s_capturing] = nb;
+				s_noteRow = s_capturing;
 				s_capturing = -1;
 				saveBindings();
+				break;
+			}
+			// any other key (a comma, an arrow, the number pad): said, not
+			// passed over in silence
+			for (int k = ImGuiKey_NamedKey_BEGIN; k < ImGuiKey_GamepadStart && !pressed; k++) {
+				if ((k >= ImGuiKey_LeftCtrl && k <= ImGuiKey_RightSuper) || !ImGui::IsKeyPressed((ImGuiKey)k, false))
+					continue;
+				s_noteRow = s_capturing;
+				toRow = 3;
+				s_keysNote = "That key can't be a shortcut. Choose a letter or number with Ctrl, or a function key.";
 				break;
 			}
 		}
 	}
 	ImGui::TextWrapped("Each key does the action beside it. Click a key to press a new one; click an action to choose another.");
-	// eight rows high; more scroll (owner: "scrollable beyond the height")
+	const ImVec4 noteColour(1.0f, 0.8f, 0.3f, 1.0f);
+	if (!s_keysNote.empty() && (s_noteRow < 0 || s_noteRow >= (int)rows.size())) {
+		ImGui::PushStyleColor(ImGuiCol_Text, noteColour);
+		ImGui::TextWrapped("%s", s_keysNote.c_str());
+		ImGui::PopStyleColor();
+	}
+	// Android: eight rows high; more scroll inside the table, independently
+	// of the window (owner rule, c2-android64) -- upstream let the tab
+	// scroll, which would chain into the parent window here.
 	const float rowH = ImGui::GetFrameHeight() + ImGui::GetStyle().CellPadding.y * 2;
 	if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY,
 			ImVec2(0, ImGuiUtils::FitScrollHeight(rowH * 9)))) {
 		ImGui::TableSetupScrollFreeze(0, 1);
-		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 120);
-		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, 270);
+		const float key = std::max(120.0f, ImGui::CalcTextSize("Press a key...").x + ImGui::GetStyle().FramePadding.x * 2);
+		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, key);
+		// (as wide as the longest action, if there is room for it)
+		float action = 270;
+		const float most = ImGui::GetContentRegionAvail().x - key - 22 - ImGui::GetStyle().CellPadding.x * 6 - 2;
+		for (const auto& a : acts)
+			action = std::max(action, ImGui::CalcTextSize(fmt::format("{}: {}", a.group, a.name).c_str()).x + ImGui::GetStyle().FramePadding.x * 2);
+		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, std::floor(std::max(270.0f, std::min(action, most))));
 		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 22);
 		ImGui::TableHeadersRow();
 		int remove = -1;
@@ -4131,6 +4216,8 @@ static void DrawKeysPreferences() {
 				ImGui::PopStyleColor();
 			} else if (ImGui::Button(keyText(r).c_str(), ImVec2(-FLT_MIN, 0))) {
 				s_capturing = i;
+				toRow = 3;
+				s_noteRow = -1;
 				s_keysNote.clear();
 			}
 			ImGui::TableNextColumn();
@@ -4162,15 +4249,11 @@ static void DrawKeysPreferences() {
 				if (ImGui::IsWindowAppearing())
 					ImGui::SetKeyboardFocusHere();
 				ImGui::InputTextWithHint("##search", "Search the actions...", search, sizeof(search));
-				std::string q = search;
-				for (auto& c : q)
-					c = (char)std::tolower((unsigned char)c);
+				const std::string q = UiLanguage::forSearch(search);
 				if (ImGui::BeginChild("actions", ImVec2(300, ImGui::GetTextLineHeightWithSpacing() * 8.5f))) {
 					const char* group = "";
 					for (int a = 0; a < (int)acts.size(); a++) {
-						std::string ln = acts[a].name;
-						for (auto& c : ln)
-							c = (char)std::tolower((unsigned char)c);
+						const std::string ln = UiLanguage::searched(acts[a].name);
 						if (!q.empty() && ln.find(q) == std::string::npos)
 							continue;
 						if (strcmp(group, acts[a].group) != 0) {
@@ -4203,6 +4286,22 @@ static void DrawKeysPreferences() {
 				ImGui::EndChild();
 				ImGui::EndPopup();
 			}
+			// what it waits for, or why a key was not taken, or which it was
+			// taken from: in the row itself (it was under the list, out of
+			// sight with more than a few rows, so a refused key looked as if
+			// nothing had happened; 2026-12-31)
+			ImGui::PushStyleColor(ImGuiCol_Text, noteColour);
+			const bool note = s_noteRow == i && !s_keysNote.empty();
+			if (note)
+				ImGui::TextWrapped("%s", s_keysNote.c_str());
+			else if (s_capturing == i)
+				ImGui::TextWrapped("Press the new key (Esc: keep the old one).");
+			ImGui::PopStyleColor();
+			// (all of it in sight, also in the last row)
+			if ((note || s_capturing == i) && toRow > 0) {
+				ImGui::ScrollToItem(ImGuiScrollFlags_KeepVisibleEdgeY);
+				toRow--;
+			}
 			ImGui::TableNextColumn();
 			if (ImGui::SmallButton("x"))
 				remove = i;
@@ -4212,6 +4311,8 @@ static void DrawKeysPreferences() {
 		}
 		if (remove >= 0) {
 			rows.erase(rows.begin() + remove);
+			s_noteRow = -1;
+			s_keysNote.clear();
 			if (s_capturing == remove)
 				s_capturing = -1;
 			else if (s_capturing > remove)
@@ -4220,10 +4321,6 @@ static void DrawKeysPreferences() {
 		}
 		ImGui::EndTable();
 	}
-	if (s_capturing >= 0)
-		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "Press the new key (Esc: keep the old one).");
-	if (!s_keysNote.empty())
-		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "%s", s_keysNote.c_str());
 	if (ImGui::Button("Add a shortcut")) {
 		// the first action with no key yet
 		std::string id = acts[0].id;
@@ -4238,7 +4335,9 @@ static void DrawKeysPreferences() {
 		}
 		rows.push_back({-1, false, false, id});
 		s_capturing = (int)rows.size() - 1;
+		s_noteRow = -1;
 		s_keysNote.clear();
+		toRow = 3;
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Back to the usual keys")) {
@@ -4520,7 +4619,24 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Creatures have quirks", &quirks))
 					Quirks::setOn(quirks);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For every world. See Help > Quirks.");
+					ImGuiUtils::SetTooltip("Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.");
+			}
+			// (CoatEffects.h; owner, 2026-12-31: on by default)
+			{
+				bool coats = CoatEffects::on();
+				if (ImGui::Checkbox("Coats have gifts and drawbacks", &coats))
+					CoatEffects::setOn(coats);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, a coat is more than a colour: albinos get sore in strong sun and learn to find shade, melanistic creatures shake off illness, and speckled ones are hard to spot among plants.\nAll of it is mild, and nobody dies of their coat. Unticked, coats are only colours. For this world. See Help > Breeding and eggs.");
+			}
+			// (Experiments.h; owner, 2026-12-31: only once a world has earned it,
+			// and on by default)
+			if (Experiments::everEarned()) {
+				bool lab = Experiments::activeEverywhere();
+				if (ImGui::Checkbox("Cryolab active in every world", &lab))
+					Experiments::setActiveEverywhere(lab);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("You have unlocked the Cryolab. Ticked, it is active in every world, new ones too.\nUnticked, each world has to wake it for itself, as your first did. A world that has done so keeps it.\nFor every world. See Help > The Cryolab.");
 			}
 			// (Flight.h; owner, 2026-12-22: off by default)
 			{
@@ -4906,6 +5022,34 @@ static void DrawPreferences() {
 		}
 		if (tab("Display")) {
 			scroll("Display");
+			// the program's own text (owner, 2026-12-30; UiLanguage.h). Named
+			// in English too, for whoever cannot read the language chosen.
+			ImGui::SeparatorText("Language##ui");
+			{
+				const std::string now = UiLanguage::current();
+				std::string name = now;
+				for (auto& c : UiLanguage::choices())
+					if (c.code == now)
+						name = c.name;
+				const std::string head = UiLanguage::shown("Language");
+				ImGui::SetNextItemWidth(250);
+				bool open;
+				{
+					const ImGui::TextAsIs asIs; // (each language's name in itself)
+					open = ImGui::BeginCombo((head == "Language" ? head + "###uilanguage" : head + " (Language)###uilanguage").c_str(), name.c_str());
+					if (open) {
+						for (auto& c : UiLanguage::choices())
+							if (ImGui::Selectable(c.name.c_str(), c.code == now))
+								UiLanguage::choose(c.code);
+						ImGui::EndCombo();
+					}
+				}
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("The language of the menus, kits, notices, and Help, in every world on this computer.\nThe words creatures learn and speak are chosen in the Words tab.");
+				ImGui::PushTextWrapPos(0);
+				ImGui::TextDisabled("%s", LanguageNote());
+				ImGui::PopTextWrapPos();
+			}
 			ImGui::SeparatorText("Letters in the world");
 			{
 				// speech bubbles, the teaching computers, notices (PixelText)
@@ -4935,7 +5079,8 @@ static void DrawPreferences() {
 				for (auto& [r, n] : rates)
 					if (r == now)
 						shown = n;
-				ImGui::SetNextItemWidth(190);
+				const float ratesW = UiLanguage::room(190, {"10 per second (world pace)", "15 per second (default)"}, 34);
+				ImGui::SetNextItemWidth(ratesW);
 				if (ImGui::BeginCombo("Creature frame rate", shown.c_str())) {
 					for (auto& [r, n] : rates)
 						if (ImGui::Selectable(n, r == now))
@@ -4952,7 +5097,7 @@ static void DrawPreferences() {
 				for (auto& [r, n] : wrates)
 					if (r == wnow)
 						wshown = n;
-				ImGui::SetNextItemWidth(190);
+				ImGui::SetNextItemWidth(ratesW);
 				if (ImGui::BeginCombo("Weather frame rate", wshown.c_str())) {
 					for (auto& [r, n] : wrates)
 						if (ImGui::Selectable(n, r == wnow))
@@ -4987,9 +5132,21 @@ static void DrawPreferences() {
 			}
 #endif
 			PrefCheck("Tooltips for objects", s_object_tips, "object-tooltips", "Name what the hand rests on: a creature, or the kind of object");
+			{
+				bool marks = Cues::on(); // (color-blind mode, asked for by late)
+				if (ImGui::Checkbox("Colour-blind colours and marks", &marks))
+					Cues::setOn(marks);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Blue and orange in place of green and red in the kits, with marks beside the colours: + and -, arrows, stripes, "
+										   "broken rings, and symbols on graphs and maps. It suits every kind of colour blindness.\n"
+										   "For every world. See Help > Colour-blind colours and marks.");
+			}
 			// (owner, 2026-12-30; it could only be turned on from the other
 			// games' Debug menu, or for developers)
 			PrefCheck("Rooms layer", world.showrooms, "rooms-layer",
+				Cues::on() ? "Outlines the rooms the world is made of: white for the one under the hand, light blue for those joined to it, "
+				"and orange for the rest. It shows where the floors and walls are, seen or not.\n"
+				"Photos and the Creature's View leave it out." :
 				"Outlines the rooms the world is made of: pink for the one under the hand, light blue for those joined to it, "
 				"and yellow for the rest. It shows where the floors and walls are, seen or not.\n"
 				"Photos and the Creature's View leave it out.");
@@ -5184,7 +5341,7 @@ static void DrawPreferences() {
 			else {
 				ImGui::TextDisabled("Give these preferences to:");
 				for (auto& w : s_copyWorlds)
-					if (ImGui::Selectable(w.name.c_str()))
+					if (const ImGui::TextAsIs asIs; ImGui::Selectable(w.name.c_str()))
 						s_copyTo = w.name;
 				if (s_copyWorlds.size() > 1) {
 					ImGui::Separator();

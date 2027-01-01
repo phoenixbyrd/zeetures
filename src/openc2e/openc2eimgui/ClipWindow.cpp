@@ -116,6 +116,7 @@ void DrawClipWindow() {
 		return;
 	const float wrap = ImGui::GetFontSize() * 34;
 	ImGui::SetNextWindowSizeConstraints(ImVec2(420, 0), ImVec2(620, FLT_MAX));
+	ImGuiUtils::RegisterBackWindow("Record a Clip", &s_open);
 	if (!ImGui::Begin("Record a Clip", &s_open, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse)) {
 		ImGui::End();
 		return;
@@ -183,7 +184,8 @@ void DrawClipWindow() {
 		ImGui::PushTextWrapPos(wrap);
 		ImGui::Text("Made: %s%s", ReportFiles::toUtf8(ClipRecorder::madeGif().filename()).c_str(), sizeText(ClipRecorder::madeGif()).c_str());
 		ImGui::Text("and %s%s", ReportFiles::toUtf8(ClipRecorder::madeText().filename()).c_str(), sizeText(ClipRecorder::madeText()).c_str());
-		ImGui::Text("Both are %s. Drag them into the report page's box, or into Discord.", ReportFiles::whereText().c_str());
+		ImGui::TextUnformatted(ReportFiles::onDesktop() ? "Both are on your Desktop. Drag them into the report page's box, or into Discord."
+															   : "Both are in your Zeetures folder. Drag them into the report page's box, or into Discord.");
 		ImGui::PopTextWrapPos();
 		if (ImGui::Button("Show it"))
 			ReportFiles::showFolderOf(ClipRecorder::madeGif());

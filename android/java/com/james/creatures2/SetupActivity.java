@@ -106,6 +106,7 @@ public class SetupActivity extends Activity {
     private boolean updateFetchRunning = false;
     private File pendingInstallApk = null;
     private String pendingInstallTag = null;
+    private String installerLaunchedTag = null; // installer opened for this tag this session
     private String pendingPromptShownTag = null;
 
     @Override
@@ -185,6 +186,20 @@ public class SetupActivity extends Activity {
         // per activity) rather than checking/downloading anew.
         restorePendingInstall();
         if (pendingInstallApk != null) {
+            try {
+                String installed = getPackageManager()
+                        .getPackageInfo(getPackageName(), 0).versionName;
+                if (UpdateChecker.androidBuild(installed) >= 0
+                        && UpdateChecker.androidBuild(pendingInstallTag) >= 0
+                        && UpdateChecker.androidBuild(installed)
+                                >= UpdateChecker.androidBuild(pendingInstallTag)) {
+                    clearPendingInstall(); // it installed; done
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+            if (String.valueOf(pendingInstallTag).equals(installerLaunchedTag))
+                return; // installer already opened this session; user backed out
             if (canInstallPackages()) {
                 launchInstaller(pendingInstallApk, pendingInstallTag);
             } else if (!String.valueOf(pendingInstallTag)
@@ -231,6 +246,7 @@ public class SetupActivity extends Activity {
         restorePendingInstall();
         if (pendingInstallApk != null) {
             pendingPromptShownTag = null;
+            installerLaunchedTag = null; // manual check re-offers it
             maybeCheckForUpdate();
             return;
         }
@@ -558,7 +574,12 @@ public class SetupActivity extends Activity {
                 | Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(intent);
-            clearPendingInstall();
+            // Keep the pending install until the installed version
+            // actually advances: backing out of the system
+            // installer must not forget the verified download
+            // (android72). maybeCheckForUpdate clears it then,
+            // and won't relaunch it again this session.
+            installerLaunchedTag = tag;
         } catch (Exception e) {
             clearPendingInstall();
             status.setVisibility(View.VISIBLE);
@@ -579,12 +600,22 @@ public class SetupActivity extends Activity {
         }
     }
 
+    private File artMarker() {
+        // keyed to the APK version: an update with new art must
+        // re-extract, not serve the old art forever (android72)
+        long vc = 0;
+        try {
+            vc = getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+        } catch (Exception ignored) {
+        }
+        return new File(BASE, "zeetures-art/.android-extracted-v" + vc);
+    }
+
     private void prepareEnvironment() {
         prepareNativeEnvironment();
         // (re)try until the marker is there: the first attempt may have
         // run before all-files access was granted
-        if ((artThread == null || !artThread.isAlive())
-                && !new File(BASE, "zeetures-art/.android-extracted-v2").exists()) {
+        if ((artThread == null || !artThread.isAlive()) && !artMarker().exists()) {
             artThread = new Thread(this::extractArtIfNeeded, "creatures2-art");
             artThread.start();
         }
@@ -593,14 +624,32 @@ public class SetupActivity extends Activity {
     /** Zeetures's own sprites, from APK assets to beside the game data. */
     private void extractArtIfNeeded() {
         try {
-            File marker = new File(BASE, "zeetures-art/.android-extracted-v2");
+            File marker = artMarker();
             if (marker.exists())
                 return;
-            extractAssetTree(getAssets(), "zeetures-art", new File(BASE, "zeetures-art"));
-            marker.getParentFile().mkdirs();
-            try (OutputStream os = new FileOutputStream(marker)) {
+            // stage beside, then swap: an interrupted extraction
+            // never leaves half-written art in place
+            File dest = new File(BASE, "zeetures-art");
+            File staged = new File(BASE, "zeetures-art.staged");
+            File old = new File(BASE, "zeetures-art.old");
+            deleteTree(staged);
+            deleteTree(old);
+            extractAssetTree(getAssets(), "zeetures-art", staged);
+            try (OutputStream os = new FileOutputStream(
+                    new File(staged, marker.getName()))) {
                 os.write(1);
             }
+            if (dest.exists() && !dest.renameTo(old))
+                deleteTree(dest);
+            if (!staged.renameTo(dest)) {
+                // swap refused (cross-device etc): fall back in place
+                extractAssetTree(getAssets(), "zeetures-art", dest);
+                try (OutputStream os = new FileOutputStream(marker)) {
+                    os.write(1);
+                }
+            }
+            deleteTree(old);
+            deleteTree(staged);
         } catch (Exception ignored) {
             // the game runs without its added art; the log will say so
         }
@@ -1400,21 +1449,46 @@ public class SetupActivity extends Activity {
             }
         }
         prepareEnvironment();
-        if (artThread != null) {
-            try {
-                artThread.join(15000); // art beside the game before it looks for it
-            } catch (InterruptedException ignored) {
-            }
-        }
         String[] paths = new String[dataDirs.length];
         for (int i = 0; i < dataDirs.length; i++)
             paths[i] = dataDirs[i].getAbsolutePath();
         Intent intent = new Intent(this, Creatures2Activity.class);
         intent.putExtra(Creatures2Activity.EXTRA_DATA_PATHS, paths);
-        if (worldName != null)
+        if (worldName != null && isProtectedWorld(dataDirs, worldName))
+            // Continue/card must not bypass the password: the
+            // chooser opens with it selected, asking (android72)
+            intent.putExtra(Creatures2Activity.EXTRA_ASK_WORLD, worldName);
+        else if (worldName != null)
             intent.putExtra(Creatures2Activity.EXTRA_WORLD, worldName);
         else if (newWorld)
             intent.putExtra(Creatures2Activity.EXTRA_NEW_WORLD, true);
+        Thread art = artThread;
+        if (art != null && art.isAlive()) {
+            // wait for the art off the UI thread (joining here
+            // froze the Play tap, ANR territory), then start
+            new Thread(() -> {
+                try {
+                    art.join(15000);
+                } catch (InterruptedException ignored) {
+                }
+                runOnUiThread(() -> startGame(intent));
+            }, "creatures2-launch").start();
+        } else {
+            startGame(intent);
+        }
+    }
+
+    private boolean isProtectedWorld(File[] dataDirs, String worldName) {
+        for (File dir : dataDirs) {
+            File worlds = GogInstaller.childIgnoreCase(dir, "Worlds");
+            if (worlds != null
+                    && new File(new File(worlds, worldName), "lock.txt").isFile())
+                return true;
+        }
+        return false;
+    }
+
+    private void startGame(Intent intent) {
         try {
             startActivity(intent);
         } catch (Exception e) {

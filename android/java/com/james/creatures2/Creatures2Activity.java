@@ -31,6 +31,8 @@ public class Creatures2Activity extends SDLActivity {
     // "New world..." on the Play screen: open the chooser on its
     // new-world form, past any world chosen to open at launch
     public static final String EXTRA_NEW_WORLD = "newWorld";
+    // protected world: chooser with it selected, asking its password
+    public static final String EXTRA_ASK_WORLD = "askWorld";
 
     // ---- rocking-egg loading overlay (c2-android44/47, James:
     // "loading egg just rocking, no crack lines") ----
@@ -212,8 +214,11 @@ public class Creatures2Activity extends SDLActivity {
             args.add("-d");
             args.add(p);
         }
+        String askWorld = getIntent().getStringExtra(EXTRA_ASK_WORLD);
         String world = getIntent().getStringExtra(EXTRA_WORLD);
-        if (world != null && !world.isEmpty())
+        if (askWorld != null && !askWorld.isEmpty())
+            args.add("--ask-world=" + askWorld);
+        else if (world != null && !world.isEmpty())
             args.add("--world=" + world);
         else if (getIntent().getBooleanExtra(EXTRA_NEW_WORLD, false))
             args.add("--new-world");

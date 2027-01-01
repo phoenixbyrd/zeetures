@@ -275,12 +275,13 @@ static void bringLostWindowsHome() {
 // Sets ImGui's flags to match SDLBackend::ui_windows, between frames.
 // Turned off, every window left outside comes back into the game window.
 static void applyUiWindows(SDLBackend& b) {
-	if (b.ui_windows_applied == b.ui_windows && ImGui::GetFrameCount() > 0)
+	const bool wanted = b.ui_windows && !ImGui::g_Mirrored; // (windows turned round, imgui.h, have the game window's sides only)
+	if (b.ui_windows_applied == wanted && ImGui::GetFrameCount() > 0)
 		return;
 	ImGuiIO& io = ImGui::GetIO();
 	// (no docking: kits tabbed or tiled together lost their sizes and soon
 	// made a muddle; owner, 2026-11-23)
-	if (b.ui_windows) {
+	if (wanted) {
 		if (io.BackendFlags & ImGuiBackendFlags_PlatformHasViewports)
 			io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 	} else if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable) {
@@ -309,7 +310,7 @@ static void applyUiWindows(SDLBackend& b) {
 		}
 		io.ConfigFlags &= ~ImGuiConfigFlags_ViewportsEnable;
 	}
-	b.ui_windows_applied = b.ui_windows;
+	b.ui_windows_applied = wanted;
 }
 
 void SDLBackend::init(const std::string& name, int32_t width, int32_t height) {
@@ -495,6 +496,14 @@ static bool ImGuiConsumeEvent(const SDL_Event& event, SDL_Window* gameWindow) {
 		return true;
 	}
 	if (io.WantCaptureKeyboard && (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP || event.type == SDL_EVENT_TEXT_INPUT)) {
+#ifdef __ANDROID__
+		// Back is the pollEvent handler's (dismiss keyboard /
+		// close kit / quit): consuming it here made Back dead
+		// exactly while typing (c2-android72 audit)
+		if ((event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) &&
+			event.key.scancode == SDL_SCANCODE_AC_BACK)
+			return false;
+#endif
 		return true;
 	}
 
@@ -523,7 +532,20 @@ std::string g_touch_window_rect; // its rect, for the tap log
 // polled before any Begin that frame, so it is false for every window
 // at touch time -- routing on it sent kit touches to
 // the world. See TouchTranslator.h.)
+// Right-to-left languages (upstream v0.111, Arabic/Hebrew):
+// ImGui's finished picture is mirrored and the desktop mouse
+// comes in flipped (imgui_impl_sdl3), but Android finger touch
+// bypasses that backend -- without flipping here, taps land on
+// the mirror-image control (c2-android72 audit). World touch
+// is not mirrored and never passes through this.
+float touchUiX(float x) {
+	if (!ImGui::g_Mirrored || !ImGui::GetCurrentContext())
+		return x;
+	return ImGui::GetIO().DisplaySize.x - 1.0f - x;
+}
+
 bool touchOverInterface(float x, float y) {
+	x = touchUiX(x);
 	ImGuiContext* g = ImGui::GetCurrentContext();
 	if (!g)
 		return false;
@@ -587,6 +609,7 @@ std::string g_touch_scroll_root; // its root window name
 bool g_touch_scroll_popup = false; // owner chain ends at a popup (combo/menu/dialog)
 
 ImGuiWindow* touchWindowAtPoint(float x, float y) {
+	x = touchUiX(x);
 	ImGuiContext* g = ImGui::GetCurrentContext();
 	if (!g)
 		return nullptr;
@@ -720,6 +743,9 @@ void touchToImGui(int what, float x, float y, float xrel, float yrel, int /*clic
 		g_touch_mouse_parked = true;
 		return;
 	}
+	x = touchUiX(x); // parked sentinel already handled above
+	if (ImGui::g_Mirrored)
+		xrel = -xrel; // horizontal content scroll follows the finger visually
 	if (g_touch_mouse_parked) {
 		if (what >= 1 && what <= 4) {
 			// queue position + button behind the parked
@@ -856,7 +882,7 @@ void touchInit() {
 		// opened later. g_touch_window_name is the window
 		// the first finger routed to.
 		if (UiPinch::GestureWindowAllowed(g_touch_window_name.c_str()))
-			UiPinch::AddGesture(ratio, dx, dy, cx, cy);
+			UiPinch::AddGesture(ratio, ImGui::g_Mirrored ? -dx : dx, dy, touchUiX(cx), cy);
 		else
 			UiPinch::Clear();
 	};
@@ -926,7 +952,7 @@ void touchInit() {
 			return touchScrollChainHasRange(vertical);
 		// a drag canvas's own drag (Relationships map pan, Breed
 		// Builder joint/egg): never a scroll of the kit around it
-		if (ImGuiUtils::TouchDragCanvasAt(sx, sy))
+		if (ImGuiUtils::TouchDragCanvasAt(touchUiX(sx), sy))
 			return false;
 		if (vertical)
 			// only where the owner can actually move that way:
@@ -934,7 +960,10 @@ void touchInit() {
 			// range, must not cancel the click it started as
 			return touchScrollChainHasRange(true);
 		if (g->HoveredId == 0 && g->ActiveId == 0)
-			return true;
+			// only where the owner can actually move sideways:
+			// a horizontal drag on a vertical-only area must
+			// not cancel the click and scroll nothing (android72)
+			return touchScrollChainHasRange(false);
 		// A horizontal drag over rows in a horizontally
 		// overflowing pane/list/table scrolls that area; a
 		// slider/drag control that has already taken the
@@ -1045,7 +1074,7 @@ void touchInit() {
 		// creature select+follow, object activate) and must never
 		// leak into a later interface click.
 		if (!g_touch_window_name.empty())
-			g_double_tap.arm(x, y, SDL_GetTicks(), g_touch_window_name);
+			g_double_tap.arm(touchUiX(x), y, SDL_GetTicks(), g_touch_window_name);
 		zlog::logf("double tap detected at %.0f,%.0f (double click, window %s)",
 			x, y, g_touch_window_name.empty() ? "(world)" : g_touch_window_name.c_str());
 	};
@@ -1291,6 +1320,8 @@ retry:
 			// first; only with nothing open does Back save+exit
 			// through the same gate as every other quit.
 			if (event.key.scancode == SDL_SCANCODE_AC_BACK) {
+				if (event.key.repeat)
+					goto retry; // holding Back must not cascade popup->kit->quit
 				ImGuiContext* g = ImGui::GetCurrentContext();
 				const bool popup = g && g->OpenPopupStack.Size > 0;
 				const bool text = g && ImGui::GetIO().WantTextInput;
@@ -1309,9 +1340,8 @@ retry:
 					}
 					// Eye View floats over the world under the
 					// kits: Back closes it before quit. (Tip /
-					// Update / Clip windows have no open/close
-					// API and are not on the fullscreen-kit
-					// stack, so Back cannot close those yet.)
+					// Update / Clip register on the kit stack
+					// for Back only, c2-android72.)
 					act = androidBackAction(false, false, false,
 						Openc2eImgui::IsEyeViewOpen());
 				}
@@ -1868,7 +1898,7 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 		focused = focused || fullRate;
 		Uint32 desired_ticks_per_frame = 1000 / (focused ? OPENC2E_MAX_FPS : OPENC2E_MIN_FPS);
 		Uint32 frame_end = SDL_GetTicks();
-		if (frame_end - last_frame_end < desired_ticks_per_frame) {
+		if (frame_end - last_frame_end < desired_ticks_per_frame && !g_unseenFrames) {
 			SDL_Delay(desired_ticks_per_frame - (frame_end - last_frame_end));
 		}
 		last_frame_end = SDL_GetTicks();
@@ -2013,7 +2043,7 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 					}
 				}
 			}
-		} else {
+		} else if (!g_unseenFrames) {
 			ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
 		}
 

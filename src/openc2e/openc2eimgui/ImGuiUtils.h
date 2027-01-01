@@ -66,6 +66,11 @@ void KitWindowBegan();
 // Android: a kit window begun outside BeginWindow (the C2 kits) joins
 // the same stack, so Back closes whichever kit is highest, C2 or not.
 void RegisterKitWindow(const char* title, bool* is_open);
+// Android: a small floating window (Tip/Update/Clip) joins the
+// Back-close stack without hiding the touch overlays the way a
+// fullscreen kit does (c2-android72: Back closed the kit under
+// the Tip, or quit, instead of closing the Tip)
+void RegisterBackWindow(const char* title, bool* is_open);
 // Android touch: a canvas whose own drag is the point (the
 // Relationships map's pan, the Breed Builder's joint and egg
 // canvases) marks its rect every frame it is drawn; a finger drag
@@ -89,6 +94,22 @@ float FitScrollHeight(float desired, float reserveBelow = 0);
 // title or "" if none is drawn.
 std::string CloseTopmostFullscreenKit();
 
+// ImGui::SameLine, but only where there is room for one more of that width (a
+// text; a checkbox, with its box); else it goes on the next line
+void SameLineIfRoom(float width, float gap = -1);
+float CheckboxWidth(const char* label);
+
+// a place across the game window (the world is never turned round) as the
+// windows have it: the same, but from the other side in a right-to-left
+// language (ImGui::g_Mirrored)
+float WindowX(float x);
+
+// a word cut where a line may break inside it: Chinese, Japanese, and Thai
+// have no spaces between words. Any other word is one piece.
+std::vector<std::string> BreakableParts(const std::string& word);
+// whether a line may break between two texts with no space between them
+bool MayBreakBetween(const std::string& before, const std::string& after);
+
 // Kits in their own windows (experimental): with ImGui's multi-viewports on,
 // window places are the desktop's, so a place in the game window is offset
 // by the game window's corner (0,0 otherwise)
@@ -109,6 +130,10 @@ void KeepInGameWindow();
 // page when a baby first heard a name) kept its left edge, and ImGui left
 // only a sliver of it in view, as if it had closed (Caitlin, 0.63.3).
 void KeepRightEdge(const char* name);
+// before Begin, for a window that sizes itself: until the player has moved
+// it, it is moved left as it needs, so that none of it is past the right edge
+// of a small game window (owner, 2026-12-31: the Hatchery's last buttons)
+void KeepFirstPlaceInView(const char* name);
 // the places saved for windows outside the game window are forgotten: they
 // open in the game window, one below another from near its top-left corner
 void ForgetOutsidePlaces();
@@ -118,7 +143,8 @@ void DrawTexture(Texture texture, ImVec2 p, float transparency = 1.0);
 
 // the bold sans loaded at start-up at an exact size (8, 9, 10, 11, 15 or
 // 17: the Hatchery's labels, headings and card), or null if there is none
-ImFont* NurseryFont(int size);
+// (none, too, where it lacks a letter of the text: Greek, Russian, Japanese...)
+ImFont* NurseryFont(int size, std::string_view text = {});
 
 void DisabledButton(const char* text);
 bool ImageButton(Texture texture, bool enabled = true);

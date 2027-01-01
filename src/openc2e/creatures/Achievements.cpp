@@ -125,6 +125,9 @@ const std::vector<Def>& table() {
 		{"catch_of_the_day", LIFE, "Catch of the Day", "An amphibian eats under water.", "", false, NO, 1, 1},
 		{"full_fathom_five", LIFE, "Full Fathom Five", "An amphibian dives from the surface to 500 pixels below it.", "", false, NO, 1, 2},
 		{"in_at_the_deep_end", LIFE, "In at the Deep End", "A baby who cannot breathe water hatches in it, and reaches dry land alive.", "", false, NO, 1, 3},
+		// (talking under water: CreatureSpeech.cpp; ideas from late)
+		{"blub_blub", WORDS, "Blub, Blub", "Hear a creature talk under water.", "", false, NO, 1, 1},
+		{"mums_the_word", WORDS, "Mum's the Word", "A creature holding their breath thinks better of talking.", "", false, NO, 1, 2},
 		{"saved_by_the_rain", LIFE, "Saved by the Rain", "The rain brings round an amphibian who dried out and fainted.", "Something to do with storms, and a frog left high and dry.", true, ZW, 1, 4},
 		// the mind and words
 		{"first_word", WORDS, "First Word", "A creature learns their first word.", "", false, NO, 1, 1},
@@ -191,6 +194,12 @@ const std::vector<Def>& table() {
 		{"land_of_milk", BREEDING, "Land of Milk", "A baby hatches with two copies of the Rich milk gene, enough milk to raise a baby on.", "", false, NO, 1, 2},
 		{"monochrome_hatched", BREEDING, "Dyed in the Wool", "A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.", "", false, NO, 1, 4},
 		// their pigment genes (Pigment.h; owner, 2026-12-23)
+		// what coats do (CoatEffects.h, 2026-12-31)
+		{"made_in_the_shade", LIFE, "Made in the Shade", "A creature who burns in the sun finds their way to shade.", "", false, NO, 1, 2},
+		{"hidden_in_plain_sight", LIFE, "Hidden in Plain Sight", "A grendel close by fails to notice a creature because of their coat.", "", false, NO, 1, 3},
+		{"light_in_the_dark", LIFE, "A Light in the Dark", "A starfreckled creature's glow comforts someone who is frightened.", "", false, NO, 1, 2},
+		{"all_that_glitters", LIFE, "All That Glitters", "A golden creature whose coat had dulled shines again.", "", false, NO, 1, 2},
+		{"dark_horse", LIFE, "Dark Horse", "A dusky or melanistic creature gets over an illness.", "", false, NO, 1, 2},
 		{"shade_of_their_own", BREEDING, "A Shade of Their Own", "A baby hatches clearly tinted by their colour genes.", "", false, NO, 1, 1},
 		{"new_shade", BREEDING, "Where Did That Come From?", "A baby hatches tinted a colour that neither of their parents shows.", "", false, NO, 1, 3},
 		{"starfreckle_surge", BREEDING, "Lit from Within", "A starfreckled creature's lights surge to full brightness after dark.", "", false, NO, 1, 3},
@@ -773,7 +782,7 @@ void lookAtWorld() {
 	count("thousand_lives", "", (int)std::min(hatched, 1000L));
 	if (cn.imported > 0 && cn.exported > 0)
 		award("pen_pal", "", "");
-	if (Experiments::unlocked())
+	if (Experiments::earned())
 		award("lab_wakes", "", "");
 }
 

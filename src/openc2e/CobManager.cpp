@@ -356,7 +356,13 @@ void CobManager::update() {
 		}
 		std::vector<CobFileInfo> fileObjects;
 		if (engine.version == 1) {
-			c1cobfile cobfile = read_c1cobfile(cob);
+			c1cobfile cobfile;
+			try {
+				cobfile = read_c1cobfile(cob);
+			} catch (std::exception& e) {
+				fmt::print("* COB {} passed over: {}\n", cob.string(), e.what());
+				continue;
+			}
 			fileObjects.emplace_back(cobfile.name, cob);
 			auto rcb = cob;
 			rcb.replace_extension("rcb");
@@ -378,7 +384,14 @@ void CobManager::update() {
 			for (auto b : cobfile.blocks) {
 				if (b->type != "agnt")
 					continue;
-				cobAgentBlock a(b);
+				std::unique_ptr<cobAgentBlock> agent;
+				try {
+					agent = std::make_unique<cobAgentBlock>(b);
+				} catch (std::exception& e) {
+					fmt::print("* An object in COB {} passed over: {}\n", cob.string(), e.what());
+					continue;
+				}
+				cobAgentBlock& a = *agent;
 				fileObjects.emplace_back(a.name, cob);
 				auto& o = fileObjects.back();
 				if (a.removescript.size() > 0) {

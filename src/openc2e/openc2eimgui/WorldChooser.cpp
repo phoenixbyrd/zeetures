@@ -2,6 +2,7 @@
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "common/devenv.h"
+#include "UiLanguage.h"
 
 #include "ClipRecorder.h"
 #include "Engine.h"
@@ -60,6 +61,8 @@ std::vector<WorldEntry> ListWorlds() {
 	std::sort(result.begin(), result.end(), [](const WorldEntry& a, const WorldEntry& b) {
 		return to_ascii_lowercase(a.name) < to_ascii_lowercase(b.name);
 	});
+	for (auto& w : result)
+		UiLanguage::keep(w.name, true);
 	return result;
 }
 
@@ -72,23 +75,29 @@ std::optional<WorldEntry> FindWorld(const std::string& name) {
 
 std::string Sha256Text(const std::string& text); // Updater.cpp
 
-// lock.txt: "zeetures-world-lock 1 SALT HASH", the hash of salt + password
+// lock.txt: "zeetures-world-lock 1 SALT HASH", the hash of salt + password.
+// Fail closed (c2-android72 audit): a lock.txt that exists but does
+// not parse (truncated, half-written, wrong version) still protects
+// the world -- no password is right for it -- instead of silently
+// unprotecting it.
 static bool readLock(const fs::path& dir, std::string& salt, std::string& hash) {
 	std::ifstream in(dir / "lock.txt");
 	std::string tag;
 	int version = 0;
-	return in >> tag >> version >> salt >> hash && tag == "zeetures-world-lock";
+	return in >> tag >> version >> salt >> hash && tag == "zeetures-world-lock" && version == 1;
 }
 
 bool WorldProtected(const fs::path& dir) {
-	std::string salt, hash;
-	return readLock(dir, salt, hash);
+	std::error_code ec;
+	return fs::exists(dir / "lock.txt", ec);
 }
 
 bool WorldPasswordRight(const fs::path& dir, const std::string& password) {
+	if (!WorldProtected(dir))
+		return true;
 	std::string salt, hash;
 	if (!readLock(dir, salt, hash))
-		return true;
+		return false;
 	return Sha256Text(salt + password) == hash;
 }
 
@@ -102,8 +111,16 @@ bool SetWorldPassword(const fs::path& dir, const std::string& password) {
 	for (int i = 0; i < 16; i++)
 		salt += fmt::format("{:02x}", rand_int32(0, 255) ^ (int)((std::time(nullptr) >> (i % 8)) & 255));
 	{
-		std::ofstream out(dir / "lock.txt", std::ios::binary);
-		out << "zeetures-world-lock 1 " << salt << " " << Sha256Text(salt + password) << "\n";
+		// written beside and renamed over, so a crash mid-write
+		// cannot leave a half-written lock (which now fails closed)
+		fs::path tmp = dir / "lock.txt.tmp";
+		{
+			std::ofstream out(tmp, std::ios::binary);
+			out << "zeetures-world-lock 1 " << salt << " " << Sha256Text(salt + password) << "\n";
+		}
+		fs::rename(tmp, dir / "lock.txt", ec);
+		if (ec)
+			return false;
 	}
 	return WorldPasswordRight(dir, password) && WorldProtected(dir);
 }
@@ -248,7 +265,7 @@ static bool SaveBaseWorldInto(const fs::path& dir, std::string& error) {
 	for (const char* sub : {"Genetics", "Additions"})
 		if (!ec && fs::is_directory(engine.currentworlddir / sub))
 			fs::copy(engine.currentworlddir / sub, dir / sub, fs::copy_options::recursive, ec);
-	for (const char* file : {"settings.txt", "kits.ini"})
+	for (const char* file : {"settings.txt", "kits.ini", "lock.txt"})
 		if (!ec && fs::exists(engine.currentworlddir / file))
 			fs::copy_file(engine.currentworlddir / file, dir / file, ec);
 	if (ec) {
@@ -443,7 +460,7 @@ bool CopyWorldExtras(const fs::path& from, const fs::path& to, std::string& erro
 	}
 	// its preferences and kit layout too (CreatureSpeech.h), and the base
 	// world it came from
-	for (const char* name : {"settings.txt", "kits.ini", "base-world.txt"}) {
+	for (const char* name : {"settings.txt", "kits.ini", "base-world.txt", "lock.txt"}) {
 		std::error_code ec;
 		if (fs::exists(from / name, ec))
 			fs::copy_file(from / name, to / name, fs::copy_options::overwrite_existing, ec);
@@ -592,6 +609,8 @@ std::string DrawNewWorldForm(bool reset) {
 	bool enter = ImGui::InputText("##worldname", s_name, sizeof(s_name), ImGuiInputTextFlags_EnterReturnsTrue);
 	ImGui::Text("Start from:");
 	ImGui::SetNextItemWidth(260);
+	if (!s_templates.empty())
+		s_template = std::clamp(s_template, 0, (int)s_templates.size() - 1); // list may have shrunk under the form
 	std::string preview = s_templates.empty() ? "(no world files found)" : WorldTemplateLabel(s_templates[s_template]);
 	if (ImGui::BeginCombo("##template", preview.c_str())) {
 		for (int i = 0; i < (int)s_templates.size(); i++) {
@@ -736,9 +755,225 @@ bool s_picker_open = false;
 std::string s_picker_select;
 } // namespace
 
+// A copy of a world that is not open, whole (its password too)
+static bool CopyClosedWorld(const WorldEntry& w, const std::string& name, std::string& error) {
+	if (!ValidWorldName(name, error))
+		return false;
+	const fs::path to = GetWorldsDirectory() / name;
+	std::error_code ec;
+	if (fs::exists(to, ec)) { // (a folder with no world in it: not ours to fill or remove)
+		error = "There is already a world with that name.";
+		return false;
+	}
+	fs::copy(w.dir, to, fs::copy_options::recursive, ec);
+	if (ec) {
+		error = fmt::format("Couldn't create the world: {}", ec.message());
+		fs::remove_all(to, ec);
+		return false;
+	}
+	fmt::print("* Copied world '{}' to '{}'\n", w.name, name);
+	return true;
+}
+
+// What can be done with a world of a list, and what that asks first: shared
+// by the World Picker and the chooser at start-up, which had only Open
+// (owner, 2026-12-31: "can you put delete and whatever other options we have
+// elsewhere in here?")
+namespace {
+struct WorldActions {
+	enum Asking { NONE,
+		OPEN,
+		PROTECT,
+		UNPROTECT,
+		REMOVE,
+		COPY };
+	int asking = NONE;
+	char old[128] = "", pw[128] = "", pw2[128] = "", name[64] = "";
+	std::string message;
+	std::string select; // the world to choose in the list next ("" as it is)
+	bool deleted = false; // the one chosen went to the Trash, just now
+	bool focus = false;
+
+	void ask(int what) {
+		asking = what;
+		old[0] = pw[0] = pw2[0] = name[0] = 0;
+		message.clear();
+		focus = what != NONE;
+	}
+
+	// the next button beside the last one, or under it where it has no room
+	static void beside(const char* label) {
+		ImGui::SameLine();
+		if (ImGui::GetContentRegionAvail().x < ImGui::CalcTextSize(label).x + 2 * ImGui::GetStyle().FramePadding.x)
+			ImGui::NewLine();
+	}
+
+	void protectButtons(bool locked) {
+		if (ImGui::Button(locked ? "Change Password..." : "Protect..."))
+			ask(PROTECT);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("A password asked before the world opens here, is deleted, or is unprotected.\nIt keeps it from being opened in Zeetures; its files are not encrypted.");
+		beside("Unprotect...");
+		ImGui::BeginDisabled(!locked);
+		if (ImGui::Button("Unprotect..."))
+			ask(UNPROTECT);
+		ImGui::EndDisabled();
+	}
+
+	void deleteButton(bool current) {
+		ImGui::BeginDisabled(current);
+		if (ImGui::Button("Delete..."))
+			ask(REMOVE);
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip(current ? "Open another world first to delete this one." : "Puts the world in the Trash, with its save, photos, and settings.");
+	}
+
+	// what is asked, under the buttons, and what came of it; true once `w`
+	// is to be opened
+	bool draw(const WorldEntry& w, bool current) {
+		const bool locked = WorldProtected(w.dir);
+		if (asking == OPEN && !locked) {
+			ask(NONE);
+			return true;
+		}
+		bool open = false;
+		if (asking != NONE) {
+			ImGui::Separator();
+			const bool needOld = locked && asking != COPY; // (its copy has the password too)
+			if (asking == REMOVE) {
+				const float top = ImGui::GetCursorPosY();
+				warningSign(ImGui::GetFontSize() * 2.6f);
+				ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + ImGui::GetFontSize() * 3.6f, top));
+				ImGui::BeginGroup();
+				ImGui::TextWrapped("Delete %s? It goes to the Trash with its save, photos, and settings, and can be put back from there.", w.name.c_str());
+				ImGui::EndGroup();
+				// (in few words it is less high than the sign: Japanese)
+				ImGui::SetCursorPosY(std::max(ImGui::GetCursorPosY(), top + ImGui::GetFontSize() * 2.6f + ImGui::GetStyle().ItemSpacing.y));
+			} else if (asking == PROTECT)
+				ImGui::TextWrapped(locked ? "A new password for %s:" : "A password for %s, asked before it opens, is deleted, or is unprotected:", w.name.c_str());
+			else if (asking == UNPROTECT)
+				ImGui::TextWrapped("Take the password off %s:", w.name.c_str());
+			else if (asking == COPY)
+				ImGui::TextWrapped("Name for the new world:");
+			else
+				ImGui::TextWrapped("%s is protected.", w.name.c_str());
+			bool enter = false;
+			// (the first box is ready to type in, and Enter in the last is
+			// the button)
+			auto box = [&](const char* label, char* text, size_t size, bool last, ImGuiInputTextFlags flags) {
+				if (focus) {
+					ImGui::SetKeyboardFocusHere();
+					focus = false;
+				}
+				ImGui::SetNextItemWidth(220);
+				if (ImGui::InputText(label, text, size, flags | (last ? ImGuiInputTextFlags_EnterReturnsTrue : 0)) && last)
+					enter = true;
+			};
+			if (needOld)
+				box("Its password##pickerold", old, sizeof(old), asking != PROTECT && asking != REMOVE, ImGuiInputTextFlags_Password);
+			if (asking == PROTECT) {
+				box("New password", pw, sizeof(pw), false, ImGuiInputTextFlags_Password);
+				box("Again", pw2, sizeof(pw2), true, ImGuiInputTextFlags_Password);
+			}
+			if (asking == COPY)
+				box("##copyname", name, sizeof(name), true, 0);
+			const char* go = asking == OPEN ? "Open it" : asking == PROTECT ? "Protect" : asking == UNPROTECT ? "Unprotect" : asking == COPY ? "Copy" : "Delete";
+			ImGui::PushID("go"); // (the Copy that asks is there too)
+			const bool pressed = asking == REMOVE ? warningButton(w.name) : ImGui::Button(go);
+			ImGui::PopID();
+			if (asking != REMOVE)
+				ImGui::SameLine();
+			const bool cancel = ImGui::Button("Cancel", asking == REMOVE ? ImVec2(WIDTH, 0) : ImVec2(0, 0));
+			if (pressed || enter)
+				open = act(w, current, needOld);
+			else if (cancel)
+				ask(NONE);
+		}
+		if (!message.empty())
+			ImGui::TextWrapped("%s", message.c_str());
+		return open;
+	}
+
+private:
+	static constexpr float WIDTH = 384; // px, of what asks before a world is deleted
+
+	// Deleting is asked for with a warning sign and one big red button, and
+	// never by Enter (owner, 2026-12-31: "make sure there is a big warning
+	// button when you click to delete a world!")
+	static void warningSign(float size) {
+		const ImVec2 at = ImGui::GetCursorScreenPos() + ImVec2(2, 2);
+		ImDrawList* d = ImGui::GetWindowDrawList();
+		const ImU32 yellow = IM_COL32(255, 205, 40, 255), black = IM_COL32(20, 20, 20, 255);
+		const float cx = at.x + size / 2;
+		d->AddTriangleFilled(ImVec2(cx, at.y), ImVec2(at.x + size, at.y + size * 0.9f), ImVec2(at.x, at.y + size * 0.9f), yellow);
+		d->AddRectFilled(ImVec2(cx - size * 0.05f, at.y + size * 0.3f), ImVec2(cx + size * 0.05f, at.y + size * 0.6f), black);
+		d->AddRectFilled(ImVec2(cx - size * 0.05f, at.y + size * 0.68f), ImVec2(cx + size * 0.05f, at.y + size * 0.78f), black);
+	}
+	static bool warningButton(const std::string& world) {
+		ImGui::Spacing();
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.78f, 0.08f, 0.08f, 1));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.93f, 0.16f, 0.14f, 1));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.6f, 0.04f, 0.04f, 1));
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+		ImGui::SetWindowFontScale(1.5f);
+		const std::string named = "Delete " + world;
+		const bool pressed = ImGui::Button(ImGui::CalcTextSize(named.c_str()).x < WIDTH - 16 ? named.c_str() : "Delete", ImVec2(WIDTH, ImGui::GetFontSize() * 2.4f));
+		ImGui::SetWindowFontScale(1);
+		ImGui::PopStyleColor(4);
+		return pressed;
+	}
+
+	bool act(const WorldEntry& w, bool current, bool needOld) {
+		if (needOld && !WorldPasswordRight(w.dir, old)) {
+			message = "That is not its password.";
+			old[0] = 0;
+			focus = true;
+			return false;
+		}
+		if (asking == PROTECT && (!pw[0] || std::string(pw) != pw2)) {
+			message = !pw[0] ? "Type a password." : "The two passwords are not the same.";
+			return false;
+		}
+		if (asking == COPY) {
+			const std::string to = name;
+			if (std::string why; !CopyClosedWorld(w, to, why)) {
+				message = why;
+				focus = true;
+				return false;
+			}
+			ask(NONE);
+			select = to;
+			return false;
+		}
+		const int what = asking;
+		const std::string password = pw;
+		ask(NONE);
+		if (what == OPEN)
+			return true;
+		if (what == PROTECT)
+			message = SetWorldPassword(w.dir, password) ? w.name + " is protected." : "Couldn't protect it.";
+		else if (what == UNPROTECT)
+			message = SetWorldPassword(w.dir, "") ? w.name + " is no longer protected." : "Couldn't unprotect it.";
+		else if (current)
+			message = "Open another world first to delete this one.";
+		else if (moveToTrash(w.dir)) {
+			if (DefaultWorld() == w.name)
+				SetDefaultWorld("");
+			message = w.name + " is in the Trash.";
+			deleted = true;
+		} else
+			message = "Couldn't move it to the Trash.";
+		return false;
+	}
+};
+} // namespace
+
+static bool s_picker_reset = false;
 void OpenWorldPicker(const std::string& select) {
 	s_picker_open = true;
 	s_picker_select = select;
+	s_picker_reset = true; // no stale ask (or typed password) from last time
 }
 
 void DrawWorldPicker() {
@@ -779,14 +1014,11 @@ void DrawWorldPicker() {
 	if (!s_picker_open)
 		return;
 	static int s_selected = -1;
-	static char s_pw[128] = "", s_pw2[128] = "";
-	enum Asking { NONE,
-		OPEN,
-		PROTECT,
-		UNPROTECT,
-		DELETE };
-	static int s_asking = NONE;
-	static std::string s_message;
+	static WorldActions s_act;
+	if (s_picker_reset) {
+		s_picker_reset = false;
+		s_act.ask(WorldActions::NONE);
+	}
 	auto worlds = ListWorlds();
 	// (developer aid: OPENC2E_TEST_PICKER_ASK=delete or protect opens it
 	// asking that, for snapshots)
@@ -794,15 +1026,14 @@ void DrawWorldPicker() {
 	if (s_test_ask) {
 		s_test_ask = false;
 		if (const char* t = devenv("OPENC2E_TEST_PICKER_ASK"))
-			s_asking = std::string(t) == "protect" ? PROTECT : DELETE;
+			s_act.ask(std::string(t) == "protect" ? WorldActions::PROTECT : WorldActions::REMOVE);
 	}
 	if (!s_picker_select.empty()) {
 		for (int i = 0; i < (int)worlds.size(); i++)
 			if (worlds[i].name == s_picker_select)
 				s_selected = i;
 		s_picker_select.clear();
-		s_asking = NONE;
-		s_message.clear();
+		s_act.ask(WorldActions::NONE);
 	}
 	if (s_selected < 0 || s_selected >= (int)worlds.size()) {
 		s_selected = 0;
@@ -810,11 +1041,6 @@ void DrawWorldPicker() {
 			if (worlds[i].name == engine.currentworld)
 				s_selected = i;
 	}
-	auto ask = [&](int what) {
-		s_asking = what;
-		s_pw[0] = s_pw2[0] = 0;
-		s_message.clear();
-	};
 	ImGuiIO& io = ImGui::GetIO();
 	ImGui::SetNextWindowPos(ImGuiUtils::GameWindowPos() + ImVec2(io.DisplaySize.x / 2, io.DisplaySize.y / 2), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
 	ImGuiUtils::KeepInGameWindow();
@@ -832,17 +1058,18 @@ void DrawWorldPicker() {
 			const auto& w = worlds[i];
 			std::string label = w.name;
 			if (w.name == engine.currentworld)
-				label += "  (open now)";
+				label += "  " + UiLanguage::shown("(open now)");
 			if (WorldProtected(w.dir))
-				label += "  (protected)";
+				label += "  " + UiLanguage::shown("(protected)");
 			if (w.name == DefaultWorld())
-				label += "  (opens at launch)";
+				label += "  " + UiLanguage::shown("(opens at launch)");
+			const ImGui::TextAsIs asIs;
 			if (ImGui::Selectable((label + "##" + w.name).c_str(), i == s_selected, ImGuiSelectableFlags_AllowDoubleClick)) {
 				if (i != s_selected)
-					ask(NONE);
+					s_act.ask(WorldActions::NONE);
 				s_selected = i;
 				if (ImGui::IsMouseDoubleClicked(0) && w.name != engine.currentworld)
-					ask(OPEN);
+					s_act.ask(WorldActions::OPEN);
 			}
 		}
 		ImGui::EndListBox();
@@ -854,101 +1081,28 @@ void DrawWorldPicker() {
 	}
 	const WorldEntry w = worlds[s_selected];
 	const bool current = w.name == engine.currentworld;
-	const bool locked = WorldProtected(w.dir);
 	// Open: at once, or after its password
 	ImGui::BeginDisabled(current);
 	if (ImGui::Button("Open"))
-		ask(OPEN);
+		s_act.ask(WorldActions::OPEN);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 		ImGuiUtils::SetTooltip(current ? "This is the world you are playing." : "Saves this world and opens that one (Creatures 2 starts again in it).");
 	ImGui::SameLine();
-	if (ImGui::Button(locked ? "Change Password..." : "Protect..."))
-		ask(PROTECT);
-	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("A password asked before the world opens here, is deleted, or is unprotected.\nIt keeps it from being opened in Creatures 2; its files are not encrypted.");
-	ImGui::SameLine();
-	ImGui::BeginDisabled(!locked);
-	if (ImGui::Button("Unprotect..."))
-		ask(UNPROTECT);
-	ImGui::EndDisabled();
-	ImGui::SameLine();
-	ImGui::BeginDisabled(current);
-	if (ImGui::Button("Delete..."))
-		ask(DELETE);
-	ImGui::EndDisabled();
-	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip(current ? "Open another world first to delete this one." : "Puts the world in the Trash, with its save, photos, and settings.");
-	if (s_asking == OPEN && !locked) {
+	s_act.protectButtons(WorldProtected(w.dir));
+	WorldActions::beside("Delete...");
+	s_act.deleteButton(current);
+	const bool open = s_act.draw(w, current);
+	if (s_act.deleted) {
+		s_act.deleted = false;
+		s_selected = -1;
+	}
+	if (open) {
 		ImGui::PopTextWrapPos();
 		ImGui::End();
 		RelaunchIntoWorld(w.name);
 		return;
 	}
-	if (s_asking != NONE) {
-		ImGui::Separator();
-		const bool needOld = locked && (s_asking == OPEN || s_asking == UNPROTECT || s_asking == DELETE || s_asking == PROTECT);
-		if (s_asking == DELETE)
-			ImGui::TextWrapped("Delete %s? It goes to the Trash with its save, photos, and settings, and can be put back from there.", w.name.c_str());
-		else if (s_asking == PROTECT)
-			ImGui::TextWrapped(locked ? "A new password for %s:" : "A password for %s, asked before it opens, is deleted, or is unprotected:", w.name.c_str());
-		else if (s_asking == UNPROTECT)
-			ImGui::TextWrapped("Take the password off %s:", w.name.c_str());
-		else
-			ImGui::TextWrapped("%s is protected.", w.name.c_str());
-		static char s_old[128] = "";
-		if (needOld) {
-			ImGui::SetNextItemWidth(220);
-			ImGui::InputText("Its password##pickerold", s_old, sizeof(s_old), ImGuiInputTextFlags_Password);
-		}
-		if (s_asking == PROTECT) {
-			ImGui::SetNextItemWidth(220);
-			ImGui::InputText("New password", s_pw, sizeof(s_pw), ImGuiInputTextFlags_Password);
-			ImGui::SetNextItemWidth(220);
-			ImGui::InputText("Again", s_pw2, sizeof(s_pw2), ImGuiInputTextFlags_Password);
-		}
-		const char* go = s_asking == OPEN ? "Open it" : s_asking == PROTECT ? "Protect" : s_asking == UNPROTECT ? "Unprotect" : "Delete";
-		if (ImGui::Button(go)) {
-			if (needOld && !WorldPasswordRight(w.dir, s_old))
-				s_message = "That is not its password.";
-			else if (s_asking == PROTECT && (std::string(s_pw).empty() || std::string(s_pw) != s_pw2))
-				s_message = std::string(s_pw).empty() ? "Type a password." : "The two passwords are not the same.";
-			else {
-				int what = s_asking;
-				s_old[0] = 0;
-				ask(NONE);
-				if (what == OPEN) {
-					ImGui::PopTextWrapPos();
-					ImGui::End();
-					RelaunchIntoWorld(w.name);
-					return;
-				}
-				if (what == PROTECT)
-					s_message = SetWorldPassword(w.dir, s_pw) ? w.name + " is protected." : "Couldn't protect it.";
-				else if (what == UNPROTECT)
-					s_message = SetWorldPassword(w.dir, "") ? w.name + " is no longer protected." : "Couldn't unprotect it.";
-				else if (what == DELETE && current)
-					s_message = "Open another world first to delete this one.";
-				else if (what == DELETE) {
-					if (moveToTrash(w.dir)) {
-						if (DefaultWorld() == w.name)
-							SetDefaultWorld("");
-						s_message = w.name + " is in the Trash.";
-						s_selected = -1;
-					} else
-						s_message = "Couldn't move it to the Trash.";
-				}
-				s_pw[0] = s_pw2[0] = 0;
-			}
-		}
-		ImGui::SameLine();
-		if (ImGui::Button("Cancel")) {
-			s_old[0] = 0;
-			ask(NONE);
-		}
-	}
-	if (!s_message.empty())
-		ImGui::TextWrapped("%s", s_message.c_str());
 	ImGui::PopTextWrapPos();
 	ImGui::End();
 }
@@ -982,7 +1136,7 @@ void ReturnToChooser(const WorldNotOpened& note) {
 	RelaunchIntoWorld("");
 }
 
-std::string RunWorldChooser(bool newWorld) {
+std::string RunWorldChooser(bool newWorld, const std::string& askWorld) {
 	const std::optional<WorldNotOpened> notOpened = TakeWorldNotOpened(worldNotOpenedFile());
 	std::string chosen;
 	bool quit = false;
@@ -994,19 +1148,30 @@ std::string RunWorldChooser(bool newWorld) {
 	// (a protected world is never opened without its password: the chooser
 	// asks, with it selected)
 	const bool lockedDefault = !byDefault.empty() && WorldProtected(FindWorld(byDefault)->dir);
-	if (!newWorld && !byDefault.empty() && !failed && !lockedDefault && !notOpened) {
+	const bool asking = !askWorld.empty() && FindWorld(askWorld).has_value();
+	if (!asking && !newWorld && !byDefault.empty() && !failed && !lockedDefault && !notOpened) {
 		setWorldSetting("default-world-opening", byDefault);
 		return byDefault;
 	}
 	DefaultWorldOpened();
 	// (kept ticked, not lost: a new world asked for by name becomes the
 	// launch world in its place, as one made from this chooser does)
-	bool always = failed || lockedDefault || (notOpened && !byDefault.empty()) || (newWorld && !byDefault.empty());
+	bool always = !asking && (failed || lockedDefault || (notOpened && !byDefault.empty()) || (newWorld && !byDefault.empty()));
 	DrawNewWorldForm(true);
 	// developer aid: OPENC2E_TEST_CHOOSER_SHOT=FILE.bmp takes a picture of the
 	// chooser, then quits
 	const char* testShot = devenv("OPENC2E_TEST_CHOOSER_SHOT");
 	int frames = 0;
+	// developer aid: OPENC2E_TEST_CHOOSER_DO=FILE uses the chooser from a
+	// list of lines, one every 12 frames: "click X Y" (in the game window),
+	// "type TEXT", "enter", "shot FILE.bmp", "quit"
+	std::vector<std::string> todo;
+	size_t did = 0;
+	if (const char* f = devenv("OPENC2E_TEST_CHOOSER_DO")) {
+		std::ifstream in(f);
+		for (std::string line; std::getline(in, line);)
+			todo.push_back(line);
+	}
 
 	get_backend()->run([&] {
 		if (testShot && ++frames == 20)
@@ -1024,6 +1189,32 @@ std::string RunWorldChooser(bool newWorld) {
 				else
 					quit = true;
 			}
+		}
+		if (did < todo.size()) {
+			frames++;
+			ImGuiIO& io = ImGui::GetIO();
+			std::istringstream l(todo[did]);
+			std::string what, rest;
+			l >> what;
+			float mx = 0, my = 0;
+			if (what == "click" && l >> mx >> my) {
+				const ImVec2 at = ImGuiUtils::GameWindowPos() + ImVec2(mx, my);
+				io.AddMousePosEvent(at.x, at.y);
+				if (frames % 12 == 4 || frames % 12 == 7)
+					io.AddMouseButtonEvent(0, frames % 12 == 4);
+			} else if (frames % 12 == 4) {
+				std::getline(l >> std::ws, rest);
+				if (what == "type")
+					io.AddInputCharactersUTF8(rest.c_str());
+				else if (what == "shot")
+					get_backend()->requestScreenshot(rest);
+				else if (what == "quit")
+					quit = true;
+			}
+			if (what == "enter" && (frames % 12 == 4 || frames % 12 == 7))
+				io.AddKeyEvent(ImGuiKey_Enter, frames % 12 == 4);
+			if (frames % 12 == 11)
+				did++;
 		}
 		if (quit)
 			return false;
@@ -1067,7 +1258,7 @@ std::string RunWorldChooser(bool newWorld) {
 #endif
 		ImGui::SetNextFrameWantCaptureMouse(true); // (the pointer shows everywhere: there is no hand yet)
 		ImGui::SetNextWindowPos(ImGuiUtils::GameWindowPos() + ImVec2(io.DisplaySize.x / 2, io.DisplaySize.y / 2), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-		ImGui::SetNextWindowSize(ImVec2(360, 0));
+		ImGui::SetNextWindowSize(ImVec2(400, 0));
 		ImGuiUtils::KeepInGameWindow();
 #ifdef __ANDROID__
 		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.03f, 0.10f, 0.11f, 0.94f));
@@ -1078,16 +1269,25 @@ std::string RunWorldChooser(bool newWorld) {
 #endif
 		ImGui::Begin("Choose a World", nullptr, ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
 		static int s_selected = 0;
-		static char s_password[128] = "";
-		static std::string s_asking = lockedDefault && !failed && !newWorld ? byDefault : std::string(); // the protected world being opened
-		static bool s_wrong = false;
-		static bool s_focus_pw = !s_asking.empty();
+		static WorldActions s_act;
 		auto worlds = ListWorlds();
 		if (static bool first = true; first) {
 			first = false;
 			for (int i = 0; i < (int)worlds.size(); i++)
-				if (worlds[i].name == byDefault)
+				if (worlds[i].name == (asking ? askWorld : byDefault))
 					s_selected = i;
+			if (asking || (lockedDefault && !failed))
+				s_act.ask(WorldActions::OPEN); // (its password)
+			// (developer aid: OPENC2E_TEST_CHOOSER_ASK=protect, copy or
+			// delete opens it asking that, for snapshots)
+			if (const char* t = devenv("OPENC2E_TEST_CHOOSER_ASK"))
+				s_act.ask(std::string(t) == "protect" ? WorldActions::PROTECT : std::string(t) == "copy" ? WorldActions::COPY : WorldActions::REMOVE);
+		}
+		if (!s_act.select.empty()) { // (the copy just made)
+			for (int i = 0; i < (int)worlds.size(); i++)
+				if (worlds[i].name == s_act.select)
+					s_selected = i;
+			s_act.select.clear();
 		}
 		if (!creating && !worlds.empty()) {
 			if (notOpened) {
@@ -1105,54 +1305,41 @@ std::string RunWorldChooser(bool newWorld) {
 			ImGui::Text("Your worlds:");
 			if (ImGui::BeginListBox("##worlds", ImVec2(-1, 160))) {
 				for (int i = 0; i < (int)worlds.size(); i++) {
-					if (ImGui::Selectable(worlds[i].name.c_str(), i == s_selected, ImGuiSelectableFlags_AllowDoubleClick)) {
+					std::string label = worlds[i].name;
+					if (WorldProtected(worlds[i].dir))
+						label += "  " + UiLanguage::shown("(protected)");
+					const ImGui::TextAsIs asIs; // (a world's name)
+					if (ImGui::Selectable((label + "##" + worlds[i].name).c_str(), i == s_selected, ImGuiSelectableFlags_AllowDoubleClick)) {
+						if (i != s_selected)
+							s_act.ask(WorldActions::NONE);
 						s_selected = i;
 						if (ImGui::IsMouseDoubleClicked(0))
-							chosen = worlds[i].name;
-						s_asking.clear();
+							s_act.ask(WorldActions::OPEN);
 					}
 				}
 				ImGui::EndListBox();
 			}
 			s_selected = std::clamp(s_selected, 0, (int)worlds.size() - 1);
+			const WorldEntry w = worlds[s_selected];
+			if (ImGui::Button("Copy"))
+				s_act.ask(WorldActions::COPY);
+			WorldActions::beside("Change Password...");
+			s_act.protectButtons(WorldProtected(w.dir));
+			WorldActions::beside("Delete...");
+			s_act.deleteButton(false);
+			if (s_act.draw(w, false))
+				chosen = w.name;
+			if (s_act.deleted) {
+				s_act.deleted = false;
+				if (w.name == byDefault)
+					always = false; // (it was ticked for the one deleted)
+			}
+			ImGui::Separator();
 			ImGui::Checkbox("Always open this world at launch", &always);
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("Skips this window from now on.\nPreferences > World turns it off again.");
 			if (ImGui::Button("Open"))
-				chosen = worlds[s_selected].name;
-			// A protected world: its password first. Open (or a
-			// double click) never chooses it outright, not even
-			// pressed again while its password is being asked:
-			// only "Open it" below, with the password right, does.
-			if (!chosen.empty() && WorldProtected(worlds[s_selected].dir)) {
-				if (s_asking != chosen) {
-					s_asking = chosen;
-					s_password[0] = 0;
-					s_wrong = false;
-					s_focus_pw = true;
-				}
-				chosen.clear();
-			}
-			if (!s_asking.empty()) {
-				ImGui::Separator();
-				ImGui::TextWrapped("%s is protected. Its password:", s_asking.c_str());
-				if (s_focus_pw) {
-					ImGui::SetKeyboardFocusHere();
-					s_focus_pw = false;
-				}
-				bool enter = ImGui::InputText("##worldpw", s_password, sizeof(s_password), ImGuiInputTextFlags_Password | ImGuiInputTextFlags_EnterReturnsTrue);
-				if (s_wrong)
-					ImGui::TextColored(ImVec4(0.8f, 0.2f, 0.2f, 1.0f), "That is not its password.");
-				if (ImGui::Button("Open it") || enter) {
-					auto w = FindWorld(s_asking);
-					if (w && WorldPasswordRight(w->dir, s_password)) {
-						chosen = s_asking;
-						s_asking.clear();
-					} else
-						s_wrong = true;
-					s_password[0] = 0;
-				}
-			}
+				s_act.ask(WorldActions::OPEN);
 			ImGui::SameLine();
 			if (ImGui::Button("New World..."))
 				creating = true;

@@ -406,6 +406,7 @@ struct TouchTranslator {
 					lastTapValid = false; // two fingers: not a double tap
 					const bool wasJoystick = mode == Mode::joystick;
 					const bool wasGrabbing = mode == Mode::grabbing;
+					const bool wasDragging = mode == Mode::dragging;
 					clearFloating();
 					if (mode == Mode::pressed && !carryingAtDown && !dropSentThisTouch)
 						release(buttonleft, handx, handy);
@@ -435,8 +436,20 @@ struct TouchTranslator {
 					// a second finger during a floating-pad pan
 					// cancels the pan; it must not become a
 					// two-finger-tap right click/drop on lift
-					twofingermoved = wasJoystick || wasGrabbing;
+					// a swipe (dragging) or a long-hold drop already
+					// used this touch: a second finger must not turn
+					// its lift into a two-finger-tap pickup/drop
+					// (c2-android72 audit)
+					twofingermoved = wasJoystick || wasGrabbing || wasDragging || dropSentThisTouch;
 					move(handx, handy);
+				} else if (mode != Mode::idle && id != finger && id != finger2) {
+					// a third (or re-grip) finger: tracked only so
+					// the gesture stays inert until every finger
+					// lifts -- untracked, its lift left the mode
+					// idle with a finger still down, and a fourth
+					// finger could tap-click under it (android72)
+					if (extraCount < 8)
+						extraIds[extraCount++] = id;
 				}
 				break;
 			case Finger::motion:
@@ -536,6 +549,13 @@ struct TouchTranslator {
 					}
 					const float dist = std::hypot(x2 - x1, y2 - y1);
 					const float nmidx = (x1 + x2) / 2, nmidy = (y1 + y2) / 2;
+					if (pinchdist0 <= 1 && dist > 8) {
+						// fingers landed on top of each other: adopt
+						// the first real spread as the baseline, or
+						// the whole pinch is dead (android72)
+						pinchdist0 = dist;
+						pinchdist = dist;
+					}
 					if (!twofingermoved && (std::hypot(nmidx - midx0, nmidy - midy0) > kSlop ||
 						(pinchdist0 > 1 && std::fabs(dist / pinchdist0 - 1) > kPinchTapRatio))) {
 						// no longer a tap: a drag and/or pinch (zoom)
@@ -573,7 +593,8 @@ struct TouchTranslator {
 					if (rightpressed && !twofingermoved) {
 						move(handx, handy, buttonright);
 					}
-					pinchdist = dist;
+					if (dist > 1)
+						pinchdist = dist; // keep last valid baseline
 					midx = nmidx;
 					midy = nmidy;
 					lastx = midx;
@@ -583,6 +604,18 @@ struct TouchTranslator {
 			case Finger::up:
 			case Finger::canceled: {
 				const bool canceled = type == Finger::canceled;
+				bool wasExtra = false;
+				for (int i = 0; i < extraCount; i++)
+					if (extraIds[i] == id) {
+						extraIds[i] = extraIds[--extraCount];
+						wasExtra = true;
+						break;
+					}
+				if (wasExtra) {
+					if (mode == Mode::ignore && finger == -1 && extraCount == 0)
+						mode = Mode::idle;
+					break;
+				}
 				if (mode == Mode::uipinch && (id == finger || id == finger2)) {
 					lastTapValid = false;
 					finger = id == finger ? finger2 : finger;
@@ -614,6 +647,13 @@ struct TouchTranslator {
 						move(handx, handy, buttonright);
 						release(buttonright, handx, handy);
 						rightpressed = false;
+					} else if (!canceled && !pinchEngaged && pinchdist0 > 1 && pinchdist > 1 &&
+							std::fabs(pinchdist / pinchdist0 - 1) > 0.02f) {
+						// a quick/small pinch that never engaged (one
+						// finger still, lift inside the proof window):
+						// it is a zoom, never a two-finger-tap
+						// pickup/drop (c2-android72 audit)
+						push(eventpinch, midx, midy, 0, 0, 0, pinchdist / pinchdist0);
 					} else if (!canceled && !twofingermoved && now - pinchtime < kTwoFingerTapMs && stillTap()) {
 						// a very quick two-finger tap: the press never
 						// landed, click at the Hand now. It is the
@@ -693,6 +733,18 @@ struct TouchTranslator {
 						lastTapValid = false;
 					} else if (!canceled && (mode == Mode::pending || mode == Mode::pressed) &&
 						!dropSentThisTouch &&
+						(carryingAtDown || (handCarrying && handCarrying())) &&
+						onWorldTap && onWorldTap(x, y, thisDouble)) {
+						// tap on a creature while carrying: select+
+						// follow only, no drop (c2-android70 rule,
+						// tap was the inconsistent path, android72)
+						if (mode == Mode::pressed && !carryingAtDown) {
+							move(handx, handy, buttonleft);
+							release(buttonleft, handx, handy);
+						}
+						recordTap(x, y);
+					} else if (!canceled && (mode == Mode::pending || mode == Mode::pressed) &&
+						!dropSentThisTouch &&
 						(carryingAtDown || (handCarrying && handCarrying()))) {
 						// Tap while carrying drops (c2-android27),
 						// including carrying that only appeared
@@ -741,7 +793,10 @@ struct TouchTranslator {
 						lastTapValid = false;
 					}
 					clearFloating();
-					mode = Mode::idle;
+					if (mode == Mode::ignore && extraCount > 0)
+						finger = -1; // extras still down: stay inert
+					else
+						mode = Mode::idle;
 				}
 				break;
 			}
@@ -787,6 +842,8 @@ struct TouchTranslator {
 	bool pinchEngaged = false; // world pinch passed its engagement threshold (c2-android70)
 	uint64_t pinchCandidateSince = 0; // spread crossed threshold, awaiting proof it is not a two-finger drag
 	bool pinchMoved1 = false, pinchMoved2 = false; // each finger has moved since two-finger start
+	int64_t extraIds[8] = {}; // third/re-grip fingers, tracked to lift only
+	int extraCount = 0;
 
 	// Publish/clear the floating pad for C2ToolBar's drawing
 	// and panning. Clearing returns the pad to its home
@@ -854,7 +911,7 @@ struct TouchTranslator {
 	}
 	bool stillTap() const {
 		return std::hypot(midx - midx0, midy - midy0) < kSlop &&
-			pinchdist0 > 1 && std::fabs(pinchdist / pinchdist0 - 1) < kPinchTapRatio;
+			pinchdist0 > 1 && std::fabs(pinchdist / pinchdist0 - 1) <= 0.02f; // past 2% it was a pinch (above)
 	}
 	void push(eventtype type, float x, float y, unsigned int button = 0, int xrel = 0, int yrel = 0, float pinch = 1, int clicks = 1) {
 		BackendEvent e{};

@@ -11,6 +11,7 @@
 #include "BreedBuilderInternal.h"
 #include "Breeds.h"
 #include "C2KitsInternal.h"
+#include "Cues.h"
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
 #include "creatures/Achievements.h"
@@ -106,6 +107,8 @@ std::vector<std::string> OwnThings() {
 		out.push_back("Rules of their own");
 	if (!morphs.empty())
 		out.push_back("Colour morphs more common than usual: " + named(morphs));
+	if (auto it = t.founders.find("plaincoat"); it != t.founders.end() && it->second > 0)
+		out.push_back("Coats that are only colours");
 	if (s_proj.milkOnly)
 		out.push_back("Babies who live on milk alone");
 	else if (auto it = t.founders.find("richmilk"); it != t.founders.end() && it->second > 0.4f)
@@ -369,7 +372,9 @@ void ExportWindow() {
 			ImGui::TableNextColumn();
 			ImDrawList* dl = ImGui::GetWindowDrawList();
 			const ImVec2 p = ImGui::GetCursorScreenPos();
-			dl->AddCircleFilled(p + ImVec2(7, ImGui::GetTextLineHeight() / 2), 4.5f, on ? GREEN : IM_COL32(110, 112, 120, 255));
+			dl->AddCircleFilled(p + ImVec2(7, ImGui::GetTextLineHeight() / 2), 4.5f, on ? Cues::dot(1, GREEN) : IM_COL32(110, 112, 120, 255));
+			if (on && Cues::on())
+				Cues::sign(dl, p + ImVec2(7, ImGui::GetTextLineHeight() / 2), 4.5f, true);
 			ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 20);
 			ImGui::TextUnformatted(what);
 			ImGui::TableNextColumn();
@@ -403,7 +408,7 @@ void ExportWindow() {
 		row("Gifts", gifts > 0, gifts ? fmt::format("{}, inherited", gifts) : "none");
 		row("Quirks", !t.quirks.empty(), t.quirks.empty() ? "as any creature comes by them" : fmt::format("{} set, inherited", t.quirks.size()));
 		row("Colour morphs and milk", BreedTraits::foundersSet(t), t.founders.empty() ? "by the game's own chances" : !BreedTraits::foundersSet(t) ? "colours by the game's own chances, and no Rich milk" : "how many of the founders carry them");
-		row("Rules", recipes || !t.rules.empty(), recipes || !t.rules.empty() ? fmt::format("{}{}{}", recipes ? fmt::format("{} ready-made", recipes) : "", recipes && !t.rules.empty() ? ", and " : "", t.rules.empty() ? "" : "their own") : "none");
+		row("Rules", recipes || !t.rules.empty(), recipes && !t.rules.empty() ? fmt::format("{} ready-made, and their own", recipes) : recipes ? fmt::format("{} ready-made", recipes) : t.rules.empty() ? "none" : "their own");
 		row("Egg", t.egg.kind != BreedTraits::Egg::USUAL, t.egg.kind == BreedTraits::Egg::USUAL ? "any of the game's" : t.egg.kind == BreedTraits::Egg::STOCK ? "always the same one of the game's" : t.egg.picture.empty() ? "their own design" : "their own design and picture");
 		const bool voice = !t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty();
 		row("Voice", voice, voice ? fmt::format("their own{}", t.voice.sounds.empty() ? "" : fmt::format(", with {} sound{}", t.voice.sounds.size(), t.voice.sounds.size() == 1 ? "" : "s")) : "as any of their kind");
@@ -594,7 +599,7 @@ void ChecklistWindow() {
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "%d of %d done", done, of);
 	Along(160);
-	ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImGui::ColorConvertU32ToFloat4(GREEN));
+	ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImGui::ColorConvertU32ToFloat4(Cues::fill(Cues::Good, GREEN)));
 	ImGui::ProgressBar(of ? (float)done / of : 0, ImVec2(std::min(260.f, ImGui::GetContentRegionAvail().x), 0), "");
 	ImGui::PopStyleColor();
 	static const char* shows[] = {"All", "To do", "Problems"};
@@ -603,11 +608,18 @@ void ChecklistWindow() {
 		if (Choice(shows[k], show == k))
 			show = k;
 	}
-	const ImU32 cols[] = {RED, IM_COL32(240, 180, 80, 255), IM_COL32(146, 148, 156, 255)};
+	const ImU32 cols[] = {Cues::word(Cues::Bad, RED), Cues::word(Cues::Warn, IM_COL32(240, 180, 80, 255)), IM_COL32(146, 148, 156, 255), Cues::dot(1, GREEN)};
+	// (color-blind mode: a triangle, a diamond, a square, and + for done)
+	static const int symbols[] = {2, 3, 1};
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	auto dot = [&](ImU32 c) {
-		const ImVec2 p = ImGui::GetCursorScreenPos();
-		ImGui::GetWindowDrawList()->AddCircleFilled(p + ImVec2(7, ImGui::GetFrameHeight() / 2), 5, c);
+	auto dot = [&](int k) { // (3: done)
+		const ImVec2 p = ImGui::GetCursorScreenPos() + ImVec2(7, ImGui::GetFrameHeight() / 2);
+		if (Cues::on() && k < 3)
+			Cues::symbol(ImGui::GetWindowDrawList(), p, symbols[k], 5, cols[k], 0);
+		else
+			ImGui::GetWindowDrawList()->AddCircleFilled(p, 5, cols[k]);
+		if (Cues::on() && k == 3)
+			Cues::sign(ImGui::GetWindowDrawList(), p, 5, true);
 		ImGui::Dummy(ImVec2(14, ImGui::GetFrameHeight()));
 		ImGui::SameLine(0, 4);
 		ImGui::AlignTextToFramePadding();
@@ -617,7 +629,7 @@ void ChecklistWindow() {
 	for (int k = 0; k < 3; k++) {
 		if (k)
 			Along(18 + TextWidth(needs[k]), 16);
-		dot(cols[k]);
+		dot(k);
 		ImGui::TextDisabled("%s", needs[k]);
 	}
 	BeginPanel("items", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() - 4));
@@ -641,7 +653,7 @@ void ChecklistWindow() {
 					continue;
 				shown++;
 				ImGui::PushID(id++);
-				dot(i.done ? GREEN : cols[i.need]);
+				dot(i.done ? 3 : i.need);
 				ImGui::PushTextWrapPos(ImGui::GetContentRegionMax().x - 160); // (its button is beyond)
 				if (i.done)
 					ImGui::TextDisabled("%s", i.text.c_str());
@@ -755,7 +767,9 @@ void DescriptionTab() {
 	BeginPanel("readme", ImVec2(0, -190), ImGuiChildFlags_Borders);
 	Heading("The readme, as the export will write it");
 	ImGui::PushTextWrapPos(0);
+	ImGui::g_TextAsIs++; // (as the file has it)
 	ImGui::TextUnformatted(Readme().c_str());
+	ImGui::g_TextAsIs--;
 	ImGui::PopTextWrapPos();
 	ImGui::EndChild();
 	BeginPanel("exportside", ImVec2(0, 0), ImGuiChildFlags_Borders);

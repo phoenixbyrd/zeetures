@@ -17,6 +17,7 @@
 #include "DataFolder.h"
 
 #include "PathResolver.h"
+#include "UiLanguageBoxes.h"
 #include "common/devenv.h"
 
 #include <SDL3/SDL_dialog.h>
@@ -667,7 +668,9 @@ bool readLeftovers(const fs::path& base, Plan& plan) {
 		// (the path is after the last tab: "file SIZE PATH", "dir PATH")
 		if (kind != "from") {
 			const fs::path rel = fromUtf8(rest.substr(rest.rfind('\t') + 1));
-			if (rel.empty() || !isOurs(*rel.begin()))
+			// (never up and out of the folder: the list may have come with
+			// somebody else's)
+			if (rel.empty() || rel.is_absolute() || rel.has_root_path() || !isOurs(*rel.begin()) || std::find(rel.begin(), rel.end(), fs::path("..")) != rel.end())
 				continue;
 		}
 		if (kind == "from")
@@ -752,6 +755,14 @@ bool welcomeWanted() {
 	if (devenv("OPENC2E_TEST_WELCOME"))
 		return true;
 	return state().r.firstStart && state().r.where == Where::USUAL && !state().noWelcome;
+}
+
+bool languageWanted() {
+	ensureStarted();
+	const State& s = state();
+	if (s.noWelcome || devenv("OPENC2E_TEST_WELCOME") || devenv("OPENC2E_LANGUAGE"))
+		return false;
+	return s.r.where == Where::PORTABLE ? !holdsData(s.r.base) : welcomeWanted();
 }
 
 void switchBase(const fs::path& newBase, Where w) {
@@ -930,7 +941,7 @@ void askMissing() {
 			const SDL_MessageBoxData box = {SDL_MESSAGEBOX_WARNING | SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT, nullptr,
 				"Zeetures: where are your worlds?", text.c_str(), 4, buttons, nullptr};
 			int pressed = 0;
-			if (!SDL_ShowMessageBox(&box, &pressed)) {
+			if (!UiLanguage::box(&box, &pressed)) {
 				fmt::print(stderr, "Zeetures keeps your worlds and files in {}, but that folder can't be found, and no window could be shown to ask what to do ({}). "
 								   "Plug the drive in and start again, or delete {} to go back to the usual place.\n",
 					utf8(missing), SDL_GetError(), utf8(s.usual / kPointerName));
@@ -960,7 +971,7 @@ void askMissing() {
 		else if (!testing)
 			chosen = chooseFolderNow(s.usual, failed);
 		if (failed) {
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures",
+			UiLanguage::simpleBox(SDL_MESSAGEBOX_ERROR, "Zeetures",
 				fmt::format("This computer has no folder chooser Zeetures can use ({}).\n\nWrite the folder on a line of its own in\n{}", SDL_GetError(), utf8(s.usual / kPointerName)).c_str(), nullptr);
 			continue;
 		}
@@ -982,7 +993,7 @@ void askMissing() {
 				};
 				const SDL_MessageBoxData box2 = {SDL_MESSAGEBOX_INFORMATION | SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT, nullptr, "Zeetures", text.c_str(), 2, b2, nullptr};
 				int p2 = 0;
-				afresh = SDL_ShowMessageBox(&box2, &p2) && p2 == 1;
+				afresh = UiLanguage::box(&box2, &p2) && p2 == 1;
 			}
 			if (!afresh)
 				continue;
@@ -993,7 +1004,7 @@ void askMissing() {
 		std::string err;
 		if (!writePointer(s.usual / kPointerName, target, err)) {
 			if (!testing)
-				SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", err.c_str(), nullptr);
+				UiLanguage::simpleBox(SDL_MESSAGEBOX_ERROR, "Zeetures", err.c_str(), nullptr);
 			fmt::print(stderr, "{}\n", err);
 			continue;
 		}

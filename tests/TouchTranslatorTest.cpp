@@ -2182,6 +2182,71 @@ int main() {
 		UiPinch::Clear();
 		check(UiPinch::Take() == 1.0f, "cleared pinch takes as none");
 	}
+
+	// android72 audit: swipe + second finger is not a two-finger
+	// tap (no pickup/drop on lift)
+	{
+		Rig r;
+		r.t.displayW = 1000; r.t.displayH = 600;
+		r.t.handle(Finger::down, 1, 600, 300, 0);
+		r.t.handle(Finger::motion, 1, 700, 300, 50); // swipe/dragging
+		r.drain();
+		r.t.handle(Finger::down, 2, 800, 300, 80);
+		r.drain();
+		r.t.handle(Finger::up, 2, 800, 300, 120);
+		auto ev = r.drain();
+		check(!anyButton(ev, buttonright), "swipe + second finger: no right press on lift");
+		r.t.handle(Finger::up, 1, 700, 300, 150);
+		check(r.t.mode == TouchTranslator::Mode::idle, "idle after swipe+second finger lifts");
+	}
+	// android72: quick one-finger-stationary pinch zooms, never
+	// right-clicks/drops
+	{
+		Rig r;
+		r.t.displayW = 1000; r.t.displayH = 600;
+		r.t.handle(Finger::down, 1, 400, 300, 0);
+		r.t.handle(Finger::down, 2, 600, 300, 10);
+		r.drain();
+		r.t.handle(Finger::motion, 2, 620, 300, 20); // +10% spread, one finger still
+		r.drain();
+		r.t.handle(Finger::up, 2, 620, 300, 30); // lift inside proof window
+		auto ev = r.drain();
+		bool pinched = false;
+		for (auto& e : ev) if (e.type == eventpinch && e.pinch > 1.05f) pinched = true;
+		check(pinched && !anyButton(ev, buttonright), "quick small pinch zooms, no right press");
+		r.t.handle(Finger::up, 1, 400, 300, 40);
+	}
+	// android72: tap on creature while carrying selects only
+	{
+		Rig r;
+		r.t.handCarrying = [] { return true; };
+		r.t.onWorldTap = [](float x, float, bool) { return x > 400; };
+		r.t.handle(Finger::down, 1, 500, 100, 0);
+		r.drain();
+		r.t.handle(Finger::up, 1, 500, 100, 100);
+		check(!anyButton(r.drain(), buttonright), "tap creature while carrying: no drop");
+		r.t.handle(Finger::down, 1, 200, 100, 300);
+		r.drain();
+		r.t.handle(Finger::up, 1, 200, 100, 400);
+		check(anyButton(r.drain(), buttonright), "tap elsewhere while carrying still drops");
+	}
+	// android72: third finger keeps gesture inert until all lift
+	{
+		Rig r;
+		r.t.displayW = 1000; r.t.displayH = 600;
+		r.t.handle(Finger::down, 1, 400, 300, 0);
+		r.t.handle(Finger::down, 2, 600, 300, 10);
+		r.t.handle(Finger::down, 3, 500, 400, 20);
+		r.drain();
+		r.t.handle(Finger::up, 1, 400, 300, 300);
+		r.t.handle(Finger::up, 2, 600, 300, 320);
+		check(r.t.mode != TouchTranslator::Mode::idle, "third finger down: not idle");
+		r.t.handle(Finger::down, 4, 200, 200, 340);
+		r.t.handle(Finger::up, 4, 200, 200, 380);
+		check(!anyButton(r.drain(), buttonleft), "fourth finger cannot tap under third");
+		r.t.handle(Finger::up, 3, 500, 400, 400);
+		check(r.t.mode == TouchTranslator::Mode::idle, "idle once every finger lifted");
+	}
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;
 }

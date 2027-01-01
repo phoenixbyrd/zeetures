@@ -65,7 +65,7 @@ void ReturnToChooser(const WorldNotOpened& note);
 // A world the player chose to open at every launch is returned at once,
 // unless newWorld: the player asked for a new world (the launcher's
 // "New world..."), so the chooser opens on its new-world form instead.
-std::string RunWorldChooser(bool newWorld = false);
+std::string RunWorldChooser(bool newWorld = false, const std::string& askWorld = "");
 // the world opened at launch without asking ("": ask)
 std::string DefaultWorld();
 void SetDefaultWorld(const std::string& name);
@@ -80,7 +80,7 @@ bool WorldProtected(const std::filesystem::path& worlddir);
 bool WorldPasswordRight(const std::filesystem::path& worlddir, const std::string& password);
 bool SetWorldPassword(const std::filesystem::path& worlddir, const std::string& password); // "" unprotects
 
-// File > World Picker: every world, to open, protect, unprotect or delete
+// File > World Picker (and, but for the open world, the chooser at start-up): every world, to open, protect, unprotect or delete
 // (to the Trash); called every frame, drawn while open. OpenWorldPicker
 // opens it, a world selected ("" none).
 void OpenWorldPicker(const std::string& select = "");

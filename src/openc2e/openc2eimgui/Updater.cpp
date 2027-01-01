@@ -70,6 +70,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+
+#include "WindowsCurl.h"
 // (after windows.h, which it needs)
 #include <shellapi.h>
 #else
@@ -185,7 +187,7 @@ bool curl(const std::string& url, const fs::path& to, int seconds) {
 	fs::remove(to, ec);
 #ifdef _WIN32
 	auto wide = [](const std::string& s) { return std::wstring(s.begin(), s.end()); };
-	std::wstring cmd = L"curl.exe -fsSL --max-time " + std::to_wstring(seconds) + L" -A Zeetures -o \"" + to.wstring() + L"\" \"" + wide(url) + L"\"";
+	std::wstring cmd = windowsCurl() + (devenv("OPENC2E_UPDATE_URL") ? L"" : L" --proto =https") + L" -fsSL --max-filesize 1073741824 --max-time " + std::to_wstring(seconds) + L" -A Zeetures -o \"" + to.wstring() + L"\" \"" + wide(url) + L"\"";
 	int rc = -1;
 	STARTUPINFOW si{};
 	si.cb = sizeof(si);
@@ -199,7 +201,7 @@ bool curl(const std::string& url, const fs::path& to, int seconds) {
 		CloseHandle(pi.hProcess);
 	}
 #else
-	int rc = std::system(fmt::format("curl -fsSL --max-time {} -A Zeetures -o {} {}", seconds, quoted(to.string()), quoted(url)).c_str());
+	int rc = std::system(fmt::format("curl -fsSL {}--max-filesize 1073741824 --max-time {} -A Zeetures -o {} {}", devenv("OPENC2E_UPDATE_URL") ? "" : "--proto =https ", seconds, quoted(to.string()), quoted(url)).c_str());
 #endif
 	return rc == 0 && fs::exists(to, ec);
 }
@@ -427,6 +429,7 @@ void drawWindow() {
 	const ImVec2 screen = ImGui::GetMainViewport()->WorkSize;
 	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->WorkPos + ImVec2(screen.x * 0.5f, 110), ImGuiCond_Appearing, ImVec2(0.5f, 0));
 	ImGui::SetNextWindowSizeConstraints(ImVec2(420, 0), ImVec2(520, FLT_MAX));
+	ImGuiUtils::RegisterBackWindow("Creatures 2 Update", &s_window);
 	if (!ImGui::Begin("Creatures 2 Update", &s_window, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse)) {
 		ImGui::End();
 		return;
@@ -510,8 +513,8 @@ void drawWindow() {
 	if (ImGui::Checkbox("Check for updates", &on))
 		writePlayerSetting("update-check", on ? "1" : "0");
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("When Creatures 2 starts, and every six hours while it runs");
-	ImGui::SameLine();
+		ImGuiUtils::SetTooltip("When Zeetures starts, and every six hours while it runs");
+	ImGuiUtils::SameLineIfRoom(ImGuiUtils::CheckboxWidth("Install updates automatically"));
 	ImGui::BeginDisabled(!on || !canInstall);
 	if (ImGui::Checkbox("Install updates automatically", &au))
 		writePlayerSetting("update-auto", au ? "1" : "0");

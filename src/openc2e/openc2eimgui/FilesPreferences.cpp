@@ -16,12 +16,14 @@
  */
 
 #include "FilesPreferences.h"
+#include "UiLanguage.h"
 
 #include "DataFolder.h"
 #include "Engine.h"
 #include "GameFolder.h"
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
+#include "UiLanguageBoxes.h"
 #include "World.h"
 #include "WorldChooser.h"
 #include "WorldSave.h"
@@ -428,8 +430,9 @@ void useAsItIs() {
 	// (this world opens again if the folder has it; else the world chooser)
 	std::error_code ec;
 	std::string name = engine.currentworld;
-	if (name.empty() || !fs::is_directory(s_job.target / engine.getGameName() / "Worlds" / name, ec))
-		name.clear();
+	fs::path there = s_job.target / engine.getGameName() / "Worlds" / name;
+	if (name.empty() || !fs::is_directory(there, ec) || WorldProtected(there))
+		name.clear(); // a protected world of that name there: the chooser asks its password
 	fmt::print("* Files: now using {} as it is; starting again from there\n", u8(s_job.target));
 	RelaunchIntoWorld(name);
 }
@@ -561,7 +564,7 @@ void PollFilesPreferences() {
 		if (!chooserAnswer(what, folder, chooserFailed))
 			continue;
 		if (chooserFailed)
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Creatures 2", fmt::format("This computer has no folder chooser Creatures 2 can use ({}).", SDL_GetError()).c_str(), ImGuiUtils::DialogParent());
+			UiLanguage::simpleBox(SDL_MESSAGEBOX_ERROR, "Zeetures", fmt::format("This computer has no folder chooser Zeetures can use ({}).", SDL_GetError()).c_str(), ImGuiUtils::DialogParent());
 		else if (!folder.empty())
 			openAsk(what == ASK_BACKUPS, folder, false);
 	}
@@ -684,7 +687,7 @@ void DrawFilesPreferences() {
 
 	ImGui::SeparatorText("World backups");
 	const fs::path chosenB = DataFolder::chosenBackupsFolder();
-	std::string bshown = chosenB.empty() ? "In the folder above" : u8(chosenB);
+	std::string bshown = chosenB.empty() ? UiLanguage::shown("In the folder above") : u8(chosenB);
 	ImGui::SetNextItemWidth(field);
 	ImGui::InputText("##backupsfolder", bshown.data(), bshown.size() + 1, ImGuiInputTextFlags_ReadOnly);
 	if (ImGui::IsItemHovered())
@@ -787,8 +790,10 @@ bool RunWelcome() {
 	} catch (std::exception&) {
 	}
 	// developer aids: OPENC2E_TEST_WELCOME="usual", "portable" or a folder
-	// answers it (after OPENC2E_TEST_WELCOME_SHOT=FILE.bmp, a picture of it)
+	// answers it, or "ask", which leaves it there (after OPENC2E_TEST_WELCOME_SHOT=FILE.bmp, a picture of it)
 	const char* testAnswer = devenv("OPENC2E_TEST_WELCOME");
+	if (testAnswer && std::string(testAnswer) == "ask")
+		testAnswer = nullptr; // (it stays, to be looked at: UiTour.h)
 	const char* testShot = devenv("OPENC2E_TEST_WELCOME_SHOT");
 	int frames = 0;
 	auto apply = [&]() {

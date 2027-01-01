@@ -61,6 +61,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/Nature.h"
 #include "creatures/Quirks.h"
+#include "creatures/CoatEffects.h"
 #include "creatures/Inbreeding.h"
 #include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
@@ -131,6 +132,8 @@
 #include "openc2eimgui/C2ToolBar.h"
 #include "openc2eimgui/ClipWindow.h"
 #include "openc2eimgui/HelpWindow.h"
+#include "openc2eimgui/LanguageWindow.h"
+#include "UiLanguage.h"
 #include "Scriptorium.h"
 #include "WorldSave.h"
 #include "ExodusSave.h"
@@ -635,7 +638,9 @@ void Engine::drawWorld() {
 #endif
 		const int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 		const bool hotAir = Weather::shimmering((int)camera->getX(), (int)camera->getY(), zw, zh);
-		if (zoom == 1.0f && !hotAir) {
+		if (g_unseenFrames)
+			; // (a test run's: Backend.h)
+		else if (zoom == 1.0f && !hotAir) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
 			// draw the world at 1:1 into a texture the size of the view in
@@ -1093,7 +1098,7 @@ void Engine::update() {
 				// (it closes open popups: the word list must survive it)
 				if (e.button == buttonright && camera) {
 					ImGuiIO& io = ImGui::GetIO();
-					io.AddMousePosEvent((cx - camera->getX()) * zoom, (cy - camera->getY()) * zoom + Openc2eImGui::GetViewportOffsetTop());
+					io.AddMousePosEvent(ImGuiUtils::WindowX((cx - camera->getX()) * zoom), (cy - camera->getY()) * zoom + Openc2eImGui::GetViewportOffsetTop());
 					io.AddMouseButtonEvent(1, true);
 					io.AddMouseButtonEvent(1, false);
 				}
@@ -2697,9 +2702,24 @@ static void runDirector() {
 				if (auto a = creature(who).lock())
 					if (auto o = creature(other).lock())
 						a->moveTo(o->x + dx, o->y + o->getHeight() - a->getHeight());
-		} else if (cmd == "heredity") { // "heredity WHO LOCUS AB" (as 11): their two copies set, and redrawn; "heredity WHO": printed
+		} else if (cmd == "heredity") { // "heredity WHO LOCUS AB" (as 11): their two copies set, and redrawn; "heredity WHO": printed; "heredity coats": a coat for every creature, the next of the ten for each
 			std::string who, locus, ab;
 			l >> who;
+			if (who == "coats" && world.history) {
+				static const char* const keys[] = {"albino", "melanistic", "piebald", "erythristic", "xanthic", "leucistic", "axanthic", "speckled", "starfreckle", "albino"};
+				size_t n = 0;
+				for (auto& a : world.agents)
+					if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get()); sk && sk->getCreature()) {
+						const std::string m = world.history->findMoniker(sk->getCreature()->getGenome());
+						for (auto& lo : Heredity::loci())
+							if (const std::string g = lo.group; g == "colour" || g == "coat" || g == "health")
+								Heredity::setPair(m, lo.key, Heredity::Pair{0, 0});
+						Heredity::setPair(m, keys[n++ % 10], Heredity::Pair{1, 1});
+						sk->skeletonInit();
+						fmt::print("* HEREDITY {}: {}\n", m, Heredity::describe(m));
+					}
+				who.clear();
+			}
 			std::string mon = who;
 			if (world.history && !world.history->hasMoniker(who))
 				for (auto& [m, d] : world.history->all())
@@ -2711,7 +2731,8 @@ static void runDirector() {
 					if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get()))
 						sk->skeletonInit();
 			}
-			fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
+			if (!who.empty())
+				fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
 		} else if (cmd == "quirk") { // "quirk WHO": theirs, printed; "quirk WHO KEY give|pass|hidden|take": as in the Cryolab; "quirk each [FROM]": every creature has one quirk and no more, the next on the list for each; "quirk all": printed for everyone
 			std::string who, what, how;
 			l >> who >> what >> how;
@@ -3396,7 +3417,7 @@ static void runDirector() {
 				auto* hand = dynamic_cast<PointerAgent*>(world.hand());
 				hand->moveTo(hx - (hand->pointerX() - hand->x), hy - (hand->pointerY() - hand->y));
 				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
-				ImGui::GetIO().AddMousePosEvent((hx - engine.camera->getX()) * engine.zoom / fb, ((hy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop()) / fb);
+				ImGui::GetIO().AddMousePosEvent(ImGuiUtils::WindowX((hx - engine.camera->getX()) * engine.zoom / fb), ((hy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop()) / fb);
 			}
 		} else if (cmd == "clickmap") { // "clickmap X0 Y0 X1 Y1": what a left click hits over that much of the world, a character for each 2 px (C a creature, a digit an object's part, . nothing)
 			int x0, y0, x1, y1;
@@ -3466,7 +3487,7 @@ static void runDirector() {
 				// (with kits in their own windows the pointer is in desktop
 				// coordinates: the game window's own corner is added)
 				const ImVec2 corner = (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) ? ImGui::GetMainViewport()->Pos : ImVec2(0, 0);
-				ImGui::GetIO().AddMousePosEvent(corner.x + ux / fb, corner.y + uy / fb);
+				ImGui::GetIO().AddMousePosEvent(ImGuiUtils::WindowX(corner.x + ux / fb), corner.y + uy / fb);
 				const int button = cmd == "uirclick" ? 1 : 0;
 				ImGui::GetIO().AddMouseButtonEvent(button, true);
 				ImGui::GetIO().AddMouseButtonEvent(button, false);
@@ -3545,6 +3566,9 @@ static void runDirector() {
 					k = w;
 			}
 			ImGuiKey key = k == "esc" ? ImGuiKey_Escape : k.size() == 1 && std::isalpha((unsigned char)k[0]) ? (ImGuiKey)(ImGuiKey_A + (std::toupper((unsigned char)k[0]) - 'A')) : ImGuiKey_None;
+			for (int i = ImGuiKey_NamedKey_BEGIN; i < ImGuiKey_NamedKey_END && key == ImGuiKey_None; i++)
+				if (k == ImGui::GetKeyName((ImGuiKey)i)) // (any other by its name: "uikey Comma", "uikey F5")
+					key = (ImGuiKey)i;
 			if (key != ImGuiKey_None) {
 				ImGuiIO& io = ImGui::GetIO();
 				if (ctrl)
@@ -4596,6 +4620,7 @@ bool Engine::parseCommandLine(int argc, char* argv[]) {
 	desc.add_options()("autostop", "Enable autostop (or disable it, for CV)");
 	desc.add_options()("world", "C1/C2: open the named world from the Worlds folder (skips the world chooser)", cxxopts::value<std::string>(cmdline_world));
 	desc.add_options()("new-world", "C1/C2: open the world chooser on its new-world form (past any world chosen to open at launch)");
+	desc.add_options()("ask-world", "C1/C2: open the world chooser with the named world selected, asking first (its password)", cxxopts::value<std::string>(cmdline_ask_world));
 	desc.add_options()("no-autosave", "C1/C2: don't save the world automatically on quit or when switching worlds");
 	desc.add_options()("no-world-chooser", "C1/C2: don't show the world chooser; load the game's Eden.sfc as before");
 	desc.add_options()("mind", "The creature mind for C1/C2 creatures (options: " + availableCreatureMinds() + ", original); default homeostat, Zeetures's own; original is openc2e's unfinished copy of the original brain", cxxopts::value<std::string>(mindname));
@@ -4645,6 +4670,11 @@ bool Engine::parseCommandLine(int argc, char* argv[]) {
 	// if it holds a game; then a window asks the player
 	bool data_from_cmdline = !data_vec.empty();
 	if (data_vec.empty()) {
+		// (the very first question, in whose answer the others are asked)
+		if (preferred_backend != "null" && !Openc2eImgui::AskLanguage()) {
+			fmt::print("* Quit at the first start's question\n");
+			return false;
+		}
 		fs::path found = GameFolder::find();
 		if (found.empty()) {
 			fs::path d = data_default;
@@ -4973,6 +5003,7 @@ bool Engine::initialSetup() {
 		}
 		data_directories.push_back(storageDirectory());
 	}
+	UiLanguage::settled(); // (the first start's answer, now that there is a place to write it)
 
 	// -s (silent): no audio device at all. Only muting at the start was not
 	// enough: the player's own sound choices in settings.txt are loaded
@@ -5093,8 +5124,9 @@ bool Engine::initialSetup() {
 	// execute the initial scripts!
 	// C1/C2 worlds: open the requested world, or let the player choose one
 	// (unless a world file was given with -b, or the chooser is turned off)
-	if (version < 3 && cmdline_bootstrap.empty() && (!cmdline_world.empty() || !cmdline_no_world_chooser)) {
-		std::string name = cmdline_world.empty() ? Openc2eImgui::RunWorldChooser(cmdline_new_world) : cmdline_world;
+	if (version < 3 && cmdline_bootstrap.empty() && (!cmdline_world.empty() || !cmdline_ask_world.empty() || !cmdline_no_world_chooser)) {
+		std::string name = !cmdline_ask_world.empty() ? Openc2eImgui::RunWorldChooser(false, cmdline_ask_world)
+			: cmdline_world.empty() ? Openc2eImgui::RunWorldChooser(cmdline_new_world) : cmdline_world;
 		if (name.empty()) {
 			shutdown();
 			return false;
@@ -5106,6 +5138,34 @@ bool Engine::initialSetup() {
 			return false;
 		}
 		currentworld = w->name;
+		currentworlddir = w->dir;
+		// its own preferences and layout (CreatureSpeech.h), before
+		// the loading music: the saved sound settings decide whether
+		// it plays and how loud, and whether world sounds come back
+		// after loading (c2-android72 audit: prefs applied only at
+		// first toolbar draw meant full-volume loading music for
+		// music-off players, and world sounds unmuted for the whole
+		// session despite a saved off)
+		if (version == 2) {
+			prepareWorldSettings(currentworlddir);
+			auto flag = [](const char* key, bool def) {
+				std::string v = readPlayerSetting(key);
+				return v.empty() ? def : v != "0";
+			};
+			auto volume = [](const char* key) {
+				std::string v = readPlayerSetting(key);
+				return (v.empty() ? 100 : std::clamp(atoi(v.c_str()), 0, 100)) / 100.0f;
+			};
+			bool music = flag("ambient-music", !(musicmanager && musicmanager->isMuted()));
+			if (musicmanager) {
+				musicmanager->setMuted(!music);
+				musicmanager->setMIDIMuted(!music);
+				musicmanager->setPlayerVolume(volume("volume-music"));
+			}
+			soundmanager.setMuted(!flag("world-sounds", !soundmanager.isMuted()));
+			soundmanager.setVoicesMutedByPlayer(!flag("bibble", !soundmanager.areVoicesMutedByPlayer()));
+			soundmanager.setPlayerVolumes(volume("volume-world"), volume("volume-bibble"));
+		}
 		loadingegg::show(currentworld); // hatching egg until gameplay (c2-android44)
 		// James: random game music while loading, not the fly buzzing --
 		// world sounds (agent loops starting during the load) stay muted
@@ -5114,10 +5174,6 @@ bool Engine::initialSetup() {
 		soundmanager.setMuted(true);
 		if (musicmanager)
 			musicmanager->startLoadingMusic();
-		currentworlddir = w->dir;
-		// its own preferences and layout (CreatureSpeech.h)
-		if (version == 2)
-			prepareWorldSettings(currentworlddir);
 		// its words (WordLists: its own, every world's, or the game's)
 		if (version == 2)
 			WordLists::applyForWorld(currentworlddir);
@@ -5211,6 +5267,7 @@ bool Engine::initialSetup() {
 		Nature::reset();
 		Quirks::reset();
 		Inbreeding::reset();
+		CoatEffects::reset();
 		Flight::reset();
 		BreedTraits::reset();
 		Hopping::reset();

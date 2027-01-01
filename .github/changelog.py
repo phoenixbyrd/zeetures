@@ -1042,6 +1042,34 @@ VERSIONS = [
      "and no longer says \"following a scent\" of creatures who are caring, "
      "sharing, or keeping away from one. Mistakes corrected in the windows, "
      "the tips, and the Help."),
+    ("0.110.0", "3abefb1a",
+     "Zeetures now speaks 25 languages: choose yours under File > Preferences "
+     "> Display. No native speaker has checked the translations yet, so "
+     "corrections are very welcome. The Mind Kit shows your tickles and slaps, "
+     "and what each was for, and creatures now take a quick one to be for what "
+     "they have just done. Voices are muffled under water, where talking costs "
+     "a creature breath, and they learn to keep quiet. Once you have unlocked "
+     "the Cryolab, it is active in your new worlds too (a box in Preferences "
+     "turns that off). Choose a World can copy, protect, and delete worlds, "
+     "with a big red warning before anything goes. Click an earned achievement "
+     "to go to its creature. Fixed: creatures swimming out through the shut "
+     "seabed airlock, creatures rescued from the gene splicer vanishing all "
+     "the same, heads floating beside the bodies of mixed breeds, ant queens "
+     "and other critters getting stuck on gently sloping ground, caterpillars "
+     "hanging in the air, swimmers flashing upright as they turned, and "
+     "sleepers sinking into the seabed. The bell tower is louder. Files from "
+     "other people (breeds, COBs, creatures, and worlds) are checked far more "
+     "strictly, so please update before you install any."),
+    ("0.111.0", "91f5fee8",
+     "Coats now do more than look good: most bring a mild gift, a drawback, "
+     "or both. Albinos get sore in strong sun and learn to find shade, "
+     "melanistic creatures shake off illness, speckled ones are hard for "
+     "grendels to spot among plants, and more. It is all in their genes, "
+     "nobody dies of their coat, and the Health Kit says when one is causing "
+     "trouble (a box in Preferences > World turns it off). New: colour-blind "
+     "colours and marks, in Preferences > Display, an idea from late. Also "
+     "new: snow white patches on piebald creatures, five achievements, and a "
+     "submarine that waits for the airlock's sea door to open."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

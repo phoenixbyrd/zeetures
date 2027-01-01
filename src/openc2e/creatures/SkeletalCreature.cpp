@@ -999,6 +999,9 @@ void SkeletalCreature::tingePart(int i, int r, int g, int b, float amount) {
 // The last color steps of a part (letter x): what has happened to the
 // creature lately, over its breed's, its genes', and its age's colors.
 void SkeletalCreature::colourByEvents(int i, char x) {
+	// a gold one that is ill or very hungry (CoatEffects.h)
+	if (CoatEffects::dulled(this))
+		mutePart(i, 0.5f, -0.1f), drewLook("Gold gone dull: ill or very hungry");
 	// struck by lightning (Lightning.h): scorched (sooty, browned) for a
 	// while, glowing (crackling with lightning) for a night, or
 	// Frankenstein's creature's grey-green pallor. (The gallery's colour
@@ -1141,6 +1144,7 @@ void SkeletalCreature::skeletonInit() {
 	int legsStage = -1; // (the stage the legs' pictures are looked for from)
 	bool legsMatched = false; // (recoloured to its body)
 	int bodyFoundStage = -1, bodySpe = 0, bodyVar = 0; // (the body's pictures, as found)
+	int headSpe = 0, headVar = 0;
 	bool bodyFemale = false;
 	if (landLegs == 1 && !turned.have[2]) {
 		if (legsFrom == "child")
@@ -1493,6 +1497,8 @@ void SkeletalCreature::skeletonInit() {
 		}
 		if (i == 0)
 			bodyFoundStage = foundstage, bodySpe = spe, bodyFemale = foundfemale, bodyVar = foundvar;
+		else if (i == 1)
+			headSpe = spe, headVar = foundvar;
 		if (std::fabs(k - 1.0f) > 0.01f) {
 			images[i] = world.gallery->scaled(images[i], k);
 			for (size_t f = 0; f < att[i].attachments.size(); f++)
@@ -1596,9 +1602,30 @@ void SkeletalCreature::skeletonInit() {
 				v = (unsigned int)std::max(0, (int)v + up[side]);
 			}
 		}
+	// a head of another breed than its body, on a neck off the body's picture:
+	// seated on it (PartMend::neckMove; a playtester's grendel and norn child,
+	// 2026-12-31, its head in the air beside it as it bent)
+	static const bool noNeck = devenv("OPENC2E_NO_NECK_MEND") != nullptr; // (to compare)
+	if (!noNeck && engine.version == 2 && images[0] && images[1] && (bodySpe != headSpe || bodyVar != headVar))
+		for (size_t f = 0; f < PartMend::VIEWS && f < att[0].attachments.size() && f < att[1].attachments.size(); f++) {
+			auto &neck = att[0].attachments[f], &joint = att[1].attachments[f];
+			const auto by = PartMend::neckMove(*images[0], (int)neck[0], (int)neck[1], *images[1], (int)joint[0], (int)joint[1], (unsigned int)f);
+			// (the same with its wings open, in the air)
+			for (size_t row : {f, f + (size_t)FLIGHT_ROW})
+				if (row < att[0].attachments.size())
+					for (int c = 0; c < 2; c++) {
+						auto& v = att[0].attachments[row][c];
+						v = (unsigned int)std::max(0, (int)v + by[c]);
+					}
+		}
 	// swimming: its turned pictures, from these (Swimming.cpp)
 	if (swim.on)
 		makeSwimFrames();
+}
+
+bool SkeletalCreature::mouthUnderWater() const {
+	auto* oc = dynamic_cast<const oldCreature*>(creature);
+	return oc && oc->mouthUnder();
 }
 
 // Babies are drawn more vivid (owner, 2026-11-14: babies "more vibrant";
@@ -2800,6 +2827,16 @@ void SkeletalCreature::setPoseGene(unsigned int poseno) {
 	assert(g->poseno == poseno);
 	gaitgene = 0;
 	walking = false; // TODO: doesn't belong here, does it? really the idea of a 'walking' bool is horrid
+	// Swimming or flying, its body is posed by its stroke or its flight
+	// (Swimming.cpp, Flying.cpp): a script's or an action's pose, all made
+	// for standing on a floor, showed for a tick until the next stroke, so a
+	// swimmer flashed upright now and then (owner's clip, 2026-12-31).
+	if (swim.on) {
+		static const bool watch = devenv("OPENC2E_WATCH_SWIM") != nullptr;
+		if (watch)
+			fmt::print("* WATCH SWIM t{} unid {} keeps its stroke: pose {} not taken\n", world.tickcount, getUNID(), poseno);
+		return;
+	}
 	setPose(g->getPoseString());
 }
 
@@ -3355,6 +3392,7 @@ SkeletalCreature::Pace SkeletalCreature::paceNow() {
 	if (auto* oc = dynamic_cast<oldCreature*>(creature)) {
 		p.energy = oc->temperament.factor(ENERGY, 0.12f);
 		p.inherited = oc->inborn.pace;
+		p.coat = oc->coat.pace;
 	}
 	p.health = (1.0f - 0.4f * BrainOrgan::daze(creature)) * (1.0f - 0.25f * BrainOrgan::symptoms(creature)); // (dazed, or its brain's age showing: slow)
 	p.weather = Weather::paceFactor(this, direction == 2); // (slow in a heatwave, and walking into the wind)
@@ -3662,7 +3700,8 @@ void SkeletalCreature::landed(float height) {
 		if (c->inborn.falls > 1.05f && !water && height > 100.0f && world.history)
 			Inbreeding::noteTrouble(world.history->findMoniker(c->getGenome()), "brittlebones", fmt::format("a fall hurt them {:.1f} times as much.", c->inborn.falls));
 	}
-	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f * heavier, 0.0f, 255.0f);
+	auto* faller = dynamic_cast<oldCreature*>(creature);
+	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f * heavier * (faller ? CoatEffects::painFactor(faller->coat.coat) : 1.0f), 0.0f, 255.0f);
 	float injury = water ? 0.0f : std::clamp((height - 300.0f) * 0.4f * heavier, 0.0f, 255.0f);
 	auto* oc = dynamic_cast<oldCreature*>(creature);
 	if (oc && pain > 0)

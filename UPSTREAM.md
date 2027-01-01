@@ -81,3 +81,20 @@ the merge-upstream API because upstream changed
 android carries the merge, creature-mind stays at 1276248f until
 the token gains workflow scope. The workflow file change itself
 was kept out of the android merge for the same reason.
+
+Update 2027-01-01: upstream bf18d1ea2e203bdc08b14c1e6b2100337f84f57c
+(v0.111.0, 90 commits past 66333c8f, covering v0.110.0-v0.111.0)
+merged into fork android branch and incorporated in
+c2-android72 (0.111.0-c2-android72). Upstream changes include
+the interface in 24 languages (incl. right-to-left Arabic and
+Hebrew), colour-blind colours/marks, Choose a World copy/
+protect/delete, coat gifts and drawbacks, talking under water,
+and many creature/world fixes. Ten merge conflicts resolved by
+keeping both sides (Android independent scrolling, fullscreen
+kits and COB parse cache kept; upstream language/WorldActions
+adopted). Fork creature-mind still could not be fast-forwarded:
+upstream changed .github/workflows/nightly.yml earlier and the
+token lacks workflow scope; android carries the merge,
+creature-mind stays at 1276248f until the token gains workflow
+scope. Daily audit fixes are listed in README-ANDROID.md
+(c2-android72).

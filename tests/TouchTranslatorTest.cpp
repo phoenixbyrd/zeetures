@@ -1657,7 +1657,14 @@ int main() {
 		check(pushEnabled(false, true, true, false) && pushEnabled(false, false, false, true) &&
 			!pushEnabled(true, true, true, true) && !pushEnabled(false, true, false, false),
 			"push empty-handed on selected+following or hovered creature");
-		check(sayEnabled(true) && !sayEnabled(false), "say only with speech history");
+		check(sayEnabled(true) && !sayEnabled(false), "say entry needs only the hand, usable before it ever spoke");
+		check(sayTextSendable("eat food") && sayTextSendable(" toy ") &&
+			!sayTextSendable("") && !sayTextSendable("   ") &&
+			!sayTextSendable(nullptr), "say entry: empty/whitespace sends nothing");
+		TouchRect se = sayEntryRect(832, 384);
+		check(se.y == 8 && se.y + se.h <= 384 * 0.55f &&
+			se.x >= 0 && se.x + se.w <= 832 && se.w >= 520,
+			"say entry top-anchored, entry+Send clear of the keyboard half");
 		check(unfollowEnabled(true) && !unfollowEnabled(false), "unfollow only while following");
 	}
 	{

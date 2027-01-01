@@ -383,9 +383,35 @@ inline bool touchEnabled(bool carrying, bool touchableUnderHand, bool selectedFo
 inline bool pushEnabled(bool carrying, bool selected, bool following, bool hovering) {
     return !carrying && tickleSpankEnabled(selected, following, hovering);
 }
-// Say (c2-android71): repeats the Hand's last line, so it needs
-// a speech history to repeat from.
-inline bool sayEnabled(bool hasHistory) { return hasHistory; }
+// Say (c2-android71, entry c2-android73): tap opens the word
+// entry so the Hand can say new words (teach norns, give
+// commands); it must work before the Hand has ever spoken, so
+// it needs only the Hand itself, not a speech history. Repeat
+// and history live inside the entry / on long-hold.
+inline bool sayEnabled(bool handPresent) { return handPresent; }
+// A typed line is sendable only with a real character in it:
+// empty or all-whitespace sends nothing.
+inline bool sayTextSendable(const char* text) {
+    if (!text)
+        return false;
+    for (const char* p = text; *p; p++)
+        if (*p != ' ' && *p != '\t' && *p != '\n' && *p != '\r')
+            return true;
+    return false;
+}
+// Say entry panel (c2-android73): anchored to the top centre
+// so the Android keyboard, which covers the bottom of the
+// landscape screen, never covers the entry field or the
+// Send button under it.
+inline TouchRect sayEntryRect(float displayW, float displayH) {
+    float w = displayW * 0.94f;
+    if (w > 680.0f)
+        w = 680.0f;
+    float h = 196.0f;
+    if (h > displayH * 0.52f)
+        h = displayH * 0.52f;
+    return {(displayW - w) / 2.0f, 8.0f, w, h};
+}
 // Unfollow (c2-android71): only while the camera is following.
 inline bool unfollowEnabled(bool following) { return following; }
 

@@ -2244,6 +2244,107 @@ static bool s_powerConfirmShown = false;
 // Say button; tap a line to say it again (it moves to the
 // front, as in the toolbar's Speech History list).
 static bool s_sayHistoryAsk = false;
+// Say word entry (c2-android73, James: "Zeetures needs a way
+// to enter words for the hand to teach norns and give
+// commands"): tap the action bar's Say button; type with the
+// Android keyboard; Send/Enter speaks exactly what was typed
+// through handSays -- the original typing path (Bubble::
+// turnIntoSpeech): speech bubble, creatures in earshot hear
+// it and learn, recorded to speech history, answerHand.
+// X/Back/Escape cancels without speaking. Repeat (Say again)
+// and History stay reachable inside the entry; long-hold Say
+// still opens the history directly.
+static bool s_sayEntryAsk = false;
+static bool s_sayEntryShown = false;
+static char s_sayEntryText[256] = "";
+static void DrawSayEntry() {
+	if (s_sayEntryAsk && !ImGui::IsPopupOpen("Say##sayentry")) {
+		if (s_sayEntryShown) {
+			// popup was open and X/Back closed it
+			s_sayEntryAsk = false;
+			s_sayEntryShown = false;
+			zlog::logf("action bar: say entry cancelled, nothing said");
+		} else {
+			s_sayEntryText[0] = '\0';
+			ImGui::OpenPopup("Say##sayentry");
+		}
+	}
+	const ImGuiViewport* vp = ImGui::GetMainViewport();
+	TouchRect r = sayEntryRect(vp->WorkSize.x, vp->WorkSize.y);
+	ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x + r.x, vp->WorkPos.y + r.y), ImGuiCond_Appearing);
+	ImGui::SetNextWindowSize(ImVec2(r.w, r.h), ImGuiCond_Appearing);
+	// same translucent teal theme as the overlays/action bar
+	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.05f, 0.10f, 0.09f, 0.92f));
+	ImGui::PushStyleColor(ImGuiCol_TitleBg, ImVec4(0.08f, 0.22f, 0.19f, 0.95f));
+	ImGui::PushStyleColor(ImGuiCol_TitleBgActive, ImVec4(0.10f, 0.30f, 0.26f, 0.95f));
+	ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.02f, 0.05f, 0.045f, 0.90f));
+	ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.35f, 0.30f, 0.55f));
+	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.45f, 0.38f, 0.70f));
+	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.28f, 0.24f, 0.80f));
+	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 0.95f));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+	bool open = true;
+	if (ImGui::BeginPopupModal("Say##sayentry", &open,
+			ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove |
+			ImGuiWindowFlags_NoResize)) {
+		const bool firstFrame = !s_sayEntryShown;
+		s_sayEntryShown = true;
+		ImGui::TextUnformatted("Type a word or command for the Hand to say:");
+		if (firstFrame)
+			ImGui::SetKeyboardFocusHere(); // Android keyboard rises
+		ImGui::SetNextItemWidth(-1);
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12, 14));
+		bool enter = ImGui::InputTextWithHint("##sayentrytext",
+			"eat food", s_sayEntryText, sizeof(s_sayEntryText),
+			ImGuiInputTextFlags_EnterReturnsTrue);
+		ImGui::PopStyleVar();
+		const bool sendable = sayTextSendable(s_sayEntryText);
+		auto closeEntry = [&] {
+			s_sayEntryAsk = false;
+			s_sayEntryShown = false;
+			ImGui::CloseCurrentPopup();
+		};
+		auto sendEntry = [&] {
+			if (!sendable)
+				return;
+			std::string text = s_sayEntryText;
+			closeEntry();
+			handSays(text); // bubble + hear/learn + history + answer
+			zlog::logf("action bar: say entry sent (%zu chars)", text.size());
+		};
+		if (enter)
+			sendEntry();
+		ImGui::BeginDisabled(!sendable);
+		if (ImGui::Button("Send", ImVec2(130, 52)))
+			sendEntry();
+		ImGui::EndDisabled();
+		ImGui::SameLine();
+		const bool hasHistory = !speechHistory().empty();
+		ImGui::BeginDisabled(!hasHistory);
+		if (ImGui::Button("Say again", ImVec2(140, 52))) {
+			closeEntry();
+			handSaysAgain();
+			zlog::logf("action bar: say again (from entry)");
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("History", ImVec2(130, 52))) {
+			closeEntry(); // one modal at a time; keyboard drops
+			s_sayHistoryAsk = true;
+			zlog::logf("action bar: say history opened (from entry)");
+		}
+		ImGui::EndDisabled();
+		ImGui::SameLine();
+		if (ImGui::Button("Cancel", ImVec2(120, 52)) ||
+				ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+			closeEntry();
+			zlog::logf("action bar: say entry cancelled, nothing said");
+		}
+		ImGui::EndPopup();
+	}
+	ImGui::PopStyleVar(2);
+	ImGui::PopStyleColor(8);
+}
 static bool s_creatureListOpen = false; // (defined here: menu overlay checks it too)
 static void DrawSayHistory() {
 	if (s_sayHistoryAsk) {
@@ -2294,6 +2395,7 @@ void DrawC2MenuOverlay() {
 	DrawSavedGameKeptSafe(); // (its menu-bar home never draws on Android)
 	ImportCreatureTick(); // export/import dialogs + results (c2-android71; its menu-bar home never draws on Android)
 	DrawSayHistory();
+	DrawSayEntry();
 	// Fullscreen kit open (c2-android16): overlays hide so the
 	// kit's X top-right is never covered; Back/X closes the kit.
 	if (ImGuiUtils::FullscreenKitOpen())
@@ -3113,11 +3215,10 @@ void DrawC2TouchControls() {
 			bool touchOn = touchEnabled(carrying, touchable, following);
 			bool pushOn = pushEnabled(carrying, selAlive, following, (bool)hovered) &&
 				target && !target->carriedby && !target->invehicle;
-			bool handSpoke = false;
-			for (auto& line : speechHistory())
-				if (hand && line.speaker.lock().get() == (Agent*)hand)
-					handSpoke = true;
-			bool sayOn = sayEnabled(handSpoke); // history from another world: Say would be a silent no-op
+			// Say opens the word entry (c2-android73): usable
+			// before the Hand has ever spoken, so only the
+			// Hand itself gates it.
+			bool sayOn = sayEnabled(hand != nullptr);
 			bool haloOn = HaloShown();
 			bool haloCan = CanToggleHalo();
 			bool unfollowOn = unfollowEnabled((bool)engine.camera->trackedAgent());
@@ -3524,9 +3625,10 @@ void DrawC2TouchControls() {
 								sp->setStippled(world.handInvisible);
 						zlog::logf("action bar: invisible hand %s", world.handInvisible ? "on (creatures can't see it)" : "off");
 					});
-				// Say (c2-android71): tap repeats the Hand's last
-				// line; long-hold opens the speech history to
-				// pick an older line to say again.
+				// Say (c2-android71; entry c2-android73): tap
+				// opens the word entry (type new words for the
+				// Hand; Say again/History inside it); long-hold
+				// opens the speech history directly.
 				{
 					TouchRect lr = actionButtonLocal(r.w, 8);
 					if (lr.x >= kActionPad - 0.5f) {
@@ -3548,8 +3650,8 @@ void DrawC2TouchControls() {
 						}
 						ImGui::EndDisabled();
 						if (clicked && !s_sayLongFired) {
-							handSaysAgain();
-							zlog::logf("action bar: say again");
+							s_sayEntryAsk = true;
+							zlog::logf("action bar: say entry opened");
 						}
 						if (!ImGui::IsItemActive() && !clicked)
 							s_sayLongFired = false;

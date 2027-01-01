@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.james.creatures2"
-    android:versionCode="72"
-    android:versionName="0.111.0-c2-android72">
+    android:versionCode="73"
+    android:versionName="0.111.0-c2-android73">
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
 

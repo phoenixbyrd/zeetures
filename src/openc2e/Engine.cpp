@@ -711,26 +711,46 @@ void Engine::setZoom(float z, int anchorx, int anchory, bool anchorAtHand) {
 #endif
 	if (version > 2 || z == zoom)
 		return;
-	RenderTarget* main = get_backend()->getMainRenderTarget();
-	PointerAgent* hand = world.hand();
-	// c2-android75 (James: "Change zoom + and - buttons to zoom
-	// directly where the hand is at"): the +/- buttons anchor on
-	// the Hand's screen place (the short way round a wrapping
-	// world, handViewX), not the view centre or the followed
-	// creature. Only those buttons pass anchorAtHand; pinch
-	// (midpoint) and every other caller are unchanged.
-	const bool handAnchor = anchorAtHand && hand;
-	if (handAnchor) {
-		anchorx = (int)std::lround(handViewX(camera.get(), hand) * zoom);
-		anchory = (int)std::lround((hand->pointerY() - (float)camera->getY()) * zoom);
+	// c2-android76 (James: "Pinch to zoom didn't need touching,
+	// change pinch to zoom back"): the +/- buttons' Hand anchor
+	// (c2-android75) is isolated in this branch, taken only when
+	// anchorAtHand is passed. Every other caller -- pinch
+	// (midpoint-anchored, smooth), zoomStep, menus, saved view --
+	// falls through to the android74 body below, restored
+	// verbatim, so pinch behaves exactly as it did in android74.
+	if (anchorAtHand && world.hand()) {
+		PointerAgent* hand = world.hand();
+		const float oldzoom = zoom;
+		// anchor on the Hand's screen place (the short way round
+		// a wrapping world, handViewX); it may sit just off an
+		// edge, which is fine -- no centre default here
+		const int hx = (int)std::lround(handViewX(camera.get(), hand) * oldzoom);
+		const int hy = (int)std::lround((hand->pointerY() - (float)camera->getY()) * oldzoom);
+		const float handScreenX = handViewX(camera.get(), hand) * oldzoom;
+		const float handScreenY = (hand->pointerY() - (float)camera->getY()) * oldzoom;
+		zoom = z;
+		// zoom where the Hand is: the world point under it stays
+		// under it. Follow-centre/edge tracking re-centres are
+		// skipped for this zoom only; tracking state is untouched
+		// and resumes on later ticks. moveTo/checkBounds wraps x
+		// at a looping world's seam and clamps y (and x in a
+		// non-wrapping room); if clamped, the Hand restore below
+		// still keeps its screen place.
+		camera->moveTo((int)std::lround(zoomAnchoredCamera((float)camera->getX(), (float)hx, oldzoom, zoom)),
+			(int)std::lround(zoomAnchoredCamera((float)camera->getY(), (float)hy, oldzoom, zoom)), jump);
+		hand->moveTo((int)std::lround(camera->getX() + handScreenX / zoom) - (hand->pointerX() - (int)hand->x),
+			(int)std::lround(camera->getY() + handScreenY / zoom) - (hand->pointerY() - (int)hand->y));
+		refreshdisplay = true;
+		return;
 	}
+	RenderTarget* main = get_backend()->getMainRenderTarget();
 	// keep the world point under the anchor (window pixels; default the
 	// view's centre) where it is
-	if (!handAnchor && (anchorx < 0 || anchory < 0)) {
-		// (a Hand anchor may legitimately sit just off an edge)
+	if (anchorx < 0 || anchory < 0) {
 		anchorx = main->getWidth() / 2;
 		anchory = main->getHeight() / 2;
 	}
+	float wx = camera->getX() + anchorx / zoom, wy = camera->getY() + anchory / zoom;
 	const float oldzoom = zoom;
 	// The hand keeps its place in the window at the new zoom, in
 	// every branch: capture its screen offset before anything
@@ -739,6 +759,7 @@ void Engine::setZoom(float z, int anchorx, int anchory, bool anchorAtHand) {
 	// anchor branch used to park the hand on the anchor point
 	// itself, and edge-follow then moved the camera again with
 	// no second restore, so the hand jumped on zoom.)
+	PointerAgent* hand = world.hand();
 	const float handScreenX = hand ? handViewX(camera.get(), hand) * oldzoom : 0;
 	const float handScreenY = hand ? (hand->pointerY() - (float)camera->getY()) * oldzoom : 0;
 	auto restoreHand = [&] {
@@ -747,27 +768,19 @@ void Engine::setZoom(float z, int anchorx, int anchory, bool anchorAtHand) {
 				(int)std::lround(camera->getY() + handScreenY / zoom) - (hand->pointerY() - (int)hand->y));
 	};
 	zoom = z;
-	if (!handAnchor && camera->trackedAgent() && Camera::followStyle() == followcenter) {
+	if (camera->trackedAgent() && Camera::followStyle() == followcenter) {
 		// following a creature: it stays followed, and the view centres on it
-		// at the new zoom (owner, 2026-11-27: zooming stopped the tracking).
-		// A Hand-anchored button zoom skips this: it zooms where the
-		// Hand is, and tracking carries on from there on later ticks.
+		// at the new zoom (owner, 2026-11-27: zooming stopped the tracking)
 		camera->updateTracking();
 		restoreHand();
 		refreshdisplay = true;
 		return;
 	}
-	// moveTo/checkBounds wraps x at a looping world's seam and
-	// clamps y (and x in a non-wrapping room) to legal bounds;
-	// if clamped, restoreHand still keeps the Hand's screen
-	// place, so it is never teleported across the window.
-	camera->moveTo((int)std::lround(zoomAnchoredCamera((float)camera->getX(), (float)anchorx, oldzoom, zoom)),
-		(int)std::lround(zoomAnchoredCamera((float)camera->getY(), (float)anchory, oldzoom, zoom)), jump);
+	camera->moveTo((int)std::lround(wx - anchorx / zoom), (int)std::lround(wy - anchory / zoom), jump);
 	// following a creature by the view's edge: the zoom goes about the
 	// pointer as usual, then the view moves if the creature is now too near
-	// an edge or out of view (not for a Hand-anchored button zoom:
-	// the anchor wins, tracking resumes on later ticks)
-	if (!handAnchor && camera->trackedAgent())
+	// an edge or out of view
+	if (camera->trackedAgent())
 		camera->updateTracking();
 	restoreHand();
 	refreshdisplay = true;

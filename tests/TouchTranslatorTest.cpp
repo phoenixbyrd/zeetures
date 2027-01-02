@@ -1620,6 +1620,17 @@ int main() {
 		check(zoomAnchoredCamera(0, 832, 0.25f, 0.5f) == 1664, "zoom anchored at right-edge hand");
 		// Round trip returns the camera exactly.
 		check(zoomAnchoredCamera(zoomAnchoredCamera(1234, 456, 0.75f, 0.25f), 456, 0.25f, 0.75f) == 1234, "hand-anchored zoom round trip");
+		// Pinch restored to android74 (c2-android76): pinch does
+		// not take the Hand-anchor branch -- it anchors at its
+		// midpoint through the verbatim android74 setZoom body.
+		// The button helper is that same android74 camera math
+		// (wx = cam + anchor/oldzoom; cam' = wx - anchor/newzoom)
+		// evaluated at the Hand, and a midpoint anchor gives a
+		// different camera than a Hand anchor when they differ.
+		check(zoomAnchoredCamera(1000, 600, 0.5f, 1.0f) == (1000 + 600 / 0.5f) - 600 / 1.0f,
+			"button hand anchor = android74 anchor math at the hand");
+		check(zoomAnchoredCamera(1000, 200, 0.5f, 1.0f) != zoomAnchoredCamera(1000, 600, 0.5f, 1.0f),
+			"pinch midpoint anchor is not the hand anchor");
 		TouchRect zp = zoomPlusRect(832), zm = zoomMinusRect(832);
 		TouchRect pw = powerOverlayRect(832);
 		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power top-right, zoom +/- stacked under power, 44x44 squares");

@@ -60,7 +60,9 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 - **Places:** press the star beside Places on the Favourites toolbar to name the spot you are looking at (six at most), and choose it from the list to go back. To move a place, look at the new spot and give the same name again. Camera > Remove Favourite Place takes one off.
 - **Smooth scrolling** (File > Preferences > Display): the view glides to places and creatures instead of jumping.
 - **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
-- **Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+- **Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen. Every frame is as smooth as the screen allows; 30 (the default), 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+- **Water light frame rate** (File > Preferences > Display): the same choices for the light that plays in the water (see [[Time, seasons, and weather]]). One choice for every world.
+- **Sharper when zoomed in** (File > Preferences > Display, under Picture effects): at 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur, on graphics cards that can do it.
 - **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 
 ## Worlds and saving
@@ -126,7 +128,7 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 
-- **Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
+- **Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
 - **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 - **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
 - **Sending it:** **Show it** opens the folder, and **Open the report page** opens a new report on the project's GitHub page (a free GitHub account is needed). Say what happened and what you expected, and drag both files into the box: the clip, and the text file of the same name.
@@ -202,7 +204,7 @@ The Hatchery, the Agent Injector, and the kits. See [[About the kits]].
 
 ### Special
 
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
 
 ## The status bar and notices
 
@@ -212,7 +214,7 @@ From left to right, along the foot of the window:
 - **The day and year.** See [[Time, seasons, and weather]].
 - **Minimised kits,** as small buttons that bring them back.
 - **Notices,** newest on the right.
-- **The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+- **The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
 
 ### Notices
 
@@ -241,9 +243,9 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 
-- **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+- **Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
-- **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+- **Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 - **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
@@ -414,6 +416,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 
 - **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -425,6 +429,8 @@ A verb is a suggestion, not an order. Whether a creature does it depends on:
 ### Answering them
 
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
+
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
 
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 
@@ -536,10 +542,13 @@ Untick it, and nothing fades; what was settled stays settled either way.
 ### A colony's own words
 
 - **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
+- **The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+- **A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
 - **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 - **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
 - **The young keep to the commonest word.** Babies, children, and adolescents let rival names fade twice as fast as the grown do.
 - The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
+- **To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
 
 ### Mistakes and growing up
 
@@ -573,7 +582,8 @@ Words in a bubble are spoken. View > Speech Bubbles hides them; the voices go on
 - **Stars round the head:** unconscious.
 - **Faces:** creatures show anger, distress, contentment, and the rest as they feel them. A few add-on breeds, and those made for the first game, have fewer faces.
 - **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
-- **A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
+- **A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+- **A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
 
 ## What creatures need
 
@@ -650,6 +660,19 @@ Then they pick, usually the best. The [[Mind Kit]]'s Choosing page shows all of 
 - **By watching.** Creatures learn from what they see others do, what it does to them, where they eat, and where they are hurt or fall. Family teach the most, and the young learn the most.
 - **By instinct.** Genes give weak first guesses, which experience overrules.
 - **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
+
+### Superstitions
+
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+
+- **What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+- **What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+
+- **Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+- **Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+- **Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
 
 ### Remembering places
 
@@ -842,7 +865,33 @@ Each creature remembers every other they have met, and feels something about eac
 - Whom a creature goes to, avoids, defends, or shares food with.
 - Friends nearby ease fear and stress (as a familiar toy does while it is played with: see [[What creatures need]]); a mate who is away is missed.
 - Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
-- Those raised together as children are less drawn to each other later.
+- Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+
+### Childhood friends
+
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+
+- Childhood friends like each other more, and become friends more easily.
+- It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+- A child does not make friends this way with someone they dislike or fear.
+- Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+
+### Family
+
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+
+### Company, good and bad
+
+- **Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+- **Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+- **Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+- **Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+
+### Friends of another kind
+
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
 
 ### Kindness
 
@@ -856,6 +905,8 @@ A creature on their way somewhere may take a friend, a mate, or their own baby o
 - They let go at the edge of danger, when they come apart, and once they have arrived.
 - Babies are led, but lead nobody.
 
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
+
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 
 ### The hand
@@ -863,6 +914,46 @@ To stop it, untick "Creatures hold hands" in File > Preferences > World.
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
+
+## Dancing
+
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+
+### What makes them dance
+
+- **Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+- **Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+- **Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+- **Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+- **Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+- **Rain,** if they are out in it.
+- **Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+
+### The dances
+
+- **The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+- **The stomp** is the grendels' own, and **the clockwork** the ettins'.
+- **The jump for joy** is for good news.
+- **The slow dance** is for two who are drawn to each other, hand in hand.
+- **The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+- **The rain dance** is for the rain.
+
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+
+### What dancing does
+
+- **For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+- **For those who dance together:** they grow closer, and a quarrel may be mended.
+- **For those who watch:** they are cheered a little, and drawn to a good dancer.
+- **It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+
+### How much they like to
+
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
 
 ## Growing up and growing old
 
@@ -937,7 +1028,9 @@ The [[Science Kit]]'s Physical page shows the brain organ with the others, and h
 
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
 
 ### Dreams
 
@@ -1222,11 +1315,15 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 
+On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+
 ### What the seasons do
 
 - **Spring** is the breeding season, and bushes blossom.
 - **Summer** is for play: creatures explore more, the young most of all.
-- **Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
+- **Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
 - **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.
@@ -1386,7 +1483,7 @@ A rule begins with who it is for:
 - **breed:** one of the breed whose rules these are. Only in the Breed Builder.
 - **others:** any creature who is not of the breed. Only in the Breed Builder.
 - **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
-- **any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
+- **any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
 - **:female** or **:male** after it: that sex alone, as in breed:female.
 - **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
 - **object** and three numbers, its family, genus, and species: a thing instead of a creature. A 0 stands for any. Things can only emit.
@@ -1701,7 +1798,7 @@ How a creature's body is, and what to do about it.
 
 ### Fitness
 
-- **Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+- **Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
 - **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 - **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
 - **The illness card,** under each illness: its symptom and the chemical the germs make that brings it on (coughing, from Histamine B), the germ's antigen and the antibody that fights it (Antigen 5, fought by Antibody 5), when it will be over, and what speeds recovery. It is read from the creature's own genes, so it is right for any breed. It does not name a cure: the Doctor page and the [[Ecology Kit]]'s Analyse page show what each thing gives, and the rest is for you to work out. Rest the pointer on the card for where the [[Science Kit]] lists each chemical.
@@ -1826,6 +1923,10 @@ What a creature feels, how they decide, and what they know. (It shows nothing fo
 
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+
 ### Genes
 
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -1840,7 +1941,7 @@ Their mind's own inherited settings: teal for how fast they learn, how decisive 
 - **Words they know,** in two lists: **nouns**, their words for kinds of things (food, toys, the hand, other creatures, and "me"), and **verbs and other words**, their words for doing things ("push," "eat," "come") and the rest: feelings, "yes," "no," and questions.
 - **Words they are learning,** with how far along.
 - How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
-- **Names of their own,** which you or others taught them. See [[Names of your own]].
+- **Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
 
 ## Observation Kit
 
@@ -1950,6 +2051,30 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 
+## Bag of Holding
+
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+
+- **Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+- **Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+- **Time stands still in the bag.** Food does not rot, and eggs do not grow.
+- **What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+- **Duplicate** makes another just like it.
+- **Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+- **Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+- **How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+- **Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+- **Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+- **Your own order:** drag a thing onto another to put it there.
+- **Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+- **Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+- **Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+- **Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+- **Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+- **Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+
 ## Achievements Kit
 
 More than a hundred things to do and to see, from a first hatching to a dynasty twenty generations deep, in ten kinds: care, breeding, life, words, places, ecology, kits, grendels and ettins, rare happenings, and the long haul. Open it from the medal on the Special toolbar, or Tools > Achievements Kit.
@@ -2049,7 +2174,7 @@ Bonds and care:
 - **Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. Bonds to: the first they see, the first creature, or the hand. How strongly: strongly or mildly.
 - **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) Tending the ill, they now and then catch what they tend. Whom they tend: every kind, or their own kind. Their touch: heals, or only comforts.
 - **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
-- **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+- **Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 
 ### Assimilation
 
@@ -2335,7 +2460,7 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 
 ### The queen and her drones
 
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
 
 - **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 - **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.

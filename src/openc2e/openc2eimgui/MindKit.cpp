@@ -42,6 +42,7 @@
 #include <cmath>
 #include <fmt/format.h>
 #include <imgui.h>
+#include <iterator>
 #include <map>
 #include <set>
 
@@ -194,6 +195,8 @@ std::string placeTrip(const std::string& place) {
 		return fmt::format("go to nurse {}", nameOf(place.substr(9)));
 	if (place.rfind("quirk:", 0) == 0)
 		return "go where a quirk leads them";
+	if (place == "rite")
+		return "go where a superstition leads them";
 	if (place == "water")
 		return "go back to the water";
 	if (place == "cure")
@@ -216,6 +219,9 @@ std::string nameOf(const std::string& moniker) {
 	// following another ("toward <moniker>", the mind's own key)
 	if (moniker.rfind("toward ", 0) == 0)
 		return "towards " + nameOf(moniker.substr(7));
+	for (const std::string from : {"away from ", "leaving ", "shy of "})
+		if (moniker.rfind(from, 0) == 0)
+			return "away from " + nameOf(moniker.substr(from.size()));
 	if (world.history && world.history->hasMoniker(moniker)) {
 		auto& m = world.history->getMoniker(moniker);
 		if (!m.name.empty()) {
@@ -308,12 +314,16 @@ std::string urgeWords(const std::string& urge) {
 		return fmt::format("caring for {}", nameOf(of));
 	if (kind == "defend")
 		return of == "the young" ? "standing up for the young" : fmt::format("standing up for {}", nameOf(of));
+	if (kind == "join")
+		return fmt::format("joining in with {}", nameOf(of));
 	if (kind == "nurse")
 		return "to nurse";
 	if (kind == "nursing")
 		return "nursing";
 	if (kind == "nursed")
 		return fmt::format("nursing {}", nameOf(of));
+	if (kind == "rite")
+		return "a superstition of theirs";
 	if (kind == "quirk" && of == "shade")
 		return "shade from the sun";
 	if (kind == "quirk")
@@ -622,7 +632,7 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 
 // the hand's last order, and what came of it (a playtester, 2026-12-30:
 // "Doesn't show up in their 'choosing' list at all as a consideration")
-void ToldNote(const MindView& v) {
+void ToldNote(const MindView& v, const oldCreature* c) {
 	const unsigned int SHOWN = 300; // mind ticks, 2 minutes
 	if (v.toldVerb < 0 || v.tick < v.toldAt || v.tick - v.toldAt > SHOWN)
 		return;
@@ -636,8 +646,16 @@ void ToldNote(const MindView& v) {
 		return s;
 	};
 	std::string typed = word((size_t)v.toldVerb); // (the creatures' own words: never translated)
-	if (v.toldNoun >= 0)
-		typed += " " + thing(v.toldNoun);
+	// the word as it was said, not the kind of thing it took the word to mean
+	// (a playtester, 2027-01-01: "pull norn" to one who takes "norn" to mean
+	// a flower read "pull flower")
+	std::string said, meant;
+	if (v.toldNoun >= 0) {
+		meant = thing(v.toldNoun);
+		if (c && c->spoken.noun == v.toldNoun)
+			said = c->spoken.nounWord;
+		typed += " " + (said.empty() ? meant : said);
+	}
 	const char* how = "They have not weighed it up yet.";
 	switch (v.toldHow) {
 		case MindView::TOLD_WAITING: break;
@@ -647,6 +665,8 @@ void ToldNote(const MindView& v) {
 		case MindView::TOLD_OBEYED: how = "They did as they were told."; break;
 	}
 	KitNoteColored(Cues::word(Cues::Good, TOLD_TEXT), "You told them \"%s\" %s ago. %s", typed.c_str(), secondsText(secondsOf(v.tick - v.toldAt)).c_str(), how);
+	if (!said.empty() && said != meant && c->spoken.nounListed)
+		KitNoteColored(Cues::word(Cues::Warn, ImVec4(0.9f, 0.78f, 0.4f, 1)), "They take \"%s\" to mean \"%s\". Say it while they look at the right thing, and they will learn.", said.c_str(), meant.c_str());
 }
 
 // why a choice was weighed as it was, in a few words
@@ -692,6 +712,11 @@ std::string optionWhy(const MindView::Option& op) {
 		why = fmt::format("{}; slapped for it {} time{}", why, op.slaps, op.slaps == 1 ? "" : "s");
 	else if (op.pats)
 		why = fmt::format("{}; tickled for it {} time{}", why, op.pats, op.pats == 1 ? "" : "s");
+	// (how the numbers are: HomeostatMind, sideOf)
+	if (op.side == 0)
+		why += op.wary ? "; they are outnumbered, and were hit back" : "; they are outnumbered";
+	else if (op.side == 2)
+		why += "; they have friends by them";
 	return why;
 }
 
@@ -751,7 +776,7 @@ void ChoosingPage(const MindView& v) {
 		return;
 	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	ToldNote(v);
+	ToldNote(v, KitCreature());
 	TouchNote(v);
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they weighed at their last choice (%s ago), and how much each should ease their needs:",
@@ -844,6 +869,45 @@ void ChoosingPage(const MindView& v) {
 	// (its bars reach almost to the box's scroll bar; owner, 2026-12-05: "the
 	// last choices bars might as well extend closer to the scrollbar")
 	OutcomesList(v, barX, barW + 40);
+}
+
+// what it believes brings things about (HomeostatMind, "Superstitions"), and how many others do
+void BeliefsPart(const MindView& v, const Agent* self) {
+	std::vector<const MindView::Belief*> held;
+	for (auto& b : v.beliefs)
+		if (b.strength >= 0.15f && held.size() < 3)
+			held.push_back(&b);
+	if (held.empty())
+		return;
+	KitHeading("Superstitions");
+	for (auto* b : held) {
+		int others = 0;
+		for (Agent* a : world.creaturesNow()) {
+			auto* ca = a && a != self && !a->isDying() ? dynamic_cast<CreatureAgent*>(a) : nullptr;
+			auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+			if (!oc || !oc->isAlive() || !oc->getMind())
+				continue;
+			for (auto& o : oc->getMind()->beliefs())
+				others += o.happening == b->happening && o.comes == b->comes && o.category == b->category && o.decision == b->decision && o.strength >= 0.25f;
+		}
+		static const char* const does[][2] = {{"stop the rain", "make it rain"}, {"end a storm", "bring a storm"}, {"end a heatwave", "bring a heatwave"}, {"stop the snow", "make it snow"},
+			{"bring the morning", "bring the night"}, {"make the hand go away", "make the hand come"}, {"", "make food turn up"}, {"", "bring a friend"}, {"make an enemy leave", ""},
+			{"get well", ""}, {"stop hurting", ""}, {"feel less afraid", ""}, {"feel less lonely", ""}};
+		const char* what = does[std::clamp(b->happening, 0, (int)std::size(does) - 1)][b->comes];
+		std::string s = b->category < 0 ? fmt::format("To {}: {}. ", what, verb(b->decision, false)) : fmt::format("To {}: {} the {}. ", what, verb(b->decision), thing(b->category));
+		s += b->strength < 0.25f ? "They wonder if it works." : b->strength < 0.5f ? "They think it works." : b->strength < 0.8f ? "They believe in it." : "They are certain of it.";
+		if (b->worked > 0)
+			s += b->worked == 1 ? " It has seemed to work once." : b->worked == 2 ? " It has seemed to work twice." : fmt::format(" It has seemed to work {} times.", b->worked);
+		else if (b->tries > 0)
+			s += " It has not worked for them yet.";
+		else if (b->seen > 0)
+			s += " They have only seen others do it.";
+		s += others == 0 ? " Nobody else thinks so." : fmt::format(" {} other{} think{} so too.", others, others == 1 ? "" : "s", others == 1 ? "s" : "");
+		if (b->doubting)
+			s += " This time they are leaving it out, to see.";
+		ImGui::Bullet();
+		ImGui::TextWrapped("%s", s.c_str());
+	}
 }
 
 void LearnedPage(const MindView& v) {
@@ -978,6 +1042,25 @@ void LearnedPage(const MindView& v) {
 				}
 				if (ch2.empty())
 					tip += "  changes nothing they can tell";
+				// and how it goes by the numbers there
+				for (int side = 0; who.empty() && side < 3; side++)
+					for (auto& sd : v.sided) {
+						if (sd.side != side || sd.category != cat || sd.decision != l->decision || (sd.count == 0 && sd.seen <= 0))
+							continue;
+						static const char* const WHEN[] = {"When outnumbered", "When even", "With friends near"};
+						std::vector<std::pair<float, int>> most;
+						for (int k = 0; k < 17; k++)
+							if (std::fabs(sd.delta[k]) > 0.01f)
+								most.push_back({std::fabs(sd.delta[k]), k});
+						std::sort(most.rbegin(), most.rend());
+						if (tip.back() != '\n')
+							tip += "\n";
+						tip += sd.count == 0 ? fmt::format("{} (only seen in others):\n", WHEN[side]) : fmt::format("{} ({} time{}):\n", WHEN[side], sd.count, sd.count == 1 ? "" : "s");
+						for (size_t k = 0; k < most.size() && k < 3; k++)
+							tip += fmt::format("  {} {} by {:.0f}%\n", sd.delta[most[k].second] < 0 ? "eases" : "raises", NEED_NAMES[most[k].second], most[k].first * 100);
+						if (most.empty())
+							tip += "  changes nothing they can tell\n";
+					}
 				ImGuiUtils::SetTooltip("%s", tip.c_str());
 			}
 		}
@@ -1326,7 +1409,7 @@ void MoodPage(const MindView& v) {
 // so the tab is not so tall: owner, 2026-12-01)
 // how wide ColumnList(items, cols) draws: each column as wide as its widest
 // bullet line, with the table's cell padding
-float ColumnListWidth(const std::vector<std::string>& items, int cols) {
+float ColumnListWidth(const std::vector<std::string>& items, int cols, float extra = 0) {
 	if (items.empty())
 		return 0;
 	cols = std::max(1, std::min(cols, (int)items.size()));
@@ -1338,12 +1421,13 @@ float ColumnListWidth(const std::vector<std::string>& items, int cols) {
 		for (size_t r = 0; r < rows; r++)
 			if (size_t i = k * rows + r; i < items.size())
 				widest = std::max(widest, ImGui::CalcTextSize(items[i].c_str()).x);
-		w += widest + ImGui::GetTreeNodeToLabelSpacing() + st.CellPadding.x * 2;
+		w += widest + extra + ImGui::GetTreeNodeToLabelSpacing() + st.CellPadding.x * 2;
 	}
 	return w;
 }
 
-void ColumnList(const char* id, const std::vector<std::string>& items, int cols) {
+// (after: drawn after each item, given its number)
+void ColumnList(const char* id, const std::vector<std::string>& items, int cols, const std::function<void(size_t)>& after = {}) {
 	if (items.empty())
 		return;
 	cols = std::max(1, std::min(cols, (int)items.size()));
@@ -1354,11 +1438,30 @@ void ColumnList(const char* id, const std::vector<std::string>& items, int cols)
 		ImGui::TableNextRow();
 		for (int k = 0; k < cols; k++) {
 			ImGui::TableNextColumn();
-			if (size_t i = k * rows + r; i < items.size())
+			if (size_t i = k * rows + r; i < items.size()) {
 				ImGui::BulletText("%s", items[i].c_str());
+				if (after)
+					after(i);
+			}
 		}
 	}
 	ImGui::EndTable();
+}
+
+// a small button after a name, to forget it (Caitlin, 2027-01-01: "the
+// ability to unlearn words")
+bool ForgetButton(int id) {
+	ImGui::SameLine();
+	ImGui::PushID(id);
+	const bool pressed = ImGui::SmallButton("Forget");
+	ImGui::PopID();
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.");
+	return pressed;
+}
+
+float ForgetButtonWidth() {
+	return ImGui::CalcTextSize("Forget").x + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetStyle().ItemSpacing.x;
 }
 
 // the language system (creatures/Language.h): what it takes
@@ -1509,19 +1612,21 @@ void WordsPage(oldCreature* c) {
 	// its own names for things, in three columns below: the widest thing on
 	// the page when it has many
 	std::vector<std::string> own;
+	std::vector<std::pair<std::string, int>> ownKeys; // (the name and kind of each)
 	for (auto& [name, for_] : c->ownNames)
 		for (auto& [category, v] : for_) {
 			if (v < 24)
 				continue;
 			std::string thing = (size_t)Language::wordOfKind(category) < engine.wordlist.size() ? word(Language::wordOfKind(category)) : std::string();
 			bool knows = ownNameMeans(c, name) == category;
+			ownKeys.push_back({name, category});
 			own.push_back(fmt::format("\"{}\": {}{}", name, thing.empty() ? "something" : thing, knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))));
 		}
 	// the words wrap at 500, or as wide as that table where it is wider, so
 	// they fill the page instead of leaving its right side empty (560 until
 	// 2026-12-01, then 700, then 500; owner, 2026-12-06: the words should
 	// reach the right of the page, which makes the tab shorter)
-	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(500.0f, ColumnListWidth(own, 3) - 8));
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(500.0f, ColumnListWidth(own, 3, ForgetButtonWidth()) - 8));
 	ImGui::Text("Words they know (%d)", n);
 	if (c->imprintedOnHand) {
 		ImGui::SameLine();
@@ -1567,7 +1672,16 @@ void WordsPage(oldCreature* c) {
 	}
 	ImGui::Spacing();
 	ImGui::TextUnformatted("Names of their own for things");
-	ColumnList("ownnames", own, 3);
+	ImGui::PushID("ownnames");
+	ColumnList("ownnames", own, 3, [&](size_t i) {
+		if (ForgetButton((int)i))
+			if (auto it = c->ownNames.find(ownKeys[i].first); it != c->ownNames.end()) {
+				it->second.erase(ownKeys[i].second);
+				if (it->second.empty())
+					c->ownNames.erase(it);
+			}
+	});
+	ImGui::PopID();
 	if (own.empty())
 		ImGui::TextDisabled("None yet. Tickle them and type a name for your hand, or point the hand at a thing (or hold it) and type a name for that.");
 	// (names for particular things, as "mushroom", a kind of fruit:
@@ -1576,6 +1690,9 @@ void WordsPage(oldCreature* c) {
 		ImGui::Spacing();
 		ImGui::TextUnformatted("Names for particular things");
 		bool anyItem = false;
+		std::pair<std::string, unsigned int> forget;
+		int row = 0;
+		ImGui::PushID("itemnames");
 		for (auto& [name, for_] : c->itemNames)
 			for (auto& [type, v] : for_) {
 				if (v < 24)
@@ -1586,7 +1703,15 @@ void WordsPage(oldCreature* c) {
 				bool knows = Language::itemNameMeans(c, name) == type;
 				ImGui::BulletText("%s", fmt::format("\"{},\" a kind of {}{}", name, thing.empty() ? "thing" : thing,
 											 knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))).c_str());
+				if (ForgetButton(row++))
+					forget = {name, type};
 			}
+		ImGui::PopID();
+		if (auto it = c->itemNames.find(forget.first); forget.second && it != c->itemNames.end()) {
+			it->second.erase(forget.second);
+			if (it->second.empty())
+				c->itemNames.erase(it);
+		}
 		if (!anyItem)
 			ImGui::TextDisabled("None yet. Point the hand at a thing (or hold it) while they look, and type a name for it, such as \"cheese\": they learn that name for that kind of thing, and still know what it is. The young learn these first.");
 		LanguagePart(c, word);
@@ -1624,6 +1749,7 @@ void DrawMindKit() {
 			ImGui::EndTabItem();
 		}
 		if (KitTab("Learned")) {
+			BeliefsPart(v, a);
 			LearnedPage(v);
 			ImGui::EndTabItem();
 		}

@@ -104,8 +104,12 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**גלילה חלקה** (קובץ > העדפות > מסך): התצוגה גולשת אל מקומות ויצורים במקום לקפוץ.
 **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
 	**קצב פריימים של יצורים** (קובץ > העדפות > מסך): באיזו תדירות היצורים זזים על המסך. 5 בשנייה הוא המשחק המקורי, בקפיצות מתנוחה לתנוחה. מעל זה היצורים נעים בצורה חלקה בין התנוחות, ומצוירים 10, 15 (ברירת המחדל), 20, 30 או 60 פעמים בשנייה; שאר החפצים בעולם משתנים בערך 10 פעמים בשנייה, כך שקצב נמוך יותר מתאים להם יותר. זה קיים בכל גזע.
-**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
-	**קצב פריימים של מזג האוויר** (קובץ > העדפות > מסך): באיזו תדירות הגשם, הברד, השלג, האבק והעננים זזים על המסך. ”כל פריים” (ברירת המחדל) חלק ככל שהמסך מאפשר; 30, 20, 15, 12 או 10 פעמים בשנייה מזיזים אותם בצעדים, בלי תנועה בין לבין, קרוב יותר לאופן שבו היצורים נעים. כל עולם שומר את הבחירה שלו.
+**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen. Every frame is as smooth as the screen allows; 30 (the default), 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+	**קצב פריימים של מזג האוויר** (קובץ > העדפות > מסך): באיזו תדירות הגשם, הברד, השלג, האבק, העננים והריצוד של האוויר החם זזים על המסך. ”כל פריים” חלק ככל שהמסך מאפשר; 30 (ברירת המחדל), 20, 15, 12 או 10 פעמים בשנייה מזיזים אותם בצעדים, בלי תנועה בין לבין, קרוב יותר לאופן שבו היצורים נעים. כל עולם שומר את הבחירה שלו.
+**Water light frame rate** (File > Preferences > Display): the same choices for the light that plays in the water (see [[Time, seasons, and weather]]). One choice for every world.
+	**קצב פריימים של האור במים** (קובץ > העדפות > מסך): אותן אפשרויות בשביל האור שמשחק במים (ראו [[Time, seasons, and weather|זמן, עונות ומזג אוויר]]). בחירה אחת לכל העולמות.
+**Sharper when zoomed in** (File > Preferences > Display, under Picture effects): at 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur, on graphics cards that can do it.
+	**חד יותר בזום** (קובץ > העדפות > מסך, תחת ”אפקטים חזותיים”): ב-150%, ב-200% וב-300%, העולם מוגדל עם קצוות חדים יותר במקום טשטוש רך, בכרטיסי מסך שמסוגלים לכך.
 **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 	**חלוניות הסבר לחפצים** (קובץ > העדפות > מסך): מציגות את שמו של כל מה שהיד נחה עליו.
 
@@ -208,8 +212,8 @@ Recording a clip
 	הקלטת סרטון
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 	עזרה > ”הקלטת סרטון” מצלם כמה שניות של משחק ומניח את הסרטון בשולחן העבודה, כדי להראות ליוצרים של Zeetures מה השתבש (או להראות כל דבר לכל אחד). זו תמונה נעה (GIF), שמתנגנת בכל דפדפן, וגם בהודעה ב-GitHub או ב-Discord.
-**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
-	**הקלטה:** לוחצים על **תחילת הקלטה**, או על F9. החלון זז הצידה, ונקודה אדומה עם מניין השניות מופיעה בקצה השמאלי של שורת התפריטים. לחיצה נוספת על F9, או לחיצה על הנקודה, עוצרת. ההקלטה נעצרת מעצמה אחרי דקה.
+**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
+	**הקלטה:** לוחצים על **תחילת הקלטה**, או על F9. החלון זז הצידה, ונקודה אדומה עם מניין השניות מופיעה בקצה השמאלי של שורת התפריטים. לחיצה נוספת על F9, או לחיצה על הנקודה, עוצרת. ההקלטה נעצרת מעצמה אחרי שתי דקות.
 **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 	**אחרי שזה קרה:** מסמנים את **שמירה תמידית של 30 השניות האחרונות**, ו-Zeetures זוכר כל הזמן את מה שראית זה עתה. כשקורה משהו מוזר, לוחצים על F10 או על **שמירת 30 השניות האחרונות**. האפשרות כבויה עד שמסמנים אותה, ומשתמשת בחלק מזיכרון המחשב (עד 160 MB, כשהתצוגה זזה הרבה מאוד); שום דבר לא נכתב עד ששומרים.
 **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
@@ -322,8 +326,8 @@ Favourites
 	**מהירות:** כמה מהר העולם רץ. החיצים משנים אותה ב-0.5, או שמקלידים מספר מ-0.5 עד 10. ייתכן שעולם עמוס לא יגיע למהירות שמבקשים, וחלונית ההסבר אומרת לאיזו מהירות הוא כן מגיע.
 Special
 	מיוחד
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	המדליה של [[Achievements Kit]], ואחריה לחצנים שהעולם פותח תוך כדי משחק, וכל אחד מוצג אחרי שנפתח.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], המדליה של [[Achievements Kit]], ואחריהם לחצנים שהעולם פותח תוך כדי משחק, וכל אחד מוצג אחרי שנפתח.
 
 # The status bar and notices
 The status bar and notices
@@ -338,8 +342,8 @@ From left to right, along the foot of the window:
 	**ערכות ממוזערות,** כלחצנים קטנים שמחזירים אותן.
 **Notices,** newest on the right.
 	**הודעות,** החדשות ביותר משמאל.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**הבריאות של היצור הנבחר:** פס מגולגולת ועד חיוך, לפי האיבר החלש ביותר שלו; הוא מהבהב כשהיצור מחוסר הכרה או כשאיבר קורס. לידו פועם הלב שלו, מהר יותר מפחד או מאמץ.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**הבריאות של היצור הנבחר:** פס מגולגולת ועד חיוך, לפי הבריאות הכללית שלו (ראו [[Health Kit]]); הוא מהבהב כשהיצור מחוסר הכרה או חולה מאוד, או כשאיבר קורס. לידו פועם הלב שלו, מהר יותר מפחד או מאמץ.
 Notices
 	הודעות
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -378,12 +382,12 @@ Preferences
 	העדפות
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 	בתפריט קובץ > העדפות ההגדרות מרוכזות בחלון אחד, בתשעה חלקים. כל אחת נכנסת לתוקף מיד ונשמרת עם העולם שבו משחקים: כל עולם שומר את שלו. עולם חדש מתחיל עם כולן כפי שהן מגיעות, אלא אם לוחצים על **שימוש בעולמות חדשים** בתחתית החלון: אז עולמות חדשים מתחילים עם ההעדפות של העולם הנוכחי (ו”שימוש בברירות המחדל” חוזר להגדרות של המשחק). עולם שנוצר מעולם בסיס מביא את ההעדפות של אותו עולם. כך או כך, בחלון ”עולם חדש” אפשר להתחיל אותו עם אחרות. **העתקה אל...**, שלידו, נותן את ההעדפות של העולם הנוכחי לעולם אחר, או לכל שאר העולמות. **שמירה לקובץ...** שומר אותן, כולל המקשים, כקובץ שאפשר לתת לו שם ולשים בכל מקום (כונן גיבוי, או קובץ לכל מי שמשחק); **טעינה מקובץ...** נותן אותן לעולם הנוכחי, אחרי שאלה, והעולם נשמר ונפתח מחדש איתן. רק אלה זהים בכל העולמות: איזה עולם נפתח בהפעלה, העדכונים, האם המילים משותפות לכל העולמות, הצבעים והסימנים לעיוורי צבעים, והטיפ היומי בהפעלה.
-**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-	**מסך:** האותיות בעולם (ראו [[Words and languages]]), קצבי הפריימים של היצורים ושל מזג האוויר, גלילה חלקה, איך התצוגה עוקבת אחרי יצור (רק ליד הקצה, או כשהוא נשאר במרכז), פסי גלילה, צבעים וסימנים לעיוורי צבעים (ראו [[Colour-blind colours and marks]]), חלוניות הסבר לחפצים, מסך מלא, סרגלי הכלים ותוויות הטקסט שלהם, והטיפ היומי בהפעלה.
+**Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+	**מסך:** האותיות בעולם (ראו [[Words and languages]]), קצבי הפריימים של היצורים, של מזג האוויר ושל האור במים, גלילה חלקה, איך התצוגה עוקבת אחרי יצור (רק ליד הקצה, או כשהוא נשאר במרכז), פסי גלילה, אפקטים חזותיים (ראו [[Time, seasons, and weather]]), צבעים וסימנים לעיוורי צבעים (ראו [[Colour-blind colours and marks]]), חלוניות הסבר לחפצים, מסך מלא, סרגלי הכלים ותוויות הטקסט שלהם, והטיפ היומי בהפעלה.
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**קול:** מוזיקת רקע, צלילי העולם (מכונות, חפצים וקולות של יצורים) ומלמול (דיבור היצורים): האם שומעים כל אחד מהם, ובאיזו עוצמה.
-**Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
-	**יצורים:** בועות דיבור ומחשבה; הסימנים מעל מי שחולקים תודעת כוורת; מבט היצור: העפעפיים של העין שלו (מצמוץ; בלי מצמוץ, רק נשמטים ונעצמים בשינה; או תמיד פתוחים), האם רואים בו את היצור עצמו, את הבועות שלו ואת שמו בכותרת, והגודל שלו; האם הראשים עוקבים אחרי היד, האם לתינוקות שזה עתה נולדו יש צבעים עזים יותר (פועל אלא אם מבטלים את הסימון: תינוקות מצוירים ברוויה כפולה עד שהם גדלים לילדים), האם הם מגוונים לפי גני הצבע שלהם (פועל אלא אם מבטלים את הסימון; ראו [[Breeding and eggs]]), האם תינוקות אומרים מילים ראשונות, האם מילים יוצאות קצת משובשות בזמן שלומדים אותן (ראו [[Talking to creatures]]); והאם אפשר לשכוח מילים (ראו [[Learning to talk]]).
+**Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+	**יצורים:** בועות דיבור ומחשבה; הסימנים הקטנים מעל הראשים של היצורים (לכל סוג סימן תיבה משלו); מבט היצור: העפעפיים של העין שלו (מצמוץ; בלי מצמוץ, רק נשמטים ונעצמים בשינה; או תמיד פתוחים), האם רואים בו את היצור עצמו, את הבועות שלו ואת שמו בכותרת, והגודל שלו; האם הראשים עוקבים אחרי היד, האם לתינוקות שזה עתה נולדו יש צבעים עזים יותר (פועל אלא אם מבטלים את הסימון: תינוקות מצוירים ברוויה כפולה עד שהם גדלים לילדים), האם הם מגוונים לפי גני הצבע שלהם (פועל אלא אם מבטלים את הסימון; ראו [[Breeding and eggs]]), האם תינוקות אומרים מילים ראשונות, האם מילים יוצאות קצת משובשות בזמן שלומדים אותן (ראו [[Talking to creatures]]); והאם אפשר לשכוח מילים (ראו [[Learning to talk]]).
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**מילים:** המילים שהיצורים לומדים ושמחשבי הלימוד מציגים. ראו [[Words and languages]].
 **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
@@ -608,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**”stay”** מבקש מיצור לעמוד במקומו בלי לזוז כחמש עשרה שניות, ולהסתכל על מה שהסתכל עליו (עליך, אם הסתובב להסתכל). כל יצור שנשמע לשאר הפעלים נשמע ל-”stay” באותה נכונות, ודגדוג או סטירה מלמדים אותו כמו עם השאר. צורך חזק (כאב, פחד, רעב) עדיין ימשוך אותו משם. מחשב הפעלים מלמד אותו, אחרי הפעלים של המשחק עצמו.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**”fly”** מעיף יצור שיכול לעוף (ראו [[Flying]]): אל מקום מנוחה לא רחוק, או, עם שם של דבר (”fly toy”), אל הדבר הזה אם הוא רואה אותו או זוכר איפה הוא. **”swim”** שולח יצור אל המים הקרובים ביותר שהוא יכול ללכת אליהם, ואל תוכם, לשחות קצת; יצור שכבר במים ממשיך לשחות. אפילו מתחיל הולך, כי כך הוא לומד, אבל לא יצור שפיתח פחד מהמים, ולא יצור עייף מדי. הם נשמעים לשניהם באותה נכונות כמו ל-”stay”, ורק כל עוד התיבה המתאימה מסומנת בקובץ > העדפות > עולם: בלעדיה מחשב הפעלים משמיט את המילה, ואף אחד לא משתמש בה. היצורים גם אומרים את המילים בעצמם, בזמן שהם עפים או שוחים.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**”Dance”** (לרקוד) מבקש מיצור לרקוד (ראו [[Dancing]]). אין מכונה שמלמדת את המילה הזו. כדאי לומר אותה ליצורים בזמן שהם רוקדים, וכך הם לומדים אותה הכי מהר.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	פועל הוא הצעה, לא פקודה. האם יצור יעשה זאת תלוי בכמה דברים:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -624,6 +630,8 @@ Answering them
 	עונים להם
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**שואלים איך הם מרגישים.** מקלידים רגש עם סימן שאלה (”sleepy?”, ”Alice hungry?”), והם אומרים כמה חזק הם מרגישים אותו: ”no”, ”yes sleepy”, או, מהחלש לחזק, ”very”, ”really”, ”seriously”, ”intensely” או ”extremely sleepy”. הם יכולים להשתמש רק במילים שהם יודעים, ולכן יצור שלא מכיר אף אחת מהחזקות יותר מנסה לומר ”very”. מי שלא מכיר את המילה לרגש עונה ”?”.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**שואלים למה הם מרגישים כך.** מקלידים ”why” (למה) ואת הרגש, כמו ”why sad” (למה עצוב) או ”Alice why hungry” (Alice, למה רעב), והם מספרים מה גרם להם להרגיש כך: ”grendel hit me” (גרנדל הכה אותי), ”no food” (אין אוכל), ”no norn” (אין נורן). בועת מחשבה מראה את זה בתמונות, וכך גם מי שיודע מעט מילים יכול לענות. זה תמיד משהו שקרה להם בחמש הדקות האחרונות, או שנכון לעכשיו: מה הכה, הפחיד או הרגיז אותם, שאין באופק מה לאכול, לשתות או לשחק בו, שאין להם חברה, או שיש יותר מדי ממנה. מי שלא מרגיש את זה אומר ”no” (לא), ומי שלא יודע למה אומר רק איך הוא מרגיש, עם סימן שאלה מעל הראש.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	כשיצור אומר מה הוא צריך (”hungry”, ”tired”), או אומר כמה חזק הוא מרגיש את זה, או אומר בשביל מה כששואלים ”why”, עונים תוך כחמש עשרה שניות במשפט שמתחיל ב-**then**: ”then eat food”, ”then rest”. זו עדיין הצעה, אבל כזו שהוא ביקש.
 **They weigh it more** than the same words said without "then."
@@ -776,6 +784,10 @@ A colony's own words
 	המילים של המושבה עצמה
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**מילים משלו.** מתבגר או יצור מבוגר יותר שאין לו מילה לדבר מסוים עשוי להמציא אחת בשפה שלו, מצלילי הקול שלו, למשל ”boba” בשביל מתקן חלוקה. אחרים ששומעים אותה יכולים ללמוד אותה, כמו שם שמלמדים (ראו [[Names of your own|שמות משלך]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**המילה הנכונה מנצחת.** כשמלמדים אותם את המילה של המשחק לדבר מסוים, המילה המומצאת דוהה: הקול שלך משפיע יותר מכול, גם מכונת לימוד משפיעה, ולדיבור של יצורים אחרים יש בערך חצי מההשפעה של הדיבור שלך. אחרי בערך שלושה שיעורים הם מפסיקים לומר את המילה המומצאת, אם עושים הפסקה בין שיעור לשיעור (חזרה מיידית על אותה מילה נחשבת לשליש שיעור), ואחרי בערך שישה היא נמחקת לגמרי.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**יצור שמכיר את המילה הנכונה,** או כמעט מכיר אותה, לא ממציא מילה לאותו דבר ולא מאמץ מילה מומצאת מאחרים.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**בסוף נשארים עם מילה אחת.** כשיצור שומע שם שהוא כבר משתמש בו, שני הצדדים מוותרים על השמות האחרים שלהם לאותו דבר. כך קבוצה שמדברת יחד מגיעה מהר לשם אחד לכל דבר.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -784,6 +796,8 @@ A colony's own words
 	**הצעירים נצמדים למילה הנפוצה.** אצל תינוקות, ילדים ומתבגרים שמות מתחרים דוהים מהר פי שניים מאשר אצל הגדולים.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	הדף ”מילים” בערכת הנפש מציג את **השמות שהמושבה עצמה נתנה לדברים,** עם מספר היצורים שמשתמשים בכל אחד והמקום שבו נמצאים רובם.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**כדי להפסיק את זה לגמרי,** מבטלים את הסימון **יצורים ממציאים מילים משלהם** בקובץ > העדפות > יצורים. אז הם לא ממציאים מילים, ואת המומצאות שכבר יש להם הם לא אומרים עד שמסמנים שוב. כל זה לא נוגע לשמות שלימדת אותם בעצמך.
 Mistakes and growing up
 	טעויות והתבגרות
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -832,8 +846,10 @@ Other signs
 	**הבעות פנים:** יצורים מראים כעס, מצוקה, שביעות רצון ושאר הרגשות כשהם מרגישים אותם. לכמה גזעים מהרחבות, ולגזעים שנוצרו למשחק הראשון, יש פחות הבעות.
 **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
 	**עיטושים ושיעולים:** היצור חולה. ראו [[Illness and medicine|מחלות ותרופות]].
-**A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
-	**תא של חלת דבש מעל הראש:** היצורים האלה חולקים תודעת כוורת, ולכל כוורת צבע משלה. התא צומח כשיצור מצטרף, ומתבהר כשלקח עובר ביניהם. כדי להסתיר את הסימנים, מבטלים את הסימון של קובץ > העדפות > יצורים > סימנים מעל תודעות כוורת.
+**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+	**תא של חלת דבש מעל הראש:** היצורים האלה חולקים תודעת כוורת, ולכל כוורת צבע משלה. התא צומח כשיצור מצטרף, ומתבהר כשלקח עובר ביניהם. כדי להסתיר את התאים, מבטלים את הסימון של קובץ > העדפות > יצורים > תודעות כוורת (התיבה מופיעה אחרי שהותקן גזע עם תודעת כוורת, או כשליצור בעולם יש כזאת).
+**A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
+	**לב מעל הראש:** היצורים האלה הזדווגו זה עתה. הלב מתפוצץ ללבבות קטנים, ונעלם אחרי שלוש שניות. כדי להסתיר את הלבבות, מבטלים את הסימון של קובץ > העדפות > יצורים > לבבות הזדווגות, או של ”סימנים מעל יצורים” כדי להסתיר את כל הסימנים מהסוג הזה.
 
 # What creatures need
 What creatures need
@@ -934,6 +950,22 @@ Learning
 	**מתוך אינסטינקט.** הגנים נותנים ניחושים ראשוניים חלשים, והניסיון גובר עליהם.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**מפירות.** יצורים יכולים ללמוד שהפרי של הר הגעש מקל על כאב, ושפרי רקוב מכאיב.
+Superstitions
+	אמונות טפלות
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	ב-1948 האכיל הפסיכולוג ב״פ סקינר כמה יונים לפי שעון, בלי קשר למה שעשו. רובן התחילו לחזור שוב ושוב על מה שעשו כשהאוכל הגיע: אחת הסתובבה במעגלים, אחרת נענעה את הראש. גם היצורים כאלה. כשקורה משהו טוב, הם עשויים לזקוף אותו לזכות מה שעשו ממש לפני כן: הם דחפו צעצוע, והגשם נפסק. ככל שנראה שזה עובד יותר, הם בטוחים יותר, ובפעם הבאה שהם רוצים את זה הם הולכים ועושים את זה שוב. בדרך כלל, למה שהם עושים אין שום קשר לזה.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**על מה זה יכול להיות:** מזג האוויר שמשתנה, הבוקר שמגיע, אוכל שמופיע, חבר שבא, אויב שהולך, היד שבאה או הולכת, החלמה, או כאב, פחד או רגע של בדידות שחולפים.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**מה הם עושים בשביל זה:** דוחפים, מושכים או עוצרים סוג מסוים של דבר, אומרים מה הם צריכים, מתנועעים, או הולכים לכיוון אחד.
+**Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+	**ספק:** בכל פעם שזה לא עובד, הוא מאמין בזה קצת פחות. הסקרנים מוותרים על זה לפעמים, כדי לראות מה יקרה.
+**Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+	**אחרים:** מי שמסתכל עשוי לנסות בעצמו, ויצורים שעושים את זה יחד מתחבבים זה על זה. כך משפחה, או מושבה שלמה, עשויה לאמץ הרגל משותף, ואולי אף אחד לא יאמץ אותו.
+**Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+	**מי נוטה לזה:** יותר מכולם הפחדנים ובעלי האמונות הטפלות. זה נמצא גם בגנים, בתור הדרך ”מאמין בסימנים”.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	במה היצורים מתחילים להאמין, זה שונה בכל עולם. הדף ”נלמד” [[Mind Kit|בערכת הנפש]] מפרט במה היצור מאמין, ועד כמה הוא בטוח בזה.
 Remembering places
 	לזכור מקומות
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -1248,8 +1280,40 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	חברים בקרבת מקום מקלים על פחד ולחץ (כמו צעצוע מוכר בזמן שמשחקים בו: ראו [[What creatures need|מה יצורים צריכים]]); ולבן זוג שנמצא רחוק מתגעגעים.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	אצל שניים שלא מחבבים זה את זה או פוחדים זה מזה לא נוצר היריון; בן זוג אהוב מגדיל את הסיכוי.
-Those raised together as children are less drawn to each other later.
-	מי שגדלו יחד כילדים נמשכים פחות זה לזה בהמשך.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	בני משפחה קרובה שגדלו יחד נמשכים פחות זה לזה בהמשך. זה לא חל על חברי ילדות שאינם קרובי משפחה, או שהם רק קרובים רחוקים.
+Childhood friends
+	חברי ילדות
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	תינוקות וילדים שטוב להם יחד נעשים חברי ילדות. מספיק שישחקו יחד בערך עשר פעמים באותו צעצוע, וגם ארוחות זה לצד זה, ריקודים ומעשים טובים נחשבים. גם סתם להיות יחד נחשב, אבל בדרך הזו לבדה זה לוקח את רוב הילדות.
+Childhood friends like each other more, and become friends more easily.
+	חברי ילדות מחבבים זה את זה יותר, ונעשים חברים ביתר קלות.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	זה לכל החיים. לא משנה כמה זמן הם רחוקים זה מזה, החיבה נשארת, והם שמחים להיפגש שוב.
+A child does not make friends this way with someone they dislike or fear.
+	ילד לא מתחבר כך עם מי שהוא לא אוהב או מפחד ממנו.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	נורנים, גרנדלים ואטינים יכולים להיות חברי ילדות אלה של אלה. זה פשוט לוקח להם יותר זמן.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	כדי לראות עד כמה התקדמו שני ילדים, מצביעים על אחד מהם במפה, בדף ”יחסים” של [[Owner's Kit]].
+Family
+	משפחה
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	קרובי משפחה מתחבבים זה על זה כשהם יחד, וחלק מזה נשאר גם כשהם נפרדים. גם הזמן שלהם יחד כילדים נחשב יותר. החיבה חזקה ביותר בין הורים לילדיהם ובין אחים ואחיות, בערך חצי מזה עם סבים וסבתות, דודים ודודות ואחים למחצה, רבע מזה עם בני דודים, ועוד פחות עם קרובים רחוקים יותר. כדי להיות חברים הם עדיין צריכים לנהוג יפה זה בזה, וחיבה לבני המשפחה הקרובה אף פעם לא מגדילה את הסיכוי להזדווגות איתם.
+Company, good and bad
+	חברה, טובה ורעה
+**Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+	**צפיפות:** חברים מכבידים על יצור בצפיפות חצי ממה שזרים מכבידים, ומי שהוא לא מחבב או פוחד ממנו, פי שניים. בבדידות זה הפוך: חברתו של חבר מקלה עליה הכי הרבה, וחברתו של אויב כמעט שלא.
+**Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+	**להכות או ללכת:** כשמישהו לא אהוב נמצא קרוב, חמי המזג והנועזים נוטים יותר להכות, והחששנים ובעלי המזג השקול נוטים יותר להתרחק.
+**Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+	**לבחור צד:** יצורים שמים לב למי יש חברים בסביבה. הם גם לומדים מזה: מה הולך טוב כשיש חברים ליד, ומה הולך רע כשהם במיעוט. כשחבר מכה מישהו, הם עשויים להצטרף, אלא אם הם מחבבים את מי שחטף. מי שאין חברים סביבו הוא טרף קל יותר.
+**Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+	**להשלים:** סלידה נשחקת לאט בין שניים שמבלים זמן זה ליד זה בלי לפגוע, אלא אם אחד מהם נוטר טינה.
+Friends of another kind
+	חברים מסוג אחר
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+	נורנים, גרנדלים ואטינים יכולים להתחבר אלה עם אלה, אבל זה לוקח יותר זמן. זמן משותף בשלווה מקרב אותם חלק מהדרך, ומהר יותר אצל החברותיים ואצל מי שהדרך ”פתוח לסוגים אחרים” חזקה יותר בגנים שלו. כדי להיות חברים, הם צריכים להיות טובים זה לזה.
 Kindness
 	טוב לב
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -1264,12 +1328,70 @@ They let go at the edge of danger, when they come apart, and once they have arri
 	הם עוזבים את הידיים בקצה של סכנה, כשהם מתרחקים זה מזה, ואחרי שהגיעו.
 Babies are led, but lead nobody.
 	תינוקות מובלים, אבל לא מובילים אף אחד.
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
+	שני בני זוג משלבים ידיים כשהם מתנשקים, ונשארים כך עוד קצת אחר כך, וככל שהם מחבבים יותר זה את זה, כך זה נמשך יותר.
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 	כדי להפסיק את זה, מבטלים את הסימון של ”יצורים מחזיקים ידיים” בקובץ > העדפות > עולם.
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 	הם זוכרים גם אותך. דגדוג, ”yes” (כן) או אוכל שנתת בונים חיבה אל היד; סטירה או ”no” (לא) לוקחים אותה ומשאירים פחד. הם מכירים את היד מתוך הקרבה שלה אליהם (לא כשהיא בלתי נראית). מי שעבר החתמה עליה כתינוק לעולם לא נותן לזה לדהות.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	הדף ”יחסים” [[Owner's Kit|בערכת הבעלים]] מציג את הכול כמפה וכרשימה. הדף ”פופולריות” [[Observation Kit|בערכת התצפית]] מדרג את כולם לפי מה שהם מרגישים כלפיך.
+
+# Dancing
+Dancing
+	ריקודים
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	יצורים רוקדים. לכל הריקודים אותו קצב, ולכן מי שרוקדים יחד רוקדים בתיאום, וקל לראות מי עדיין לומד: מתחיל מפגר קצת אחרי הקצב, ותינוקות מפגרים בחצי פעימה.
+What makes them dance
+	מה גורם להם לרקוד
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**מוזיקה.** תוף, גיטרה או קרן שמנגנים לידם, בין שזה יצור אחר ובין שזו היד שלך. אם הם מחבבים אותך, הם רוקדים לנגינה שלך ביתר רצון. בשביל אטינים גם מכונה שעובדת היא מוזיקה.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**אחרים שרוקדים.** זה מידבק, ובעיקר בין חברים. הצעירים מחקים את מי שקרוב.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**חדשות טובות.** ילד בוקע, בן זוג או חבר חוזר אחרי זמן רב, או שסוף סוף יש אוכל אחרי רעב גדול.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**זמן פנוי.** יצור משועמם ומלא אנרגיה עשוי לרקוד לבד מדי פעם.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**חיזור.** יצור שנמצא ליד מי שהוא נמשך אליו, ובעיקר בין הערביים ואחרי רדת החשכה.
+**Rain,** if they are out in it.
+	**גשם,** אם הם בחוץ כשהוא יורד.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**בקשה.** אומרים ”dance” (לרקוד) ליצור שיודע את המילה. אם ירקוד או לא תלוי באיך שהוא מרגיש, ובמה שהוא מרגיש כלפיך; מי שלא רוצה אומר ”no” (לא). ”No dance” (לא לרקוד) עוצר אותו, וכך גם בקשה לעשות משהו אחר.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	כאב, פחד, רעב, עייפות, כעס ואבל מונעים מיצור לרקוד. הביישנים אולי רק יתופפו בכף הרגל עד שאחרים יצטרפו.
+The dances
+	הריקודים
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**הבופ, הבעיטות הגבוהות והסחרור** הם לכל יום. כל נורן נולד עם חיבה לאחד מהם.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**ריקוד הרקיעות** הוא של הגרנדלים, ו**ריקוד השעון** של האטינים.
+**The jump for joy** is for good news.
+	**קפיצת השמחה** היא לחדשות טובות.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**הסלואו** הוא לשניים שנמשכים זה לזה, יד ביד.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**הקונגה** מתחילה כששלושה או יותר רוקדים קרוב זה לזה. אחרים יכולים להצטרף בסוף, וליד קיר כל השורה מסתובבת לאחור.
+**The rain dance** is for the rain.
+	**ריקוד הגשם** הוא לגשם.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	הצעירים לומדים את הריקודים שהם רואים הכי הרבה, וכך למשפחה, או למקום, נוצר עם הזמן ריקוד משלהם. ילד נורן שגדל בין גרנדלים עשוי לרקוד בבגרותו את ריקוד הרקיעות. מה שכל יצור הכי אוהב מוצג ב-[[Health Kit]].
+What dancing does
+	מה הריקוד עושה
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**למי שרוקד:** הוא פחות משועמם, פחות לחוץ וחם לו יותר, ובחברה הוא גם פחות בודד. הוא גם מתעייף ונעשה רעב, וישן טוב יותר אחר כך.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**למי שרוקדים יחד:** הם מתקרבים זה לזה, וריב עשוי להתיישב.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**למי שמסתכל:** מצב הרוח שלו משתפר קצת, והוא נמשך לרקדן טוב.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**ריקוד לא תמיד רצוי.** רגליים רוקעות מעירות את מי ששנתו קלה בקרבת מקום. חמי המזג מתרגזים מזה כשהם עייפים או כועסים. יצור שרואה את בן הזוג שלו רוקד סלואו עם מישהו אחר מקנא. וריקוד הרקיעות מפחיד נורנים שלא גדלו איתו.
+How much they like to
+	עד כמה הם אוהבים לרקוד
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	האהבה לריקוד נמצאת בגנים, והילדים דומים להורים שלהם. ב-[[Breed Builder]] אפשר לקבוע אותה לגזע, מ”אף פעם” ועד ”חזק”.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	כדי להפסיק את כל הריקודים, מבטלים את הסימון של ”יצורים רוקדים” ב”קובץ > העדפות > עולם”.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1364,8 +1486,10 @@ Sleep and rest
 	שינה ומנוחה
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	הישנוניות גדלה בחושך ועם הזמן, ורק שינה מרפאה אותה. העייפות באה ממאמץ, ומנוחה מרפאה אותה. יצור לא יישאר ישן כשהוא רעב מדי, או במים, אלא אם הוא נושם בהם, כמו Frog Norns ו-MerNorns גדולים.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	רוב היצורים ישנים בלילה, כשהאור בחוץ נעלם. מי שישן לא שומע כלום, לכן כדאי לדבר איתו אחרי שהוא מתעורר.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	רוב היצורים ישנים בלילה, כשהאור בחוץ נעלם. מי שישן לא שומע אותך מדבר, לכן כדאי לדבר איתו אחרי שהוא מתעורר.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**צעצועים רועשים מעירים אותם.** תוף, גיטרה, קרן או גונג, שלך או של יצור אחר, מעירים את מי שישן קרוב, וככל שהצליל חזק וקרוב יותר, כך מהר יותר. מי ששנתו קלה מתעורר אחרי צליל או שניים; מי שמותש ממשיך לישון גם אחרי כמה צלילים. ההשכמה מפחידה אותם קצת, בעיקר את הביישנים, ומכעיסה אותם, ויותר מכול את חמי המזג ואת מי שעוד היה זקוק לשינה. הם מחבבים קצת פחות את מי שעשה את זה, וייתכן שזו היד שלך.
 Dreams
 	חלומות
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -1764,14 +1888,18 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 	עולם חדש מתחיל באביב. האור בחוץ עוקב אחר היום, וחדרים מוארים במנורות, מערות ומבנים שומרים על האור שלהם.
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 	אחרי רדת החושך, יש דברים שנותנים אור משלהם: הגחליליות, מחתות האש של המקדש, המנורות המהבהבות מעל הבריכה של המעבדה, הלהבה של הר הגעש כשהיא מתפרצת, הטלפורטרים כשהם שולחים מישהו משם, המדוזות ופטריות המערות. יצור שנשאר זוהר אחרי ברק מאיר את החושך סביבו בדרכו. כדי לבטל את כל האורות האלה, מבטלים את הסימון של **אורות אחרי רדת החושך** בקובץ > העדפות > עולם, תחת ”מזג אוויר” (כל עולם שומר את הבחירה שלו).
+On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+	בכרטיסי מסך שיכולים לצייר את זה, אור השמש משחק גם על קרקעית הים: ורדרד ואלכסוני מהמזרח בשחר, לבן ותלול בצהריים, ענברי מהמערב בדמדומים, וחלש וכסוף לאור הירח. גם מזג האוויר משפיע עליו: עננים מסתירים את הקרניים, גשם יוצר טבעות על פני המים, סופת רעמים או סופת רוח עושה אותו חסר מנוחה, ערפל ושלג עושים אותו חלש ואיטי, קרח כמעט עוצר אותו, וגל חום עושה אותו בהיר ועצל. לבה, להבות ומנורות מפיצות סביבן זוהר רך. לכל אחד מאלה, וגם לעלי הסתיו, יש תיבת סימון משלו בקובץ > העדפות > מסך, תחת **אפקטים חזותיים**.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+	באותם כרטיסים, השלג בעולם המקורי של Creatures 2 נערם היכן שהיה נערם באמת: על מדפי סלע, מדרונות, גגות וענפים, ועל מה שעומד בחוץ, אבל לא מתחת למה שבולט מעליהם. הוא מעמיק ככל שהשלג ממשיך לרדת, ואחר כך נמס שוב. כדי שיהיה שלג רק על הקרקע, מבטלים שם את הסימון של **השלג נערם היכן שהיה נערם באמת**.
 What the seasons do
 	מה העונות עושות
 **Spring** is the breeding season, and bushes blossom.
 	**אביב** הוא עונת הרבייה, והשיחים פורחים.
 **Summer** is for play: creatures explore more, the young most of all.
 	**קיץ** הוא זמן למשחק: היצורים חוקרים יותר, ובמיוחד הצעירים.
-**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
-	**סתיו** מביא את היבולים הטובים ביותר. היצורים מרגישים רעבים יותר ממה שהם, ומשמינים.
+**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
+	**סתיו** מביא את היבולים הטובים ביותר. היצורים מרגישים רעבים יותר ממה שהם, ומשמינים. העלים נצבעים בזהב, בכתום ובחום-אדמדם בימים הראשונים שלו, ונשארים חומים עד האביב.
 **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 	**חורף** גורם להם להיות ישנוניים ובודדים יותר. הם מתרבים פחות, חוסכים בכוחות ומתחממים בחברה.
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.
@@ -1982,8 +2110,8 @@ A rule begins with who it is for:
 	**others:** כל יצור שאינו מהגזע. רק בסדנת הגזעים.
 **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
 	**any, norn, grendel, ettin:** כל יצור, או יצור מהסוג הזה. סוג אחד של גרנדל הוא grendel.bulbous, grendel.boney או grendel.grouchy.
-**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
-	**any.** ודרך, למשל any.egg-thief: יצורים שהדרך הזאת טבועה בגנים שלהם, מכל סוג שהוא (ראו [[Grendel and ettin personalities|האישיות של גרנדלים ואטינים]]). הכלל חזק כמו הדרך אצל כל אחד מהם. הדרכים: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver ו-grendel-shy.
+**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
+	**any.** ודרך, למשל any.egg-thief: יצורים שהדרך הזאת טבועה בגנים שלהם, מכל סוג שהוא (ראו [[Grendel and ettin personalities|האישיות של גרנדלים ואטינים]]). הכלל חזק כמו הדרך אצל כל אחד מהם. הדרכים: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense ו-open-kinds.
 **:female** or **:male** after it: that sex alone, as in breed:female.
 	**:female** או **:male** אחריו: רק המין הזה, כמו ב-breed:female.
 **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
@@ -2350,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	”מזג אוויר” מסומן מראש והאחרים לא, וכל עולם זוכר איך השארת אותם. כש”חפצים” כבוי, בכמה מקומות החדר נראה כפי שהוא מצויר, היכן שבדרך כלל עומד משהו לפניו.
 Click a small photo to see it, and Delete to remove it.
 	לוחצים על תמונה קטנה כדי לראות אותה, ועל ”מחיקה” כדי להסיר אותה.
-Family
-	משפחה
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	עץ משפחה עם תמונות, של חיים ומתים: כל אב קדמון שרשומות העולם מגיעות אליו מעל היצור, שורה לכל דור, וכל הצאצאים למטה. לצד היצור נמצאים האחים והאחיות שלו ובני הזוג שלו. כל כרטיס אומר מה הקרבה, ולמתים מצוין הגיל שבו מתו. לקרוב שקשור ביותר מדרך אחת (כשלבני דודים יש צאצאים משותפים) יש כרטיס אחד, שמציין את כל הדרכים; ריחוף מעליו מציג את כולן.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2412,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	מה מצב הגוף של יצור, ומה עושים בקשר לזה.
 Fitness
 	מצב גופני
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**בריאות כללית:** הבריאות של האיבר החלש ביותר, זה שהכי סביר שיגרום למוות אם יקרוס. כשהמצביע נח עליה, רואים כמה איברים יש ומה הממוצע שלהם; מתחתיה מופיע האיבר שמעכב את היצור. כל איבר נשחק עם הגיל, ולכן אצל יצור זקן כולם נמוכים יותר, והעור יותר מכולם; זו לא מחלה. ראו [[Illness and medicine|מחלות ותרופות]], תחת ”איברים”.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**בריאות כללית:** הממוצע של כל האיברים, פחות מה שמציק ליצור עכשיו: עד 15% על כל מחלה (ופחות ככל שיש לו יותר נוגדנים) ו-10% על כל צורך שהגיע לשיא, כמו רעב או כאב. דחף מיני לא נחשב. מתחתיה מופיעים החשבון והאיבר החלש ביותר: איבר שמפסיק לפעול לגמרי גורם למוות, גם אם כל השאר במצב מצוין. איבר יכול להתאושש אחרי פגיעה, אבל רק עד הגבול שהנזק המתמשך מאפשר; מה שאבד לתמיד לא חוזר. כל איבר נשחק עם הגיל, ולכן אצל יצור זקן כולם נמוכים יותר, והעור יותר מכולם; זו לא מחלה. ראו [[Illness and medicine|מחלות ותרופות]], תחת ”איברים”.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**חום הגוף, דופק ושלב בחיים.** שני הראשונים מציירים את שתי הדקות האחרונות כקו כל עוד הדף פתוח. לחיצה על החום מחליפה בין צלזיוס לפרנהייט.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2568,6 +2694,10 @@ Learned
 	נלמד
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 	כל מה שהיצור ניסה, סוג אחר סוג: מה הוא מצפה מכל פעולה, בהשוואה לתוצאה הרגילה שלה. ירוק טוב יותר ואדום גרוע יותר; ככל שהנקודה גדולה יותר, כך היצור עשה את זה יותר פעמים. אוכל, פירות ושתייה באים ראשונים, אחריהם הסוגים שהיה לו הכי הרבה קשר איתם; אפשר לגלול למטה לשאר. שמות בוורוד, בסוף, הם יצורים שהוא מכיר אחד אחד. טבעת סביב נקודה היא החלק שלך בזה: ירוקה אם הוא קיבל על כך דגדוג, אדומה אם קיבל סטירה.
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+	כשהמצביע נח על נקודה רואים עוד: על אילו צרכים זה מקל ואילו זה מגביר, ואם היצור למד את זה, גם למה הוא מצפה כשהוא במיעוט, כשהכוחות שקולים וכשיש חברים בסביבה.
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	מעל הטבלה, אצל יצור שיש לו כאלה, מופיע החלק **אמונות טפלות**: מה לדעתו גורם לדברים לקרות, עד כמה הוא בטוח בזה, וכמה אחרים חושבים כמוהו. ראו [[How creatures learn and choose|איך יצורים לומדים ומחליטים]].
 Genes
 	גנים
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2586,8 +2716,8 @@ Words
 	**מילים בתהליך למידה,** עם מידת ההתקדמות.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	איך היצור לומד לדבר (ראו [[Learning to talk|לומדים לדבר]]): כמה ארוכים יכולים להיות הצירופים שלו, מילים שהתבלבל ביניהן או שהוא לא בטוח בהן, מילים שהוא מכיר את הצליל שלהן אבל לא את המשמעות, מילים ששמורות לכל החיים, מילים שנשכחו אבל חוזרות מהר, והשמות של המושבה עצמה לדברים.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**שמות משלו,** שלימדת אותו או שאחרים לימדו אותו. ראו [[Names of your own|שמות משלך]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**שמות משלו,** שלימדת אותו או שאחרים לימדו אותו. ראו [[Names of your own|שמות משלך]]. הלחצן **שישכח** ליד שם גורם ליצור לשכוח את השם הזה מיד.
 
 # Observation Kit
 Observation Kit
@@ -2729,6 +2859,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**מי צריך את זה עכשיו:** לכל דבר שמקל על צורך (אוכל מקל על רעב, למשל), אילו יצורים זקוקים לו ביותר כרגע, בשמם, וכמה הם. אם החפץ שמנתחים נאכל או נלקח, הדף עובר לאחר מאותו סוג, או אומר שלא נשארו כאלה.
 
+# Bag of Holding
+Bag of Holding
+	התיק האינסופי
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	תיק שגדול מבפנים יותר מאשר מבחוץ, לנשיאת חפצים וביצים לכל מקום. הוא הלחצן הראשון בסרגל הכלים ”מיוחד”. לכל עולם יש תיק משלו.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**להכניס משהו:** מרימים אותו עם היד, ואז לוחצים בתוך חלון התיק, או לוחצים לחיצה ימנית על התיק בסרגל הכלים. אפשר גם ללחוץ עליו עם הלחצן הימני, להחזיק ולגרור אותו אל החלון.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**להוציא משהו:** לוחצים עליו לחיצה כפולה, או גוררים אותו אל מעבר לקצה החלון, והוא ביד שלך.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**הזמן עומד מלכת בתיק.** אוכל לא נרקב, וביצים לא גדלות.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**מה נכנס:** כל דבר שהיד יכולה לשאת. יצורים, מעליות, דלתות, כלי תחבורה, תפאורה ומכונות קבועות לא נכנסים.
+**Duplicate** makes another just like it.
+	**שכפול** יוצר עוד אחד בדיוק כזה.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**תאום** מעתיק ביצה. השניים שיבקעו הם תאומים זהים: אותם גנים, אבל לכל אחד שם משלו וחיים משלו.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**אח או אחות** יוצר עוד ביצה של אותם הורים, עם ערבוב חדש של הגנים שלהם. הגנים של שני ההורים צריכים עדיין להימצא בעולם הזה.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**איך הדברים מוצגים:** כאריחים, כאריחים קטנים (רק התמונות, כדי שייכנסו יותר), או כרשימה עם הסוג של כל דבר ומה הוא עושה. גם ההורים של ביצה רשומים שם. אפשר למיין בסדר אישי, לפי שם, מהחדשים לישנים, או לפי מה שיש לך הכי הרבה ממנו. התיק שומר על הבחירה שלך בכל עולם.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**חלל** הוא מרחב שחור שיש בו מקום לכול, וכל דבר נשאר בו במקום שבו שמים אותו. גוררים דברים בתוכו, גוררים את החלל עצמו כדי להסתכל מסביב, ומשנים את הגודל עם גלגל העכבר. **הצגת הכול** מביאה את כולו לתצוגה.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**חוטים:** ב”חלל”, לחיצה על דבר מראה מה דומה לו, ולמה. חוט צהוב מחבר דברים מאותו סוג, חוט ירוק את אלה שעושים אותו דבר ליצורים, וחוט ורוד ביצים של אותם הורים. **דמיון לפי** מצמצם לאחד מאלה. **איסוף אלה** אוסף אותם מסביב לדבר שלחצו עליו, ו**החזרה למקום** מחזירה אותם.
+**Your own order:** drag a thing onto another to put it there.
+	**סדר אישי:** גוררים דבר אל דבר אחר כדי לשים אותו שם.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**כיסים** הם חלקים של התיק עם שמות שלך, כמו ”חדר תינוקות” או ”פיקניק”. בוחרים דבר ולוחצים על **הכנסה לכיס...**, או מקבצים את התיק לפי כיס וגוררים דברים אל השם של כיס. כשהתיק מקובץ לפי כיס, מה שהיד מחזיקה נכנס לכיס שלוחצים בו. הלחצן **...** ליד השם של כיס שופך אותו החוצה, שולח, אורז, משנה את שמו, מזיז או מסיר אותו. מה שהיה בכיס שהוסר נשאר בתיק.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**קיבוץ לפי** מסדר דברים תחת כותרות: לפי כיס, לפי סוג או לפי ההרחבה שממנה הגיעו. לחיצה על כותרת מקפלת אותה.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**חיפוש** מוצא דברים לפי שם, סוג, כיס, הרחבה, מה שהם עושים או ההורים של ביצה. כשלא נבחר שום דבר, השפיכה, השליחה והאריזה לוקחות רק את מה שנמצא.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**שפיכה החוצה** מרוקנת את התיק, באמצע התצוגה או באחד המקומות המועדפים שלך. כדי לשפוך רק משהו מסוים, בוחרים אותו קודם.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**שליחה לעולם אחר** מעבירה דברים לתיק של עולם אחר שלך. הם יחכו שם כשהעולם ההוא ייפתח בפעם הבאה, בכיסים באותם שמות.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**סטים:** אורזים את מה שבתיק כסט עם שם, כמו פיקניק או חדר תינוקות, והדף ”סטים” מכניס עותק של הכול לתיק כמה פעמים שרוצים.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	חפץ מהרחבה מביא איתו את ההרחבה שלו. אם ההרחבה הוסרה מאז, אי אפשר להוציא אותו עד שמוסיפים אותה שוב.
+
 # Achievements Kit
 Achievements Kit
 	ערכת ההישגים
@@ -2854,7 +3026,7 @@ Bonds and care:
 	**מרפא.** המרפא הולך אל החולים, הפצועים, הצעירים והזקנים, מנחם אותם ומביא להם אוכל, או את פרי המרפא אחרי שהוא יודע מה הוא עושה. המגע שלו מקל על כאב, ומדי פעם מרפא מחלה. (זו לא המתנה מגע מרפא של הברקים, שמרפאה חולים בקרבת מקום.) בזמן הטיפול בחולים, מדי פעם הוא נדבק במה שהוא מטפל בו. במי הוא מטפל: בכל הסוגים, או בבני סוגו. המגע שלו: מרפא, או רק מנחם.
 **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
 	**שומר.** מי שפוגע בתינוק או בילד נושא ריח למשך חצי דקה; השומר רודף אחריו ומכה אותו, בכל גודל שהוא. השמירה שוחקת אותו: הוא מתעייף ונעשה רעב מהר יותר, וקרבות פוגעים בו יותר. הצעירים של מי: של בני סוגו, או של כל הסוגים. בשאר הזמן: השומר נשאר ליד הצעירים, או הולך לדרכו.
-**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+**Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 	**תודעת הכוורת.** הוא מייסד כוורת, ויצורים בני אותה כוורת לומדים מהניסיון זה של זה בלי לראות אותו: כשאחד מגלה שאוכל מסוים מקל על הרעב שלו, האחרים מתחילים לצפות לאותו דבר, וכשמשהו פוגע באחד, האחרים נעשים חשדנים כלפיו. נשיקה בין אחד מהכוורת ליצור שאינו בשום כוורת מצרפת את היצור הזה, לזמן שנשאר לתודעת הכוורת; כשזה עובר בתורשה, משפחה הופכת לכוורת אחת. שתי כוורות אף פעם לא מתמזגות. הרשימה ”בתוקף עכשיו” מציינת של מי הכוורת, ותא של חלת דבש מופיע מעל הראש של כל אחד מהם, בצבע של הכוורת. הם חולקים גם כאב: כשאחד מהכוורת נפגע, אלה שקרובים אליו מרגישים מעט ממנו. טווח: בתוך טווח הריח של החברים, או העולם כולו. נשיקה מצרפת: את בני סוגו, או כל סוג.
 Assimilation
 	הטמעה
@@ -3182,8 +3354,8 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 	Zeetures עובד עם גרסה 8.3 של Borg Norns, ולא עם שום גרסה אחרת. גרסה ישנה יותר לא מותקנת: הודעה אומרת זאת, עם קישור לגרסה האחרונה. אם כבר הייתה לך גרסה כזאת, היא מושבתת, עם אותה הודעה, ולא בוקעים ממנה עוד יצורים, אבל ה-Borg Norns שחיים אצלך נשארים כמו שהם. אחרי התקנת גרסה 8.3 כולם מתעדכנים אליה, בכל עולם כשפותחים אותו, בלי שום פגיעה בשמות, בזיכרונות ובחיים שלהם.
 The queen and her drones
 	המלכה והזכרים שלה
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
-	Hive-Mind Ettins (גנום ו-COB מאת Cuff Droppin, ספרייטים של הזכרים מאת Christian Herwitz, נארזו בידי Carolyn Horn; אונות מוח נוספות מתוך Canny Norns מאת Lis Morris ו-Chris Double) לא מגיעים גם הם עם Zeetures, אבל אם מייבאים אותם, הם חיים ככוורת. לא צריך COB: Zeetures קורא את זה מהגנים שלהם, ומי שנולד עם הגנים, יש לו החיים האלה.
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+	Hivemind Ettins (גנום ו-COB מאת Cuff Droppin, ספרייטים של הזכרים מאת Christian Herwitz, נארזו בידי Carolyn Horn; אונות מוח נוספות מתוך Canny Norns מאת Lis Morris ו-Chris Double) לא מגיעים גם הם עם Zeetures, אבל אם מייבאים אותם, הם חיים ככוורת. לא צריך COB: Zeetures קורא את זה מהגנים שלהם, ומי שנולד עם הגנים, יש לו החיים האלה.
 **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 	**מלכות:** נקבה היא מלכה מגיל ההתבגרות, והיא מפיצה ריח של מלכה. כל מלכה מחזיקה בזכרי הכוורת הקרובים אליה ביותר, כך שבעולם אחד יכולות להיות כמה כוורות.
 **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.

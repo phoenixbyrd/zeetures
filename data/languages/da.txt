@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Vejret ændrer, hvordan væsner flyver. Storme trætter dem, våde vinger er tunge, og i en hedebølge kredser væsner med vinger på kroppen op på den varme luft.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Verbumcomputeren lærer væsner »swim« (svøm) og »fly« (flyv), mens væsner kan flyve. Sig et af ordene til et væsen, så går det måske i gang.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importér Hive-Mind Ettins, så vokser hunnerne op til dronninger. Deres droner fodrer dem, vogter dem og deler, hvad de lærer. Racen følger ikke med Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importér Hivemind Ettins, så vokser hunnerne op til dronninger. Deres droner fodrer dem, vogter dem og deler, hvad de lærer. Racen følger ikke med Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Sæt flueben ved »Væsner kan hoppe« i Fil > Indstillinger > Verden, og vælg så, hvem der hopper og hvordan: små hop, frøspring, kænguruspring eller små hop i roligt tempo og spring, når det haster.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	En bikagecelle over et væsens hoved betyder, at det deler sværmbevidsthed. Hver sværm har sin egen farve, og cellerne lyser op, når en lektie går imellem dem.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Racebyggeren, ægget og blyanten på værktøjslinjen, laver din egen race i syv korte trin, uden at du behøver at tegne. Emerald Test Norns er der til at skille ad.
@@ -433,6 +433,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 # src/openc2e/Additions.cpp
 Additions
 	Tilføjelser
+
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Generne kunne ikke kopieres.
+It needs the add-on "{1}", which isn't here any more.
+	Det kræver udvidelsen »{1}«, som ikke er her længere.
+It couldn't be taken out.
+	Det kunne ikke tages ud.
+Give the pocket a name first.
+	Giv først lommen et navn.
+There is a pocket of that name already.
+	Der er allerede en lomme med det navn.
+There is nothing in the hand to put in.
+	Der er ikke noget i hånden at lægge i.
+Creatures can't go in the bag.
+	Væsner kan ikke komme i tasken.
+Lifts, doors, and vehicles can't go in the bag.
+	Elevatorer, døre og fartøjer kan ikke komme i tasken.
+Scenery and fixed machines can't go in the bag.
+	Kulisser og faste maskiner kan ikke komme i tasken.
+That can't go in the bag.
+	Det kan ikke komme i tasken.
+The hand is already holding something.
+	Hånden holder allerede noget.
+Nobody knows who its parents are.
+	Ingen ved, hvem forældrene er.
+There is nothing in the bag to pack.
+	Der er ikke noget i tasken at pakke.
+It couldn't be sent there.
+	Det kunne ikke sendes dertil.
 
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
@@ -1115,6 +1145,10 @@ Follow My Leader
 	Følg med mig
 One creature takes another by the hand.
 	Et væsen tager et andet i hånden.
+Stay a While
+	Bliv lidt endnu
+Two mates stay hand in hand after their kiss.
+	To mager bliver stående hånd i hånd efter kysset.
 Weaned
 	Vænnet fra
 A baby who nursed at least three times grows into a child.
@@ -1367,6 +1401,58 @@ How Do You Feel?
 	Hvordan har du det?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Spørg et væsen om en følelse (»sleepy?«, søvnig?), så fortæller det, hvor stærkt det føler den.
+Tell Me Why
+	Sig mig hvorfor
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Spørg et væsen, hvorfor det har det, som det har det (»why sad?«, hvorfor trist?), og det kender grunden.
+Shall We Dance?
+	Skal vi danse?
+A creature dances.
+	Et væsen danser.
+By Request
+	På opfordring
+Say "dance" to a creature, and they do.
+	Sig »dance« (dans) til et væsen, og det gør det.
+Strike Up the Band
+	Spil op til dans
+A creature dances to music you play.
+	Et væsen danser til musik, du spiller.
+May I Have This Dance?
+	Må jeg få denne dans?
+Two creatures share a slow dance, hand in hand.
+	To væsner danser en langsom dans hånd i hånd.
+Form an Orderly Queue
+	Bagest i køen, tak
+Five creatures or more in one conga.
+	Fem eller flere væsner i én conga.
+Full Dance Floor
+	Fuldt dansegulv
+Five creatures or more dance together.
+	Fem eller flere væsner danser sammen.
+Not Afraid of Getting Wet
+	Ikke lavet af sukker
+A creature does the rain dance.
+	Et væsen danser regndansen.
+Dance It Off
+	En streg over det
+Two who had fallen out dance together until they no longer mind each other.
+	To, der var blevet uvenner, danser sammen, til de ikke længere har noget imod hinanden.
+Stomping Ground
+	På stor fod
+A norn does the grendels' stomp.
+	En norn danser grendlernes trampedans.
+Family Footwork
+	Æblet danser ikke langt fra stammen
+A creature picks up the favourite dance of their mother or father.
+	Et væsen tager sin mors eller fars yndlingsdans til sig.
+Fleet of Foot
+	Let på tå
+A creature becomes a wonderful dancer, by dancing.
+	Et væsen bliver en vidunderlig danser ved at danse.
+Wake-Up Call
+	Morgenvækning
+Loud music wakes a creature who was fast asleep.
+	Høj musik vækker et væsen, der sov tungt.
 Sound Advice
 	Et godt råd
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1445,6 +1531,10 @@ Snowed In
 	Sneet inde
 Snow lies on the ground.
 	Der ligger sne på jorden.
+The Turn of the Leaf
+	Bladet vender sig
+Autumn is at its height.
+	Efteråret er på sit højeste.
 After the Rain
 	Efter regnen
 The desert blooms.
@@ -1497,6 +1587,26 @@ Every Kit
 	Alle kits
 Open every kit at least once.
 	Åbn hvert kit mindst én gang.
+Bigger on the Inside
+	Større indeni
+Have twenty things in the Bag of Holding at once.
+	Hav tyve ting i den bundløse taske på én gang.
+A Place for Everything
+	Orden i sagerne
+Have things in three pockets of the Bag of Holding.
+	Hav ting i tre af lommerne i den bundløse taske.
+Common Threads
+	Den røde tråd
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Klik i visningen Rummet i den bundløse taske på en ting, som fem andre ligner.
+Seeing Double
+	Jeg ser dobbelt
+Copy an egg in the Bag of Holding.
+	Kopiér et æg i den bundløse taske.
+Forwarding Address
+	Ny adresse
+Send something to another world from the Bag of Holding.
+	Send noget til en anden verden fra den bundløse taske.
 The Lab Wakes
 	Laboratoriet vågner
 Unlock the Cryolab.
@@ -1627,8 +1737,8 @@ A creature swam when you told it to.
 	Et væsen svømmede, da du bad det om det.
 A Queen Rises
 	En dronning rejser sig
-A female of the Hive-Mind Ettins comes of age.
-	En hun af Hive-Mind Ettins bliver voksen.
+A female of the Hivemind Ettins comes of age.
+	En hun af Hivemind Ettins bliver voksen.
 Some ettins answer to a queen.
 	Nogle ettiner har en dronning.
 Long Live the Queen
@@ -1639,15 +1749,15 @@ What she needs, they need.
 	Det, hun behøver, behøver de.
 One Mind
 	Én bevidsthed
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Et væsen slutter sig til en sværmbevidsthed.
 Hive of Activity
 	Sværmeri
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Ti væsner deler én sværmbevidsthed.
 Rival Hives
 	Rivaliserende sværme
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	To sværmbevidstheder lever i verdenen på én gang.
 Something Stirs
 	Noget rører på sig
@@ -1677,10 +1787,34 @@ The Full Set
 	Hele sættet
 All three kinds of grendel alive at once.
 	Alle tre slags grendler i live på én gang.
+Thick as Thieves
+	Som ærtehalm
+Two children play, eat, or dance together so often that they become childhood friends.
+	To børn leger, spiser eller danser sammen så tit, at de bliver barndomsvenner.
+We Go Way Back
+	Gammelt venskab ruster ikke
+Two childhood friends grow old, and are friends still.
+	To barndomsvenner bliver gamle og er stadig venner.
+Childhood Sweethearts
+	Barndomskærester
+Two childhood friends have a baby together.
+	To barndomsvenner får en baby sammen.
 Unlikely Friends
 	Umage venner
 A grendel and a norn become friends.
 	En grendel og en norn bliver venner.
+Odd Couple
+	Et umage par
+An ettin becomes friends with a norn or a grendel.
+	En ettin bliver venner med en norn eller en grendel.
+All for One
+	Alle for én
+A creature joins in when a friend picks a fight.
+	Et væsen blander sig, når en ven starter et slagsmål.
+The Better Part of Valour
+	Den klogeste giver efter
+A creature walks away from someone they do not get on with.
+	Et væsen går sin vej fra en, det ikke kommer godt ud af det med.
 Change of Heart
 	Nyt sind
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1887,24 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Tempelklokkens urgamle melodi nævner en slægts ældste ane.
 Listen to the temple at the turn of the year.
 	Lyt til templet ved årsskiftet.
+Weather Maker
+	Vejrmager
+A creature does something because they believe that it changes the weather.
+	Et væsen gør noget, fordi det tror, at den slags ændrer vejret.
+Some creatures think the sky is listening.
+	Nogle væsner tror, at himlen lytter.
+Common Knowledge
+	Det ved enhver
+Five creatures share the same superstition.
+	Fem væsner deler den samme overtro.
+What one believes, others may come to believe.
+	Hvad ét væsen tror på, kan andre også komme til at tro på.
+Pigeon Logic
+	Duelogik
+A creature does something because they believe that it makes something good happen.
+	Et væsen gør noget, fordi det tror, at den slags får noget godt til at ske.
+It worked once. Surely it will work again.
+	Det virkede én gang. Så virker det sikkert igen.
 A Moment's Peace
 	Et stille øjeblik
 A creature presses the memorial stone.
@@ -2219,6 +2371,10 @@ Sounds
 	Lyde
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Forældrene kendes ikke i denne verden.
+The genes of one of its parents are gone.
+	Generne fra en af forældrene er væk.
 only in Creatures 2
 	kun i Creatures 2
 they are not alive
@@ -2428,6 +2584,38 @@ nnngh!
 then hit {1}
 	=
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	intet levende væsen
+hand in hand
+	hånd i hånd
+danced when I was cross
+	dansede, da jeg var i dårligt humør
+danced with my mate
+	dansede med min mage
+danced with somebody else
+	dansede med en anden
+a fall
+	et fald
+the rain
+	regnen
+switched off
+	slået fra
+Favourite dance: the bop.
+	Yndlingsdans: bop.
+Favourite dance: the high kicks.
+	Yndlingsdans: de høje spark.
+Favourite dance: the twirl.
+	Yndlingsdans: piruetten.
+Favourite dance: the stomp.
+	Yndlingsdans: trampedansen.
+Favourite dance: the clockwork.
+	Yndlingsdans: urværket.
+A wonderful dancer.
+	Danser vidunderligt.
+Dances it well.
+	Danser den godt.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	væsnet fik {1}, som det måske kunne have bekæmpet.
@@ -2457,8 +2645,6 @@ a thing
 	en ting
 your hand
 	din hånd
-a fall
-	et fald
 a walk
 	en gåtur
 a new place
@@ -2749,8 +2935,16 @@ would not come
 	ville ikke med
 danger ahead
 	fare forude
-switched off
-	slået fra
+hurt or afraid
+	såret eller bange
+hands joined with its mate (after the kiss), out of reach
+	hånd i hånd med sin mage (efter kysset), uden for rækkevidde
+hands joined with its mate (after the kiss)
+	hånd i hånd med sin mage (efter kysset)
+hands joined with its mate (kissing), out of reach
+	hånd i hånd med sin mage (under kysset), uden for rækkevidde
+hands joined with its mate (kissing)
+	hånd i hånd med sin mage (under kysset)
 holds nobody's hand
 	holder ingen i hånden
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2959,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	fører {1}, vilje {2}, står hånd i hånd, {3} skridt hånd i hånd
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	fører {1}, vilje {2}, på vej, {3} skridt hånd i hånd
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Parringshjerter
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Et hjerte over hvert af to væsner, der lige har parret sig. Det brister i små hjerter og er væk efter tre sekunder.
+Hiveminds
+	Sværmbevidstheder
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	En bikagecelle over hovedet på alle væsner, der deler en sværmbevidsthed, en farve for hver sværm.\nDen vokser frem, når de slutter sig til, og lyser op, når en lektie går mellem dem.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	hjertetegn
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +3113,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Sværmdronning
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	En dronning i sværmbevidstheden i kraft af sin egen duft. Når hun er sulten, vil have en mage eller er vred, mærker dronerne nær hende det og tager sig af det. Det, ét medlem af sværmen lærer, lærer de andre i nærheden også.
 Young queen of a hive
 	Ung dronning i en sværm
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	En del af sværmbevidstheden: det, én lærer, lærer de andre i nærheden også. Hun bliver dronning som teenager.
 Hive drone
 	Sværmdrone
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	En del af sværmbevidstheden: det, én lærer, lærer de andre i nærheden også. Droner holder sig nær deres dronning, bringer hende mad og forsvarer hende. Hendes behov bliver deres.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3501,8 +3709,6 @@ no longer has strange blood
 	har ikke længere underligt blod
 happens once; nothing to undo
 	sker kun én gang; intet at fortryde
-no living creature
-	intet levende væsen
 felt only the jolt
 	mærkede kun stødet
 is alive
@@ -3683,6 +3889,22 @@ Minds machines
 	Passer maskiner
 Drawn to machines, and switches them on.
 	Drages mod maskiner og tænder for dem.
+Reads the room
+	Fornemmer stemningen
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Lærer, hvad der går godt med venner i nærheden, og hvad der går galt i undertal.
+Sees signs
+	Ser varsler
+Thinks that what they did just before something good happened is what did it.
+	Tror, at det, den gjorde, lige før der skete noget godt, var det, der hjalp.
+Open to other kinds
+	Åben over for andre slags
+Slowly takes to creatures of other kinds that leave them in peace.
+	Kommer langsomt til at holde af væsner af andre slags, der lader den være i fred.
+Likes to dance
+	Kan lide at danse
+Likes to dance.
+	Kan lide at danse.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4195,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	et behov
+ate with me
+	spiste sammen med mig
+played with me
+	legede med mig
 warmed up with me
 	holdt varmen sammen med mig
 was shut in with me
@@ -4209,6 +4435,8 @@ patted me
 	klappede mig
 slapped me
 	gav mig et dask
+woke me with a noise
+	vækkede mig med larm
 said no
 	sagde nej
 said yes
@@ -4219,6 +4447,8 @@ brought me something that eased my
 	kom med noget til mig, der hjalp mod
 eased my
 	hjalp mig mod
+childhood friend
+	barndomsven
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4764,6 +4994,252 @@ Uninstall it
 Cancel
 	Annuller
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Små fliser
+Space
+	Mellemrum
+My own order
+	Min egen orden
+Name
+	Navn
+Most of
+	Flest først
+Nothing
+	Intet
+Pocket
+	Lomme
+Kind
+	Slags
+Add-on
+	Udvidelse
+Anything
+	Alt
+What it does
+	Hvad det gør
+Parents
+	Forældre
+Its parents aren't known here.
+	Forældrene kendes ikke her.
+The only parent is {1}.
+	Den eneste forælder er {1}.
+The parents are {1} and {2}.
+	Forældrene er {1} og {2}.
+Same parents
+	Samme forældre
+The same
+	Præcis det samme
+Bug
+	Insekt
+Also a bug
+	Også et insekt
+Critter
+	Smådyr
+Also a critter
+	Også et smådyr
+Dispenser
+	Automat
+Also a dispenser
+	Også en automat
+Drink
+	Drik
+Also a drink
+	Også en drik
+Egg
+	Æg
+Also an egg
+	Også et æg
+Also food
+	Også mad
+Fruit
+	Frugt
+Also a fruit
+	Også en frugt
+Harmful bug
+	Skadeligt insekt
+Also a harmful bug
+	Også et skadeligt insekt
+Harmful critter
+	Skadeligt smådyr
+Also a harmful critter
+	Også et skadeligt smådyr
+Harmful plant
+	Skadelig plante
+Also a harmful plant
+	Også en skadelig plante
+Implement
+	Redskab
+Also an implement
+	Også et redskab
+Machine
+	Maskine
+Also a machine
+	Også en maskine
+Also medicine
+	Også medicin
+Plant
+	Plante
+Also a plant
+	Også en plante
+Seed
+	Frø
+Also a seed
+	Også et frø
+Toy
+	Legetøj
+Also a toy
+	Også legetøj
+The same kind
+	Samme slags
+Also poisonous
+	Også giftig
+Also eases {1}
+	Lindrer også {1}
+Alike by:
+	Lighed:
+Group by:
+	Gruppér efter:
+Search the bag...
+	Søg i tasken...
+One thing poured out.
+	Én ting hældt ud.
+{1} things poured out.
+	{1} ting hældt ud.
+Here, in the middle of the view
+	Her, midt i visningen
+At a place of yours
+	På et af dine favoritsteder
+Sent. It will be in the bag in {1} when you next open that world.
+	Sendt. Det ligger i tasken i {1}, næste gang du åbner den verden.
+You have no other world yet.
+	Du har ingen anden verden endnu.
+Take out
+	Tag ud
+Pour it out
+	Hæld ud
+Send it to a world
+	Send til en verden
+Pack it as a set
+	Pak som et sæt
+Packed: see the Sets page. What is in the bag stays there.
+	Pakket: se siden Sæt. Det, der er i tasken, bliver der.
+Rename
+	Omdøb
+Rename it
+	Omdøb
+Move up
+	Flyt op
+Move down
+	Flyt ned
+Remove the pocket
+	Fjern lommen
+What is in it stays, loose in the bag
+	Det, der er i den, bliver liggende løst i tasken
+Something came from another world.
+	Der er kommet noget fra en anden verden.
+{1} things came from another world.
+	Der er kommet {1} ting fra en anden verden.
+Click in the bag to put in what the hand holds.
+	Klik i tasken for at lægge det i, som hånden holder.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Tasken er tom. Saml et objekt eller et æg op med hånden, og klik så herinde for at lægge det i. Intet rådner eller vokser i tasken.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Træk tingene derhen, hvor du vil have dem. Klik på en for at se, hvad der ligner den. Dobbeltklik på den, eller træk den ud af vinduet, for at tage den ud.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Dobbeltklik på en ting for at tage den i hånden, eller træk den derhen, hvor du vil have den i tasken. Intet rådner eller vokser herinde.
+Gather these
+	Saml disse
+Put them back
+	Læg dem tilbage
+Bring the things like the chosen one round it
+	Saml de ting, der ligner den valgte, rundt om den
+Back to where they were
+	Tilbage til der, hvor de var
+Show everything
+	Vis alt
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Få hele tasken med i visningen. Træk i rummet for at se dig omkring; musehjulet zoomer.
+Loose in the bag
+	Løst i tasken
+Creatures 2 and Zeetures
+	Creatures 2 og Zeetures
+Empty. Drag things onto its name.
+	Tom. Træk ting hen på lommens navn.
+Nothing in the bag is like that.
+	Sådan noget er der ikke i tasken.
+{1} is in the bag.
+	{1} er i tasken.
+Twin
+	Tvilling
+Duplicate
+	Duplikér
+A twin's egg: the same genes, but a creature of their own.
+	Et tvillingeæg: de samme gener, men et selvstændigt væsen.
+Another egg with the same genes: an identical twin, with their own name and life
+	Endnu et æg med de samme gener: en enægget tvilling med sit eget navn og liv
+Another just like it
+	En til, der er præcis magen til
+Sibling
+	Søskende
+A brother's or sister's egg, from the same parents.
+	Et søskendeæg fra de samme forældre.
+Another egg of the same parents, with their genes mixed afresh
+	Endnu et æg fra de samme forældre, med deres gener blandet på ny
+Put in a pocket...
+	Læg i en lomme...
+New pocket...
+	Ny lomme...
+Throw away
+	Smid ud
+A new pocket
+	En ny lomme
+What is the pocket called?
+	Hvad hedder lommen?
+Make it
+	Lav den
+Throw one of these away for good?
+	Smid en af disse ud for altid?
+Throw it away for good?
+	Smid ud for altid?
+Throw it away
+	Smid ud
+Keep it
+	Behold det
+Pour out these...
+	Hæld disse ud...
+Pour out all...
+	Hæld alt ud...
+Send these to a world...
+	Send disse til en verden...
+Send all to a world...
+	Send alt til en verden...
+Pack these as a set...
+	Pak disse som et sæt...
+Pack all as a set...
+	Pak alt som et sæt...
+What is the set called?
+	Hvad hedder sættet?
+Pack
+	Pak
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Ingen sæt endnu. Pak nogle ting som et sæt på siden Ting (en skovtur, en børnestue, et musikhjørne), og tag hele sættet ud, så tit du vil.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Når du tager et sæt ud, kommer der en kopi af hver ting i tasken; sættet bliver ved med at være pakket.
+Put a copy in the bag
+	Læg en kopi i tasken
+It's in the bag.
+	Det er i tasken.
+Forget this set
+	Glem dette sæt
+Forget this set for good?
+	Glem dette sæt for altid?
+Forget it
+	Glem det
+Things
+	Ting
+Sets
+	Sæt
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -4927,8 +5403,6 @@ New breed
 	Ny race
 their name (Sapphire Norns)
 	racens navn (Safirnorner)
-Make it
-	Lav den
 Open
 	Åbn
 Projects are kept in {1=}
@@ -5235,8 +5709,6 @@ Rules
 	Regler
 Colour
 	Farve
-Egg
-	Æg
 Voice
 	Stemme
 Description
@@ -5927,8 +6399,6 @@ Close
 	Luk
 About the breed
 	Om racen
-Name
-	Navn
 Made by
 	Lavet af
 you, as you would like to be known
@@ -6653,6 +7123,8 @@ Boney grendels
 	Knoklede grendler
 Grouchy grendels
 	Gnavne grendler
+Usual in every kind
+	Normalt for alle slags
 Usual in {1}
 	Normalt for {1}
 Never.
@@ -6833,8 +7305,6 @@ Chemical 4
 	Stof 4
 Amount 4
 	Mængde 4
-Kind
-	Slags
 Part
 	Del
 Breed
@@ -6895,8 +7365,6 @@ Only those changed
 	{1} gener, {2} vist
 No.
 	Nr.
-What it does
-	Hvad det gør
 In
 	Hos
 Changed by
@@ -7673,7 +8141,7 @@ Goes after whoever hurts a baby or a child.
 	Går efter enhver, der gør en baby eller et barn fortræd.
 They tire and hunger sooner, and fights hurt more.
 	De bliver hurtigere trætte og sultne, og slagsmål gør mere ondt.
-Hive mind
+Hivemind
 	Sværmbevidsthed
 What one of the hive learns, the others learn too.
 	Det, en i sværmen lærer, lærer de andre også.
@@ -7731,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Kunne ikke lave en mappe til den nye race.
 Advanced
 	Avanceret
-Duplicate
-	Duplikér
 Delete...
 	Slet...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9033,6 +9499,10 @@ Achievements Kit
 	Præstationskit
 Achievements
 	Præstationer
+Bag of Holding
+	Den bundløse taske
+Bag
+	Taske
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Hvilke hændelser der vises som meddelelser på statuslinjen.\nLivsloggen noterer dem alle uanset hvad.
 Births
@@ -9207,12 +9677,12 @@ Health:
 	Helbred:
 Health: choose a creature to see how they are
 	Helbred: vælg et væsen for at se, hvordan det har det
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Helbred for {1}: det svageste organ er på {2}% (alle organer i gennemsnit {3}%)\nBevidstløs
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Helbred for {1}: det svageste organ er på {2}% (alle organer i gennemsnit {3}%)\nEt organ svigter
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Helbred for {1}: det svageste organ er på {2}% (alle organer i gennemsnit {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Helbred for {1}: {2}% (det svageste organ er på {3}%)\nBevidstløs
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Helbred for {1}: {2}% (det svageste organ er på {3}%)\nEt organ svigter
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Helbred for {1}: {2}% (det svageste organ er på {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Hjerteslag for {1}: svagt, cirka {2} i minuttet
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9561,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Krønikekit: verdenens historie og statistik
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Økologikit: verdenens rum (lys, varme, luft, jord), overvågning af rum og en folketælling
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Den bundløse taske: tag objekter og æg med overalt, kopiér dem, og send dem til andre verdener.\nHøjreklik på den for at lægge det i, som hånden holder.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Racebygger: lav din egen race (billeder, genom, æg)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9601,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Spilhastighed: hvor hurtigt verdenen kører (1x er normal, op til 10x).
 The world is busy and is running at about {1#}x.
 	Verden har travlt og kører med cirka {1}x.
-Space
-	Mellemrum
 Tab
 	=
 Insert
@@ -9835,6 +10305,10 @@ Creatures hold hands
 	Væsner holder i hånd
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Med flueben: væsner på vej et sted hen kan tage et andet i hånden og få det med: forældre deres unger, og venner og mager hinanden.\nFor denne verden. Se Hjælp > Relationer.
+Creatures dance
+	Væsner danser
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Med flueben: væsner danser til musik, med andre, ved gode nyheder, i regnvejr, eller når du siger »dance« (dans).\nFor denne verden. Se Hjælp > Dans.
 Creatures have quirks
 	Væsner har særheder
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -9903,10 +10377,10 @@ Selected creature only
 	Kun det valgte væsen
 Thought bubbles
 	Tankebobler
-Signs over hive minds
-	Tegn over sværmbevidstheder
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	En bikagecelle over hovedet på alle væsner, der deler en sværmbevidsthed, en farve for hver sværm.\nDen vokser frem, når de slutter sig til, og lyser op, når en lektie går mellem dem.
+Signs over creatures
+	Tegn over væsner
+Small signs over creatures' heads. Unticked, none are shown.
+	Små tegn over væsnernes hoveder. Uden flueben vises ingen af dem.
 The eye's lids:
 	Øjenlågene:
 Blink, droop when sleepy, close in sleep
@@ -9975,6 +10449,10 @@ Words can be forgotten
 	Ord kan glemmes
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Ord, der ikke er hørt længe, blegner, medmindre de høres igen efter en pause eller soves på.\nEt fæstnet ord huskes hele livet, og et glemt kommer hurtigt tilbage.\nFjern fluebenet, så intet blegner. Se Hjælp > At lære at tale.
+Creatures make up words of their own
+	Væsner finder selv på ord
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Væsner, der er ude over barndommen og mangler et ord for en ting, kan finde på et, og andre tager det til sig.\nLær dem det rigtige ord for tingen, så blegner det opfundne.\nUden flueben finder de ikke på nogen, og dem, de har, siger de ikke.\nNavne, du selv har lært dem, beholder de altid.
 Names for new creatures
 	Navne til nye væsner
 Norn 0005 (as before)
@@ -10073,8 +10551,12 @@ Every frame
 	12 i sekundet
 Weather frame rate
 	Billedhastighed for vejr
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Hvor ofte regn, hagl, sne, støv og skyer bevæger sig på skærmen: hvert tegnet billede\neller i trin, stille imellem dem, tættere på måden, væsnerne bevæger sig.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Hvor ofte regn, hagl, sne, støv, skyer og den varme lufts flimren bevæger sig på skærmen: hvert tegnet billede\neller i trin, stille imellem dem, tættere på måden, væsnerne bevæger sig.
+Water light frame rate
+	Billedhastighed for lys i vandet
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Hvor ofte lyset i vandet bevæger sig på skærmen: hvert tegnet billede eller i trin, stille imellem dem,\ntættere på måden, væsnerne bevæger sig. For alle verdener.
 Screen
 	Skærm
 Smooth scrolling
@@ -10119,6 +10601,36 @@ Remember where kit windows were
 	Husk, hvor kitvinduerne var
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Kits, der er efterladt uden for spilvinduet, åbner samme sted, når Zeetures starter.\nUden flueben åbner de i spilvinduet.\nEt kit på en skærm, der ikke længere er tilsluttet, kommer altid tilbage i spilvinduet.
+Picture effects
+	Billedeffekter
+Leaves turn in autumn
+	Bladene skifter farve om efteråret
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Albias blade bliver gyldne, orange og rødbrune i efterårets første dage, forbliver brune vinteren igennem\nog bliver grønne igen i forårets første dage. Palmer forbliver grønne. For alle verdener.
+Light in the water
+	Lys i vandet
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Sollyset spiller hen over havbunden og falder skråt ned fra overfladen, klart nær toppen og svagere med dybden.\nDet følger dagen: rosa fra øst ved daggry, hvidt midt på dagen, ravgult fra vest i skumringen\nog svagt og sølvfarvet i måneskin. Skyer skjuler strålerne, regn trommer på overfladen, og vind gør lyset uroligt.\nFor alle verdener.
+Glow round bright things
+	Skær omkring lysende ting
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Lava, flammer og lamper kaster lidt af deres lys omkring sig, mest af alt i mørke. For alle verdener.
+Sharper when zoomed in
+	Skarpere, når der er zoomet ind
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Ved 150%, 200% og 300% forstørres verdenen med skarpere kanter i stedet for en blød sløring. For alle verdener.
+Snow settles where it would
+	Sneen lægger sig, hvor den ville
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Når det sner, samler sneen sig på afsatser, skråninger og grene, men ikke under det, der rager ud over dem,\nog smelter igen bagefter. Uden flueben ligger den kun på jorden. For alle Creatures 2-verdener.
+Zeetures closed while starting these last time, so they have been left out.
+	Zeetures lukkede, mens disse blev startet sidste gang, så de er udeladt.
+Try Again Next Time
+	Prøv igen næste gang
+Turn On When Zeetures Next Starts
+	Slå til, næste gang Zeetures starter
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	De starter sammen med Zeetures på grafikkort, der kan tegne dem (med Vulkan, Direct3D 12 eller Metal).
 Text labels under the buttons
 	Tekst under knapperne
 Tips
@@ -10233,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Lærte alle ord på én gang (Den gamle videns sten).
 Became friends with {1}.
 	Blev venner med {1}.
+Became childhood friends with {1}.
+	Blev barndomsven med {1}.
 Came to dislike {1}.
 	Fik uvilje mod {1}.
 Came to fear {1}.
@@ -10357,10 +10871,10 @@ Record a Clip
 	Optag et klip
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	Har du set noget gå galt? Optag et par sekunders spil, og send klippet til dem, der laver Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	Dette vindue går af vejen, mens der optages. Stop: {1}klik på den røde prik øverst til højre. Det stopper selv efter et minut.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	Dette vindue går af vejen, mens der optages. Stop: tryk på {1}, eller klik på den røde prik øverst til højre. Det stopper selv efter et minut.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	Dette vindue går af vejen, mens der optages. Stop: {1}klik på den røde prik øverst til højre. Det stopper selv efter to minutter.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	Dette vindue går af vejen, mens der optages. Stop: tryk på {1}, eller klik på den røde prik øverst til højre. Det stopper selv efter to minutter.
 Stop
 	Stop
 {1#} seconds
@@ -10851,14 +11365,6 @@ a need (eased or raised)
 	et behov (lindret eller øget)
 body chemistry
 	kroppens kemi
-Harmful plant
-	Skadelig plante
-Harmful bug
-	Skadeligt insekt
-Harmful critter
-	Skadeligt smådyr
-Dispenser
-	Automat
 Media box
 	Medieboks
 Something
@@ -10889,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Det ville hjælpe {1} af {2} væsner nu.
 {1} more
 	{1} til
+Object
+	Objekt
+Poisonous.
+	Giftig.
+Very filling.
+	Mætter meget.
+Food.
+	Mad.
+A little food.
+	Lidt mad.
+Medicine.
+	Medicin.
+Eases {1}.
+	Lindrer {1}.
+Eases {1} and {2}.
+	Lindrer {1} og {2}.
 Poisonous
 	Giftig
 Very filling
@@ -11357,18 +11879,26 @@ This creature has died.
 	Væsnet er død.
 Overall health
 	Samlet helbred
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Helbredet i det svageste organ, det, der mest sandsynligt slår væsnet ihjel, hvis det svigter.\nAlle {1} organer: {2}% i gennemsnit, {3} af dem under 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Sund. Det svageste organ, {1}, er på {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Holdes tilbage af sit svageste organ, {1}: aldringsuret, som slides med alderen hos alle væsner. Intet at behandle.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Gennemsnittet af alle {1} organer ({2} af dem under 75%) minus det, der fejler væsnet lige nu:\nop til 15% for hver sygdom, mindre jo flere antistoffer det har, og 10% for hvert behov, der er på maks.\nParringslyst tæller ikke med.
+Organs: {1#}% on average.
+	Organer: {1}% i gennemsnit.
+Illness takes off {1#}%.
+	Sygdom trækker {1}% fra.
+Drive {1}
+	Behov {1}
+Needs at the full (taking off {1#}%): {2}.
+	På maks. (trækker {1}% fra): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Det svageste organ, {1}, svigter og er på {2}%; hvis det giver helt op, dør væsnet. Hold væsnet mæt og roligt, så organet kan komme sig, højst til {3}% (Hjælp: Sygdom og medicin, Organer).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Det svageste organ, {1}, er på {2}%: aldringsuret, som slides med alderen hos alle væsner. Intet at behandle.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Slidt af alder: det svageste organ, {1}, er på {2}%. Alle organer slides med alderen; det er ikke en sygdom og intet at behandle.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Holdes tilbage af sit svageste organ, {1}, som svigter. Hold væsnet mæt og roligt, så organet kan komme sig (Hjælp: Sygdom og medicin, Organer).
-Held back by their weakest organ, {1}.
-	Holdes tilbage af sit svageste organ, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Det svageste organ, {1}, er på {2}%, og skaden er varig: det tabte vokser ikke ud igen. Væsnet kan leve med det, men hvis organet giver helt op, dør det, så hold væsnet mæt og raskt.
+Their weakest organ, {1}, is at {2#}%.
+	Det svageste organ, {1}, er på {2}%.
 Inherited trouble
 	Arvelige lidelser
 Breeding and eggs
@@ -11419,8 +11949,6 @@ Weakest organs
 	Svageste organer
 All {1#} organs in the Science Kit
 	Alle {1} organer i Videnskabskittet
-Drive {1}
-	Behov {1}
 Dryness
 	Udtørring
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -11807,6 +12335,8 @@ go to nurse {1}
 	gå hen og amme {1}
 go where a quirk leads them
 	lade sig lede af en særhed
+go where a superstition leads them
+	lade sig lede af overtro
 go back to the water
 	gå tilbage til vandet
 go to something that eases pain
@@ -11821,6 +12351,10 @@ explore a room they have not been in
 	udforske et rum, væsnet ikke har været i
 do as they were told
 	gøre, hvad der blev sagt
+away from
+	væk fra
+shy of
+	sky over for
 the scent of a female norn
 	duften af en hunnorn
 the scent of a male norn
@@ -11911,8 +12445,12 @@ standing up for the young
 	forsvarer ungerne
 standing up for {1}
 	forsvarer {1}
+joining in with {1}
+	gør fælles sag med {1}
 to nurse
 	for at die
+a superstition of theirs
+	noget, det er overtroisk med
 shade from the sun
 	skygge for solen
 a quirk of theirs: {1}
@@ -12007,6 +12545,8 @@ They did as they were told.
 	Væsnet gjorde, hvad der blev sagt.
 You told them "{1=}" {2} ago. {3}
 	Du sagde »{1}« til væsnet for {2} siden. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Væsnet tror, at »{1}« betyder »{2}«. Sig det, mens det ser på det rigtige, så lærer det det.
 you told them to
 	fordi du sagde det
 following the scent of {1}
@@ -12045,6 +12585,12 @@ tried {1} times; little to gain
 	{1}; kildet for det: {2}
 {1}; tickled for it {2} times
 	{1}; kildet for det: {2}
+they are outnumbered, and were hit back
+	er i undertal og fik slag igen
+they are outnumbered
+	er i undertal
+they have friends by them
+	har venner hos sig
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Du daskede til det for {1} siden, men det var mellem to ting, så det lærte intet af det.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12621,76 @@ Doing: {1}
 	I gang med: {1}
 Doing: {1} (done; about to choose again)
 	I gang med: {1} (færdig; skal til at vælge igen)
+Superstitions
+	Overtro
+stop the rain
+	stoppe regnen
+make it rain
+	få det til at regne
+end a storm
+	stoppe en storm
+bring a storm
+	fremkalde en storm
+end a heatwave
+	stoppe en hedebølge
+bring a heatwave
+	fremkalde en hedebølge
+stop the snow
+	stoppe sneen
+make it snow
+	få det til at sne
+bring the morning
+	få morgenen til at komme
+bring the night
+	få natten til at komme
+make the hand go away
+	få hånden til at gå væk
+make the hand come
+	få hånden til at komme
+make food turn up
+	få mad til at dukke op
+bring a friend
+	få en ven til at komme
+make an enemy leave
+	få en fjende til at gå
+get well
+	komme sig
+stop hurting
+	slippe for smerten
+feel less afraid
+	dæmpe frygten
+feel less lonely
+	lindre ensomheden
+To {1}: {2}.
+	For at {1}: {2}.
+To {1}: {2} the {3}.
+	For at {1}: {2} {3}.
+They wonder if it works.
+	Væsnet spekulerer på, om det virker.
+They think it works.
+	Væsnet mener, at det virker.
+They believe in it.
+	Væsnet tror på det.
+They are certain of it.
+	Væsnet er overbevist om det.
+It has seemed to work once.
+	Det ser ud til at have virket én gang.
+It has seemed to work twice.
+	Det ser ud til at have virket to gange.
+It has seemed to work {1} times.
+	Det ser ud til at have virket {1} gange.
+It has not worked for them yet.
+	Det har ikke virket for væsnet endnu.
+They have only seen others do it.
+	Væsnet har kun set andre gøre det.
+Nobody else thinks so.
+	Ingen andre tror det.
+{1} other thinks so too.
+	{1} anden tror det også.
+{1} others think so too.
+	{1} andre tror det også.
+This time they are leaving it out, to see.
+	Denne gang lader væsnet være for at se, hvad der sker.
 They have not learned anything from experience yet.
 	Væsnet har ikke lært noget af erfaring endnu.
 (by themselves)
@@ -12105,6 +12721,18 @@ raises {1} by {2#}%
 	øger {1} med {2}%
 changes nothing they can tell
 	ændrer intet, væsnet kan mærke
+When outnumbered
+	I undertal
+When even
+	Når det står lige
+With friends near
+	Med venner i nærheden
+{1} (only seen in others):
+	{1} (kun set hos andre):
+{1} ({2} time):
+	{1} ({2} gang):
+{1} ({2} times):
+	{1} ({2} gange):
 Names in pink are creatures this creature knows one by one.
 	Navne i pink er væsner, som væsnet kender enkeltvis.
 No map to show here.
@@ -12241,6 +12869,10 @@ Not enough time has passed to show their mood.
 	for {1} siden: {2}% tilfreds, mest af alt {3} ({4}%)\n(linjen: hvor tilfreds væsnet har været; farven under: stærkeste behov på det tidspunkt)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	for {1} siden: {2}% tilfreds\n(linjen: hvor tilfreds væsnet har været; farven under: stærkeste behov på det tidspunkt)
+Forget
+	Lad det glemme
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Væsnet glemmer navnet med det samme. Det kan lære navnet igen af andre, der siger det,\nmedmindre det er opfundet, og væsnet kender spillets ord for tingen.
 Learning to talk
 	At lære at tale
 "{1}" (takes it for {2})
@@ -12367,8 +12999,8 @@ Awake or asleep
 	Vågen eller sovende
 Awake, asleep, or unconscious
 	Vågen, sovende eller bevidstløs
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Holdes tilbage af sit svageste organ: det, der mest sandsynligt slår væsnet ihjel, hvis det svigter. Sundhedskittet fortæller, hvilket organ det er.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Gennemsnittet af alle organer minus det, der fejler væsnet lige nu: hver sygdom og hvert behov, der er på maks. (ikke parringslyst). Sundhedskittet viser regnestykket og det svageste organ.
 Ailment
 	Lidelse
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12391,8 +13023,6 @@ Generation
 	Generation
 Generations back to the first creatures (0: no parents)
 	Generationer tilbage til de første væsner (0: ingen forældre)
-Parents
-	Forældre
 Their mother and father
 	Mor og far
 Children
@@ -12563,8 +13193,6 @@ Delete this photo for good?
 	Slet dette foto for altid?
 Delete it
 	Slet det
-Keep it
-	Behold det
 Egg laid
 	Æg lagt
 Unconscious
@@ -12719,8 +13347,6 @@ Sister
 	Søster
 Brother
 	Bror
-Sibling
-	Søskende
 Half-sister
 	Halvsøster
 Half-brother
@@ -12943,6 +13569,8 @@ Life Story
 	Livshistorie
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	fjern slægt
 fears us
 	frygter os
 nothing yet
@@ -12979,16 +13607,24 @@ Reset view
 	Nulstil visning
 {1} and the hand (close kin)
 	{1} og hånden (nær slægt)
+{1} and the hand (distant kin)
+	{1} og hånden (fjern slægt)
 {1} and the hand
 	{1} og hånden
 {1} and {2} (close kin)
 	{1} og {2} (nær slægt)
+{1} and {2} (distant kin)
+	{1} og {2} (fjern slægt)
 has not met it
 	har ikke mødt det
 has not met them
 	har ikke mødt væsnet
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: for nylig {2}, fortrolighed {3}%, frygt {4}%
+friends since childhood
+	venner siden barndommen
+childhood friendship {1#}%
+	barndomsvenskab {1}%
 Imprinted on it as a baby: this never fades.
 	Præget på det som baby: det forsvinder aldrig.
 The hand is you: how you feel about {1} is up to you.
@@ -13057,8 +13693,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} ved organ {2} væv {3} locus {4}  (tærskel {5}, forstærkning {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} fra organ {2} væv {3} locus {4}  (tærskel {5}, takt {6}, forstærkning {7})
-body part {1#} breed {2}  (species {3})
-	kropsdel {1} race {2}  (art {3})
+body part {1#} breed {2}  ({3})
+	kropsdel {1} race {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	stimulus {1}  (betydning {2}, styrke {3})
 action {1#}, drive {2#}, level {3#}
@@ -13323,8 +13959,6 @@ Word
 	Ord
 What to do
 	Hvad man gør
-Things
-	Ting
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14659,6 +15293,10 @@ Foot, your left
 	Fod, til venstre for dig
 Foot, your right
 	Fod, til højre for dig
+
+@ Bag of Holding
+Space
+	Rummet
 
 @ Breed Builder
 Company

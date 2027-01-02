@@ -263,6 +263,7 @@ target_link_libraries(openc2e-mngmusic PRIVATE openc2e-fileformats)
 add_library(openc2e_sdlbackend OBJECT
 	src/sdlbackend/SDLBackend.cpp
 	src/sdlbackend/SDLViewports.cpp
+	src/sdlbackend/Effects.cpp
 	src/sdlbackend/SDLMixerBackend.cpp
 )
 target_link_libraries(openc2e_sdlbackend
@@ -341,6 +342,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/UiTour.cpp
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp
+	src/openc2e/Bag.cpp
 	src/openc2e/HandMovable.cpp
 	src/openc2e/Yoyo.cpp
 	src/openc2e/ObjectLocks.cpp
@@ -396,7 +398,11 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Breeding.cpp
 	src/openc2e/creatures/CreatureSpeech.cpp
 	src/openc2e/creatures/HandHolding.cpp
+	src/openc2e/creatures/Noise.cpp
+	src/openc2e/creatures/Reasons.cpp
 	src/openc2e/creatures/HandSwing.cpp
+	src/openc2e/creatures/DanceSteps.cpp
+	src/openc2e/creatures/Dancing.cpp
 	src/openc2e/creatures/HandWave.cpp
 	src/openc2e/creatures/Language.cpp
 	src/openc2e/creatures/Pheromones.cpp
@@ -471,6 +477,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/Room.cpp
 	src/openc2e/Scriptorium.cpp
 	src/openc2e/SkyTint.cpp
+	src/openc2e/PictureEffects.cpp
 	src/openc2e/Weather.cpp
 	src/openc2e/WeatherCreatures.cpp
 	src/openc2e/BirthPortrait.cpp
@@ -487,6 +494,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Nature.cpp
 	src/openc2e/creatures/Quirks.cpp
 	src/openc2e/creatures/QuirkWishes.cpp
+	src/openc2e/creatures/HeadSigns.cpp
+	src/openc2e/creatures/HeartSign.cpp
 	src/openc2e/creatures/HiveSign.cpp
 	src/openc2e/creatures/Hops.cpp
 	src/openc2e/creatures/Swimming.cpp
@@ -537,6 +546,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/MindKit.cpp
 	src/openc2e/openc2eimgui/EcologyKit.cpp
 	src/openc2e/openc2eimgui/AchievementsKit.cpp
+	src/openc2e/openc2eimgui/BagKit.cpp
 	src/openc2e/openc2eimgui/CryolabKit.cpp
 	src/openc2e/openc2eimgui/HelpWindow.cpp
 	src/openc2e/openc2eimgui/LanguageWindow.cpp
@@ -601,6 +611,11 @@ add_executable(test_openc2e
 	src/openc2e/tests/TemperamentLearningTest.cpp
 	src/openc2e/tests/MindGenesWordingTest.cpp
 	src/openc2e/tests/ThenAnswersTest.cpp
+	src/openc2e/tests/ReasonsTest.cpp
+	src/openc2e/tests/ChildhoodTest.cpp
+	src/openc2e/tests/DancingTest.cpp
+	src/openc2e/tests/HealthTest.cpp
+	src/openc2e/tests/BagTest.cpp
 	src/openc2e/tests/ObjectLocksTest.cpp
 	src/openc2e/tests/MedicineTest.cpp
 	src/openc2e/tests/AchievementsTest.cpp
@@ -646,6 +661,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/FlightPicturesTest.cpp
 	src/openc2e/tests/GrendelFacesTest.cpp
 	src/openc2e/tests/HandHoldingTest.cpp
+	src/openc2e/tests/PictureEffectsTest.cpp
 	src/openc2e/tests/HandSwingTest.cpp
 	src/openc2e/tests/HoppingTest.cpp
 	src/openc2e/tests/InbreedingTest.cpp
@@ -653,6 +669,8 @@ add_executable(test_openc2e
 	src/openc2e/tests/NatureTest.cpp
 	src/openc2e/tests/QuirksTest.cpp
 	src/openc2e/tests/PoseTurnTest.cpp
+	src/openc2e/tests/HeadSignsTest.cpp
+	src/openc2e/tests/HeartSignTest.cpp
 	src/openc2e/tests/HiveSignTest.cpp
 	src/openc2e/tests/FlightWeatherTest.cpp
 	src/openc2e/tests/YoyoTest.cpp
@@ -661,6 +679,9 @@ add_executable(test_openc2e
 	src/openc2e/tests/MindFlightTest.cpp
 	src/openc2e/tests/SwimPhysicsTest.cpp
 	src/openc2e/tests/MindWaterTest.cpp
+	src/openc2e/tests/MindGroupsTest.cpp
+	src/openc2e/tests/MindRitesTest.cpp
+	src/openc2e/tests/MindSidesTest.cpp
 	src/openc2e/tests/CobScriptTest.cpp
 	src/openc2e/tests/AttFileTest.cpp
 	src/openc2e/tests/TextWrapTest.cpp
@@ -748,6 +769,7 @@ set(EMBEDDED_FILES
 	${SRC}/data/statusbar/weather.png
 	${SRC}/data/toolbar/cryolab.png
 	${SRC}/data/toolbar/achievements.png
+	${SRC}/data/toolbar/bag.png
 	${SRC}/data/breeds/emerald-test-norns.txt
 	${SRC}/data/breeds/emerald-test-norns-egg.png
 	${SRC}/data/breeds/emerald-test-norns-laugh.wav
@@ -815,7 +837,8 @@ target_sources(openc2e_core PRIVATE ${LANGUAGE_SOURCES})
 
 # Zeetures's own sprites for the world additions (art/sprites, drawn from
 # scratch; and in art/sprites/eemfoo, Creatures 1 community objects' own
-# pictures, shared by their makers, see CREDITS.txt there), beside the
+# pictures, shared by their makers, see CREDITS.txt there; and in
+# art/sprites/snow, where snow settles, by art/snow_map.py), beside the
 # program as "zeetures-art": copied next to the built program, and
 # installed into every download
 add_custom_command(TARGET openc2e POST_BUILD

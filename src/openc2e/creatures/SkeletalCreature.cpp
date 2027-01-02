@@ -1229,7 +1229,7 @@ void SkeletalCreature::skeletonInit() {
 		int fallback = 0;
 		const int topStage = legsStage >= 0 && regionOf(x) == 2 ? legsStage : (int)creature->getStage();
 		auto look = [&](bool fem, int stage, int var) {
-			const int from = HiveQueen::pictureSlot(x, spe, fem, var); // (the Hive-Mind Ettins' females: the workers' head)
+			const int from = HiveQueen::pictureSlot(x, spe, fem, var); // (the Hivemind Ettins' females: the workers' head)
 			if (!BorgNorns::leftOut(x, spe, fem, stage, var))
 				images[i] = world.gallery->getImage(x + dataString(stage, fem, spe, from), true); // (a search: misses expected)
 			if (images[i]) {
@@ -2937,7 +2937,7 @@ void SkeletalCreature::tick() {
 			direction = 3; // west
 	}
 
-	if (!water.on && !air.on)
+	if (!water.on && !air.on && !dance.on)
 		lookAtHand();
 	if (suckling && !water.on && !air.on)
 		suckleTick();
@@ -3872,6 +3872,47 @@ void SkeletalCreature::stepWith(unsigned int gait, int step, float every, float 
 	watchWalk("with");
 }
 
+// ---- dancing (Dancing.h) ----
+
+void SkeletalCreature::setDancing(bool on) {
+	if (on == dance.on)
+		return;
+	dance = Dance();
+	dance.on = on;
+	if (on) {
+		ledInHand(posedirection != 1);
+		return;
+	}
+	setArm(false);
+	setLed(false);
+}
+
+float SkeletalCreature::feetMiddle() {
+	return x + (attachmentX(11, 1) + attachmentX(12, 1)) / 2.0f;
+}
+
+void SkeletalCreature::danceTo(const std::string& to, float over, float at) {
+	if (!dance.on || engine.version != 2 || !creature || eyesclosed || falling || carriedby || invehicle || water.on || air.on || swim.on || hop.on)
+		return;
+	nextStepIn = std::clamp(over, 1.0f, 8.0f);
+	dance.stepping = true;
+	setPose(to);
+	dance.stepping = false;
+	nextStepIn = 0;
+	// (its weight over the one spot, whichever foot it is on; a wall still
+	// stops it: snapDownFoot)
+	if (const float dx = at - feetMiddle(); std::fabs(dx) < 40.0f)
+		moveTo(x + dx, y);
+	snapDownFoot();
+	glideSettle();
+}
+
+void SkeletalCreature::leap(float height, int ticks) {
+	dance.leap = height;
+	dance.leapAt = world.tickcount;
+	dance.air = ticks;
+}
+
 unsigned int SkeletalCreature::walkGait() const {
 	return creature ? creature->getGait() : 0;
 }
@@ -3894,6 +3935,16 @@ void SkeletalCreature::setArm(bool on, bool farOne, int angles, bool withStep) {
 	reach.angles = angles;
 	if (!withStep)
 		reachNow();
+}
+
+void SkeletalCreature::tuckFarArm(bool on) {
+	if (on == (reach.tuck >= 0))
+		return;
+	HandSwing::Hand hands[HandSwing::ARMS];
+	if (on && !armHands(true, hands))
+		return;
+	reach.tuck = on ? HandSwing::tucked(hands) : -1;
+	reachNow();
 }
 
 bool SkeletalCreature::armHands(bool farOne, HandSwing::Hand hands[HandSwing::ARMS]) const {
@@ -3933,18 +3984,25 @@ bool SkeletalCreature::reachRestore() {
 
 // The arm held, over whatever pose it is in.
 void SkeletalCreature::reachNow() {
-	if (engine.version != 2 || (!reach.on && !reach.posed))
+	const bool holds = reach.on || reach.tuck >= 0;
+	if (engine.version != 2 || (!holds && !reach.posed))
 		return;
 	unsigned int before[4];
 	for (int k = 0; k < 4; k++)
 		before[k] = pose[REACH_PARTS[k]];
 	reachRestore();
-	if (reach.on && !eyesclosed && !water.on && !air.on && !swim.on && !hop.on && posedirection < 2) {
+	if (holds && !eyesclosed && !water.on && !air.on && !swim.on && !hop.on && posedirection < 2) {
 		for (int k = 0; k < 4; k++)
 			reach.own[k] = pose[REACH_PARTS[k]];
-		const int upper = armPart(reach.farOne, posedirection == 0);
-		pose[upper] = (unsigned int)(reach.angles / 4) + posedirection * 4;
-		pose[upper + 5] = (unsigned int)(reach.angles % 4) + posedirection * 4;
+		auto put = [&](bool farOne, int angles) {
+			const int upper = armPart(farOne, posedirection == 0);
+			pose[upper] = (unsigned int)(angles / 4) + posedirection * 4;
+			pose[upper + 5] = (unsigned int)(angles % 4) + posedirection * 4;
+		};
+		if (reach.tuck >= 0)
+			put(true, reach.tuck);
+		if (reach.on)
+			put(reach.farOne, reach.angles);
 		for (int k = 0; k < 4; k++)
 			reach.set[k] = pose[REACH_PARTS[k]];
 		reach.posed = true;

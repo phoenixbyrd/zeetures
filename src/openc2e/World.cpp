@@ -42,6 +42,7 @@
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
 #include "creatures/HandHolding.h"
+#include "creatures/Dancing.h"
 #include "creatures/Hopping.h"
 #include "creatures/Nursing.h"
 #include "creatures/Hive.h"
@@ -49,6 +50,7 @@
 #include "creatures/Kinds.h"
 #include "creatures/Starfreckle.h"
 #include "SkyTint.h"
+#include "PictureEffects.h"
 #include "Weather.h"
 #include "ObjectLocks.h"
 #include "openc2eimgui/Cues.h"
@@ -538,6 +540,7 @@ void World::tick() {
 	haloOverHead();
 
 	HandHolding::tick(); // (creatures hand in hand: in the same tick as the steps they took, so both are drawn moving together)
+	Dancing::tick();
 
 	tickcount++;
 	worldtickcount++;
@@ -588,7 +591,7 @@ void World::tick() {
 		Medicine::tick(); // (developer aids only: Medicine.h)
 		Lightning::tick();
 		NewVerbs::tick();
-		HiveQueen::tick(); // (Hive-Mind Ettins: HiveQueen.h)
+		HiveQueen::tick(); // (Hivemind Ettins: HiveQueen.h)
 		Collective::tick(); // (Borg Norns, before what they turn: Collective.h)
 		Experiments::tick(); // (the Cryolab's unlock)
 		Nursing::tick(); // (mothers and wet nurses nursing babies)
@@ -596,7 +599,7 @@ void World::tick() {
 		Flight::tick(); // (creatures new to the world, of a breed set to fly)
 		Hopping::tick(); // (or to hop)
 		Achievements::tick();
-		Hive::tick(); // (the hive mind's report: Hive.h)
+		Hive::tick(); // (the hivemind's report: Hive.h)
 		Weather::tick(); // (Zeetures' own weather: Weather.h)
 		ObjectLocks::tick(); // (doors locked, lifts disabled: ObjectLocks.h)
 		Drying::tickWorld(); // (the water's scent, for amphibians drying out)
@@ -1589,11 +1592,13 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	// TODO: clear the rendertarget background to black
 	const int destx = m->x() - adjustx;
 	const int desty = m->y() - adjusty;
+	g_effects.drawing = only_creature ? 0 : 1; // (its leaves may be turning: PictureEffects.h)
 	surface->renderCreaturesImage(bkgd, 0, destx, desty);
 	if (m->wraparound()) {
 		// if we're on the second pass, render to the *right* of the normal area
 		surface->renderCreaturesImage(bkgd, 0, destx + m->width(), desty);
 	}
+	g_effects.drawing = 0;
 	// and the picture under the map, when it has one (C1Layer.h)
 	if (auto below = m->belowBackground()) {
 		surface->renderCreaturesImage(below, 0, destx, desty + (int)m->height());
@@ -1846,11 +1851,13 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			const int newx = -adjustx + gx, newy = -adjusty + gy;
 			if (footed) // (each time: a creature in water sets and clears its own)
 				surface->setClip(Rect2f(0, 0, (float)surface->getWidth(), (float)foot));
+			PictureEffects::drawing(only_creature || front ? nullptr : owner);
 			render->render(surface, newx, newy);
 			if (passRight)
 				render->render(surface, newx + (int)m->width(), newy);
 			if (passLeft)
 				render->render(surface, newx - (int)m->width(), newy);
+			PictureEffects::drawing(nullptr);
 		}
 	}
 	drawingPieces.reset();
@@ -2296,7 +2303,7 @@ void World::tickClimate() {
 		// open sky, a heatwave heats them, rain and fog cool them a little
 		if (float target, pull; Weather::climatePull(&r, target, pull))
 			t += std::min(1.0f, pull) * (target - r.tempf);
-		next[i] = std::clamp(t, 0.0f, 255.0f);
+		next[i] = Weather::keepsItsClimate(&r) ? ambient : std::clamp(t, 0.0f, 255.0f);
 	}
 	for (size_t i = 0; i < rooms.size(); i++) {
 		rooms[i]->tempf = next[i];

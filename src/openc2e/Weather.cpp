@@ -25,6 +25,7 @@
 #include "Bubble.h"
 #include "SpritePart.h"
 #include "Camera.h"
+#include "PictureEffects.h"
 #include "PointerAgent.h"
 #include "creatures/Creature.h"
 #include "creatures/CreatureAgent.h"
@@ -55,6 +56,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <fmt/core.h>
 #include <map>
 #include <set>
@@ -1548,8 +1550,19 @@ void bellRung(int note) {
 		Pheromones::markFor(s_bellRope.get(), "bell", 1.0f, 1200);
 	if (!on())
 		return;
+	// enough of them together at the rope, and a storm really does end (owner,
+	// 2027-01-01): the one rite that works, and nothing tells them so
+	if (note < 0 && stormNow() > 0.3f && world.worldtickcount < s_until && s_bellRope) {
+		int there = 0;
+		for (Agent* a : world.creaturesNow())
+			there += a && !a->isDying() && std::fabs(a->x + a->getWidth() / 2.0f - BELL_X) < 400.0f && std::fabs(a->y + a->getHeight() - 396.0f) < 120.0f;
+		if (there >= 4) {
+			s_until = now;
+			fmt::print("* Weather: {} creatures at the bell ended the storm\n", there);
+		}
+	}
 	// the storm bell
-	if (s_spell == THUNDERSTORM && s_mix > 0.3f) {
+	if (s_spell == THUNDERSTORM && s_mix > 0.3f && world.worldtickcount < s_until) {
 		s_stormBellUntil = now + 300;
 		if (!s_stormStrikeAt)
 			s_stormStrikeAt = now + rand_uint32(20, 60);
@@ -3033,6 +3046,17 @@ void tick() {
 			s_mix = 1.0f;
 		}
 	}
+	// developer aid: OPENC2E_TEST_STORMS=LENGTH,GAP: thunderstorms that long
+	// (ticks, half to half as long again), with clear skies between
+	static const char* const storms = devenv("OPENC2E_TEST_STORMS");
+	if (storms && world.worldtickcount >= s_until && s_mix <= 1.0f / 300.0f) {
+		int length = 3000, gap = 3000;
+		std::sscanf(storms, "%d,%d", &length, &gap);
+		const int s = s_spell == THUNDERSTORM ? CLEAR : THUNDERSTORM;
+		if (rainy(s_spell))
+			s_rainEndedAt = std::max(1u, world.worldtickcount);
+		begin(s, false, (unsigned int)(rand_float(0.5f, 1.5f) * (float)(s == CLEAR ? gap : length)));
+	}
 	// the next spell when this one ends (it fades out first)
 	if (s_until == 0) {
 		bool h;
@@ -3794,7 +3818,8 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		lying = std::min(8.0f, lying + sec * 0.25f * mix);
 	else
 		lying = std::max(0.0f, lying - sec * 0.5f);
-	if (lying > 0.3f) {
+	// (what settles by slope lies on the floors, too, behind their railings)
+	if (lying > 0.3f && !PictureEffects::snowLies()) {
 		for (int sx = 0; sx < vw; sx++) {
 			int c = ((sx + vx) % P->W + P->W) % P->W;
 			if (P->s0kind[c] != FLOOR && P->s0kind[c] != ROCK)
@@ -4081,7 +4106,7 @@ bool shimmering(int camx, int camy, int w, int h) {
 void shimmer(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, int camy) {
 	const int zw = drawn->getWidth(), zh = drawn->getHeight();
 	window->blitRenderTarget(drawn, Rect2f(0, 0, zw * zoom, zh * zoom));
-	const float t = ((float)world.worldtickcount + engine.tickFraction()) * 0.1f; // (seconds, at the world's pace)
+	const float t = PictureEffects::stepped(((float)(world.worldtickcount % 36000) + engine.tickFraction()) * 0.1f, frameRate()); // (seconds, at the world's pace)
 	const int ROW = 3;
 	// speech bubbles stay steady (owner, 2026-11-27): the parts of rows they
 	// cover are left where they are
@@ -4151,6 +4176,10 @@ void shimmer(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, in
 
 float mixNow() {
 	return s_mix;
+}
+
+float frostNow() {
+	return on() ? s_frost : 0.0f;
 }
 
 unsigned int spellEnds() {

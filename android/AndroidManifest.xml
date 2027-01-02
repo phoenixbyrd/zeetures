@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.james.creatures2"
-    android:versionCode="73"
-    android:versionName="0.111.0-c2-android73">
+    android:versionCode="74"
+    android:versionName="0.113.0-c2-android74">
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
 
@@ -30,7 +30,7 @@
             android:theme="@android:style/Theme.Material.NoActionBar"
             android:exported="true"
             android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|keyboardHidden|fontScale|density|locale|smallestScreenSize">
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode|fontScale|density|locale|smallestScreenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

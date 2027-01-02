@@ -416,11 +416,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	מזג האוויר משנה את התעופה של היצורים. סופות מעייפות אותם, כנפיים רטובות כבדות, ובגל חום בעלי כנפיים על הגוף חגים כלפי מעלה על האוויר החם.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	מחשב הפעלים מלמד ”swim” (לשחות), וגם ”fly” (לעוף) כשיצורים יכולים לעוף. אפשר לומר ליצור אחת מהן, ואולי הוא ילך לעשות זאת.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
 	אחרי ייבוא של אטיני תודעת הכוורת, הנקבות גדלות להיות מלכות. הזכרים שלהן מאכילים אותן, שומרים עליהן ומשתפים את מה שהם לומדים. הגזע לא מגיע עם Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	מסמנים את ”יצורים יכולים לנתר” תחת קובץ > העדפות > עולם, ואז בוחרים מי מנתר ואיך: ניתורים קטנים, קפיצות צפרדע, קפיצות קנגורו, או ניתורים בהליכה וקפיצות כשממהרים.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	תא של חלת דבש מעל ראשו של יצור מראה שיש לו תודעת כוורת. לכל כוורת צבע משלה, והתאים מתבהרים כשלקח עובר ביניהם.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	סדנת הגזעים, הביצה והעיפרון בסרגל הכלים, יוצרת גזע משלך בשבעה שלבים קצרים, בלי צורך בציור. Emerald Test Norns נמצאים שם כדי לפרק אותם.
@@ -434,6 +434,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 # src/openc2e/Additions.cpp
 Additions
 	תוספות
+
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	לא ניתן היה להעתיק את הגנים שלו.
+It needs the add-on "{1}", which isn't here any more.
+	נדרשת ההרחבה ”{1}”, שכבר לא נמצאת כאן.
+It couldn't be taken out.
+	לא ניתן היה להוציא אותו.
+Give the pocket a name first.
+	קודם צריך לתת לכיס שם.
+There is a pocket of that name already.
+	כבר יש כיס בשם הזה.
+There is nothing in the hand to put in.
+	אין ביד שום דבר להכניס.
+Creatures can't go in the bag.
+	יצורים לא נכנסים לתיק.
+Lifts, doors, and vehicles can't go in the bag.
+	מעליות, דלתות וכלי תחבורה לא נכנסים לתיק.
+Scenery and fixed machines can't go in the bag.
+	תפאורה ומכונות קבועות לא נכנסות לתיק.
+That can't go in the bag.
+	זה לא נכנס לתיק.
+The hand is already holding something.
+	היד כבר מחזיקה משהו.
+Nobody knows who its parents are.
+	אף אחד לא יודע מי ההורים שלו.
+There is nothing in the bag to pack.
+	אין בתיק מה לארוז.
+It couldn't be sent there.
+	לא ניתן היה לשלוח לשם.
 
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
@@ -1116,6 +1146,10 @@ Follow My Leader
 	כולם אחריי
 One creature takes another by the hand.
 	יצור אחד לוקח אחר ביד.
+Stay a While
+	להישאר עוד קצת
+Two mates stay hand in hand after their kiss.
+	שני בני זוג נשארים יד ביד אחרי הנשיקה.
 Weaned
 	גמילה
 A baby who nursed at least three times grows into a child.
@@ -1368,6 +1402,58 @@ How Do You Feel?
 	מה שלומך?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	לשאול יצור על הרגשה (”sleepy?”, ישנוני?) ולשמוע ממנו עד כמה הוא מרגיש אותה.
+Tell Me Why
+	רק תגידו לי למה
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	לשאול יצור למה הוא מרגיש כפי שהוא מרגיש (”why sad?”, כלומר ”למה עצוב?”), והוא יודע את הסיבה.
+Shall We Dance?
+	שנרקוד?
+A creature dances.
+	יצור רוקד.
+By Request
+	לבקשת הקהל
+Say "dance" to a creature, and they do.
+	לומר ליצור ”dance” (לרקוד), והוא רוקד.
+Strike Up the Band
+	מאסטרו, מוזיקה!
+A creature dances to music you play.
+	יצור רוקד לצלילי מוזיקה שלך.
+May I Have This Dance?
+	אפשר להזמין לריקוד?
+Two creatures share a slow dance, hand in hand.
+	שני יצורים רוקדים יחד סלואו, יד ביד.
+Form an Orderly Queue
+	כולם בטור, בלי לדחוף
+Five creatures or more in one conga.
+	חמישה יצורים או יותר בקונגה אחת.
+Full Dance Floor
+	רחבה מלאה
+Five creatures or more dance together.
+	חמישה יצורים או יותר רוקדים יחד.
+Not Afraid of Getting Wet
+	מי מפחד מקצת גשם?
+A creature does the rain dance.
+	יצור רוקד את ריקוד הגשם.
+Dance It Off
+	רוקדים ומשלימים
+Two who had fallen out dance together until they no longer mind each other.
+	שניים שהסתכסכו רוקדים יחד עד שהם כבר לא כועסים זה על זה.
+Stomping Ground
+	הרצפה רועדת
+A norn does the grendels' stomp.
+	נורן רוקד את ריקוד הרקיעות של הגרנדלים.
+Family Footwork
+	התפוח לא נופל רחוק מהעץ
+A creature picks up the favourite dance of their mother or father.
+	יצור לומד את הריקוד האהוב על אימא או על אבא שלו.
+Fleet of Foot
+	רגליים קלות
+A creature becomes a wonderful dancer, by dancing.
+	יצור נעשה רקדן נפלא, מרוב ריקודים.
+Wake-Up Call
+	השכמה!
+Loud music wakes a creature who was fast asleep.
+	מוזיקה רועשת מעירה יצור שישן שינה עמוקה.
 Sound Advice
 	עצה טובה
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1446,6 +1532,10 @@ Snowed In
 	קבורים בשלג
 Snow lies on the ground.
 	שלג מונח על הקרקע.
+The Turn of the Leaf
+	העלים מחליפים צבע
+Autumn is at its height.
+	הסתיו בשיאו.
 After the Rain
 	אחרי הגשם
 The desert blooms.
@@ -1498,6 +1588,26 @@ Every Kit
 	כל הערכות
 Open every kit at least once.
 	לפתוח כל ערכה לפחות פעם אחת.
+Bigger on the Inside
+	גדול יותר מבפנים
+Have twenty things in the Bag of Holding at once.
+	להחזיק עשרים דברים בבת אחת בתיק האינסופי.
+A Place for Everything
+	כל דבר במקומו
+Have things in three pockets of the Bag of Holding.
+	להחזיק דברים בשלושה כיסים של התיק האינסופי.
+Common Threads
+	החוט המקשר
+In the Bag of Holding's Space view, click a thing with five others like it.
+	בתצוגת ”חלל” של התיק האינסופי, ללחוץ על דבר שיש עוד חמישה הדומים לו.
+Seeing Double
+	רואים כפול
+Copy an egg in the Bag of Holding.
+	לשכפל ביצה בתיק האינסופי.
+Forwarding Address
+	הכתובת החדשה
+Send something to another world from the Bag of Holding.
+	לשלוח משהו לעולם אחר מהתיק האינסופי.
 The Lab Wakes
 	המעבדה מתעוררת
 Unlock the Cryolab.
@@ -1628,7 +1738,7 @@ A creature swam when you told it to.
 	יצור שחה כשאמרת לו.
 A Queen Rises
 	מלכה קמה
-A female of the Hive-Mind Ettins comes of age.
+A female of the Hivemind Ettins comes of age.
 	נקבה מאטיני תודעת הכוורת מגיעה לבגרות.
 Some ettins answer to a queen.
 	יש אטינים שמצייתים למלכה.
@@ -1640,15 +1750,15 @@ What she needs, they need.
 	מה שהיא צריכה, הם צריכים.
 One Mind
 	תודעה אחת
-A creature joins a hive mind.
+A creature joins a hivemind.
 	יצור מצטרף לתודעת כוורת.
 Hive of Activity
 	כוורת שוקקת
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	עשרה יצורים חולקים תודעת כוורת אחת.
 Rival Hives
 	כוורות יריבות
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	שתי תודעות כוורת חיות בעולם בו-זמנית.
 Something Stirs
 	משהו זז
@@ -1678,10 +1788,34 @@ The Full Set
 	הסט המלא
 All three kinds of grendel alive at once.
 	כל שלושת סוגי הגרנדלים חיים בו-זמנית.
+Thick as Thieves
+	חברים בלב ובנפש
+Two children play, eat, or dance together so often that they become childhood friends.
+	שני ילדים משחקים, אוכלים או רוקדים יחד כל כך הרבה עד שהם נעשים חברי ילדות.
+We Go Way Back
+	מכירים עוד מהגן
+Two childhood friends grow old, and are friends still.
+	שני חברי ילדות מזדקנים, ועדיין חברים.
+Childhood Sweethearts
+	אהבת ילדות
+Two childhood friends have a baby together.
+	לשני חברי ילדות נולד תינוק משותף.
 Unlikely Friends
 	חברים לא צפויים
 A grendel and a norn become friends.
 	גרנדל ונורן נעשים חברים.
+Odd Couple
+	הזוג המוזר
+An ettin becomes friends with a norn or a grendel.
+	אטין נעשה חבר של נורן או של גרנדל.
+All for One
+	כולם בשביל אחד
+A creature joins in when a friend picks a fight.
+	יצור מצטרף כשחבר שלו פותח בקטטה.
+The Better Part of Valour
+	איזהו גיבור
+A creature walks away from someone they do not get on with.
+	יצור מתרחק ממישהו שהוא לא מסתדר איתו.
 Change of Heart
 	הלב מתרכך
 A Bulbous grendel won over by a norn stands up for them.
@@ -1754,6 +1888,24 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	מנגינת הדורות של פעמון המקדש נוקבת בשמו של האב הקדמון הקדום ביותר בשושלת.
 Listen to the temple at the turn of the year.
 	להקשיב למקדש בחילופי השנה.
+Weather Maker
+	אדון מזג האוויר
+A creature does something because they believe that it changes the weather.
+	יצור עושה משהו כי הוא מאמין שזה משנה את מזג האוויר.
+Some creatures think the sky is listening.
+	יש יצורים שחושבים שהשמיים מקשיבים.
+Common Knowledge
+	כולם יודעים
+Five creatures share the same superstition.
+	לחמישה יצורים יש אותה אמונה טפלה.
+What one believes, others may come to believe.
+	במה שאחד מאמין, אחרים עשויים להתחיל להאמין.
+Pigeon Logic
+	היגיון של יונים
+A creature does something because they believe that it makes something good happen.
+	יצור עושה משהו כי הוא מאמין שזה גורם למשהו טוב לקרות.
+It worked once. Surely it will work again.
+	זה עבד פעם אחת. בטוח שזה יעבוד שוב.
 A Moment's Peace
 	רגע של שקט
 A creature presses the memorial stone.
@@ -2220,6 +2372,10 @@ Sounds
 	צלילים
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	ההורים שלו לא מוכרים בעולם הזה.
+The genes of one of its parents are gone.
+	הגנים של אחד ההורים שלו כבר אינם.
 only in Creatures 2
 	רק ב-Creatures 2
 they are not alive
@@ -2429,6 +2585,38 @@ nnngh!
 then hit {1}
 	=
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	אין יצור חי
+hand in hand
+	יד ביד
+danced when I was cross
+	רקד כשכעסתי
+danced with my mate
+	רקד עם בן הזוג שלי
+danced with somebody else
+	רקד עם מישהו אחר
+a fall
+	נפילה
+the rain
+	הגשם
+switched off
+	כובה
+Favourite dance: the bop.
+	ריקוד אהוב: הבופ.
+Favourite dance: the high kicks.
+	ריקוד אהוב: הבעיטות הגבוהות.
+Favourite dance: the twirl.
+	ריקוד אהוב: הסחרור.
+Favourite dance: the stomp.
+	ריקוד אהוב: ריקוד הרקיעות.
+Favourite dance: the clockwork.
+	ריקוד אהוב: ריקוד השעון.
+A wonderful dancer.
+	רקדן נפלא.
+Dances it well.
+	רוקד אותו היטב.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	נדבק ב-{1}, אף שאולי היה אפשר להדוף את זה.
@@ -2458,8 +2646,6 @@ a thing
 	משהו
 your hand
 	היד שלך
-a fall
-	נפילה
 a walk
 	טיול
 a new place
@@ -2750,8 +2936,16 @@ would not come
 	לא רצה לבוא
 danger ahead
 	סכנה לפנים
-switched off
-	כובה
+hurt or afraid
+	פגועים או מפוחדים
+hands joined with its mate (after the kiss), out of reach
+	יד ביד עם בן הזוג (אחרי הנשיקה), מחוץ להישג יד
+hands joined with its mate (after the kiss)
+	יד ביד עם בן הזוג (אחרי הנשיקה)
+hands joined with its mate (kissing), out of reach
+	יד ביד עם בן הזוג (בזמן הנשיקה), מחוץ להישג יד
+hands joined with its mate (kissing)
+	יד ביד עם בן הזוג (בזמן הנשיקה)
 holds nobody's hand
 	לא מחזיק לאף אחד את היד
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2766,6 +2960,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	מוביל את {1}, רצון {2#}, עומדים יד ביד, {3} צעדים יד ביד
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	מוביל את {1}, רצון {2#}, בדרך, {3} צעדים יד ביד
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	לבבות הזדווגות
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	לב מעל כל אחד משני יצורים שהזדווגו זה עתה. הוא מתפוצץ ללבבות קטנים, ונעלם אחרי שלוש שניות.
+Hiveminds
+	תודעות כוורת
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	תא של חלת דבש מעל ראשו של כל יצור שחולק תודעת כוורת, צבע לכל כוורת.\nהוא צומח כשמצטרפים, ומתבהר כשלקח עובר ביניהם.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	סימן לב
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2906,15 +3114,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	מלכת הכוורת
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	מלכה של תודעת הכוורת, לפי הריח שלה. כשהיא רעבה, רוצה בן זוג או כועסת, הזכרים שלידה מרגישים את זה ודואגים לעניין. מה שאחד מהכוורת לומד, האחרים שלידו לומדים.
 Young queen of a hive
 	מלכת כוורת צעירה
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	אחת מתודעת הכוורת: מה שאחד לומד, האחרים שלידו לומדים. בגיל ההתבגרות היא הופכת למלכה.
 Hive drone
 	זכר הכוורת
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	אחד מתודעת הכוורת: מה שאחד לומד, האחרים שלידו לומדים. הזכרים נשארים ליד המלכה, מביאים לה אוכל ומגינים עליה. הצרכים שלה הופכים לשלהם.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3502,8 +3710,6 @@ no longer has strange blood
 	כבר אין לו דם משונה
 happens once; nothing to undo
 	קורה פעם אחת; אין מה לבטל
-no living creature
-	אין יצור חי
 felt only the jolt
 	הרגיש רק את המכה
 is alive
@@ -3684,6 +3890,22 @@ Minds machines
 	מטפל במכונות
 Drawn to machines, and switches them on.
 	נמשך למכונות, ומפעיל אותן.
+Reads the room
+	קולט את המצב
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	לומד מה הולך טוב כשיש חברים בסביבה, ומה הולך רע כשהוא במיעוט.
+Sees signs
+	מאמין בסימנים
+Thinks that what they did just before something good happened is what did it.
+	חושב שמה שעשה ממש לפני שקרה משהו טוב הוא מה שגרם לו.
+Open to other kinds
+	פתוח לסוגים אחרים
+Slowly takes to creatures of other kinds that leave them in peace.
+	לומד לאט לחבב יצורים מסוגים אחרים שמניחים לו לנפשו.
+Likes to dance
+	אוהב לרקוד
+Likes to dance.
+	אוהב לרקוד.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4196,6 +4418,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	צורך
+ate with me
+	אכל איתי
+played with me
+	שיחק איתי
 warmed up with me
 	התקרב אליי בחום
 was shut in with me
@@ -4210,6 +4436,8 @@ patted me
 	ליטף אותי
 slapped me
 	סטר לי
+woke me with a noise
+	העיר אותי ברעש
 said no
 	אמר לא
 said yes
@@ -4220,6 +4448,8 @@ brought me something that eased my
 	הביא לי משהו שהקל עליי:
 eased my
 	הקל עליי:
+childhood friend
+	חבר ילדות
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4765,6 +4995,252 @@ Uninstall it
 Cancel
 	ביטול
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	אריחים קטנים
+Space
+	רווח
+My own order
+	סדר אישי
+Name
+	שם
+Most of
+	מהכי הרבה
+Nothing
+	ללא
+Pocket
+	כיס
+Kind
+	סוג
+Add-on
+	הרחבה
+Anything
+	הכול
+What it does
+	מה זה עושה
+Parents
+	הורים
+Its parents aren't known here.
+	ההורים שלו לא מוכרים כאן.
+The only parent is {1}.
+	ההורה היחיד: {1}.
+The parents are {1} and {2}.
+	ההורים: {1} ו-{2}.
+Same parents
+	אותם הורים
+The same
+	אותו דבר
+Bug
+	חרק
+Also a bug
+	גם זה חרק
+Critter
+	חיה
+Also a critter
+	גם זו חיה
+Dispenser
+	מתקן חלוקה
+Also a dispenser
+	גם זה מתקן חלוקה
+Drink
+	משקה
+Also a drink
+	גם זה משקה
+Egg
+	ביצה
+Also an egg
+	גם זו ביצה
+Also food
+	גם זה אוכל
+Fruit
+	פרי
+Also a fruit
+	גם זה פרי
+Harmful bug
+	חרק מזיק
+Also a harmful bug
+	גם זה חרק מזיק
+Harmful critter
+	חיה מזיקה
+Also a harmful critter
+	גם זו חיה מזיקה
+Harmful plant
+	צמח מזיק
+Also a harmful plant
+	גם זה צמח מזיק
+Implement
+	כלי
+Also an implement
+	גם זה כלי
+Machine
+	מכונה
+Also a machine
+	גם זו מכונה
+Also medicine
+	גם זו תרופה
+Plant
+	צמח
+Also a plant
+	גם זה צמח
+Seed
+	זרע
+Also a seed
+	גם זה זרע
+Toy
+	צעצוע
+Also a toy
+	גם זה צעצוע
+The same kind
+	אותו סוג
+Also poisonous
+	גם זה רעיל
+Also eases {1}
+	גם זה מקל על {1}
+Alike by:
+	דמיון לפי:
+Group by:
+	קיבוץ לפי:
+Search the bag...
+	חיפוש בתיק...
+One thing poured out.
+	דבר אחד נשפך החוצה.
+{1} things poured out.
+	{1} דברים נשפכו החוצה.
+Here, in the middle of the view
+	כאן, באמצע התצוגה
+At a place of yours
+	במקום מועדף
+Sent. It will be in the bag in {1} when you next open that world.
+	נשלח. כשהעולם {1} ייפתח בפעם הבאה, זה יחכה בתיק שלו.
+You have no other world yet.
+	אין לך עדיין עולם אחר.
+Take out
+	הוצאה
+Pour it out
+	שפיכה החוצה
+Send it to a world
+	שליחה לעולם אחר
+Pack it as a set
+	אריזה כסט
+Packed: see the Sets page. What is in the bag stays there.
+	נארז: ראו את הדף ”סטים”. מה שבתיק נשאר שם.
+Rename
+	שינוי שם
+Rename it
+	שינוי השם
+Move up
+	הזזה למעלה
+Move down
+	הזזה למטה
+Remove the pocket
+	הסרת הכיס
+What is in it stays, loose in the bag
+	מה שבתוכו נשאר בתיק, מחוץ לכיסים
+Something came from another world.
+	משהו הגיע מעולם אחר.
+{1} things came from another world.
+	{1} דברים הגיעו מעולם אחר.
+Click in the bag to put in what the hand holds.
+	לוחצים בתוך התיק כדי להכניס את מה שהיד מחזיקה.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	התיק ריק. מרימים חפץ או ביצה עם היד, ואז לוחצים כאן בפנים כדי להכניס. שום דבר לא נרקב ולא גדל בתיק.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	גוררים דברים לאן שרוצים. לחיצה על דבר מראה מה דומה לו. לחיצה כפולה עליו, או גרירה שלו אל מחוץ לחלון, מוציאה אותו.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	לחיצה כפולה על דבר מוציאה אותו אל היד, ואפשר גם לגרור אותו לאן שרוצים בתיק. שום דבר לא נרקב ולא גדל כאן.
+Gather these
+	איסוף אלה
+Put them back
+	החזרה למקום
+Bring the things like the chosen one round it
+	איסוף הדברים שדומים לדבר הנבחר מסביבו
+Back to where they were
+	בחזרה למקום שבו היו
+Show everything
+	הצגת הכול
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	הבאת כל התיק לתצוגה. גוררים את החלל כדי להסתכל מסביב, וגלגל העכבר משנה את הגודל.
+Loose in the bag
+	מחוץ לכיסים
+Creatures 2 and Zeetures
+	Creatures 2 ו-Zeetures
+Empty. Drag things onto its name.
+	ריק. גוררים דברים אל השם שלו.
+Nothing in the bag is like that.
+	אין בתיק שום דבר כזה.
+{1} is in the bag.
+	בתיק: {1}.
+Twin
+	תאום
+Duplicate
+	שכפול
+A twin's egg: the same genes, but a creature of their own.
+	ביצה של תאום: אותם גנים, אבל יצור בפני עצמו.
+Another egg with the same genes: an identical twin, with their own name and life
+	עוד ביצה עם אותם גנים: תאום זהה, עם שם משלו וחיים משלו
+Another just like it
+	עוד אחד בדיוק כזה
+Sibling
+	אח או אחות
+A brother's or sister's egg, from the same parents.
+	ביצה של אח או אחות, מאותם הורים.
+Another egg of the same parents, with their genes mixed afresh
+	עוד ביצה של אותם הורים, עם ערבוב חדש של הגנים שלהם
+Put in a pocket...
+	הכנסה לכיס...
+New pocket...
+	כיס חדש...
+Throw away
+	השלכה לפח
+A new pocket
+	כיס חדש
+What is the pocket called?
+	איך קוראים לכיס?
+Make it
+	יצירה
+Throw one of these away for good?
+	להשליך אחד מאלה לתמיד?
+Throw it away for good?
+	להשליך לתמיד?
+Throw it away
+	השלכה לפח
+Keep it
+	השארה
+Pour out these...
+	שפיכת אלה...
+Pour out all...
+	שפיכת הכול...
+Send these to a world...
+	שליחת אלה לעולם אחר...
+Send all to a world...
+	שליחת הכול לעולם אחר...
+Pack these as a set...
+	אריזת אלה כסט...
+Pack all as a set...
+	אריזת הכול כסט...
+What is the set called?
+	איך קוראים לסט?
+Pack
+	אריזה
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	אין עדיין סטים. אורזים כמה דברים כסט בדף ”דברים” (פיקניק, חדר תינוקות, פינת מוזיקה), ומוציאים את הסט כולו כמה פעמים שרוצים.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	הוצאת סט מכניסה לתיק עותק של כל אחד מהדברים שבו; הסט נשאר ארוז.
+Put a copy in the bag
+	הכנסת עותק לתיק
+It's in the bag.
+	זה בתיק.
+Forget this set
+	מחיקת הסט הזה
+Forget this set for good?
+	למחוק את הסט הזה לתמיד?
+Forget it
+	מחיקה
+Things
+	דברים
+Sets
+	סטים
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -4928,8 +5404,6 @@ New breed
 	גזע חדש
 their name (Sapphire Norns)
 	שם הגזע (נורני ספיר)
-Make it
-	יצירה
 Open
 	פתיחה
 Projects are kept in {1=}
@@ -5236,8 +5710,6 @@ Rules
 	כללים
 Colour
 	צבע
-Egg
-	ביצה
 Voice
 	קול
 Description
@@ -5928,8 +6400,6 @@ Close
 	סגירה
 About the breed
 	על הגזע
-Name
-	שם
 Made by
 	יוצר
 you, as you would like to be known
@@ -6654,6 +7124,8 @@ Boney grendels
 	גרנדלים גרמיים
 Grouchy grendels
 	גרנדלים זועפים
+Usual in every kind
+	רגיל בכל הסוגים
 Usual in {1}
 	רגיל אצל {1}
 Never.
@@ -6834,8 +7306,6 @@ Chemical 4
 	חומר 4
 Amount 4
 	כמות 4
-Kind
-	סוג
 Part
 	חלק
 Breed
@@ -6896,8 +7366,6 @@ Only those changed
 	{1} גנים, מוצגים {2}
 No.
 	לא.
-What it does
-	מה זה עושה
 In
 	אצל
 Changed by
@@ -7674,7 +8142,7 @@ Goes after whoever hurts a baby or a child.
 	רודף אחרי מי שפוגע בתינוק או בילד.
 They tire and hunger sooner, and fights hurt more.
 	הם מתעייפים ונעשים רעבים מוקדם יותר, וקטטות כואבות להם יותר.
-Hive mind
+Hivemind
 	תודעת הכוורת
 What one of the hive learns, the others learn too.
 	מה שאחד מהכוורת לומד, גם האחרים לומדים.
@@ -7732,8 +8200,6 @@ Couldn't make a folder for the new breed.
 	יצירת תיקייה לגזע החדש נכשלה.
 Advanced
 	מתקדם
-Duplicate
-	שכפול
 Delete...
 	מחיקה...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9034,6 +9500,10 @@ Achievements Kit
 	ערכת ההישגים
 Achievements
 	הישגים
+Bag of Holding
+	התיק האינסופי
+Bag
+	תיק
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	אילו אירועים מוצגים כהודעות בשורת המצב.\nיומן החיים מתעד את כולם בכל מקרה.
 Births
@@ -9208,12 +9678,12 @@ Health:
 	בריאות:
 Health: choose a creature to see how they are
 	בריאות: בחירה של יצור תציג את מצבו
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	הבריאות של {1}: האיבר החלש ביותר ב-{2}% (כל האיברים בממוצע ב-{3}%)\nמחוסר הכרה
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	הבריאות של {1}: האיבר החלש ביותר ב-{2}% (כל האיברים בממוצע ב-{3}%)\nאיבר קורס
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	הבריאות של {1}: האיבר החלש ביותר ב-{2}% (כל האיברים בממוצע ב-{3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	הבריאות של {1}: {2}% (האיבר החלש ביותר ב-{3}%)\nמחוסר הכרה
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	הבריאות של {1}: {2}% (האיבר החלש ביותר ב-{3}%)\nאיבר קורס
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	הבריאות של {1}: {2}% (האיבר החלש ביותר ב-{3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	הדופק של {1}: חלש, בערך {2} בדקה
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9562,6 +10032,8 @@ Chronicles Kit: the world's history and statistics
 	ערכת דברי הימים: ההיסטוריה והסטטיסטיקה של העולם
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	ערכת האקולוגיה: החדרים בעולם (אור, חום, אוויר, קרקע), מעקב אחרי חדרים ומפקד
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	התיק האינסופי: לשאת חפצים וביצים לכל מקום, לשכפל אותם ולשלוח אותם לעולמות אחרים.\nלחיצה ימנית עליו מכניסה את מה שהיד מחזיקה.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	סדנת הגזעים: יצירת גזע משלך (תמונות, גנום, ביצה)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9602,8 +10074,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	מהירות המשחק: כמה מהר העולם רץ (1x רגיל, עד 10x).
 The world is busy and is running at about {1#}x.
 	העולם עמוס ורץ במהירות של בערך {1}x.
-Space
-	רווח
 Tab
 	=
 Insert
@@ -9836,6 +10306,10 @@ Creatures hold hands
 	יצורים מחזיקים ידיים
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	כשמסומן, יצורים בדרך לאנשהו עשויים לקחת אחר ביד ולהביא אותו איתם: הורים את הצאצאים שלהם, וחברים ובני זוג זה את זה.\nלעולם הזה. ראו ”עזרה > יחסים”.
+Creatures dance
+	יצורים רוקדים
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	כשמסומן, יצורים רוקדים: לצלילי מוזיקה, עם אחרים, כשיש חדשות טובות, בגשם, או כשאומרים להם ”dance” (לרקוד).\nלעולם הזה. ראו ”עזרה > ריקודים”.
 Creatures have quirks
 	ליצורים יש שיגיונות
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -9904,10 +10378,10 @@ Selected creature only
 	רק היצור הנבחר
 Thought bubbles
 	בועות מחשבה
-Signs over hive minds
-	סימנים מעל תודעות כוורת
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	תא של חלת דבש מעל ראשו של כל יצור שחולק תודעת כוורת, צבע לכל כוורת.\nהוא צומח כשמצטרפים, ומתבהר כשלקח עובר ביניהם.
+Signs over creatures
+	סימנים מעל יצורים
+Small signs over creatures' heads. Unticked, none are shown.
+	סימנים קטנים מעל הראשים של היצורים. כשלא מסומן, אף אחד מהם לא מוצג.
 The eye's lids:
 	עפעפי העין:
 Blink, droop when sleepy, close in sleep
@@ -9976,6 +10450,10 @@ Words can be forgotten
 	מילים יכולות להישכח
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	מילים שלא נשמעו זמן מה דוהות, אלא אם שומעים אותן שוב אחרי הפסקה או ישנים עליהן;\nמילה שהתבססה נשמרת לכל החיים, ומילה שנשכחה חוזרת מהר.\nכשמבטלים את הסימון, שום דבר לא דוהה. ראו ”עזרה > לומדים לדבר”.
+Creatures make up words of their own
+	יצורים ממציאים מילים משלהם
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	יצורים שעברו את גיל הילדות ואין להם מילה לדבר מסוים עשויים להמציא אחת, והאחרים מאמצים אותה.\nכשמלמדים אותם את המילה הנכונה לאותו דבר, המילה המומצאת דוהה.\nכשלא מסומן, הם לא ממציאים מילים, ואת המומצאות שכבר יש להם הם לא אומרים.\nשמות שלימדת אותם בעצמך נשארים תמיד.
 Names for new creatures
 	שמות ליצורים חדשים
 Norn 0005 (as before)
@@ -10074,8 +10552,12 @@ Every frame
 	12 בשנייה
 Weather frame rate
 	קצב פריימים של מזג האוויר
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	כמה פעמים בשנייה הגשם, הברד, השלג, האבק והעננים זזים על המסך: בכל פריים שמצויר,\nאו בקפיצות, עם עצירות ביניהן, קרוב יותר לאופן שבו היצורים זזים.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	כמה פעמים בשנייה הגשם, הברד, השלג, האבק, העננים והריצוד של האוויר החם זזים על המסך: בכל פריים שמצויר,\nאו בקפיצות, עם עצירות ביניהן, קרוב יותר לאופן שבו היצורים זזים.
+Water light frame rate
+	קצב פריימים של האור במים
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	כמה פעמים בשנייה האור במים זז על המסך: בכל פריים שמצויר, או בקפיצות, עם עצירות ביניהן,\nקרוב יותר לאופן שבו היצורים זזים. לכל העולמות.
 Screen
 	מסך
 Smooth scrolling
@@ -10120,6 +10602,36 @@ Remember where kit windows were
 	זכירת מיקום חלונות הערכות
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	ערכות שנשארו מחוץ לחלון המשחק נפתחות שם שוב כש-Zeetures מופעל;\nכשלא מסומן, הן נפתחות בחלון המשחק.\nערכה על מסך שכבר לא מחובר תמיד חוזרת לחלון המשחק.
+Picture effects
+	אפקטים חזותיים
+Leaves turn in autumn
+	העלים מחליפים צבע בסתיו
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	העלים של אלביה נצבעים בזהב, בכתום ובחום-אדמדם בימים הראשונים של הסתיו, נשארים חומים כל החורף,\nומוריקים שוב בימים הראשונים של האביב. הדקלים נשארים ירוקים. לכל העולמות.
+Light in the water
+	אור במים
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	אור השמש משחק על קרקעית הים ויורד באלכסון מפני המים, בהיר למעלה וחלש יותר ככל שמעמיקים.\nהוא משתנה עם שעות היום: ורדרד מהמזרח בשחר, לבן בצהריים, ענברי מהמערב בדמדומים,\nוחלש וכסוף לאור הירח. עננים מסתירים את הקרניים, גשם מטפטף על פני המים, והרוח עושה את האור חסר מנוחה.\nלכל העולמות.
+Glow round bright things
+	זוהר סביב דברים מאירים
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	לבה, להבות ומנורות מפזרות מעט מהאור שלהן סביבן, בעיקר בחושך. לכל העולמות.
+Sharper when zoomed in
+	חד יותר בזום
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	ב-150%, ב-200% וב-300%, העולם מוגדל עם קצוות חדים יותר במקום טשטוש רך. לכל העולמות.
+Snow settles where it would
+	השלג נערם היכן שהיה נערם באמת
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	כשיורד שלג, הוא נערם על מדפי סלע, מדרונות וענפים, אבל לא מתחת למה שבולט מעליהם,\nואחר כך נמס שוב. בלי הסימון הוא מכסה רק את הקרקע. לכל העולמות של Creatures 2.
+Zeetures closed while starting these last time, so they have been left out.
+	Zeetures נסגר בזמן ההפעלה של אלה בפעם הקודמת, ולכן הם הושארו בחוץ.
+Try Again Next Time
+	ניסיון נוסף בפעם הבאה
+Turn On When Zeetures Next Starts
+	להדליק בהפעלה הבאה של Zeetures
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	הם מופעלים יחד עם Zeetures, בכרטיסי מסך שיכולים לצייר אותם (עם Vulkan, Direct3D 12 או Metal).
 Text labels under the buttons
 	תוויות טקסט מתחת ללחצנים
 Tips
@@ -10234,6 +10746,8 @@ Learned every word at once (the Stone of Knowledge).
 	למד את כל המילים בבת אחת (אבן הידע).
 Became friends with {1}.
 	התחברות עם {1}.
+Became childhood friends with {1}.
+	נוצרה חברות ילדות עם {1}.
 Came to dislike {1}.
 	התחיל לא לאהוב את {1}.
 Came to fear {1}.
@@ -10358,10 +10872,10 @@ Record a Clip
 	הקלטת סרטון
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	משהו השתבש? אפשר להקליט כמה שניות מהמשחק ולשלוח את הסרטון ליוצרים של Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	החלון הזה זז הצידה בזמן ההקלטה. כדי לעצור, {1}לוחצים על הנקודה האדומה למעלה משמאל; ההקלטה נעצרת מעצמה אחרי דקה.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	החלון הזה זז הצידה בזמן ההקלטה. כדי לעצור, לוחצים על {1} או על הנקודה האדומה למעלה משמאל; ההקלטה נעצרת מעצמה אחרי דקה.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	החלון הזה זז הצידה בזמן ההקלטה. כדי לעצור, {1}לוחצים על הנקודה האדומה למעלה משמאל; ההקלטה נעצרת מעצמה אחרי שתי דקות.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	החלון הזה זז הצידה בזמן ההקלטה. כדי לעצור, לוחצים על {1} או על הנקודה האדומה למעלה משמאל; ההקלטה נעצרת מעצמה אחרי שתי דקות.
 Stop
 	עצירה
 {1#} seconds
@@ -10852,14 +11366,6 @@ a need (eased or raised)
 	צורך (מוקל או מוגבר)
 body chemistry
 	כימיית הגוף
-Harmful plant
-	צמח מזיק
-Harmful bug
-	חרק מזיק
-Harmful critter
-	חיה מזיקה
-Dispenser
-	מתקן חלוקה
 Media box
 	תיבת מדיה
 Something
@@ -10890,6 +11396,22 @@ It would help {1#} of the {2#} creatures now.
 	זה יעזור עכשיו ל-{1} מתוך {2} יצורים.
 {1} more
 	עוד {1}
+Object
+	חפץ
+Poisonous.
+	רעיל.
+Very filling.
+	משביע מאוד.
+Food.
+	אוכל.
+A little food.
+	קצת אוכל.
+Medicine.
+	תרופה.
+Eases {1}.
+	מקל על {1}.
+Eases {1} and {2}.
+	מקל על {1} ועל {2}.
 Poisonous
 	רעיל
 Very filling
@@ -11358,18 +11880,26 @@ This creature has died.
 	היצור הזה מת.
 Overall health
 	בריאות כללית
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	הבריאות של האיבר החלש ביותר, זה שהכי סביר שיגרום למוות אם יקרוס.\nכל {1} האיברים: {2}% בממוצע, {3} מהם מתחת ל-75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	בריא. האיבר החלש ביותר, {1}, ב-{2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	מה שמעכב הוא האיבר החלש ביותר, {1}: שעון ההזדקנות, שנשחק עם הגיל אצל כל יצור. אין מה לטפל.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	הממוצע של כל {1} האיברים שלו ({2} מהם מתחת ל-75%), פחות מה שמציק לו עכשיו:\nעד 15% על כל מחלה, ופחות ככל שיש לו יותר נוגדנים, ו-10% על כל צורך שהגיע לשיא.\nדחף מיני לא נחשב.
+Organs: {1#}% on average.
+	איברים: {1}% בממוצע.
+Illness takes off {1#}%.
+	מחלה מורידה {1}%.
+Drive {1}
+	צורך {1}
+Needs at the full (taking off {1#}%): {2}.
+	צרכים שהגיעו לשיא: {2} (מורידים {1}%).
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	האיבר החלש ביותר, {1}, קורס, ב-{2}%; אם יפסיק לפעול, היצור ימות. כדאי להאכיל ולשמור על רוגע כדי שהאיבר יתאושש, עד {3}% לכל היותר (”עזרה: מחלות ותרופות, איברים”).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	האיבר החלש ביותר, {1}, ב-{2}%: שעון ההזדקנות, שנשחק עם הגיל אצל כל יצור. אין מה לטפל.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	שחוק מגיל: האיבר החלש ביותר, {1}, ב-{2}%. כל איבר נשחק עם הגיל; זו לא מחלה, ואין מה לטפל.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	מה שמעכב הוא האיבר החלש ביותר, {1}, שקורס. כדאי להאכיל ולשמור על רוגע כדי שהאיבר יתאושש (”עזרה: מחלות ותרופות, איברים”).
-Held back by their weakest organ, {1}.
-	מה שמעכב הוא האיבר החלש ביותר, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	האיבר החלש ביותר, {1}, ב-{2}%, והנזק מתמשך: הוא לא יחזור לקדמותו. אפשר לחיות עם זה, אבל אם האיבר יפסיק לפעול, היצור ימות, ולכן כדאי לשמור עליו שבע ובריא.
+Their weakest organ, {1}, is at {2#}%.
+	האיבר החלש ביותר, {1}, ב-{2}%.
 Inherited trouble
 	בעיות תורשתיות
 Breeding and eggs
@@ -11420,8 +11950,6 @@ Weakest organs
 	האיברים החלשים ביותר
 All {1#} organs in the Science Kit
 	כל {1} האיברים בערכת המדע
-Drive {1}
-	צורך {1}
 Dryness
 	יובש
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -11808,6 +12336,8 @@ go to nurse {1}
 	ללכת להיניק את {1}
 go where a quirk leads them
 	ללכת לאן שהשיגיון שלו מוביל
+go where a superstition leads them
+	ללכת לאן שאמונה טפלה מובילה אותו
 go back to the water
 	לחזור למים
 go to something that eases pain
@@ -11822,6 +12352,10 @@ explore a room they have not been in
 	לחקור חדר שעוד לא ביקר בו
 do as they were told
 	לעשות מה שאמרו לו
+away from
+	מתרחק מפני
+shy of
+	נרתע מפני
 the scent of a female norn
 	הריח של נורן נקבה
 the scent of a male norn
@@ -11912,8 +12446,12 @@ standing up for the young
 	מגן על הצעירים
 standing up for {1}
 	מגן על {1}
+joining in with {1}
+	מצטרף אל {1}
 to nurse
 	כדי לינוק
+a superstition of theirs
+	אמונה טפלה שלו
 shade from the sun
 	צל מהשמש
 a quirk of theirs: {1}
@@ -12008,6 +12546,8 @@ They did as they were told.
 	הוא עשה מה שאמרו לו.
 You told them "{1=}" {2} ago. {3}
 	אמרת לו ”{1}” לפני {2}. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	בשבילו ”{1}” פירושו ”{2}”. כדאי לומר את זה כשהוא מסתכל על הדבר הנכון, והוא ילמד.
 you told them to
 	אמרת לו לעשות את זה
 following the scent of {1}
@@ -12046,6 +12586,12 @@ tried {1} times; little to gain
 	{1}; דגדוגים על כך: {2}
 {1}; tickled for it {2} times
 	{1}; דגדוגים על כך: {2}
+they are outnumbered, and were hit back
+	הוא במיעוט, וחטף מכה בחזרה
+they are outnumbered
+	הוא במיעוט
+they have friends by them
+	יש לו חברים לידו
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	קיבל ממך סטירה לפני {1}, אבל הוא היה בין שני דברים, ולכן לא למד ממנה כלום.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12076,6 +12622,76 @@ Doing: {1}
 	עושה: {1}
 Doing: {1} (done; about to choose again)
 	עושה: {1} (סיים; עומד לבחור שוב)
+Superstitions
+	אמונות טפלות
+stop the rain
+	כדי שהגשם ייפסק
+make it rain
+	כדי שירד גשם
+end a storm
+	כדי שהסופה תיגמר
+bring a storm
+	כדי שתבוא סופה
+end a heatwave
+	כדי שגל החום ייגמר
+bring a heatwave
+	כדי שיבוא גל חום
+stop the snow
+	כדי שהשלג ייפסק
+make it snow
+	כדי שירד שלג
+bring the morning
+	כדי שיבוא הבוקר
+bring the night
+	כדי שיבוא הלילה
+make the hand go away
+	כדי שהיד תלך
+make the hand come
+	כדי שהיד תבוא
+make food turn up
+	כדי שיופיע אוכל
+bring a friend
+	כדי שיבוא חבר
+make an enemy leave
+	כדי שאויב יסתלק
+get well
+	כדי להבריא
+stop hurting
+	כדי שיפסיק לכאוב
+feel less afraid
+	כדי לפחד פחות
+feel less lonely
+	כדי להרגיש פחות בודד
+To {1}: {2}.
+	{1}: {2}.
+To {1}: {2} the {3}.
+	{1}: {2} {3}.
+They wonder if it works.
+	הוא תוהה אם זה עובד.
+They think it works.
+	הוא חושב שזה עובד.
+They believe in it.
+	הוא מאמין בזה.
+They are certain of it.
+	הוא בטוח בזה.
+It has seemed to work once.
+	נראה שזה עבד פעם אחת.
+It has seemed to work twice.
+	נראה שזה עבד פעמיים.
+It has seemed to work {1} times.
+	נראה שזה עבד {1} פעמים.
+It has not worked for them yet.
+	זה עוד לא עבד לו.
+They have only seen others do it.
+	הוא רק ראה אחרים עושים את זה.
+Nobody else thinks so.
+	אף אחד אחר לא חושב כך.
+{1} other thinks so too.
+	עוד {1} חושב כך.
+{1} others think so too.
+	עוד {1} חושבים כך.
+This time they are leaving it out, to see.
+	הפעם הוא מוותר על זה, כדי לראות מה יקרה.
 They have not learned anything from experience yet.
 	עדיין לא למד כלום מניסיון.
 (by themselves)
@@ -12106,6 +12722,18 @@ raises {1} by {2#}%
 	מגביר {1} ב-{2}%
 changes nothing they can tell
 	לא משנה שום דבר שהוא מרגיש
+When outnumbered
+	כשהוא במיעוט
+When even
+	כשהכוחות שקולים
+With friends near
+	כשיש חברים בסביבה
+{1} (only seen in others):
+	{1} (רק ראה אצל אחרים):
+{1} ({2} time):
+	{1} (פעמים: {2}):
+{1} ({2} times):
+	{1} ({2} פעמים):
 Names in pink are creatures this creature knows one by one.
 	שמות בוורוד הם יצורים שהיצור הזה מכיר אחד אחד.
 No map to show here.
@@ -12242,6 +12870,10 @@ Not enough time has passed to show their mood.
 	לפני {1}: {2}% מרוצה, בעיקר {3} ({4}%)\n(הקו: כמה היה מרוצה; הצבע מתחת: הצורך החזק ביותר באותו זמן)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	לפני {1}: {2}% מרוצה\n(הקו: כמה היה מרוצה; הצבע מתחת: הצורך החזק ביותר באותו זמן)
+Forget
+	שישכח
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	היצור שוכח את השם הזה מיד. הוא עשוי ללמוד אותו שוב מאחרים שאומרים אותו,\nאלא אם השם מומצא והיצור מכיר את המילה של המשחק לאותו דבר.
 Learning to talk
 	לומד לדבר
 "{1}" (takes it for {2})
@@ -12368,8 +13000,8 @@ Awake or asleep
 	ער או ישן
 Awake, asleep, or unconscious
 	ער, ישן או מחוסר הכרה
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	מה שמעכב הוא האיבר החלש ביותר: זה שהכי סביר שיגרום למוות אם יקרוס. ערכת הבריאות אומרת איזה איבר זה.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	הממוצע של כל האיברים, פחות מה שמציק לו עכשיו: כל מחלה, וכל צורך שהגיע לשיא (חוץ מדחף מיני). ערכת הבריאות מציגה את החשבון ואת האיבר החלש ביותר.
 Ailment
 	מיחוש
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12392,8 +13024,6 @@ Generation
 	דור
 Generations back to the first creatures (0: no parents)
 	דורות אחורה עד היצורים הראשונים (0: בלי הורים)
-Parents
-	הורים
 Their mother and father
 	האימא והאבא
 Children
@@ -12564,8 +13194,6 @@ Delete this photo for good?
 	למחוק את התמונה הזו לתמיד?
 Delete it
 	מחיקה
-Keep it
-	השארה
 Egg laid
 	ביצה הוטלה
 Unconscious
@@ -12720,8 +13348,6 @@ Sister
 	אחות
 Brother
 	אח
-Sibling
-	אח או אחות
 Half-sister
 	אחות למחצה
 Half-brother
@@ -12944,6 +13570,8 @@ Life Story
 	סיפור חיים
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	קרוב משפחה רחוק
 fears us
 	פוחד מאיתנו
 nothing yet
@@ -12980,16 +13608,24 @@ Reset view
 	איפוס התצוגה
 {1} and the hand (close kin)
 	{1} והיד (קרבה קרובה)
+{1} and the hand (distant kin)
+	{1} והיד (קרבה רחוקה)
 {1} and the hand
 	{1} והיד
 {1} and {2} (close kin)
 	{1} ו-{2} (קרבה קרובה)
+{1} and {2} (distant kin)
+	{1} ו-{2} (קרבה רחוקה)
 has not met it
 	עוד לא פגש אותה
 has not met them
 	עוד לא פגש אותו
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: לאחרונה {2}, היכרות {3}%, פחד {4}%
+friends since childhood
+	חברים מילדות
+childhood friendship {1#}%
+	חברות ילדות {1}%
 Imprinted on it as a baby: this never fades.
 	החתמה עליה בינקות: זה לא דוהה לעולם.
 The hand is you: how you feel about {1} is up to you.
@@ -13058,8 +13694,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} באיבר {2} רקמה {3} לוקוס {4}  (סף {5}, הגבר {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} מאיבר {2} רקמה {3} לוקוס {4}  (סף {5}, קצב {6}, הגבר {7})
-body part {1#} breed {2}  (species {3})
-	חלק גוף {1} גזע {2}  (סוג {3})
+body part {1#} breed {2}  ({3})
+	חלק גוף {1} גזע {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	גירוי {1}  (משמעות {2}, עוצמה {3})
 action {1#}, drive {2#}, level {3#}
@@ -13324,8 +13960,6 @@ Word
 	מילה
 What to do
 	מה לעשות
-Things
-	דברים
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14660,6 +15294,10 @@ Foot, your left
 	כף רגל, משמאלך
 Foot, your right
 	כף רגל, מימינך
+
+@ Bag of Holding
+Space
+	חלל
 
 @ Breed Builder
 Company

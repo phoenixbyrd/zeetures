@@ -19,6 +19,7 @@
 
 #include "creatures/BreedTraits.h"
 #include "C1Layer.h"
+#include "Bag.h"
 #include "HandMovable.h"
 #include "ObjectLocks.h"
 #include "Profile.h"
@@ -57,6 +58,8 @@
 #include "creatures/Flight.h"
 #include "creatures/HiveSign.h"
 #include "creatures/HandHolding.h"
+#include "creatures/DanceSteps.h"
+#include "creatures/Dancing.h"
 #include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
 #include "creatures/Nature.h"
@@ -140,6 +143,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Language.h"
 #include "creatures/Lightning.h"
+#include "PictureEffects.h"
 #include "Weather.h"
 #include "creatures/Kinds.h"
 #include "openc2eimgui/WorldChooser.h"
@@ -638,9 +642,10 @@ void Engine::drawWorld() {
 #endif
 		const int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 		const bool hotAir = Weather::shimmering((int)camera->getX(), (int)camera->getY(), zw, zh);
+		PictureEffects::frame(camera->getMetaRoom(), (int)camera->getX(), (int)camera->getY(), zw, zh, zoom);
 		if (g_unseenFrames)
 			; // (a test run's: Backend.h)
-		else if (zoom == 1.0f && !hotAir) {
+		else if (zoom == 1.0f && !hotAir && g_effects.water <= 0 && g_effects.glow <= 0) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
 			// draw the world at 1:1 into a texture the size of the view in
@@ -661,10 +666,16 @@ void Engine::drawWorld() {
 #endif
 			main->renderClear();
 			// (the shimmer of hot air copies it on in wavering rows: Weather.h)
-			if (hotAir)
+			if (hotAir && (g_effects.water > 0 || g_effects.glow > 0 || g_effects.sharp)) {
+				static std::shared_ptr<RenderTarget> wavering;
+				if (!wavering || wavering->getWidth() != zoomtarget->getWidth() || wavering->getHeight() != zoomtarget->getHeight())
+					wavering = get_backend()->newRenderTarget(zw, zh);
+				Weather::shimmer(wavering.get(), zoomtarget.get(), 1.0f, (int)camera->getX(), (int)camera->getY());
+				main->blitFinished(wavering.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
+			} else if (hotAir)
 				Weather::shimmer(main, zoomtarget.get(), zoom, (int)camera->getX(), (int)camera->getY());
 			else
-				main->blitRenderTarget(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
+				main->blitFinished(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
 #ifndef __ANDROID__
 			PointerAgent* hand = world.hand();
 			if (hand && hand->visible && !overWindow) {
@@ -2277,6 +2288,31 @@ static void runDirector() {
 			for (auto& a : world.agents)
 				if (auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
 					learnAllWords(dynamic_cast<oldCreature*>(ca->getCreature()));
+		} else if (cmd == "madeup") { // "madeup WHO KIND WORD": that creature made up the word for that kind (200 of 255 familiar); "madeup WHO? KIND": its names, and what it says for that kind
+			std::string who, word;
+			int kind = 0;
+			l >> who >> kind >> word;
+			const bool ask = !who.empty() && who.back() == '?';
+			if (ask)
+				who.pop_back();
+			for (auto& [mon, m] : world.history->all()) {
+				auto* ca = m.owner && !m.died && m.name == who ? dynamic_cast<CreatureAgent*>(m.owner.get()) : nullptr;
+				auto* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+				if (!c)
+					continue;
+				if (!ask) {
+					c->ownNames[word][kind] = 200;
+					Language::noteMadeUp(word);
+					continue;
+				}
+				const int w = Language::wordOfKind(kind);
+				const Language::Naming n = Language::nameFor(m.owner.get(), c, kind, false);
+				fmt::print("* NAMES of {}: \"{}\" {} known, says \"{}\"", who, engine.wordlist[w], (size_t)w < c->vocab.size() ? (int)c->vocab[w] : 0, !n.own.empty() ? n.own : n.word >= 0 ? engine.wordlist[n.word] : std::string("?"));
+				for (auto& [name, for_] : c->ownNames)
+					for (auto& [k, v] : for_)
+						fmt::print(", {} (kind {}) {}{}", name, k, v, Language::madeUp(name) ? " made up" : "");
+				fmt::print("\n");
+			}
 		} else if (cmd == "hearall") { // every creature hears the hand say word N to it
 			int w = -1;
 			if (l >> w)
@@ -2288,6 +2324,66 @@ static void runDirector() {
 						h.directed = true;
 						hearWord(dynamic_cast<oldCreature*>(ca->getCreature()), w, HEAR_HAND, h);
 					}
+		} else if (cmd == "bag") {
+			// bag put F G S | hold | list | take N | dup N | sib N | pour X Y | pack NAME |
+			// unpack N | send WORLD | pocket NAME | into N NAME | place N M | show VIEW
+			// SORT GROUP [FIND]: the Bag of Holding (Bag.h)
+			std::string what, why;
+			l >> what;
+			bool ok = true;
+			if (what == "put" || what == "hold") {
+				Agent* a = world.hand() ? world.hand()->carrying.get() : nullptr;
+				if (what == "put") {
+					a = nullptr;
+					int f = 0, g = 0, s = 0;
+					l >> f >> g >> s;
+					for (auto& o : world.agents)
+						// (an egg: one whose genome's file is here)
+						if (!a && o && !o->isDying() && o->family == f && o->genus == g && (int)o->species == s &&
+							!(f == 2 && g == 5 && (!o->var[0].hasInt() || findGeneticsFiles(genomeNameFromInt(o->var[0].getInt()) + ".gen").empty())))
+							a = o.get();
+				}
+				ok = Bag::put(a, a ? Openc2eImgui::KitObjectName(a) : "", why);
+			} else if (what == "pour") {
+				float x = 0, y = 0;
+				l >> x >> y;
+				ok = Bag::pour({}, x, y, why) > 0;
+			} else if (what == "pack" || what == "send") {
+				std::string name;
+				std::getline(l, name);
+				name.erase(0, name.find_first_not_of(" \t"));
+				ok = what == "pack" ? Bag::pack(name, {}, why) : Bag::send({}, engine.currentworlddir.parent_path() / name, why);
+			} else if (what == "pocket") {
+				std::string name;
+				std::getline(l, name);
+				ok = !Bag::addPocket(name, why).empty();
+			} else if (what == "into") {
+				size_t n = 0;
+				std::string name;
+				l >> n;
+				std::getline(l, name);
+				name.erase(0, name.find_first_not_of(" \t"));
+				Bag::toPocket({n}, name);
+			} else if (what == "place") {
+				size_t n = 0, m = 0;
+				l >> n >> m;
+				Bag::place({n}, m, n < m, false);
+			} else if (what == "show") {
+				std::string view, sort, group, find;
+				l >> view >> sort >> group >> find;
+				Openc2eImgui::BagShow(view, sort, group, find);
+			} else if (what != "list") {
+				size_t n = 0;
+				l >> n;
+				ok = what == "take" ? Bag::take(n, why) != nullptr : what == "dup" ? Bag::duplicate(n, why) : what == "sib" ? Bag::sibling(n, why) : Bag::unpack(n, why);
+			}
+			fmt::print("* Director bag {}: {}{}; {} in the bag, {} sets\n", what, ok ? "done" : "refused ", why, Bag::items().size(), Bag::sets().size());
+			for (size_t n = 0; what == "list" && n < Bag::items().size(); n++)
+				fmt::print("* Bag {}: {}{} ({} {} {}) {}\n", n, Bag::items()[n].pocket.empty() ? "" : "[" + Bag::items()[n].pocket + "] ", Bag::items()[n].name, Bag::items()[n].family, Bag::items()[n].genus, Bag::items()[n].species, Bag::items()[n].genome);
+		} else if (cmd == "wordlist") { // prints the world's words with their numbers
+			for (size_t w = 0; w < engine.wordlist.size(); w++)
+				fmt::print("{}{} {}", w ? ", " : "* Director wordlist: ", w, engine.wordlist[w]);
+			fmt::print("\n");
 		} else if (cmd == "wordsall") { // prints each creature's words known and temperament
 			for (auto& a : world.agents)
 				if (auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
@@ -3136,19 +3232,25 @@ static void runDirector() {
 				oc->getMind()->loadState(line + "\n");
 				fmt::print("* Director mind {}:{}\n", who, line);
 			}
-		} else if (cmd == "harm") { // "harm WHO": each organ's life force and what has harmed it lately (the cause a failure would be put down to)
+		} else if (cmd == "harm") { // "harm WHO": each organ's life force and what has harmed it lately (the cause a failure would be put down to); "harm WHO N S L" first sets organ N's to S% now and L% lasting (WHO: a moniker, or "selected")
 			std::string who;
+			int organ = -1;
+			float now = 0, lasting = 0;
 			l >> who;
+			if (!(l >> organ >> now >> lasting))
+				organ = -1;
 			for (auto& a : world.agents) {
 				auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
 				auto* c2 = ca ? dynamic_cast<c2Creature*>(ca->getCreature()) : nullptr;
-				if (!c2 || world.history->findMoniker(c2->getGenome()) != who)
+				if (!c2 || (who == "selected" ? a.get() != world.selectedcreature.get() : world.history->findMoniker(c2->getGenome()) != who))
 					continue;
 				const auto& organs = c2->getOrgans();
 				for (size_t i = 0; i < organs.size(); i++) {
 					auto& o = organs[i];
 					if (o->getInitialLifeforce() <= 0)
 						continue;
+					if ((int)i == organ)
+						o->restoreLifeforce(o->getInitialLifeforce() * now / 100, o->getInitialLifeforce() * lasting / 100);
 					std::string chems;
 					for (auto& [ch, lost] : o->harmByChem)
 						chems += fmt::format(" {}:{:.1f}", ch, lost);
@@ -3348,6 +3450,31 @@ static void runDirector() {
 				AgentRef a = creature(who), b = creature(by);
 				fmt::print("* Director lead {} by {}: {}\n", who, by, a && b && HandHolding::takeHand(b.get(), a.get()) ? "taken" : "not taken");
 			}
+		} else if (cmd == "dance") { // "dance WHO bop|kicks|... [with WHO] [for TICKS]", "dance WHO off|like|news", "dance WHO?": printed (Dancing.h)
+			std::string who, how, word, other;
+			unsigned int ticks = 0;
+			l >> who >> how;
+			while (l >> word)
+				if (word == "with")
+					l >> other;
+				else if (word == "for")
+					l >> ticks;
+			const bool ask = !who.empty() && who.back() == '?';
+			if (ask)
+				who.pop_back();
+			AgentRef a = creature(who), b = other.empty() ? AgentRef() : creature(other);
+			auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+			auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+			if (!oc)
+				fmt::print("* Director dance: no creature {}\n", who);
+			else if (ask)
+				fmt::print("* Director dance {}\n", Dancing::describe(a.get()));
+			else if (how == "off")
+				Dancing::stop(a.get(), "told to");
+			else if (how == "news")
+				Dancing::goodNews(oc, 1, "the director's");
+			else
+				fmt::print("* Director dance {} {}: {}\n", who, how, Dancing::make(a.get(), DanceSteps::fromKey(how), b.get(), ticks) ? "dancing" : "cannot");
 		} else if (cmd == "hold") { // a creature picks up the nearest object of a kind, as its "get" does (the object's pickup, from it)
 			std::string who;
 			int f = 0, g = 0, sp = 0;
@@ -3493,6 +3620,16 @@ static void runDirector() {
 				ImGui::GetIO().AddMouseButtonEvent(button, false);
 				fmt::print("* Director {} {} {}: camera at {},{}\n", cmd, ux, uy, engine.camera->getX(), engine.camera->getY());
 			}
+		} else if (cmd == "uipress" || cmd == "uimove" || cmd == "uirelease") { // uipress X Y, uimove X Y, uirelease: the parts of a drag in the kits, each at a time of its own
+			ImGuiIO& io = ImGui::GetIO();
+			float ux, uy;
+			if (cmd != "uirelease" && l >> ux >> uy) {
+				const float fb = std::max(0.01f, io.DisplayFramebufferScale.x);
+				const ImVec2 corner = (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable) ? ImGui::GetMainViewport()->Pos : ImVec2(0, 0);
+				io.AddMousePosEvent(ImGuiUtils::WindowX(corner.x + ux / fb), corner.y + uy / fb);
+			}
+			if (cmd != "uimove")
+				io.AddMouseButtonEvent(0, cmd == "uipress");
 		} else if (cmd == "lock" || cmd == "unlock") { // every object of kind F G S locked or disabled, or not (ObjectLocks.h)
 			int f, g, sp;
 			if (l >> f >> g >> sp)
@@ -3602,6 +3739,8 @@ static void runDirector() {
 				dumpRooms(x0, y0, x1, y1);
 				fmt::print("* Director dumprooms end\n");
 			}
+		} else if (cmd == "leafy") { // prints the objects whose leaves turn in autumn
+			PictureEffects::listLeafy();
 		} else if (cmd == "quit") {
 			engine.done = true;
 		} else if (cmd == "saveworld") { // as Save the world
@@ -3709,6 +3848,13 @@ static void dumpRooms(int x0, int y0, int x1, int y1) {
 }
 
 bool Engine::tick() {
+	// c2-android74: the picture-effects startup guard clears
+	// once the program has plainly started (30 ticks anywhere,
+	// world chooser included), so Android killing the process
+	// at the chooser does not mark the effects as failed
+	static int s_ticks = 0;
+	if (++s_ticks == 30)
+		PictureEffects::survived();
 	runDirector();
 	// developer aid: OPENC2E_QUIT_AT=N quits (saving, as quitting does) once
 	// the world has run N ticks, so that worlds run for a comparison all stop
@@ -4985,6 +5131,8 @@ bool Engine::initialSetup() {
 	// asked for before the window opens, as it can choose the window system
 	if (version == 2 && !welcome && readPlayerSetting("kit-windows") == "1")
 		b->setUiWindows(true);
+	if (version == 2 && !welcome)
+		PictureEffects::ask(b);
 	int window_width = OPENC2E_DEFAULT_WIDTH, window_height = OPENC2E_DEFAULT_HEIGHT;
 	if (const char* size = getenv("OPENC2E_WINDOW_SIZE")) // developer aid, e.g. 1200x950
 		sscanf(size, "%dx%d", &window_width, &window_height);
@@ -5261,6 +5409,7 @@ bool Engine::initialSetup() {
 	if (version < 3 && !currentworlddir.empty()) {
 		Disease::reset(); // (the save, if any, then fills it)
 		Exposure::reset();
+		Language::reset();
 		Lightning::reset();
 		Experiments::reset();
 		Heredity::reset();
@@ -5273,6 +5422,7 @@ bool Engine::initialSetup() {
 		Hopping::reset();
 		Nursing::reset();
 		HandHolding::reset();
+		Dancing::reset();
 		Achievements::reset();
 		Hive::reset();
 		Collective::reset();
@@ -5282,6 +5432,7 @@ bool Engine::initialSetup() {
 		Kinds::reset();
 		C1Layer::reset();
 		HandMovable::reset();
+		Bag::reset();
 		ObjectLocks::reset();
 		// (a save that breaks the loader part way is kept aside, not
 		// overwritten by the next autosave; the world goes on from what loaded)
@@ -5491,6 +5642,9 @@ bool Engine::initialSetup() {
 	// made again at their places just now
 	if (version == 2)
 		HandMovable::afterAdditions();
+	// what other worlds have sent for this one's Bag of Holding
+	if (version == 2)
+		Bag::takeDeliveries();
 	if (version == 2)
 		ObjectLocks::afterAdditions();
 	// the Cryolab's unlock: the cabinet and its counter made anew just now,
@@ -5577,6 +5731,7 @@ bool Engine::saveForQuit() {
 }
 
 void Engine::shutdown() {
+	PictureEffects::survived();
 	WorldSave::FinishSaving();
 	// Exodus: the world was saved at the quit gate / CAOS SAVE; if
 	// shutdown arrives by another path with a live world, save here

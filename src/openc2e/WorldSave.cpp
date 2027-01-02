@@ -25,6 +25,7 @@
 #include "DataFolder.h"
 #include "WorldSave.h"
 #include "C1Layer.h"
+#include "Bag.h"
 #include "HandMovable.h"
 #include "ObjectLocks.h"
 #include <chrono>
@@ -44,12 +45,14 @@
 #include "creatures/Inbreeding.h"
 #include "creatures/Nature.h"
 #include "creatures/Quirks.h"
+#include "creatures/Dancing.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Dreams.h"
 #include "creatures/Exposure.h"
 #include "creatures/Lightning.h"
 #include "Weather.h"
 #include "creatures/Kinds.h"
+#include "creatures/Language.h"
 #include "creatures/Relationships.h"
 #include "creatures/Breeding.h"
 
@@ -836,6 +839,20 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 			for (auto& [type, v] : for_)
 				if (v > 0)
 					out << "itemname " << type << " " << v << " " << escapeLine(word) << "\n";
+		// which of them creatures made up, not the player (Language.h; since
+		// 2027-01-01: without "nameorigins", told by their sounds)
+		if (!c->lang.namesUnsorted) {
+			out << "nameorigins 1\n";
+			std::set<std::string> madeUp;
+			for (auto& [word, for_] : c->ownNames)
+				if (Language::madeUp(word))
+					madeUp.insert(word);
+			for (auto& [word, for_] : c->itemNames)
+				if (Language::madeUp(word))
+					madeUp.insert(word);
+			for (auto& word : madeUp)
+				out << "coinedname " << escapeLine(word) << "\n";
+		}
 		// the experimental language system's memory of each word
 		// (Language.h): word, stability, last heard, best, guess,
 		// sureness, first thing, things, uses, alone, heard since sleep, first
@@ -1089,6 +1106,7 @@ static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::stri
 	Inbreeding::save(out); // (the vigour genes, and those born dying: Inbreeding.h)
 	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
 	Quirks::save(out); // (quirks: Quirks.h)
+	Dancing::save(out); // (the dances each knows)
 	CoatEffects::save(out);
 	Nature::save(out); // (temperament's, the mind's, and the kinds' ways: Nature.h)
 	Collective::save(out); // (who has lost the link; blows they know)
@@ -1101,6 +1119,7 @@ static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::stri
 	Kinds::save(out); // (wariness of grendels, ettins' hoards)
 	C1Layer::save(out); // (whether the layer under the map is open)
 	ObjectLocks::save(out); // (locked doors, disabled lifts: ObjectLocks.h)
+	Bag::save(out); // (the Bag of Holding: Bag.h)
 	HandMovable::save(out); // (fixed objects the hand moved: HandMovable.h)
 	// genomes made for eggs not yet hatched: spliced, or by the Metamorph
 	// Device (historyManager), so their creatures are recorded so
@@ -1525,6 +1544,7 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	for (auto& [word, n] : s.ownNames)
 		if (!word.empty() && n.first >= 1 && n.first <= 35)
 			c->ownNames[word][n.first] = std::clamp(n.second, 0, 255);
+	c->lang.namesUnsorted = true; // (until "nameorigins", below)
 	for (auto& line : s.dreams)
 		Dreams::readLine(c, line);
 	for (auto& line : s.lang) {
@@ -1557,6 +1577,11 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 				m.firstType = firstType;
 				m.types = (unsigned char)std::clamp(types, 0, 3);
 			}
+		} else if (key == "nameorigins") {
+			c->lang.namesUnsorted = false;
+		} else if (key == "coinedname") {
+			if (std::string word; in >> word)
+				Language::noteMadeUp(unescapeLine(word));
 		} else if (key == "itemname") {
 			unsigned int type = 0;
 			int v = 0;
@@ -1873,7 +1898,7 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		std::string rest;
 		std::getline(l, rest);
 		c->dreams.push_back(rest);
-	} else if (key == "langword" || key == "langpair" || key == "langstate" || key == "itemname" || key == "langtalked") {
+	} else if (key == "langword" || key == "langpair" || key == "langstate" || key == "itemname" || key == "langtalked" || key == "nameorigins" || key == "coinedname") {
 		std::string rest;
 		std::getline(l, rest);
 		c->lang.push_back(key + rest);
@@ -2111,6 +2136,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Inbreeding::readLine(key, l);
 		} else if (key.rfind("coat-", 0) == 0) {
 			CoatEffects::readLine(key, l);
+		} else if (key == "dance") {
+			Dancing::readLine(key, l);
 		} else if (key.rfind("quirk", 0) == 0) {
 			Quirks::readLine(key, l);
 		} else if (key.rfind("nature", 0) == 0) {
@@ -2135,6 +2162,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			C1Layer::readLine(key, l);
 		} else if (key == "handmoved" || key == "handaction" || key == "handnow") {
 			HandMovable::readLine(key, l);
+		} else if (key.rfind("bag-", 0) == 0) {
+			Bag::readLine(key, l);
 		} else if (key == "objectlock") {
 			ObjectLocks::readLine(l);
 		} else if (key == "spliced-genome") {
@@ -2594,6 +2623,7 @@ static void writeOwnGenes(std::ostream& out, const std::string& mon, const std::
 	CoatEffects::save(all);
 	Flight::save(all);
 	Hopping::save(all);
+	Dancing::save(all); // (no gene, but it goes along)
 	for (std::string line; std::getline(all, line);) {
 		std::istringstream l(line);
 		std::string key, who;
@@ -2604,6 +2634,105 @@ static void writeOwnGenes(std::ostream& out, const std::string& mon, const std::
 	}
 }
 
+// what is kept for a child till it hatches, by its genome's name
+std::string unbornLines(const std::string& genome) {
+	std::stringstream all;
+	Heredity::save(all);
+	Inbreeding::save(all, true);
+	Nature::save(all);
+	Quirks::save(all);
+	CoatEffects::save(all);
+	Flight::save(all);
+	Hopping::save(all);
+	std::string out;
+	for (std::string line; std::getline(all, line);) {
+		std::istringstream l(line);
+		std::string key, who;
+		l >> key >> who;
+		if (who == genome && key.find("unborn") != std::string::npos)
+			out += "unborn " + line + "\n";
+		else if (key == "heredity-loci")
+			out = "unborn " + line + "\n" + out; // (the order its genes are written in, first)
+	}
+	if (auto s = world.history->splicedGenomes.find(genome); s != world.history->splicedGenomes.end())
+		out += "unborn spliced-genome " + genome + " " + s->second.first + " " + s->second.second + "\n";
+	if (auto m = world.history->metamorphGenomes.find(genome); m != world.history->metamorphGenomes.end())
+		out += "unborn metamorph-genome " + genome + " " + m->second + "\n";
+	return out;
+}
+
+std::string objectRecord(Agent* a) {
+	std::ostringstream out;
+	if (!a->injectedFrom.empty())
+		out << "from " << escapeLine(a->injectedFrom) << "\n";
+	std::map<Agent*, int> ids;
+	writeObjectBody(out, a, ids);
+	// (what it pointed to stays behind)
+	std::istringstream in(out.str());
+	std::string record;
+	for (std::string line; std::getline(in, line);) {
+		std::istringstream l(line);
+		std::string key, n, type;
+		l >> key >> n >> type;
+		if (key == "rider" || (key == "var" && (type == "near" || type == "a")))
+			continue;
+		if (key == "actv" && isBusy(a)) // (the script it was in the middle of does not run on)
+			line = "actv 0";
+		record += line + "\n";
+	}
+	if (isEgg(a) && a->var[0].hasInt() && a->var[0].getInt() != 0)
+		if (const std::string genome = genomeNameFromInt(a->var[0].getInt()); !genome.empty())
+			record += "genome " + genome + "\n" + unbornLines(genome);
+	return record;
+}
+
+Agent* objectFromRecord(const std::string& record) {
+	std::vector<SavedInjected> one(1);
+	one[0].id = 0;
+	std::vector<std::string> unborn;
+	std::string genome;
+	std::istringstream in(record);
+	for (std::string line; std::getline(in, line);) {
+		std::istringstream l(line);
+		std::string key;
+		l >> key;
+		if (key == "unborn")
+			unborn.push_back(restOfLine(l));
+		else if (key == "genome")
+			l >> genome;
+		else
+			readInjectedLine(one[0], key, l, [&] { return unescapeLine(restOfLine(l)); });
+	}
+	std::map<int, Agent*> made;
+	restoreInjected(one, &made);
+	if (made.empty())
+		return nullptr;
+	// what waits for its hatching, unless this world has it still
+	if (!genome.empty()) {
+		const std::string have = unbornLines(genome);
+		if (have.find(" " + genome + " ") == std::string::npos) {
+			Heredity::importing(true);
+			for (auto& line : unborn) {
+				std::istringstream l(line);
+				std::string key;
+				l >> key;
+				std::string a, b, c;
+				if (key == "spliced-genome" || key == "metamorph-genome") {
+					// (who its parents were, if this world knows them)
+					l >> a >> b >> c;
+					if (key == "spliced-genome" && world.history->hasMoniker(b) && world.history->hasMoniker(c))
+						world.history->splicedGenomes[a] = {b, c};
+					else if (key == "metamorph-genome" && world.history->hasMoniker(b))
+						world.history->metamorphGenomes[a] = b;
+				} else if (!Heredity::readLine(key, l) && !Inbreeding::readLine(key, l) && !Nature::readLine(key, l) && !Quirks::readLine(key, l) && !CoatEffects::readLine(key, l) && !Flight::readLine(key, l) && !Dancing::readLine(key, l))
+					Hopping::readLine(key, l);
+			}
+			Heredity::importing(false);
+		}
+	}
+	return made.begin()->second;
+}
+
 static void readOwnGenes(const std::vector<std::string>& lines, const std::string& was, const std::string& mon) {
 	Heredity::importing(true);
 	for (auto& line : lines) {
@@ -2612,7 +2741,7 @@ static void readOwnGenes(const std::vector<std::string>& lines, const std::strin
 		l >> key >> who;
 		// (it may have another moniker in this world)
 		std::istringstream as(key == "heredity-loci" || who != was ? line.substr(std::min(line.size(), key.size() + 1)) : mon + " " + restOfLine(l));
-		if (!Heredity::readLine(key, as) && !Inbreeding::readLine(key, as) && !Nature::readLine(key, as) && !Quirks::readLine(key, as) && !CoatEffects::readLine(key, as) && !Flight::readLine(key, as))
+		if (!Heredity::readLine(key, as) && !Inbreeding::readLine(key, as) && !Nature::readLine(key, as) && !Quirks::readLine(key, as) && !CoatEffects::readLine(key, as) && !Flight::readLine(key, as) && !Dancing::readLine(key, as))
 			Hopping::readLine(key, as);
 	}
 	Heredity::importing(false);

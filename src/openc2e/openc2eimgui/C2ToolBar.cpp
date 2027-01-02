@@ -33,8 +33,9 @@
 #include "creatures/KindSounds.h"
 #include "creatures/Nursing.h"
 #include "creatures/Flight.h"
-#include "creatures/HiveSign.h"
+#include "creatures/HeadSigns.h"
 #include "creatures/HandHolding.h"
+#include "creatures/Dancing.h"
 #include "creatures/Hopping.h"
 #include "creatures/NewVerbs.h"
 #include "PathResolver.h"
@@ -61,6 +62,7 @@
 #include "WordEditor.h"
 #include "WorldChooser.h"
 #include "SkyTint.h"
+#include "PictureEffects.h"
 #include "ClipWindow.h"
 #include "CrashReport.h"
 #include "common/backend/Backend.h"
@@ -387,7 +389,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.111.0"
+#define OPENC2E_FORK_VERSION "0.113.0"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -947,6 +949,8 @@ static void DrawC2MenuBar() {
 		if (ImGui::MenuItem("Ecology Kit", nullptr, false, IsC2KitAvailable("ecology")))
 			OpenC2Kit("ecology");
 		ImGui::Separator();
+		if (ImGui::MenuItem("Bag of Holding", nullptr, false, IsC2KitAvailable("bag")))
+			OpenC2Kit("bag");
 		if (ImGui::MenuItem("Achievements Kit", nullptr, false, IsC2KitAvailable("achievements")))
 			OpenC2Kit("achievements");
 		if (IsCryolabUnlocked()) {
@@ -2030,8 +2034,19 @@ void DrawC2Toolbar() {
 		// snowflake, ringed for a while when it first unlocks, and usable only
 		// while a creature is frozen
 		auto bandSpecial = [&] {
-		// first here, the Breed Builder (owner, 2026-12-23: "first in the
-		// Special group")
+		// first here, the Bag of Holding (owner, 2027-01-01: "the first icon in
+		// the Special toolbar"); a right click puts in what the hand holds
+		{
+			Texture sack = BagIcon();
+			if (sack ? KitToolButton("bag", TextureRect{sack, 0, 0, 22, 21}, "Bag") : ImGui::Button("Bag"))
+				ToggleC2Kit("bag");
+			if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+				BagPutHeld();
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+				ImGuiUtils::SetTooltip("Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.");
+		}
+		// then the Breed Builder (owner, 2026-12-23: "first in the Special
+		// group")
 		{
 			static TextureRect icon_breed_builder{BuilderIcon(0), 0, 0, 22, 21};
 			if (ToggleToolButton(IsBreedBuilderOpen(), icon_breed_builder, IsBreedBuilderEnabled(), "Breed"))
@@ -2806,8 +2821,13 @@ void DrawC2TouchControls() {
 		if (!floating.active && wasFloating)
 			zlog::logf("floating joystick: released, pad back home above kit bar");
 		wasFloating = floating.active;
+		// c2-android74: in right-to-left languages the finished
+		// picture is mirrored, so the floating pad is drawn at
+		// the logical centre that lands under the physical thumb
+		const float floatCentreX = ImGui::g_Mirrored ? io.DisplaySize.x - 1.0f - floating.centreX : floating.centreX;
+		const float floatFingerX = ImGui::g_Mirrored ? io.DisplaySize.x - 1.0f - floating.fingerX : floating.fingerX;
 		TouchRect r = floating.active
-			? floatingJoystickRect(floating.centreX, floating.centreY)
+			? floatingJoystickRect(floatCentreX, floating.centreY)
 			: joystickRect(io.DisplaySize.x, io.DisplaySize.y, statusH);
 		// a floating pad the thumb is actively using must not
 		// vanish because it overlaps another overlay
@@ -2832,7 +2852,7 @@ void DrawC2TouchControls() {
 					// floating: the thumb place from the
 					// translator (ImGui's mouse sits at the Hand);
 					// home pad: the finger on the pad itself
-					float dx = (floating.active ? floating.fingerX : io.MousePos.x) - centre.x;
+					float dx = (floating.active ? floatFingerX : io.MousePos.x) - centre.x;
 					float dy = (floating.active ? floating.fingerY : io.MousePos.y) - centre.y;
 					defl = joystickDeflection(dx, dy, radius);
 					float mag = std::hypot(dx, dy);
@@ -2935,6 +2955,12 @@ void DrawC2TouchControls() {
 			{"##kitachievements", "Achievements Kit", TextureRect{AchievementsIcon(), 0, 0, 22, 21},
 				IsC2KitOpen("achievements"), IsC2KitAvailable("achievements"),
 				[] { ToggleC2Kit("achievements"); }},
+			// c2-android74: upstream's Bag of Holding kit opened
+			// only from the desktop menu/toolbar, which Android
+			// collapses; it lives on the kit bar like the rest
+			{"##kitbag", "Bag of Holding", TextureRect{BagIcon(), 0, 0, 22, 21},
+				IsC2KitOpen("bag"), IsC2KitAvailable("bag"),
+				[] { ToggleC2Kit("bag"); }},
 		};
 		if (IsCryolabUnlocked())
 			kits.push_back({"##kitcryolab", "Cryolab", TextureRect{CryolabIcon(), 0, 0, 22, 21},
@@ -4715,6 +4741,14 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.");
 			}
+			// (Dancing.h; owner, 2027-01-01)
+			{
+				bool dance = Dancing::on();
+				if (ImGui::Checkbox("Creatures dance", &dance))
+					Dancing::setOn(dance);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say \"dance\".\nFor this world. See Help > Dancing.");
+			}
 			// (Quirks.h; 2026-12-30: on by default)
 			{
 				bool quirks = Quirks::on();
@@ -4861,13 +4895,26 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
 			}
-			// (HiveSign.h; owner, 2026-12-24: on by default)
+			// (HeadSigns.h: one box for all such signs, and one for each; owner, 2027-01-01)
 			{
-				bool signs = HiveSign::on();
-				if (ImGui::Checkbox("Signs over hive minds", &signs))
-					HiveSign::setOn(signs);
+				bool all = HeadSigns::on();
+				if (ImGui::Checkbox("Signs over creatures", &all))
+					HeadSigns::setOn(all);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.");
+					ImGuiUtils::SetTooltip("Small signs over creatures' heads. Unticked, none are shown.");
+				ImGui::BeginDisabled(!all);
+				ImGui::Indent();
+				for (auto& k : HeadSigns::kinds()) {
+					if (k.offered && !k.offered())
+						continue;
+					bool on = k.on();
+					if (ImGui::Checkbox(k.label, &on))
+						k.setOn(on);
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("%s", k.tip);
+				}
+				ImGui::Unindent();
+				ImGui::EndDisabled();
 			}
 			ImGui::SeparatorText("Creature's View");
 			int b = EyeViewBlinking();
@@ -4980,6 +5027,11 @@ static void DrawPreferences() {
 					Language::setFading(fade);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.");
+				bool ownWords = Language::ownWords();
+				if (ImGui::Checkbox("Creatures make up words of their own", &ownWords))
+					Language::setOwnWords(ownWords);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.");
 			}
 			// names for new creatures (historyManager.h nextDefaultName;
 			// owner, 2026-12-17: the player's own pattern and names, in
@@ -5194,20 +5246,28 @@ static void DrawPreferences() {
 				// (owner, 2026-12-01: the weather's motion beside the creatures')
 				static const std::pair<int, const char*> wrates[] = {{0, "Every frame"}, {30, "30 per second (default)"}, {20, "20 per second"},
 					{15, "15 per second"}, {12, "12 per second"}, {10, "10 per second (world pace)"}};
-				const int wnow = Weather::frameRate();
-				std::string wshown = fmt::format("{} per second", wnow);
-				for (auto& [r, n] : wrates)
-					if (r == wnow)
-						wshown = n;
-				ImGui::SetNextItemWidth(ratesW);
-				if (ImGui::BeginCombo("Weather frame rate", wshown.c_str())) {
+				auto steps = [&](const char* name, int rate, void (*set)(int), const char* tip) {
+					std::string rshown = fmt::format("{} per second", rate);
 					for (auto& [r, n] : wrates)
-						if (ImGui::Selectable(n, r == wnow))
-							Weather::setFrameRate(r);
-					ImGui::EndCombo();
-				}
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.");
+						if (r == rate)
+							rshown = n;
+					ImGui::SetNextItemWidth(ratesW);
+					if (ImGui::BeginCombo(name, rshown.c_str())) {
+						for (auto& [r, n] : wrates)
+							if (ImGui::Selectable(n, r == rate))
+								set(r);
+						ImGui::EndCombo();
+					}
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("%s", tip);
+				};
+				steps("Weather frame rate", Weather::frameRate(), Weather::setFrameRate,
+					"How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.");
+				// (owner, 2027-01-01: the same choice for the light in the water)
+				ImGui::BeginDisabled(!get_backend()->effectsReady() || !PictureEffects::on(PictureEffects::WATER));
+				steps("Water light frame rate", PictureEffects::frameRate(), PictureEffects::setFrameRate,
+					"How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.");
+				ImGui::EndDisabled();
 			}
 			ImGui::SeparatorText("Screen");
 			PrefCheck("Smooth scrolling", s_smooth_scrolling, "smooth-scrolling", "Glide to places and creatures you choose, instead of jumping");
@@ -5275,6 +5335,47 @@ static void DrawPreferences() {
 						"unticked, they open in the game window.\n"
 						"A kit on a monitor that is no longer connected always comes back into the game window.");
 					ImGui::Unindent();
+				}
+			}
+			// effects the graphics card makes (PictureEffects.h; owner, 2027-01-01)
+			ImGui::SeparatorText("Picture effects");
+			{
+				const bool can = get_backend()->effectsReady();
+				ImGui::BeginDisabled(!can);
+				auto effect = [&](const char* name, PictureEffects::Which w, const char* tip) {
+					bool now = PictureEffects::on(w);
+					if (ImGui::Checkbox(name, &now))
+						PictureEffects::set(w, now);
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("%s", tip);
+				};
+				effect("Leaves turn in autumn", PictureEffects::LEAVES,
+					"The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.");
+				effect("Light in the water", PictureEffects::WATER,
+					"Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.");
+				effect("Glow round bright things", PictureEffects::GLOW,
+					"Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.");
+#ifndef __ANDROID__
+				effect("Sharper when zoomed in", PictureEffects::SHARP,
+					"At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.");
+#endif // Android zoom is capped at 100% (c2-android74)
+				if (PictureEffects::snowMapHere())
+					effect("Snow settles where it would", PictureEffects::SNOW,
+						"As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.");
+				ImGui::EndDisabled();
+				if (!can) {
+					ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);
+					if (PictureEffects::gaveUp()) {
+						ImGui::TextWrapped("Zeetures closed while starting these last time, so they have been left out.");
+						if (ImGui::Button("Try Again Next Time"))
+							PictureEffects::tryAgain();
+					} else if (!PictureEffects::on(PictureEffects::LEAVES) && !PictureEffects::on(PictureEffects::WATER) && !PictureEffects::on(PictureEffects::GLOW) && !PictureEffects::on(PictureEffects::SHARP) && !(PictureEffects::snowMapHere() && PictureEffects::on(PictureEffects::SNOW))) {
+						if (ImGui::Button("Turn On When Zeetures Next Starts"))
+							for (auto w : {PictureEffects::LEAVES, PictureEffects::WATER, PictureEffects::GLOW, PictureEffects::SHARP, PictureEffects::SNOW})
+								PictureEffects::set(w, true);
+					} else
+						ImGui::TextWrapped("They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).");
+					ImGui::PopTextWrapPos();
 				}
 			}
 			ImGui::SeparatorText("Toolbars");

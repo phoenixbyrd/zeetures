@@ -169,6 +169,9 @@ public class Creatures2Activity extends SDLActivity {
         // before SDL loads and starts the native thread (also covers this
         // activity being restarted on its own after process death)
         SetupActivity.prepareNativeEnvironment();
+        // after an update, a Recents relaunch bypasses the Play
+        // screen: new art must still extract (c2-android74)
+        SetupActivity.startArtExtraction(this);
         super.onCreate(savedInstanceState);
     }
 
@@ -216,6 +219,13 @@ public class Creatures2Activity extends SDLActivity {
         }
         String askWorld = getIntent().getStringExtra(EXTRA_ASK_WORLD);
         String world = getIntent().getStringExtra(EXTRA_WORLD);
+        // c2-android74: recheck protection now -- a world given
+        // a password in-game, then relaunched from Recents with
+        // the retained intent, must still ask
+        if ((askWorld == null || askWorld.isEmpty())
+                && world != null && !world.isEmpty()
+                && SetupActivity.isProtectedWorld(paths, world))
+            askWorld = world;
         if (askWorld != null && !askWorld.isEmpty())
             args.add("--ask-world=" + askWorld);
         else if (world != null && !world.isEmpty())

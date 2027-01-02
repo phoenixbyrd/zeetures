@@ -209,9 +209,9 @@ Import the Borg Norns, and they live as one: they learn together, shield togethe
 Tick "Creatures can fly" in File > Preferences > World, then choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.
 Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in a heatwave those with wings on their bodies circle up on the warm air.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 In the Breed Builder, Test in Game puts one of your breed in the hand to try. They leave nothing behind: no young, and they are gone when the game closes.
 Press Tutorial in the Breed Builder for short lessons as you work, one step at a time, with a gold ring round what to press.
@@ -219,6 +219,22 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 
 # src/openc2e/Additions.cpp
 Additions
+
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+It needs the add-on "{1}", which isn't here any more.
+It couldn't be taken out.
+Give the pocket a name first.
+There is a pocket of that name already.
+There is nothing in the hand to put in.
+Creatures can't go in the bag.
+Lifts, doors, and vehicles can't go in the bag.
+Scenery and fixed machines can't go in the bag.
+That can't go in the bag.
+The hand is already holding something.
+Nobody knows who its parents are.
+There is nothing in the bag to pack.
+It couldn't be sent there.
 
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
@@ -579,6 +595,8 @@ Wet Nurse
 A father nurses a baby whose mother is not around.
 Follow My Leader
 One creature takes another by the hand.
+Stay a While
+Two mates stay hand in hand after their kiss.
 Weaned
 A baby who nursed at least three times grows into a child.
 The Birds and the Bees
@@ -705,6 +723,32 @@ Do as You're Told
 A creature does what you told them to, in words.
 How Do You Feel?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
+Tell Me Why
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+Shall We Dance?
+A creature dances.
+By Request
+Say "dance" to a creature, and they do.
+Strike Up the Band
+A creature dances to music you play.
+May I Have This Dance?
+Two creatures share a slow dance, hand in hand.
+Form an Orderly Queue
+Five creatures or more in one conga.
+Full Dance Floor
+Five creatures or more dance together.
+Not Afraid of Getting Wet
+A creature does the rain dance.
+Dance It Off
+Two who had fallen out dance together until they no longer mind each other.
+Stomping Ground
+A norn does the grendels' stomp.
+Family Footwork
+A creature picks up the favourite dance of their mother or father.
+Fleet of Foot
+A creature becomes a wonderful dancer, by dancing.
+Wake-Up Call
+Loud music wakes a creature who was fast asleep.
 Sound Advice
 A creature takes your answer as advice, tries it, and it goes well.
 A Word of Their Own
@@ -744,6 +788,8 @@ Every Sky
 See all eight kinds of weather in one world.
 Snowed In
 Snow lies on the ground.
+The Turn of the Leaf
+Autumn is at its height.
 After the Rain
 The desert blooms.
 Prickly Treat
@@ -770,6 +816,16 @@ Mirror Image
 A creature changed by the Metamorph Device hatches.
 Every Kit
 Open every kit at least once.
+Bigger on the Inside
+Have twenty things in the Bag of Holding at once.
+A Place for Everything
+Have things in three pockets of the Bag of Holding.
+Common Threads
+In the Bag of Holding's Space view, click a thing with five others like it.
+Seeing Double
+Copy an egg in the Bag of Holding.
+Forwarding Address
+Send something to another world from the Bag of Holding.
 The Lab Wakes
 Unlock the Cryolab.
 Cold Feet
@@ -835,17 +891,17 @@ A creature flew when you told it to.
 Everybody In!
 A creature swam when you told it to.
 A Queen Rises
-A female of the Hive-Mind Ettins comes of age.
+A female of the Hivemind Ettins comes of age.
 Some ettins answer to a queen.
 Long Live the Queen
 A hive's drones are there when their queen's need is met.
 What she needs, they need.
 One Mind
-A creature joins a hive mind.
+A creature joins a hivemind.
 Hive of Activity
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 Rival Hives
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 Something Stirs
 A grendel hatches.
 The Gadgeteer
@@ -860,8 +916,20 @@ Grumpy Old Grendel
 A Grouchy grendel goes grey.
 The Full Set
 All three kinds of grendel alive at once.
+Thick as Thieves
+Two children play, eat, or dance together so often that they become childhood friends.
+We Go Way Back
+Two childhood friends grow old, and are friends still.
+Childhood Sweethearts
+Two childhood friends have a baby together.
 Unlikely Friends
 A grendel and a norn become friends.
+Odd Couple
+An ettin becomes friends with a norn or a grendel.
+All for One
+A creature joins in when a friend picks a fight.
+The Better Part of Valour
+A creature walks away from someone they do not get on with.
 Change of Heart
 A Bulbous grendel won over by a norn stands up for them.
 A grendel, a norn, and a long kindness.
@@ -898,6 +966,15 @@ Something said the wrong way round.
 The Bell Remembers
 The temple bell's tune of ages names a line's oldest ancestor.
 Listen to the temple at the turn of the year.
+Weather Maker
+A creature does something because they believe that it changes the weather.
+Some creatures think the sky is listening.
+Common Knowledge
+Five creatures share the same superstition.
+What one believes, others may come to believe.
+Pigeon Logic
+A creature does something because they believe that it makes something good happen.
+It worked once. Surely it will work again.
 A Moment's Peace
 A creature presses the memorial stone.
 A Hundred Hatchings
@@ -1136,6 +1213,8 @@ Breed Traits
 Sounds
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+The genes of one of its parents are gone.
 only in Creatures 2
 they are not alive
 only a female can carry an egg
@@ -1247,6 +1326,23 @@ nnngh!
 {1}...um... {2}
 then hit {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+hand in hand
+danced when I was cross
+danced with my mate
+danced with somebody else
+a fall
+the rain
+switched off
+Favourite dance: the bop.
+Favourite dance: the high kicks.
+Favourite dance: the twirl.
+Favourite dance: the stomp.
+Favourite dance: the clockwork.
+A wonderful dancer.
+Dances it well.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 a sneezing cold
@@ -1263,7 +1359,6 @@ healing fruit
 rotten fruit
 a thing
 your hand
-a fall
 a walk
 a new place
 {1} (bad; night {2})
@@ -1415,7 +1510,11 @@ came apart
 long enough
 would not come
 danger ahead
-switched off
+hurt or afraid
+hands joined with its mate (after the kiss), out of reach
+hands joined with its mate (after the kiss)
+hands joined with its mate (kissing), out of reach
+hands joined with its mate (kissing)
 holds nobody's hand
 led by {1}, will {2#}, in step, {3} steps hand in hand
 led by {1}, will {2#}, standing hand in hand, {3} steps hand in hand
@@ -1423,6 +1522,15 @@ led by {1}, will {2#}, coming, {3} steps hand in hand
 leads {1}, will {2#}, in step, {3} steps hand in hand
 leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 leads {1}, will {2#}, coming, {3} steps hand in hand
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+Hiveminds
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -1495,11 +1603,11 @@ so the print is faint
 
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 Young queen of a hive
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 Hive drone
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 
 # src/openc2e/creatures/HomeostatMind.cpp
 Pain
@@ -1802,7 +1910,6 @@ is not Frankenstein's creature
 is mortal again, and can have young
 no longer has strange blood
 happens once; nothing to undo
-no living creature
 felt only the jolt
 is alive
 no body
@@ -1897,6 +2004,14 @@ Shuns grendels
 Keeps away from grendels.
 Minds machines
 Drawn to machines, and switches them on.
+Reads the room
+Learns what goes well with friends near, and what goes badly when outnumbered.
+Sees signs
+Thinks that what they did just before something good happened is what did it.
+Open to other kinds
+Slowly takes to creatures of other kinds that leave them in peace.
+Likes to dance
+Likes to dance.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -2159,6 +2274,8 @@ Learned from life
 
 # src/openc2e/creatures/Relationships.cpp
 a need
+ate with me
+played with me
 warmed up with me
 was shut in with me
 hurt me
@@ -2166,11 +2283,13 @@ punished me
 pleased me
 patted me
 slapped me
+woke me with a noise
 said no
 said yes
 gave me something that eased my
 brought me something that eased my
 eased my
+childhood friend
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -2454,6 +2573,130 @@ Build it in
 Uninstall it
 Cancel
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+Space
+My own order
+Name
+Most of
+Nothing
+Pocket
+Kind
+Add-on
+Anything
+What it does
+Parents
+Its parents aren't known here.
+The only parent is {1}.
+The parents are {1} and {2}.
+Same parents
+The same
+Bug
+Also a bug
+Critter
+Also a critter
+Dispenser
+Also a dispenser
+Drink
+Also a drink
+Egg
+Also an egg
+Also food
+Fruit
+Also a fruit
+Harmful bug
+Also a harmful bug
+Harmful critter
+Also a harmful critter
+Harmful plant
+Also a harmful plant
+Implement
+Also an implement
+Machine
+Also a machine
+Also medicine
+Plant
+Also a plant
+Seed
+Also a seed
+Toy
+Also a toy
+The same kind
+Also poisonous
+Also eases {1}
+Alike by:
+Group by:
+Search the bag...
+One thing poured out.
+{1} things poured out.
+Here, in the middle of the view
+At a place of yours
+Sent. It will be in the bag in {1} when you next open that world.
+You have no other world yet.
+Take out
+Pour it out
+Send it to a world
+Pack it as a set
+Packed: see the Sets page. What is in the bag stays there.
+Rename
+Rename it
+Move up
+Move down
+Remove the pocket
+What is in it stays, loose in the bag
+Something came from another world.
+{1} things came from another world.
+Click in the bag to put in what the hand holds.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+Gather these
+Put them back
+Bring the things like the chosen one round it
+Back to where they were
+Show everything
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+Loose in the bag
+Creatures 2 and Zeetures
+Empty. Drag things onto its name.
+Nothing in the bag is like that.
+{1} is in the bag.
+Twin
+Duplicate
+A twin's egg: the same genes, but a creature of their own.
+Another egg with the same genes: an identical twin, with their own name and life
+Another just like it
+Sibling
+A brother's or sister's egg, from the same parents.
+Another egg of the same parents, with their genes mixed afresh
+Put in a pocket...
+New pocket...
+Throw away
+A new pocket
+What is the pocket called?
+Make it
+Throw one of these away for good?
+Throw it away for good?
+Throw it away
+Keep it
+Pour out these...
+Pour out all...
+Send these to a world...
+Send all to a world...
+Pack these as a set...
+Pack all as a set...
+What is the set called?
+Pack
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+Put a copy in the bag
+It's in the bag.
+Forget this set
+Forget this set for good?
+Forget it
+Things
+Sets
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 no drawing facing right with its joints
@@ -2536,7 +2779,6 @@ Put a Male in the Hand
 Project v
 New breed
 their name (Sapphire Norns)
-Make it
 Open
 Projects are kept in {1=}
 This same breed in the seven simple steps.
@@ -2690,7 +2932,6 @@ Females are the same, until you change something with Female on.
 Make a new breed: Project > New breed, with a name and a species. Each breed is a project of its own, saved as you go.
 Rules
 Colour
-Egg
 Voice
 Description
 Breed Builder   -   {1} (project)
@@ -3039,7 +3280,6 @@ No problems found.
 Everything is done.
 Close
 About the breed
-Name
 Made by
 you, as you would like to be known
 Version
@@ -3403,6 +3643,7 @@ a mixture
 bulbous grendels
 Boney grendels
 Grouchy grendels
+Usual in every kind
 Usual in {1}
 Never.
 A little.
@@ -3493,7 +3734,6 @@ Chemical 3
 Amount 3
 Chemical 4
 Amount 4
-Kind
 Part
 Breed
 Lobe 1
@@ -3524,7 +3764,6 @@ Organs
 Only those changed
 {1} genes, {2#} shown
 No.
-What it does
 In
 Changed by
 taken out
@@ -3921,7 +4160,7 @@ They take on some of the stress they soothe.
 Guardian
 Goes after whoever hurts a baby or a child.
 They tire and hunger sooner, and fights hurt more.
-Hive mind
+Hivemind
 What one of the hive learns, the others learn too.
 They feel a little of each other's pain.
 Came with the Builder
@@ -3950,7 +4189,6 @@ Couldn't move {1} to the {2}, so they are still here.
 My Norns
 Couldn't make a folder for the new breed.
 Advanced
-Duplicate
 Delete...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
 Carry on with one of yours
@@ -4608,6 +4846,8 @@ Ecology Kit
 Cryolab
 Achievements Kit
 Achievements
+Bag of Holding
+Bag
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 Births
 Pregnancies
@@ -4696,9 +4936,9 @@ Day {1#}
 Year {1#}
 Health:
 Health: choose a creature to see how they are
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
 {1}'s heartbeat: faint, about {2#} a minute
 {1}'s heartbeat: racing, about {2#} a minute
 {1}'s heartbeat: quickened, about {2#} a minute
@@ -4874,6 +5114,7 @@ Injector
 Agent Injector: add objects to the world
 Chronicles Kit: the world's history and statistics
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 Achievements Kit: what this world, and you in every world, have achieved
 Cryolab: change the creature frozen in the cryo cabinet, then thaw them
@@ -4894,7 +5135,6 @@ Zoom: the size of the view (also Ctrl+wheel; Ctrl+0 for actual size)
 Speed:
 Game speed: how fast the world runs (1x is normal, up to 10x).
 The world is busy and is running at about {1#}x.
-Space
 Tab
 Insert
 Home
@@ -5011,6 +5251,8 @@ Creatures can swim
 Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches "swim".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > What creatures need.
 Creatures hold hands
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
+Creatures dance
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
 Creatures have quirks
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
 Coats have gifts and drawbacks
@@ -5045,8 +5287,8 @@ Creatures' words in bubbles (their voices go on; Bibble under Sound)
 Every creature
 Selected creature only
 Thought bubbles
-Signs over hive minds
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+Signs over creatures
+Small signs over creatures' heads. Unticked, none are shown.
 The eye's lids:
 Blink, droop when sleepy, close in sleep
 No blinking: only droop and close with sleep
@@ -5081,6 +5323,8 @@ A word heard a few times comes out as its start run into the creature's own soun
 Language
 Words can be forgotten
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
+Creatures make up words of their own
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
 Names for new creatures
 Norn 0005 (as before)
 {{breed}} {{number}}
@@ -5130,7 +5374,9 @@ Every frame
 15 per second
 12 per second
 Weather frame rate
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+Water light frame rate
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
 Screen
 Smooth scrolling
 Glide to places and creatures you choose, instead of jumping
@@ -5153,6 +5399,21 @@ Drag a kit, the Creature's View, or this window by its title bar out of the game
 Kits leave the game window once Zeetures is started again.
 Remember where kit windows were
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
+Picture effects
+Leaves turn in autumn
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+Light in the water
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+Glow round bright things
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+Sharper when zoomed in
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+Snow settles where it would
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+Zeetures closed while starting these last time, so they have been left out.
+Try Again Next Time
+Turn On When Zeetures Next Starts
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
 Text labels under the buttons
 Tips
 Show a tip when Zeetures starts
@@ -5211,6 +5472,7 @@ Learned a first word: "{1}."
 Knew {1} words.
 Learned every word at once (the Stone of Knowledge).
 Became friends with {1}.
+Became childhood friends with {1}.
 Came to dislike {1}.
 Came to fear {1}.
 Was photographed.
@@ -5274,8 +5536,8 @@ Recording a clip.\nClick here to stop.
 Recording a clip.\nClick here or press {1} to stop.
 Record a Clip
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
 Stop
 {1#} seconds
 Start recording
@@ -5524,10 +5786,6 @@ one creature
 medicine or the immune system
 a need (eased or raised)
 body chemistry
-Harmful plant
-Harmful bug
-Harmful critter
-Dispenser
 Media box
 Something
 To {1}
@@ -5543,6 +5801,14 @@ It eases {1}. No creature needs that much right now.
 It would help {1#} of the {2#} creature now.
 It would help {1#} of the {2#} creatures now.
 {1} more
+Object
+Poisonous.
+Very filling.
+Food.
+A little food.
+Medicine.
+Eases {1}.
+Eases {1} and {2}.
 Poisonous
 Very filling
 A little food
@@ -5782,12 +6048,16 @@ Germ
 In the Science Kit's Biochemistry and Syringe: {1}.\nThe Doctor page and the Ecology Kit's Analyse page show what each thing gives.
 This creature has died.
 Overall health
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+Organs: {1#}% on average.
+Illness takes off {1#}%.
+Drive {1}
+Needs at the full (taking off {1#}%): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-Held back by their weakest organ, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+Their weakest organ, {1}, is at {2#}%.
 Inherited trouble
 Breeding and eggs
 just now
@@ -5813,7 +6083,6 @@ Antibody {1#} against the germs' Antigen {2#}: {3#} of the {4#} the creature nee
 Immune for now to {1}.
 Weakest organs
 All {1#} organs in the Science Kit
-Drive {1}
 Dryness
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
 The longer, the stronger the need. Striped: urgent.
@@ -6013,6 +6282,7 @@ stay near {1}
 go to nurse from {1}
 go to nurse {1}
 go where a quirk leads them
+go where a superstition leads them
 go back to the water
 go to something that eases pain
 go to a favourite place {1}
@@ -6020,6 +6290,8 @@ leave a room they dislike (breathless)
 leave a room they dislike ({1})
 explore a room they have not been in
 do as they were told
+away from
+shy of
 the scent of a female norn
 the scent of a male norn
 the scent of a female grendel
@@ -6065,7 +6337,9 @@ sharing food with {1}
 caring for {1}
 standing up for the young
 standing up for {1}
+joining in with {1}
 to nurse
+a superstition of theirs
 shade from the sun
 a quirk of theirs: {1}
 something they feel like doing
@@ -6113,6 +6387,7 @@ They can't do that here just now.
 They thought about it, but wanted something else more.
 They did as they were told.
 You told them "{1=}" {2} ago. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
 you told them to
 following the scent of {1}
 to get out of the water
@@ -6132,6 +6407,9 @@ tried {1} times; little to gain
 {1}; slapped for it {2} times
 {1}; tickled for it {2} time
 {1}; tickled for it {2} times
+they are outnumbered, and were hit back
+they are outnumbered
+they have friends by them
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
 You slapped them {1} ago. They take it to be for this: {2}.
@@ -6147,6 +6425,41 @@ done {1} times to this kind of thing\n  {2}
 your word
 Doing: {1}
 Doing: {1} (done; about to choose again)
+Superstitions
+stop the rain
+make it rain
+end a storm
+bring a storm
+end a heatwave
+bring a heatwave
+stop the snow
+make it snow
+bring the morning
+bring the night
+make the hand go away
+make the hand come
+make food turn up
+bring a friend
+make an enemy leave
+get well
+stop hurting
+feel less afraid
+feel less lonely
+To {1}: {2}.
+To {1}: {2} the {3}.
+They wonder if it works.
+They think it works.
+They believe in it.
+They are certain of it.
+It has seemed to work once.
+It has seemed to work twice.
+It has seemed to work {1} times.
+It has not worked for them yet.
+They have only seen others do it.
+Nobody else thinks so.
+{1} other thinks so too.
+{1} others think so too.
+This time they are leaving it out, to see.
 They have not learned anything from experience yet.
 (by themselves)
 What they expect from each, against their usual result: blue + better, orange - worse. Dot size: how often.
@@ -6162,6 +6475,12 @@ you tickled them for it {1} times
 eases {1} by {2#}%
 raises {1} by {2#}%
 changes nothing they can tell
+When outnumbered
+When even
+With friends near
+{1} (only seen in others):
+{1} ({2} time):
+{1} ({2} times):
 Names in pink are creatures this creature knows one by one.
 No map to show here.
 The world as they remember it:
@@ -6230,6 +6549,8 @@ Waiting for their next sleep, strongest first:
 Not enough time has passed to show their mood.
 {1} ago: {2#}% content, most of all {3} ({4#}%)\n(the line: how content they have been; the colour below: their strongest need at the time)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
+Forget
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
 Learning to talk
 "{1}" (takes it for {2})
 Phrases of up to {1#} word
@@ -6294,7 +6615,7 @@ What they are doing this moment (changes often)
 Awake
 Awake or asleep
 Awake, asleep, or unconscious
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
 Ailment
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
 Pregnant
@@ -6306,7 +6627,6 @@ Illnesses their antibodies keep off for now
 Gen.
 Generation
 Generations back to the first creatures (0: no parents)
-Parents
 Their mother and father
 Children
 How many children they have had
@@ -6394,7 +6714,6 @@ No photos yet. The camera frames the creature where they stand; the boxes above 
 delete photo
 Delete this photo for good?
 Delete it
-Keep it
 Egg laid
 Unconscious
 Came round
@@ -6472,7 +6791,6 @@ related in {1} more ways
 This creature
 Sister
 Brother
-Sibling
 Half-sister
 Half-brother
 Half-sibling
@@ -6585,6 +6903,7 @@ Relationships
 Life Story
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
 fears us
 nothing yet
 {1} feels
@@ -6603,11 +6922,15 @@ Of {1#} creatures, {2#} like you, {3#} dislike you, and {4#} have not met you ye
 Everyone is in both lists. Click a creature to select them and go to them.
 Reset view
 {1} and the hand (close kin)
+{1} and the hand (distant kin)
 {1} and the hand
 {1} and {2} (close kin)
+{1} and {2} (distant kin)
 has not met it
 has not met them
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
+friends since childhood
+childhood friendship {1#}%
 Imprinted on it as a baby: this never fades.
 The hand is you: how you feel about {1} is up to you.
 Click to select {1}
@@ -6644,7 +6967,7 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 {1} -> {2}  (rate {3#})
 {1} at organ {2#} tissue {3#} locus {4#}  (threshold {5#}, gain {6#})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
-body part {1#} breed {2}  (species {3})
+body part {1#} breed {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 action {1#}, drive {2#}, level {3#}
 clock rate {1#}, life force {2#}, damage rate {3#}
@@ -6781,7 +7104,6 @@ Back to the words before {1}
 Meaning
 Word
 What to do
-Things
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word

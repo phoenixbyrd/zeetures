@@ -104,8 +104,12 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**부드러운 스크롤**(파일 > 환경 설정 > 화면): 장소나 생물로 갈 때 화면이 건너뛰지 않고 미끄러지듯 움직여요.
 **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
 	**생물 프레임 속도**(파일 > 환경 설정 > 화면): 생물이 화면에서 얼마나 자주 움직이는지 정해요. “초당 5”는 원작 게임 방식으로, 포즈에서 포즈로 건너뛰어요. 그보다 높으면 생물이 포즈 사이를 부드럽게 움직이며, 초당 10번, 15번(기본값), 20번, 30번, 60번 그려져요. 월드의 다른 물건은 초당 약 10번 바뀌므로 낮은 속도가 더 잘 어울려요. 모든 품종에 적용돼요.
-**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
-	**날씨 프레임 속도**(파일 > 환경 설정 > 화면): 비, 우박, 눈, 먼지, 구름이 화면에서 얼마나 자주 움직이는지 정해요. “매 프레임”(기본값)은 화면이 허용하는 만큼 부드러워요. 초당 30번, 20번, 15번, 12번, 10번을 고르면 중간에 멈춰 있다가 단계적으로 움직여서 생물의 움직임에 더 가까워져요. 월드마다 따로 저장돼요.
+**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen. Every frame is as smooth as the screen allows; 30 (the default), 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+	**날씨 프레임 속도**(파일 > 환경 설정 > 화면): 비, 우박, 눈, 먼지, 구름, 뜨거운 공기의 아지랑이가 화면에서 얼마나 자주 움직이는지 정해요. “매 프레임”은 화면이 허용하는 만큼 부드러워요. 초당 30번(기본값), 20번, 15번, 12번, 10번을 고르면 중간에 멈춰 있다가 단계적으로 움직여서 생물의 움직임에 더 가까워져요. 월드마다 따로 저장돼요.
+**Water light frame rate** (File > Preferences > Display): the same choices for the light that plays in the water (see [[Time, seasons, and weather]]). One choice for every world.
+	**물속 빛 프레임 속도**(파일 > 환경 설정 > 화면): 물속에서 일렁이는 빛([[Time, seasons, and weather]] 참고)에도 같은 선택지가 있어요. 한 번 고르면 모든 월드에 적용돼요.
+**Sharper when zoomed in** (File > Preferences > Display, under Picture effects): at 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur, on graphics cards that can do it.
+	**확대해도 선명하게**(파일 > 환경 설정 > 화면의 “화면 효과”): 150%, 200%, 300%에서 월드를 부드럽게 흐리는 대신 가장자리를 또렷하게 확대해요. 이 기능을 지원하는 그래픽 카드에서 쓸 수 있어요.
 **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 	**물건 툴팁**(파일 > 환경 설정 > 화면): 손이 올라가 있는 물건의 이름을 보여 줘요.
 
@@ -208,8 +212,8 @@ Recording a clip
 	클립 녹화하기
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 	도움말 > 클립 녹화는 몇 초 동안의 플레이를 촬영해 바탕 화면에 클립을 만들어요. Zeetures를 만드는 사람들에게 무엇이 잘못됐는지 보여 주거나, 누구에게든 무언가를 보여 줄 때 쓰세요. 클립은 움직이는 그림(GIF)이라서 어느 브라우저에서나, 그리고 GitHub나 Discord의 메시지에서도 재생돼요.
-**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
-	**녹화:** **녹화 시작** 또는 F9 키를 누르세요. 창이 비켜나고 메뉴 표시줄 오른쪽 끝에 빨간 점과 초 단위 시간이 나타나요. 멈추려면 F9 키를 다시 누르거나 점을 클릭하세요. 1분이 지나면 저절로 멈춰요.
+**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
+	**녹화:** **녹화 시작** 또는 F9 키를 누르세요. 창이 비켜나고 메뉴 표시줄 오른쪽 끝에 빨간 점과 초 단위 시간이 나타나요. 멈추려면 F9 키를 다시 누르거나 점을 클릭하세요. 2분이 지나면 저절로 멈춰요.
 **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 	**지나간 장면 녹화:** **마지막 30초를 항상 보관**을 선택하면 Zeetures가 방금 본 장면을 늘 기억해 둬요. 신기한 일이 생기면 F10 키나 **마지막 30초 저장**을 누르세요. 선택하기 전에는 꺼져 있고, 컴퓨터 메모리를 조금 써요(화면이 많이 움직일 때 최대 160 MB). 저장하기 전에는 아무것도 파일로 쓰지 않아요.
 **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
@@ -322,8 +326,8 @@ Favourites
 	**속도:** 월드가 흐르는 빠르기예요. 화살표로 0.5씩 바꾸거나 0.5부터 10까지 숫자를 입력하세요. 북적이는 월드는 원하는 속도에 못 미칠 수 있고, 툴팁이 실제 속도를 알려 줘요.
 Special
 	특별
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	[[Achievements Kit]]의 메달과, 플레이하면서 월드가 잠금 해제하는 버튼이 있어요. 버튼은 잠금이 풀려야 나타나요.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], [[Achievements Kit]]의 메달이 있고, 그다음에는 플레이하면서 월드가 잠금 해제하는 버튼이 있어요. 버튼은 잠금이 풀려야 나타나요.
 
 # The status bar and notices
 The status bar and notices
@@ -338,8 +342,8 @@ From left to right, along the foot of the window:
 	**최소화한 키트:** 작은 버튼으로 있고, 누르면 다시 열려요.
 **Notices,** newest on the right.
 	**알림:** 가장 새것이 오른쪽에 있어요.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**선택한 생물의 건강:** 가장 약한 장기를 해골부터 웃는 얼굴까지의 막대로 보여 줘요. 생물이 기절했거나 장기가 망가지고 있으면 깜빡여요. 옆에서는 심장이 뛰는데, 놀라거나 힘을 쓰면 더 빨라져요.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**선택한 생물의 건강:** 전반적인 건강([[Health Kit]] 참고)을 해골부터 웃는 얼굴까지의 막대로 보여 줘요. 생물이 기절했거나 몹시 아프거나 장기가 망가지고 있으면 깜빡여요. 옆에서는 심장이 뛰는데, 놀라거나 힘을 쓰면 더 빨라져요.
 Notices
 	알림
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -378,12 +382,12 @@ Preferences
 	환경 설정
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 	파일 > 환경 설정은 설정을 아홉 개 구역으로 한 창에 모아 놓았어요. 각 설정은 바로 적용되고 플레이 중인 월드와 함께 저장돼요. 월드마다 따로예요. 창 아래쪽의 **새 월드에 사용**을 누르지 않으면 새 월드는 모두 처음 상태로 시작해요. 누르면 그때부터 새 월드는 지금 월드의 설정으로 시작해요(“기본값 사용”은 게임 고유의 설정으로 되돌려요). 기본 월드로 만든 월드는 그 월드의 설정을 가져와요. 어느 경우든 “새 월드” 창에서 다른 설정으로 시작하게 할 수 있어요. 옆의 **복사...**는 지금 월드의 설정을 다른 월드 하나나 다른 모든 월드에 복사해요. **파일로 저장...**은 단축키까지 포함한 설정을 이름 붙인 파일로 원하는 곳(백업 드라이브, 또는 플레이하는 사람마다 하나씩)에 보관하고, **파일에서 불러오기...**는 확인을 거쳐 지금 월드에 적용한 뒤 월드를 저장하고 그 설정으로 다시 열어요. 시작할 때 열 월드, 업데이트, 단어를 모든 월드에 함께 쓰는지, 색각 이상을 위한 색과 표시, 시작할 때의 오늘의 팁만은 모든 월드에 공통이에요.
-**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-	**화면:** 월드의 글자([[Words and languages]] 참고), 생물과 날씨의 프레임 속도, 부드러운 스크롤, 화면이 생물을 따라가는 방식(가장자리에서만 움직이거나 늘 가운데에 두기), 스크롤 막대, 색각 이상을 위한 색과 표시([[Colour-blind colours and marks]] 참고), 물건 툴팁, 전체 화면, 도구 모음과 글자 표시, 시작할 때의 오늘의 팁.
+**Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+	**화면:** 월드의 글자([[Words and languages]] 참고), 생물과 날씨와 물속 빛의 프레임 속도, 부드러운 스크롤, 화면이 생물을 따라가는 방식(가장자리에서만 움직이거나 늘 가운데에 두기), 스크롤 막대, 화면 효과([[Time, seasons, and weather]] 참고), 색각 이상을 위한 색과 표시([[Colour-blind colours and marks]] 참고), 물건 툴팁, 전체 화면, 도구 모음과 글자 표시, 시작할 때의 오늘의 팁.
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**소리:** 배경 음악, 월드 소리(기계, 물건, 생물의 소음), 비블어(생물의 말소리): 각각 들을지와 크기를 정해요.
-**Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
-	**생물:** 말풍선과 생각 풍선, 군체 의식을 공유하는 생물 위의 표시, 생물의 시점(눈꺼풀: 깜빡임, 깜빡임 없이 처지고 잘 때만 감김, 또는 항상 뜸. 생물 자신의 모습, 말풍선, 제목의 이름을 보여 줄지, 그리고 크기), 머리가 손을 따라갈지, 갓 태어난 생물의 색을 더 선명하게 할지(선택을 해제하지 않으면 켜져 있어요. 아기는 어린이로 자랄 때까지 채도가 두 배예요), 색 유전자로 물들일지(선택을 해제하지 않으면 켜져 있어요. [[Breeding and eggs]]을 참고하세요), 아기가 첫 말을 할지, 배우는 중인 단어가 조금 틀리게 나올지([[Talking to creatures]] 참고), 단어를 잊을 수 있는지([[Learning to talk]] 참고).
+**Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+	**생물:** 말풍선과 생각 풍선, 생물 머리 위의 작은 표시(종류마다 확인란이 따로 있어요), 생물의 시점(눈꺼풀: 깜빡임, 깜빡임 없이 처지고 잘 때만 감김, 또는 항상 뜸. 생물 자신의 모습, 말풍선, 제목의 이름을 보여 줄지, 그리고 크기), 머리가 손을 따라갈지, 갓 태어난 생물의 색을 더 선명하게 할지(선택을 해제하지 않으면 켜져 있어요. 아기는 어린이로 자랄 때까지 채도가 두 배예요), 색 유전자로 물들일지(선택을 해제하지 않으면 켜져 있어요. [[Breeding and eggs]]을 참고하세요), 아기가 첫 말을 할지, 배우는 중인 단어가 조금 틀리게 나올지([[Talking to creatures]] 참고), 단어를 잊을 수 있는지([[Learning to talk]] 참고).
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**단어:** 생물이 배우고 학습 컴퓨터가 보여 주는 단어예요. [[Words and languages]]를 참고하세요.
 **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
@@ -608,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“Stay”**(가만히 있어)는 생물에게 약 15초 동안 그 자리에 서서 보던 것을(돌아봤다면 나를) 계속 보라고 부탁해요. 다른 동사를 따르는 생물은 “stay”도 똑같이 잘 따르고, 간지럽히기와 때리기로 가르치는 방법도 같아요. 강한 욕구(통증, 두려움, 배고픔)가 생기면 그래도 자리를 떠요. 동사 컴퓨터가 게임 고유의 단어 다음에 가르쳐요.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“Fly”**(날아)는 날 수 있는 생물([[Flying]] 참고)을 날려 보내요: 멀지 않은 횃대로, 또는 물건 이름과 함께면(“fly toy”) 생물이 그것을 볼 수 있거나 어디 있는지 기억할 때 그리로요. **“Swim”**(헤엄쳐)은 생물을 걸어갈 수 있는 가장 가까운 물로 보내서 한동안 헤엄치게 해요. 이미 물속에 있으면 계속 헤엄쳐요. 초보자도 가요. 그렇게 배우니까요. 하지만 물을 무서워하게 된 생물이나 너무 피곤한 생물은 안 가요. 둘 다 “stay”만큼 잘 따르지만, 파일 > 환경 설정 > 월드에서 해당 항목이 선택되어 있을 때만이에요. 선택되어 있지 않으면 동사 컴퓨터에서 그 단어가 빠지고 아무도 쓰지 않아요. 생물도 날거나 헤엄치는 동안 그 단어를 말해요.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”**(춤춰)라고 말하면 생물에게 춤을 추라고 부탁해요([[Dancing]] 참고). 이 단어를 가르치는 기계는 없어요. 춤추고 있을 때 말해 주면 가장 빨리 배워요.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	동사는 명령이 아니라 제안이에요. 생물이 따를지는 다음에 달려 있어요.
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -624,6 +630,8 @@ Answering them
 	대답해 주기
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**기분을 물어보세요.** 느낌 단어에 물음표를 붙여 입력하면(“sleepy?”, “Alice hungry?”) 얼마나 강하게 느끼는지 알려 줘요: “no”, “yes sleepy”, 또는 약한 것부터 “very”, “really”, “seriously”, “intensely”, “extremely sleepy”. 아는 단어만 쓸 수 있어서 더 강한 단어가 하나도 없는 생물은 “very”를 시도해요. 그 느낌의 단어를 모르면 “?”라고 대답해요.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**왜 그런 기분인지 물어보세요.** “why”(왜)와 감정을 입력하면(“why sad”(왜 슬퍼), “Alice why hungry”(Alice, 왜 배고파)) 그런 기분이 든 이유를 말해 줘요. “grendel hit me”(그렌델이 나를 때렸어), “no food”(음식이 없어), “no norn”(노른이 없어)처럼요. 생각 풍선에 그림으로도 나오니, 아는 말이 적은 생물도 대답할 수 있어요. 이유는 언제나 지난 5분 안에 그 생물이 겪은 일이거나 지금 그러한 일이에요. 자기를 때리거나 겁주거나 짜증 나게 한 것, 먹거나 마시거나 가지고 놀 것이 보이지 않는 것, 곁에 아무도 없는 것, 또는 너무 많은 것이에요. 그런 기분이 아닌 생물은 “no”(아니)라고 하고, 이유를 모르는 생물은 기분만 말하며 머리 위에 물음표가 떠요.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	생물이 필요한 것을 말하거나(“hungry”, “tired”), 얼마나 강하게 느끼는지 말하거나, “why”(왜)라고 물었을 때 이유를 말하면, 약 15초 안에 **then**(그러면)으로 시작해 대답하세요: “then eat food”, “then rest”. 여전히 제안이지만, 생물이 청한 제안이에요.
 **They weigh it more** than the same words said without "then."
@@ -776,6 +784,10 @@ A colony's own words
 	무리만의 단어
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**자기들만의 단어.** 청소년 이상의 생물은 어떤 물건의 단어를 모르면 자기 목소리로 내는 소리로 자기들 말의 단어를 지어내기도 해요. 자판기를 “boba”라고 부르는 식이에요. 그 말을 들은 다른 생물은 직접 가르친 이름처럼 배울 수 있어요([[Names of your own]] 참고).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**올바른 단어가 이겨요.** 어떤 물건을 부르는 게임의 단어를 가르치면 지어낸 단어는 점점 흐려져요. 플레이어의 목소리가 가장 효과가 크고, 학습 기계도 도움이 되며, 다른 생물의 말은 플레이어 목소리의 절반쯤 효과가 있어요. 사이를 두고 세 번쯤 가르치면 지어낸 단어를 더는 말하지 않고(바로 이어서 같은 단어를 말하면 3분의 1번으로만 쳐요), 여섯 번쯤이면 완전히 잊어요.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**올바른 단어를 아는 생물**이나 거의 다 익힌 생물은 그 물건의 단어를 지어내지 않고, 다른 생물이 지어낸 단어도 배우지 않아요.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**결국 하나로 모여요.** 생물이 자기도 이미 쓰는 이름을 들으면, 둘 다 그 물건의 다른 이름을 버려요. 그래서 함께 이야기하는 무리는 곧 한 가지 이름으로 부르게 돼요.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -784,6 +796,8 @@ A colony's own words
 	**어린 생물은 가장 흔한 단어를 따라요.** 아기, 어린이, 청소년은 경쟁하는 다른 이름을 다 자란 생물보다 두 배 빨리 잊어요.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	마음 키트의 “단어” 페이지에는 **무리가 붙인 물건 이름**이 나오고, 이름마다 몇 마리가 쓰는지, 대부분 어디에 있는지도 보여요.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**아예 멈추려면** 파일 > 환경 설정 > 생물에서 **생물이 자기들만의 단어를 지어냄**의 선택을 해제하세요. 새 단어를 지어내지 않고, 이미 지어낸 단어도 다시 선택할 때까지 말하지 않아요. 플레이어가 직접 가르친 이름에는 아무 영향이 없어요.
 Mistakes and growing up
 	실수와 성장
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -832,8 +846,10 @@ Other signs
 	**얼굴:** 생물은 화, 괴로움, 만족 같은 것을 느끼는 대로 표정에 드러내요. 일부 애드온 품종과 첫 번째 게임용으로 만든 품종은 표정이 더 적어요.
 **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
 	**재채기와 기침:** 아픈 거예요. [[Illness and medicine]]을 참고하세요.
-**A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
-	**머리 위의 벌집 칸:** 군체 의식을 공유하고 있고, 군체마다 색이 달라요. 생물이 합류하면 칸이 자라나고, 생물 사이에 배움이 오가면 밝아져요. 숨기려면 파일 > 환경 설정 > 생물 > 군체 의식 표시의 선택을 해제하세요.
+**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+	**머리 위의 벌집 칸:** 군체 의식을 공유하고 있고, 군체마다 색이 달라요. 생물이 합류하면 칸이 자라나고, 생물 사이에 배움이 오가면 밝아져요. 숨기려면 파일 > 환경 설정 > 생물 > 군체 의식의 선택을 해제하세요(이 확인란은 군체 의식이 있는 품종을 설치했거나 월드에 군체 의식을 지닌 생물이 있으면 나와요).
+**A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
+	**머리 위의 하트:** 방금 짝짓기했어요. 작은 하트들로 터지고 3초 뒤에 사라져요. 숨기려면 파일 > 환경 설정 > 생물 > 짝짓기 하트의 선택을 해제하세요. “생물 위의 표시”를 해제하면 이런 표시가 모두 숨겨져요.
 
 # What creatures need
 What creatures need
@@ -934,6 +950,22 @@ Learning
 	**본능으로.** 유전자가 어렴풋한 첫 짐작을 주지만, 경험이 그것을 뒤집어요.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**열매에서.** 생물은 화산의 열매가 통증을 덜어 주고, 썩은 열매는 탈이 난다는 것을 배울 수 있어요.
+Superstitions
+	미신
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	1948년에 심리학자 B. F. 스키너는 비둘기들이 무엇을 하든 상관없이 시계에 맞춰 일정한 간격으로 먹이를 주었어요. 그러자 비둘기 대부분이 먹이가 나왔을 때 하던 행동을 자꾸 되풀이하게 됐어요. 한 마리는 빙글빙글 돌았고, 다른 한 마리는 머리를 흔들었어요. 생물도 마찬가지예요. 좋은 일이 생기면 바로 직전에 하던 일 덕분이라고 여기기도 해요. 장난감을 밀었더니 비가 그쳤다는 식이에요. 효과가 있는 듯할수록 더 확신하고, 다음에 같은 일을 바랄 때 가서 또 그 일을 해요. 대개는 생물이 한 일과 아무 상관이 없어요.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**무엇에 대한 미신인지:** 날씨가 바뀌는 것, 아침이 오는 것, 음식이 나타나는 것, 친구가 들르는 것, 적이 떠나는 것, 손이 오거나 가는 것, 병이 낫는 것, 또는 아픔이나 두려움이나 외로움이 지나가는 것이에요.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**그러려고 하는 일:** 어떤 종류의 물건을 밀거나 당기거나 멈추기, 필요한 것 말하기, 꼼지락거리기, 또는 한쪽으로 걷기예요.
+**Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+	**의심:** 효과가 없을 때마다 믿음이 조금씩 줄어요. 호기심 많은 생물은 어떻게 되나 보려고 일부러 하지 않을 때도 있어요.
+**Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+	**다른 생물:** 지켜보던 생물이 직접 해 보기도 하고, 함께 하는 생물끼리는 서로 더 좋아하게 돼요. 그래서 한 가족이나 무리 전체가 같은 습관을 갖게 될 수도 있고, 아무도 갖지 않을 수도 있어요.
+**Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+	**잘 믿는 생물:** 겁 많은 생물과 미신을 잘 믿는 생물이 가장 쉽게 믿어요. 이런 성향은 “징조를 믿음” 방식으로 유전자에도 담겨 있어요.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	무엇을 믿게 되는지는 월드마다 달라요. [[Mind Kit]]의 “배운 것” 페이지에는 생물이 무엇을 믿고 얼마나 확신하는지 나와요.
 Remembering places
 	장소 기억하기
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -1248,8 +1280,40 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	친구가 가까이 있으면 두려움과 스트레스가 풀려요(익숙한 장난감을 가지고 놀 때처럼요. [[What creatures need]] 참고). 짝이 곁에 없으면 그리워해요.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	서로 싫어하거나 두려워하는 둘은 임신으로 이어지지 않고, 좋아하는 상대라면 더 잘 이어져요.
-Those raised together as children are less drawn to each other later.
-	어린이 때 함께 자란 생물끼리는 나중에 서로에게 덜 끌려요.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	함께 자란 가까운 가족은 나중에 서로에게 덜 끌려요. 친족이 아니거나 먼 친족일 뿐인 소꿉친구는 그렇지 않아요.
+Childhood friends
+	소꿉친구
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	아기와 어린이가 함께 즐거운 시간을 보내면 소꿉친구가 돼요. 같은 장난감으로 열 번쯤 같이 놀면 되고, 나란히 먹은 끼니, 춤, 친절한 행동도 함께 쳐요. 그냥 같이 있는 것도 도움이 되지만, 그것만으로는 어린 시절이 거의 다 걸려요.
+Childhood friends like each other more, and become friends more easily.
+	소꿉친구는 서로를 더 좋아하고, 더 쉽게 친구가 돼요.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	이 사이는 평생 가요. 아무리 오래 떨어져 있어도 서로를 계속 좋아하고, 다시 만나면 반가워해요.
+A child does not make friends this way with someone they dislike or fear.
+	어린이는 싫어하거나 무서워하는 상대와는 이렇게 친해지지 않아요.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	노른, 그렌델, 에틴은 서로 종족이 달라도 소꿉친구가 될 수 있어요. 다만 더 오래 걸려요.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	두 어린이가 얼마나 친해졌는지 보려면 [[Owner's Kit]]의 “관계” 페이지에 있는 관계도에서 둘 중 하나에 포인터를 올리세요.
+Family
+	가족
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	친족은 함께 있으면서 서로를 좋아하게 되고, 그 마음의 일부는 떨어져 있어도 남아요. 어릴 때 함께 보낸 시간은 더 크게 쳐요. 부모와 자식 사이, 형제자매 사이에서 가장 강하고, 조부모, 부모의 형제자매, 반형제자매는 그 절반쯤, 사촌은 4분의 1이며, 더 먼 친족은 그보다도 약해요. 친구가 되려면 그래도 서로에게 잘해야 하고, 가까운 가족을 좋아한다고 해서 짝짓기할 가능성이 커지는 일은 절대 없어요.
+Company, good and bad
+	좋은 상대, 싫은 상대
+**Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+	**비좁음:** 친구에게서는 낯선 상대의 절반만큼만 비좁음을 느끼고, 싫어하거나 무서워하는 상대에게서는 두 배로 느껴요. 외로움은 반대예요. 친구와 있으면 가장 많이 덜어지고, 적과 있으면 거의 덜어지지 않아요.
+**Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+	**때리거나 떠나거나:** 싫어하는 상대가 가까이 있으면 성미가 불같고 대담한 생물은 때리기 쉽고, 겁 많고 차분한 생물은 자리를 뜨기 쉬워요.
+**Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+	**편들기:** 생물은 누구의 친구가 가까이 있는지 알아채요. 거기서 배우기도 해요. 친구가 곁에 있을 때 잘되는 일과 수적으로 밀릴 때 잘 안되는 일을 알게 돼요. 친구가 누군가를 때리면, 맞은 쪽을 좋아하지 않는 한 함께 거들 수 있어요. 곁에 친구가 없는 생물은 더 만만한 상대가 돼요.
+**Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+	**화해:** 두 생물이 서로 해치지 않고 가까이에서 시간을 보내면 싫은 마음이 천천히 사라져요. 둘 중 하나가 뒤끝이 있으면 그렇지 않아요.
+Friends of another kind
+	다른 종족 친구
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+	노른, 그렌델, 에틴도 서로 친구가 될 수 있지만 더 오래 걸려요. 함께 평화롭게 시간을 보내면 어느 정도까지는 가까워져요. 사교적인 생물과, 유전자에 “다른 종족에 열린 마음” 방식이 더 강한 생물은 더 빨라요. 친구가 되려면 서로에게 잘해 줘야 해요.
 Kindness
 	친절
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -1264,12 +1328,70 @@ They let go at the edge of danger, when they come apart, and once they have arri
 	위험한 곳의 가장자리에 이르거나, 서로 떨어지게 되거나, 도착하면 손을 놓아요.
 Babies are led, but lead nobody.
 	아기는 이끌려 가기만 하고, 아무도 이끌지 않아요.
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
+	두 짝은 입맞춤할 때 손을 잡고, 그 뒤에도 잠시 그대로 있어요. 서로 좋아할수록 더 오래 잡고 있어요.
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 	이 행동을 멈추려면 파일 > 환경 설정 > 월드의 “생물이 서로 손을 잡음” 선택을 해제하세요.
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 	생물은 플레이어도 기억해요. 간지럼, “yes”(그래), 건네준 음식은 손에 대한 호감을 쌓고, 찰싹 때리기나 “no”(안 돼)는 호감을 깎고 두려움을 남겨요. 손이 곁에 있으면 손을 알아 가요(손이 투명할 때는 제외). 아기 때 손에 각인된 생물은 그 마음을 결코 잊지 않아요.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	[[Owner's Kit]]의 “관계” 페이지에서는 이 모든 것을 관계도와 목록으로 볼 수 있어요. [[Observation Kit]]의 “인기” 페이지는 플레이어를 어떻게 느끼는지에 따라 모두의 순위를 매겨요.
+
+# Dancing
+Dancing
+	춤
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	생물은 춤을 춰요. 모든 춤은 박자가 같아서, 함께 추는 생물은 발이 척척 맞아요. 배우는 중인 생물도 눈에 띄어요. 초보는 박자보다 조금 늦고, 아기는 반 박자 늦어요.
+What makes them dance
+	춤추는 까닭
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**음악.** 다른 생물이나 플레이어가 가까이에서 연주하는 북, 기타, 나팔이에요. 플레이어를 좋아할수록 플레이어의 연주에 더 기꺼이 춤춰요. 에틴에게는 돌아가는 기계 소리도 음악이에요.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**춤추는 다른 생물.** 춤은 번져 나가고, 친구 사이에서 가장 잘 번져요. 어린 생물은 가까이 있는 누구든 따라 해요.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**좋은 소식.** 자식이 부화하거나, 짝이나 친구가 오랫동안 떠나 있다가 돌아오거나, 몹시 굶주린 끝에 드디어 음식이 생겼을 때예요.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**남아도는 시간.** 심심하고 기운이 넘치는 생물은 가끔 혼자서도 춤을 춰요.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**구애.** 마음이 끌리는 상대가 곁에 있을 때예요. 해 질 녘과 어두워진 뒤에 가장 많이 춰요.
+**Rain,** if they are out in it.
+	**비.** 밖에서 비를 맞고 있을 때예요.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**부탁.** 이 단어를 아는 생물에게 “dance”(춤춰)라고 말하세요. 춤을 출지는 그때의 기분과 플레이어를 어떻게 느끼는지에 달려 있고, 추기 싫으면 “no”(싫어)라고 해요. “No dance”(춤추지 마)라고 하면 멈추고, 다른 일을 하라고 해도 멈춰요.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	통증, 두려움, 배고픔, 피로, 분노, 슬픔이 있으면 춤을 추지 않아요. 수줍은 생물은 다른 생물이 함께할 때까지 발만 까딱거리기도 해요.
+The dances
+	춤의 종류
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**둠칫 춤, 하이킥, 빙글 춤**은 평소에 추는 춤이에요. 노른은 저마다 이 가운데 하나를 좋아하는 성향을 타고나요.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**쿵쿵 춤**은 그렌델의 춤이고, **태엽 춤**은 에틴의 춤이에요.
+**The jump for joy** is for good news.
+	**기쁨의 점프**는 좋은 소식이 있을 때 추는 춤이에요.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**슬로 댄스**는 서로에게 끌리는 둘이 손을 잡고 추는 춤이에요.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**콩가**는 3마리 이상이 가까이 모여 춤출 때 시작돼요. 다른 생물이 맨 뒤에 붙을 수 있고, 벽에 닿으면 줄 전체가 방향을 돌려요.
+**The rain dance** is for the rain.
+	**비의 춤**은 비가 올 때 추는 춤이에요.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	어린 생물은 가장 자주 보는 춤을 배워요. 그래서 가족마다, 또는 곳마다 고유한 춤이 생겨나요. 그렌델 사이에서 자란 노른 어린이는 커서 쿵쿵 춤을 출지도 몰라요. 생물마다 가장 좋아하는 춤은 [[Health Kit]]에 나와요.
+What dancing does
+	춤의 효과
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**춤추는 생물:** 심심함과 스트레스가 줄고 몸이 따뜻해지며, 다른 생물과 함께라면 외로움도 줄어요. 피곤해지고 배도 고파지지만, 그 뒤에 잠을 더 잘 자요.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**함께 춤추는 생물:** 더 가까워지고, 다툰 사이가 풀리기도 해요.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**지켜보는 생물:** 기분이 조금 좋아지고, 춤을 잘 추는 생물에게 끌려요.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**늘 반가운 것은 아니에요.** 쿵쿵거리는 발소리는 가까이에서 얕은 잠을 자는 생물을 깨워요. 성미가 고약한 생물은 피곤하거나 짜증 났을 때 춤을 보면 성가셔해요. 자기 짝이 다른 상대와 슬로 댄스를 추는 것을 본 생물은 질투해요. 그리고 쿵쿵 춤은 그 춤을 보며 자라지 않은 노른을 겁먹게 해요.
+How much they like to
+	춤을 얼마나 좋아하는지
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	춤을 좋아하는 성향은 유전자에 들어 있고, 자식은 부모를 닮아요. [[Breed Builder]]에서 품종마다 “안 함”부터 “강하게”까지 설정할 수 있어요.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	모든 춤을 멈추려면 파일 > 환경 설정 > 월드에서 “생물이 춤을 춤”의 선택을 해제하세요.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1364,8 +1486,10 @@ Sleep and rest
 	잠과 휴식
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	졸음은 어두울 때와 시간이 지날수록 커지고, 잠만이 해결해 줘요. 피로는 힘을 쓰면 생기고, 휴식이 해결해 줘요. 생물은 너무 배고프거나 물속에 있으면 잠든 채로 있지 않아요. Frog Norns와 다 자란 MerNorns처럼 물에서 숨 쉬는 생물은 예외예요.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	대부분은 바깥이 어두워지는 밤에 자요. 잠든 생물은 아무것도 듣지 못하니, 깨어난 뒤에 말을 거세요.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	대부분은 바깥이 어두워지는 밤에 자요. 잠든 생물은 플레이어가 하는 말을 듣지 못하니, 깨어난 뒤에 말을 거세요.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**시끄러운 장난감은 잠을 깨워요.** 플레이어나 다른 생물이 북, 기타, 나팔, 징을 연주하면 바로 가까이에서 자던 생물이 깨요. 소리가 크고 가까울수록 빨리 깨요. 잠귀가 밝은 생물은 한두 음에 깨고, 지칠 대로 지친 생물은 여러 번 울려도 계속 자요. 잠이 깬 생물은 조금 겁을 먹고(수줍은 생물이 가장 많이), 짜증을 내요(성미가 급한 생물과 아직 잠이 더 필요했던 생물이 가장 많이). 그리고 깨운 상대를 조금 덜 좋아하게 되는데, 그게 플레이어일 수도 있어요.
 Dreams
 	꿈
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -1764,14 +1888,18 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 	새 월드는 봄에 시작해요. 바깥의 빛은 하루를 따르고, 등불 켜진 방, 동굴, 건물은 자기 빛을 유지해요.
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 	어두워지면 스스로 빛을 내는 것들이 있어요. 반딧불 벌레, 신전의 화로, 연구소 수조 위의 깜빡이는 등, 터져 오르는 화산의 불꽃, 누군가를 전송하는 텔레포터, 해파리, 동굴 균류의 버섯이에요. 번개를 맞아 빛나게 된 생물은 다니면서 주변의 어둠을 밝혀요. 이런 불빛을 모두 없애려면 파일 > 환경 설정 > 월드의 “날씨” 아래에서 **어두워지면 불이 켜짐**의 선택을 해제하세요(월드마다 따로 저장돼요).
+On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+	이 효과를 그릴 수 있는 그래픽 카드에서는 햇빛이 바다 밑바닥에도 일렁여요. 새벽에는 동쪽에서 비스듬히 드는 장밋빛, 한낮에는 곧게 내리는 흰빛, 해 질 녘에는 서쪽에서 드는 호박빛, 달밤에는 희미한 은빛이에요. 날씨의 영향도 받아요. 구름은 빛줄기를 가리고, 비는 수면에 동그라미를 그리고, 뇌우나 폭풍은 빛을 어지럽게 흔들고, 안개와 눈은 빛을 희미하고 느리게 하고, 얼음은 거의 멈추게 하고, 폭염은 밝고 느긋하게 만들어요. 용암, 불꽃, 등불은 주위에 은은한 빛을 퍼뜨려요. 이 효과들과 가을 단풍은 파일 > 환경 설정 > 화면의 **화면 효과**에서 하나씩 켜고 끌 수 있어요.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+	같은 그래픽 카드에서는 Creatures 2의 원래 월드에서 눈이 쌓일 만한 곳에 쌓여요. 바위 턱, 비탈, 지붕, 나뭇가지와 바깥에 있는 물건 위에 쌓이고, 위에 튀어나온 것이 있으면 그 아래에는 쌓이지 않아요. 오래 내릴수록 깊어지고, 그친 뒤에는 다시 녹아요. 땅에만 쌓이게 하려면 같은 곳에서 **눈이 쌓일 만한 곳에 쌓임**의 선택을 해제하세요.
 What the seasons do
 	계절이 하는 일
 **Spring** is the breeding season, and bushes blossom.
 	**봄**은 번식의 계절이고, 덤불에 꽃이 피어요.
 **Summer** is for play: creatures explore more, the young most of all.
 	**여름**은 노는 계절이에요. 생물은 더 많이 돌아다니고, 어린 생물이 특히 그래요.
-**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
-	**가을**에는 가장 좋은 수확이 있어요. 생물은 실제보다 배가 더 고프다고 느끼고 살이 쪄요.
+**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
+	**가을**에는 가장 좋은 수확이 있어요. 생물은 실제보다 배가 더 고프다고 느끼고 살이 쪄요. 나뭇잎은 처음 며칠 동안 금빛, 주황, 적갈색으로 물들고 봄까지 갈색으로 남아요.
 **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 	**겨울**에는 더 졸리고 더 외로워져요. 번식이 줄고, 힘을 아끼며, 함께 모여 몸을 녹여요.
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.
@@ -1982,8 +2110,8 @@ A rule begins with who it is for:
 	**others:** 그 품종이 아닌 모든 생물이에요. 품종 공방에서만 써요.
 **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
 	**any, norn, grendel, ettin:** 모든 생물, 또는 해당 종족이에요. 그렌델의 한 종류는 grendel.bulbous, grendel.boney, grendel.grouchy로 써요.
-**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
-	**any.** 뒤에 any.egg-thief처럼 방식을 붙이면, 종족에 상관없이 유전자에 그 방식이 있는 생물을 가리켜요([[Grendel and ettin personalities]] 참고). 규칙의 세기는 각자 그 방식이 강한 만큼이에요. 방식: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy.
+**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
+	**any.** 뒤에 any.egg-thief처럼 방식을 붙이면, 종족에 상관없이 유전자에 그 방식이 있는 생물을 가리켜요([[Grendel and ettin personalities]] 참고). 규칙의 세기는 각자 그 방식이 강한 만큼이에요. 방식: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, open-kinds.
 **:female** or **:male** after it: that sex alone, as in breed:female.
 	**:female** 또는 **:male**을 뒤에 붙이면 breed:female처럼 그 성별(암컷 또는 수컷)만 해당돼요.
 **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
@@ -2350,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	처음에는 “날씨”만 선택되어 있고, 월드마다 선택 상태를 기억해요. “오브젝트”를 끄면, 물건이 앞을 가리던 몇몇 곳은 그려진 배경 그대로 나와요.
 Click a small photo to see it, and Delete to remove it.
 	작은 사진을 클릭하면 볼 수 있고, “삭제”로 지워요.
-Family
-	가족
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	살아 있는 생물과 죽은 생물의 사진이 담긴 가계도예요. 월드의 기록이 닿는 모든 조상이 생물 위에 세대별 줄로, 모든 자손이 아래에 있어요. 생물 옆에는 형제자매와 짝이 있어요. 카드마다 관계가 적혀 있고, 죽은 생물은 죽은 나이가 나와요. 여러 관계로 이어진 생물(사촌끼리 자식을 가진 경우)은 카드 하나에 모든 관계가 적혀 있으니, 마우스를 올려 전부 확인하세요.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2412,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	생물의 몸 상태와 그에 대한 대처법이에요.
 Fitness
 	몸 상태
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**전반적인 건강:** 가장 약한 장기의 건강이에요. 그 장기가 멈추면 죽을 가능성이 가장 커요. 포인터를 올리면 장기의 수와 평균이 나오고, 아래에는 건강을 끌어내리는 장기가 나와요. 모든 장기는 나이가 들며 닳으므로 노년의 생물은 모두 낮고, 피부가 가장 낮아요. 그것은 질병이 아니에요. [[Illness and medicine]]의 “장기”를 보세요.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**전반적인 건강:** 모든 장기의 평균에서 지금 겪는 이상 증상을 뺀 값이에요. 질병마다 최대 15%(항체가 많을수록 적게), 배고픔이나 통증처럼 최대에 이른 욕구마다 10%를 빼요. 번식욕은 세지 않아요. 아래에는 계산 내역과 가장 약한 장기가 나와요. 나머지가 아무리 튼튼해도 장기 하나가 완전히 멈추면 죽어요. 장기는 손상된 뒤에도 회복될 수 있지만, 영구적인 손상이 허락하는 데까지만이에요. 영영 잃은 부분은 다시 회복되지 않아요. 모든 장기는 나이가 들며 닳으므로 노년의 생물은 모두 낮고, 피부가 가장 낮아요. 그것은 질병이 아니에요. [[Illness and medicine]]의 “장기”를 보세요.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**체온, 맥박, 성장 단계**예요. 앞의 두 가지는 페이지가 열려 있는 동안 지난 2분을 선으로 그려요. 체온을 클릭하면 섭씨와 화씨가 바뀌어요.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2568,6 +2694,10 @@ Learned
 	배운 것
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 	해 본 모든 일이 종류별로 있어요. 행동마다 무엇을 기대하는지를 평소 결과와 비교해요. 초록은 더 좋고 빨강은 더 나쁘며, 점이 클수록 자주 해 본 거예요. 음식, 열매, 음료가 먼저 나오고, 그다음 가장 많이 접한 종류가 나와요. 나머지는 아래로 스크롤하세요. 끝의 분홍색 이름은 하나하나 알아보는 생물이에요. 점을 둘러싼 고리는 내가 한 몫이에요. 이 일로 간지럽혔으면 초록, 때렸으면 빨강이에요.
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+	점에 포인터를 올리면 더 자세히 나와요. 어떤 욕구를 덜어 주거나 키우는지, 그리고 배운 것이 있으면 수적으로 밀릴 때, 수가 비슷할 때, 친구가 곁에 있을 때 각각 무엇을 기대하는지 보여 줘요.
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	미신이 있는 생물이면 표 위에 **미신**이 나와요. 무엇을 하면 어떤 일이 생긴다고 믿는지, 얼마나 확신하는지, 다른 생물 몇 마리가 똑같이 생각하는지 보여 줘요. [[How creatures learn and choose]]을 참고하세요.
 Genes
 	유전자
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2586,8 +2716,8 @@ Words
 	**배우는 중인 단어**와 얼마나 진행되었는지예요.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	말을 어떻게 배우는 중인지예요([[Learning to talk]] 참고): 말할 수 있는 구절의 길이, 헷갈리거나 자신 없는 단어, 소리는 알지만 뜻은 모르는 단어, 평생 간직한 단어, 잊었지만 금방 되찾을 단어, 무리가 붙인 물건 이름.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**자기만의 이름**은 플레이어나 다른 생물이 가르쳐 준 이름이에요. [[Names of your own]]을 참고하세요.
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**자기만의 이름**은 플레이어나 다른 생물이 가르쳐 준 이름이에요. [[Names of your own]]을 참고하세요. 이름 옆의 **잊게 하기**를 누르면 생물이 그 이름을 바로 잊어요.
 
 # Observation Kit
 Observation Kit
@@ -2729,6 +2859,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**지금 이것이 필요한 생물:** 욕구를 덜어 주는 것(예: 음식은 배고픔을 덜어 줘요)이면 지금 가장 필요한 생물의 이름과 그런 생물이 몇 마리인지 나와요. 분석하던 물건이 먹히거나 치워지면 같은 종류의 다른 것으로 넘어가거나, 남은 것이 없다고 알려 줘요.
 
+# Bag of Holding
+Bag of Holding
+	무한의 가방
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	겉보다 속이 넓은 가방이에요. 물건과 알을 어디로든 가지고 다닐 수 있어요. 특별 도구 모음의 첫 번째 버튼이에요. 월드마다 가방이 따로 있어요.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**넣기:** 손으로 집은 다음 가방 창 안을 클릭하거나, 도구 모음의 가방을 오른쪽 클릭하세요. 또는 물건 위에서 오른쪽 버튼을 누른 채 창 안으로 끌어 놓으세요.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**꺼내기:** 두 번 클릭하거나 창 가장자리 밖으로 끌어내면 손에 들려요.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**가방 안에서는 시간이 멈춰요.** 음식이 썩지 않고, 알이 자라지 않아요.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**넣을 수 있는 것:** 손으로 옮길 수 있는 것은 무엇이든 돼요. 생물, 엘리베이터, 문, 탈것, 배경, 고정된 기계는 안 돼요.
+**Duplicate** makes another just like it.
+	**복제**를 누르면 똑같은 것을 하나 더 만들어요.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**쌍둥이**를 누르면 알을 복제해요. 부화한 둘은 일란성 쌍둥이예요. 유전자는 같지만 이름도 삶도 따로예요.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**형제자매**를 누르면 같은 부모의 알을 하나 더 만들고, 유전자는 새로 섞여요. 이 월드에 두 부모의 유전자가 모두 남아 있어야 해요.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**보는 방식:** 타일, 작은 타일(그림만 보여서 더 많이 들어가요), 또는 물건마다 종류와 하는 일이 나오는 목록으로 볼 수 있어요. 목록에는 알의 부모 이름도 나와요. 내 순서, 이름, 최신순, 많은 순으로 정렬하세요. 가방은 모든 월드에서 고른 방식을 그대로 지켜요.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**공간**은 모든 것이 들어갈 만큼 넓은 검은 공간이고, 물건은 저마다 놓아둔 자리에 그대로 있어요. 물건을 끌어 옮기고, 공간 자체를 끌어 둘러보고, 마우스 휠로 확대하거나 축소하세요. **모두 보기**를 누르면 전부 한눈에 보여요.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**실:** “공간”에서 물건을 클릭하면 무엇이 왜 비슷한지 볼 수 있어요. 노란 실은 같은 종류의 물건을, 초록 실은 생물에게 같은 일을 하는 물건을, 분홍 실은 부모가 같은 알을 이어요. **비슷한 점**에서 이 가운데 하나만 고를 수 있어요. **비슷한 것 모으기**를 누르면 클릭한 물건 둘레로 모이고, **되돌려 놓기**를 누르면 제자리로 돌아가요.
+**Your own order:** drag a thing onto another to put it there.
+	**내 순서:** 물건을 다른 물건 위로 끌어 놓으면 그 자리에 들어가요.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**주머니**는 아기방이나 소풍처럼 직접 이름을 붙이는 가방의 칸이에요. 물건을 고르고 **주머니에 넣기...**를 클릭하거나, 가방을 주머니별로 그룹화한 뒤 주머니 이름 위로 물건을 끌어 놓으세요. 주머니별로 그룹화해 두면 손에 든 것은 클릭한 주머니로 들어가요. 주머니 이름 옆의 **...**으로는 그 주머니를 쏟아 내거나, 보내거나, 세트로 묶거나, 이름을 바꾸거나, 옮기거나, 제거할 수 있어요. 제거한 주머니에 들어 있던 것은 가방에 남아요.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**그룹 기준**을 고르면 물건이 주머니, 종류, 또는 원래 들어 있던 애드온별로 제목 아래에 모여요. 제목을 클릭하면 접혀요.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**찾기**는 이름, 종류, 주머니, 애드온, 하는 일, 알의 부모로 물건을 찾아요. 아무것도 고르지 않았다면 쏟아 내기, 보내기, 묶기는 찾은 것에만 적용돼요.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**쏟아 내기**를 쓰면 화면 가운데나 즐겨찾는 장소 중 한 곳에 가방을 비워요. 먼저 뭔가를 고르면 그것만 쏟아 내요.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**월드로 보내기**를 쓰면 물건을 내 다른 월드의 가방으로 옮겨요. 다음에 그 월드를 열면 같은 이름의 주머니에 들어 있어요.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**세트:** 가방에 든 것을 소풍이나 아기방처럼 이름을 붙여 세트로 묶으세요. 그러면 “세트” 페이지에서 그 전부의 복제본을 몇 번이든 가방에 넣을 수 있어요.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	애드온에서 온 물건은 그 애드온도 함께 가져와요. 그 뒤에 애드온을 제거했다면, 다시 추가하기 전에는 꺼낼 수 없어요.
+
 # Achievements Kit
 Achievements Kit
 	업적 키트
@@ -2854,7 +3026,7 @@ Bonds and care:
 	**치유사.** 치유사는 아프거나 다친 생물, 어린 생물, 늙은 생물에게 가서 달래고 음식을 가져다줘요. 치유 열매의 효능을 알게 되면 그 열매를 가져다줘요. 치유사의 손길은 통증을 덜고 가끔 병도 고쳐요. (가까이 있는 아픈 생물을 고치는 벼락의 능력 “치유의 손길”과는 달라요.) 아픈 생물을 돌보다가 가끔 그 병이 옮아요. 돌보는 대상: 모든 종족 또는 같은 종족. 손길: 치료함, 또는 달래 주기만 함.
 **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
 	**수호자.** 아기나 어린이를 해친 생물에게는 30초 동안 냄새가 배고, 수호자는 덩치에 상관없이 쫓아가 때려요. 지키는 일은 힘들어서 더 빨리 지치고 배고파지며, 싸움에서 더 크게 다쳐요. 지킬 자식: 같은 종족의 자식 또는 모든 종족의 자식. 평소에는: 어린 생물 가까이에 머묾, 또는 제 갈 길을 감.
-**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+**Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 	**군체 의식.** 군체가 시작되고, 한 군체의 생물은 직접 보지 않아도 서로의 경험에서 배워요. 하나가 어떤 음식이 배고픔을 덜어 준다는 걸 알면 다른 생물도 그렇게 기대하고, 하나가 무언가에 다치면 다른 생물도 그것을 경계해요. 군체의 생물이 군체가 없는 생물과 입맞춤하면 그 생물이 들어오고, 군체 의식의 남은 시간도 함께 받아요. 물려주면 한 가족이 하나의 군체가 돼요. 두 군체는 합쳐지지 않아요. “지금 적용 중” 목록에는 누구의 군체인지 나오고, 구성원 머리 위에는 군체 고유의 색으로 벌집 칸이 보여요. 통증도 나눠서, 하나가 다치면 가까운 구성원도 조금 느껴요. 범위: 구성원의 냄새가 닿는 곳, 또는 월드 전체. 입맞춤으로 들어옴: 같은 종족 또는 모든 종족.
 Assimilation
 	동화
@@ -3182,8 +3354,8 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 	Zeetures는 Borg Norns 8.3 버전에서만 작동해요. 이전 버전은 설치되지 않으며, 최신 버전 링크가 담긴 알림이 떠요. 이전 버전이 이미 설치되어 있었다면 같은 알림과 함께 사용이 중지되어 더는 알이 부화하지 않지만, 살고 있는 Borg는 그대로 있어요. 8.3 버전을 설치하면 월드를 열 때마다 그 월드의 Borg가 모두 8.3으로 업데이트되고, 이름, 기억, 삶은 그대로예요.
 The queen and her drones
 	여왕과 일꾼
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
-	Hive-Mind Ettins(게놈과 COB: Cuff Droppin, 수컷 스프라이트: Christian Herwitz, 패키징: Carolyn Horn, 추가 뇌엽: Lis Morris와 Chris Double의 Canny Norns)도 Zeetures에 들어 있지 않지만, 가져오면 하나의 군체로 살아요. COB는 필요 없어요. Zeetures가 유전자에서 읽어 내며, 유전자를 지니고 태어난 생물은 누구나 그 삶을 살아요.
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+	Hivemind Ettins(게놈과 COB: Cuff Droppin, 수컷 스프라이트: Christian Herwitz, 패키징: Carolyn Horn, 추가 뇌엽: Lis Morris와 Chris Double의 Canny Norns)도 Zeetures에 들어 있지 않지만, 가져오면 하나의 군체로 살아요. COB는 필요 없어요. Zeetures가 유전자에서 읽어 내며, 유전자를 지니고 태어난 생물은 누구나 그 삶을 살아요.
 **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 	**여왕:** 암컷은 청소년기부터 여왕이 되어 여왕의 냄새를 풍겨요. 여왕마다 가장 가까이 있는 일꾼을 거느리므로, 한 월드에 군체가 여럿 있을 수 있어요.
 **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.

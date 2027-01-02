@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	Vädret påverkar hur varelser flyger. Stormar tröttar ut dem, våta vingar är tunga, och i en värmebölja kretsar de med vingar på kroppen uppåt på den varma luften.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	Verbdatorn lär ut ”swim” (simma), och ”fly” (flyga) när varelser kan flyga. Säg något av dem till en varelse, så kanske den går och gör det.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importera Hive-Mind Ettins, så växer honorna upp till drottningar. Drönarna matar dem, vaktar dem och delar med sig av det de lär sig. Rasen följer inte med Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importera Hivemind Ettins, så växer honorna upp till drottningar. Drönarna matar dem, vaktar dem och delar med sig av det de lär sig. Rasen följer inte med Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Kryssa i ”Varelser kan hoppa” i Arkiv > Inställningar > Värld och välj sedan vem som hoppar och hur: små hopp, grodhopp, kängurusprång, eller hopp i gångfart och språng när det är bråttom.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	En vaxkakscell över en varelses huvud betyder att den delar ett svärmmedvetande. Varje svärm har sin egen färg, och cellerna lyser starkare när en lärdom går mellan dem.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	Rasbyggaren, ägget och pennan i verktygsfältet, gör en egen ras i sju korta steg utan att du behöver rita. Emerald Test Norns finns där för att plockas isär.
@@ -433,6 +433,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 # src/openc2e/Additions.cpp
 Additions
 	Utökningar
+
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	Generna kunde inte kopieras.
+It needs the add-on "{1}", which isn't here any more.
+	Det behöver tillägget ”{1}”, som inte finns här längre.
+It couldn't be taken out.
+	Det gick inte att ta ut.
+Give the pocket a name first.
+	Ge facket ett namn först.
+There is a pocket of that name already.
+	Det finns redan ett fack med det namnet.
+There is nothing in the hand to put in.
+	Det finns inget i handen att lägga i.
+Creatures can't go in the bag.
+	Varelser kan inte läggas i väskan.
+Lifts, doors, and vehicles can't go in the bag.
+	Hissar, dörrar och fordon kan inte läggas i väskan.
+Scenery and fixed machines can't go in the bag.
+	Kulisser och fasta maskiner kan inte läggas i väskan.
+That can't go in the bag.
+	Det där kan inte läggas i väskan.
+The hand is already holding something.
+	Handen håller redan i något.
+Nobody knows who its parents are.
+	Ingen vet vilka föräldrarna är.
+There is nothing in the bag to pack.
+	Det finns inget i väskan att packa.
+It couldn't be sent there.
+	Det gick inte att skicka dit.
 
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
@@ -1115,6 +1145,10 @@ Follow My Leader
 	Följ John
 One creature takes another by the hand.
 	En varelse tar en annan i handen.
+Stay a While
+	Stanna en stund
+Two mates stay hand in hand after their kiss.
+	Två partner står kvar hand i hand efter sin puss.
 Weaned
 	Avvand
 A baby who nursed at least three times grows into a child.
@@ -1367,6 +1401,58 @@ How Do You Feel?
 	Hur mår du?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Fråga en varelse om en känsla (”sleepy?”, alltså sömnig) så berättar den hur starkt den känner den.
+Tell Me Why
+	Säg mig varför
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Fråga en varelse varför den känner som den gör (”why sad?”, varför ledsen?), och den vet orsaken.
+Shall We Dance?
+	Ska vi dansa?
+A creature dances.
+	En varelse dansar.
+By Request
+	På begäran
+Say "dance" to a creature, and they do.
+	Säg ”dance” (dansa) till en varelse, och den gör det.
+Strike Up the Band
+	Spela upp till dans
+A creature dances to music you play.
+	En varelse dansar till musik som du spelar.
+May I Have This Dance?
+	Får jag lov?
+Two creatures share a slow dance, hand in hand.
+	Två varelser dansar en långsam dans hand i hand.
+Form an Orderly Queue
+	Ställ dig sist i kön
+Five creatures or more in one conga.
+	Fem varelser eller fler i samma conga.
+Full Dance Floor
+	Fullt dansgolv
+Five creatures or more dance together.
+	Fem varelser eller fler dansar tillsammans.
+Not Afraid of Getting Wet
+	Inte gjord av socker
+A creature does the rain dance.
+	En varelse dansar regndansen.
+Dance It Off
+	Glömt och förlåtet
+Two who had fallen out dance together until they no longer mind each other.
+	Två som blivit ovänner dansar tillsammans tills de inte har något emot varandra längre.
+Stomping Ground
+	På stor fot
+A norn does the grendels' stomp.
+	En norn dansar grendlarnas stampdans.
+Family Footwork
+	Äpplet dansar inte långt från trädet
+A creature picks up the favourite dance of their mother or father.
+	En varelse tar efter sin mors eller fars favoritdans.
+Fleet of Foot
+	Lätt på foten
+A creature becomes a wonderful dancer, by dancing.
+	En varelse blir en underbar dansare genom att dansa.
+Wake-Up Call
+	Revelj
+Loud music wakes a creature who was fast asleep.
+	Hög musik väcker en varelse som sov djupt.
 Sound Advice
 	Goda råd
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1445,6 +1531,10 @@ Snowed In
 	Insnöad
 Snow lies on the ground.
 	Snön ligger på marken.
+The Turn of the Leaf
+	Vända blad
+Autumn is at its height.
+	Hösten är som vackrast.
 After the Rain
 	Efter regnet
 The desert blooms.
@@ -1497,6 +1587,26 @@ Every Kit
 	Alla kit
 Open every kit at least once.
 	Öppna varje kit minst en gång.
+Bigger on the Inside
+	Större på insidan
+Have twenty things in the Bag of Holding at once.
+	Ha tjugo saker i den bottenlösa väskan på en gång.
+A Place for Everything
+	Ordning och reda
+Have things in three pockets of the Bag of Holding.
+	Ha saker i tre av facken i den bottenlösa väskan.
+Common Threads
+	Den röda tråden
+In the Bag of Holding's Space view, click a thing with five others like it.
+	Klicka i vyn Rymd i den bottenlösa väskan på en sak som fem andra liknar.
+Seeing Double
+	Se dubbelt
+Copy an egg in the Bag of Holding.
+	Kopiera ett ägg i den bottenlösa väskan.
+Forwarding Address
+	Eftersändes
+Send something to another world from the Bag of Holding.
+	Skicka något till en annan värld från den bottenlösa väskan.
 The Lab Wakes
 	Labbet vaknar
 Unlock the Cryolab.
@@ -1627,8 +1737,8 @@ A creature swam when you told it to.
 	En varelse simmade när du sa åt den.
 A Queen Rises
 	En drottning stiger fram
-A female of the Hive-Mind Ettins comes of age.
-	En hona av Hive-Mind Ettins blir vuxen.
+A female of the Hivemind Ettins comes of age.
+	En hona av Hivemind Ettins blir vuxen.
 Some ettins answer to a queen.
 	Vissa ettiner lyder en drottning.
 Long Live the Queen
@@ -1639,15 +1749,15 @@ What she needs, they need.
 	Det hon behöver, behöver de.
 One Mind
 	Ett sinne
-A creature joins a hive mind.
+A creature joins a hivemind.
 	En varelse går med i ett svärmmedvetande.
 Hive of Activity
 	Full aktivitet i kupan
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Tio varelser delar ett svärmmedvetande.
 Rival Hives
 	Rivaliserande svärmar
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Två svärmmedvetanden lever i världen samtidigt.
 Something Stirs
 	Något rör på sig
@@ -1677,10 +1787,34 @@ The Full Set
 	Hela uppsättningen
 All three kinds of grendel alive at once.
 	Alla tre sorters grendlar i liv samtidigt.
+Thick as Thieves
+	Som ler och långhalm
+Two children play, eat, or dance together so often that they become childhood friends.
+	Två barn leker, äter eller dansar ihop så ofta att de blir barndomsvänner.
+We Go Way Back
+	Gammal vänskap rostar aldrig
+Two childhood friends grow old, and are friends still.
+	Två barndomsvänner blir gamla och är fortfarande vänner.
+Childhood Sweethearts
+	Barndomskärlek
+Two childhood friends have a baby together.
+	Två barndomsvänner får en bebis tillsammans.
 Unlikely Friends
 	Osannolika vänner
 A grendel and a norn become friends.
 	En grendel och en norn blir vänner.
+Odd Couple
+	Omaka par
+An ettin becomes friends with a norn or a grendel.
+	En ettin blir vän med en norn eller en grendel.
+All for One
+	Alla för en
+A creature joins in when a friend picks a fight.
+	En varelse hakar på när en vän börjar bråka.
+The Better Part of Valour
+	Den klokaste ger sig
+A creature walks away from someone they do not get on with.
+	En varelse går sin väg från någon den inte kommer överens med.
 Change of Heart
 	En omvändelse
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1887,24 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	Tempelklockans urgamla melodi nämner en släkts äldsta förfader.
 Listen to the temple at the turn of the year.
 	Lyssna på templet vid årsskiftet.
+Weather Maker
+	Vädermakare
+A creature does something because they believe that it changes the weather.
+	En varelse gör något för att den tror att det ändrar vädret.
+Some creatures think the sky is listening.
+	Vissa varelser tror att himlen lyssnar.
+Common Knowledge
+	Det vet väl alla
+Five creatures share the same superstition.
+	Fem varelser delar samma vidskepelse.
+What one believes, others may come to believe.
+	Det en tror på kan andra också börja tro på.
+Pigeon Logic
+	Duvlogik
+A creature does something because they believe that it makes something good happen.
+	En varelse gör något för att den tror att det får något bra att hända.
+It worked once. Surely it will work again.
+	Det fungerade en gång. Då fungerar det säkert igen.
 A Moment's Peace
 	En stunds frid
 A creature presses the memorial stone.
@@ -2219,6 +2371,10 @@ Sounds
 	Ljud
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	Föräldrarna är inte kända i den här världen.
+The genes of one of its parents are gone.
+	Generna från en av föräldrarna är borta.
 only in Creatures 2
 	bara i Creatures 2
 they are not alive
@@ -2428,6 +2584,38 @@ nnngh!
 then hit {1}
 	slå sedan {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	ingen levande varelse
+hand in hand
+	hand i hand
+danced when I was cross
+	dansade när jag var på dåligt humör
+danced with my mate
+	dansade med min partner
+danced with somebody else
+	dansade med någon annan
+a fall
+	ett fall
+the rain
+	regnet
+switched off
+	avstängt
+Favourite dance: the bop.
+	Favoritdans: bop.
+Favourite dance: the high kicks.
+	Favoritdans: de höga sparkarna.
+Favourite dance: the twirl.
+	Favoritdans: piruetten.
+Favourite dance: the stomp.
+	Favoritdans: stampdansen.
+Favourite dance: the clockwork.
+	Favoritdans: urverket.
+A wonderful dancer.
+	Dansar underbart.
+Dances it well.
+	Dansar den bra.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	drabbades av {1}, som kanske hade kunnat bekämpas.
@@ -2457,8 +2645,6 @@ a thing
 	en sak
 your hand
 	din hand
-a fall
-	ett fall
 a walk
 	en promenad
 a new place
@@ -2749,8 +2935,16 @@ would not come
 	ville inte följa med
 danger ahead
 	fara framför
-switched off
-	avstängt
+hurt or afraid
+	skadad eller rädd
+hands joined with its mate (after the kiss), out of reach
+	hand i hand med sin partner (efter pussen), utom räckhåll
+hands joined with its mate (after the kiss)
+	hand i hand med sin partner (efter pussen)
+hands joined with its mate (kissing), out of reach
+	hand i hand med sin partner (under pussen), utom räckhåll
+hands joined with its mate (kissing)
+	hand i hand med sin partner (under pussen)
 holds nobody's hand
 	håller ingen i handen
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2959,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	leder {1}, vilja {2}, står hand i hand, {3} steg hand i hand
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	leder {1}, vilja {2}, på väg, {3} steg hand i hand
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Parningshjärtan
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Ett hjärta över var och en av två varelser som just har parat sig. Det spricker upp i små hjärtan och är borta efter tre sekunder.
+Hiveminds
+	Svärmmedvetande
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	En vaxkakscell över huvudet på varje varelse som delar ett svärmmedvetande, en färg för varje svärm.\nDen växer fram när de går med, och lyser upp när en lärdom går mellan dem.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	hjärttecken
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +3113,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Svärmdrottning
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	En drottning i svärmmedvetandet, med en egen doft. När hon är hungrig, vill ha en partner eller är arg känner drönarna i närheten det och ser till saken. Det en i svärmen lär sig, lär sig även de andra i närheten.
 Young queen of a hive
 	Ung drottning i en svärm
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	En i svärmmedvetandet: det en lär sig, lär sig även de andra i närheten. Hon blir drottning som tonåring.
 Hive drone
 	Svärmdrönare
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	En i svärmmedvetandet: det en lär sig, lär sig även de andra i närheten. Drönare håller sig nära sin drottning, ger henne mat och försvarar henne. Hennes behov blir deras.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3501,8 +3709,6 @@ no longer has strange blood
 	har inte längre märkligt blod
 happens once; nothing to undo
 	händer en gång; inget att ångra
-no living creature
-	ingen levande varelse
 felt only the jolt
 	kände bara stöten
 is alive
@@ -3683,6 +3889,22 @@ Minds machines
 	Sköter maskiner
 Drawn to machines, and switches them on.
 	Dras till maskiner och slår på dem.
+Reads the room
+	Läser av läget
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Lär sig vad som går bra med vänner i närheten och vad som går illa i underläge.
+Sees signs
+	Ser järtecken
+Thinks that what they did just before something good happened is what did it.
+	Tror att något bra hände på grund av det den gjorde precis innan.
+Open to other kinds
+	Öppen för andra sorter
+Slowly takes to creatures of other kinds that leave them in peace.
+	Fattar så småningom tycke för varelser av andra sorter som lämnar den i fred.
+Likes to dance
+	Gillar att dansa
+Likes to dance.
+	Gillar att dansa.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4195,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	ett behov
+ate with me
+	åt med mig
+played with me
+	lekte med mig
 warmed up with me
 	värmde sig med mig
 was shut in with me
@@ -4209,6 +4435,8 @@ patted me
 	klappade mig
 slapped me
 	daskade till mig
+woke me with a noise
+	väckte mig med oväsen
 said no
 	sa nej
 said yes
@@ -4219,6 +4447,8 @@ brought me something that eased my
 	kom med något som lindrade
 eased my
 	lindrade
+childhood friend
+	barndomsvän
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4764,6 +4994,252 @@ Uninstall it
 Cancel
 	Avbryt
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Små rutor
+Space
+	Mellanslag
+My own order
+	Min egen ordning
+Name
+	Namn
+Most of
+	Flest först
+Nothing
+	Inget
+Pocket
+	Fack
+Kind
+	Sort
+Add-on
+	Tillägg
+Anything
+	Allt
+What it does
+	Vad den gör
+Parents
+	Föräldrar
+Its parents aren't known here.
+	Föräldrarna är inte kända här.
+The only parent is {1}.
+	Den enda föräldern är {1}.
+The parents are {1} and {2}.
+	Föräldrarna är {1} och {2}.
+Same parents
+	Samma föräldrar
+The same
+	Precis likadan
+Bug
+	Insekt
+Also a bug
+	Också en insekt
+Critter
+	Smådjur
+Also a critter
+	Också ett smådjur
+Dispenser
+	Automat
+Also a dispenser
+	Också en automat
+Drink
+	Dryck
+Also a drink
+	Också en dryck
+Egg
+	Ägg
+Also an egg
+	Också ett ägg
+Also food
+	Också mat
+Fruit
+	Frukt
+Also a fruit
+	Också en frukt
+Harmful bug
+	Skadlig insekt
+Also a harmful bug
+	Också en skadlig insekt
+Harmful critter
+	Skadligt smådjur
+Also a harmful critter
+	Också ett skadligt smådjur
+Harmful plant
+	Skadlig växt
+Also a harmful plant
+	Också en skadlig växt
+Implement
+	Redskap
+Also an implement
+	Också ett redskap
+Machine
+	Maskin
+Also a machine
+	Också en maskin
+Also medicine
+	Också medicin
+Plant
+	Växt
+Also a plant
+	Också en växt
+Seed
+	Frö
+Also a seed
+	Också ett frö
+Toy
+	Leksak
+Also a toy
+	Också en leksak
+The same kind
+	Samma sort
+Also poisonous
+	Också giftig
+Also eases {1}
+	Lindrar också {1}
+Alike by:
+	Likhet:
+Group by:
+	Gruppera efter:
+Search the bag...
+	Sök i väskan...
+One thing poured out.
+	En sak uthälld.
+{1} things poured out.
+	{1} saker uthällda.
+Here, in the middle of the view
+	Här, mitt i vyn
+At a place of yours
+	På en av dina favoritplatser
+Sent. It will be in the bag in {1} when you next open that world.
+	Skickat. Det ligger i väskan i {1} nästa gång du öppnar den världen.
+You have no other world yet.
+	Du har ingen annan värld än.
+Take out
+	Ta ut
+Pour it out
+	Häll ut
+Send it to a world
+	Skicka till en värld
+Pack it as a set
+	Packa som ett set
+Packed: see the Sets page. What is in the bag stays there.
+	Packat: se sidan Set. Det som är i väskan blir kvar där.
+Rename
+	Byt namn
+Rename it
+	Byt namn
+Move up
+	Flytta upp
+Move down
+	Flytta ner
+Remove the pocket
+	Ta bort facket
+What is in it stays, loose in the bag
+	Det som är i facket blir kvar, löst i väskan
+Something came from another world.
+	Något har kommit från en annan värld.
+{1} things came from another world.
+	{1} saker har kommit från en annan värld.
+Click in the bag to put in what the hand holds.
+	Klicka i väskan för att lägga i det som handen håller.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	Väskan är tom. Plocka upp ett objekt eller ett ägg med handen och klicka sedan här inne för att lägga i det. Inget ruttnar eller växer i väskan.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Dra sakerna dit du vill ha dem. Klicka på en för att se vad som liknar den. Dubbelklicka på den, eller dra den ut ur fönstret, för att ta ut den.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Dubbelklicka på en sak för att ta den i handen, eller dra den dit du vill ha den i väskan. Inget ruttnar eller växer här inne.
+Gather these
+	Samla de här
+Put them back
+	Lägg tillbaka dem
+Bring the things like the chosen one round it
+	Samla sakerna som liknar den valda runt den
+Back to where they were
+	Tillbaka dit där de var
+Show everything
+	Visa allt
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Få med hela väskan i vyn. Dra i rymden för att se dig omkring; mushjulet zoomar.
+Loose in the bag
+	Löst i väskan
+Creatures 2 and Zeetures
+	Creatures 2 och Zeetures
+Empty. Drag things onto its name.
+	Tomt. Dra saker till fackets namn.
+Nothing in the bag is like that.
+	Något sådant finns inte i väskan.
+{1} is in the bag.
+	{1} är i väskan.
+Twin
+	Tvilling
+Duplicate
+	Duplicera
+A twin's egg: the same genes, but a creature of their own.
+	Ett tvillingägg: samma gener, men en egen varelse.
+Another egg with the same genes: an identical twin, with their own name and life
+	Ett ägg till med samma gener: en enäggstvilling med eget namn och eget liv
+Another just like it
+	En till som är precis likadan
+Sibling
+	Syskon
+A brother's or sister's egg, from the same parents.
+	Ett syskonägg, från samma föräldrar.
+Another egg of the same parents, with their genes mixed afresh
+	Ett ägg till från samma föräldrar, med deras gener blandade på nytt
+Put in a pocket...
+	Lägg i ett fack...
+New pocket...
+	Nytt fack...
+Throw away
+	Släng
+A new pocket
+	Ett nytt fack
+What is the pocket called?
+	Vad heter facket?
+Make it
+	Skapa
+Throw one of these away for good?
+	Slänga en av de här för gott?
+Throw it away for good?
+	Slänga för gott?
+Throw it away
+	Släng
+Keep it
+	Behåll det
+Pour out these...
+	Häll ut de här...
+Pour out all...
+	Häll ut allt...
+Send these to a world...
+	Skicka de här till en värld...
+Send all to a world...
+	Skicka allt till en värld...
+Pack these as a set...
+	Packa de här som ett set...
+Pack all as a set...
+	Packa allt som ett set...
+What is the set called?
+	Vad heter setet?
+Pack
+	Packa
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Inga set än. Packa några saker som ett set på sidan Saker (en picknick, en barnkammare, ett musikhörn), och ta ut hela setet så ofta du vill.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	När du tar ut ett set läggs en kopia av varje sak i väskan; setet förblir packat.
+Put a copy in the bag
+	Lägg en kopia i väskan
+It's in the bag.
+	Det är i väskan.
+Forget this set
+	Glöm det här setet
+Forget this set for good?
+	Glömma det här setet för gott?
+Forget it
+	Glöm
+Things
+	Saker
+Sets
+	Set
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -4927,8 +5403,6 @@ New breed
 	Ny ras
 their name (Sapphire Norns)
 	namnet (Safirnorner)
-Make it
-	Skapa
 Open
 	Öppna
 Projects are kept in {1=}
@@ -5235,8 +5709,6 @@ Rules
 	Regler
 Colour
 	Färg
-Egg
-	Ägg
 Voice
 	Röst
 Description
@@ -5927,8 +6399,6 @@ Close
 	Stäng
 About the breed
 	Om rasen
-Name
-	Namn
 Made by
 	Skapad av
 you, as you would like to be known
@@ -6653,6 +7123,8 @@ Boney grendels
 	knotiga grendlar
 Grouchy grendels
 	vresiga grendlar
+Usual in every kind
+	Vanligt hos alla sorter
 Usual in {1}
 	Vanligt hos {1}
 Never.
@@ -6833,8 +7305,6 @@ Chemical 4
 	Ämne 4
 Amount 4
 	Mängd 4
-Kind
-	Sort
 Part
 	Del
 Breed
@@ -6895,8 +7365,6 @@ Only those changed
 	{1} gener, {2} visas
 No.
 	Nej.
-What it does
-	Vad den gör
 In
 	Hos
 Changed by
@@ -7673,7 +8141,7 @@ Goes after whoever hurts a baby or a child.
 	Ger sig på den som skadar en bebis eller ett barn.
 They tire and hunger sooner, and fights hurt more.
 	De blir fortare trötta och hungriga, och slagsmål gör ondare.
-Hive mind
+Hivemind
 	Svärmmedvetande
 What one of the hive learns, the others learn too.
 	Det en i svärmen lär sig, lär sig de andra också.
@@ -7731,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	Kunde inte skapa en mapp för den nya rasen.
 Advanced
 	Avancerat
-Duplicate
-	Duplicera
 Delete...
 	Radera...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9033,6 +9499,10 @@ Achievements Kit
 	Prestationskit
 Achievements
 	Prestationer
+Bag of Holding
+	Den bottenlösa väskan
+Bag
+	Väska
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Vilka händelser som visas som meddelanden på statusfältet.\nLivsloggen antecknar dem alla ändå.
 Births
@@ -9207,12 +9677,12 @@ Health:
 	Hälsa:
 Health: choose a creature to see how they are
 	Hälsa: välj en varelse för att se hur den mår
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Hälsa för {1}: det svagaste organet är på {2}% (alla organ {3}% i snitt)\nMedvetslös
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Hälsa för {1}: det svagaste organet är på {2}% (alla organ {3}% i snitt)\nEtt organ sviktar
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Hälsa för {1}: det svagaste organet är på {2}% (alla organ {3}% i snitt)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Hälsa för {1}: {2}% (det svagaste organet är på {3}%)\nMedvetslös
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Hälsa för {1}: {2}% (det svagaste organet är på {3}%)\nEtt organ sviktar
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Hälsa för {1}: {2}% (det svagaste organet är på {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Hjärtslag hos {1}: svaga, omkring {2} i minuten
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9561,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Krönikekit: världens historia och statistik
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Ekologikit: världens rum (ljus, värme, luft, jord), bevaka rum och folkräkning
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Den bottenlösa väskan: ta med objekt och ägg vart som helst, kopiera dem och skicka dem till andra världar.\nHögerklicka på den för att lägga i det som handen håller.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Rasbyggare: skapa en egen ras (bilder, genom, ägg)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9601,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Spelets hastighet: hur fort världen går (1x är normalt, upp till 10x).
 The world is busy and is running at about {1#}x.
 	Världen har mycket att göra och går i ungefär {1}x.
-Space
-	Mellanslag
 Tab
 	=
 Insert
@@ -9835,6 +10305,10 @@ Creatures hold hands
 	Varelser håller hand
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Ikryssat: varelser på väg någonstans kan ta en annan i handen och ta den med sig: föräldrar sina ungar, och vänner och partner varandra.\nFör den här världen. Se Hjälp > Relationer.
+Creatures dance
+	Varelser dansar
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Ikryssat: varelser dansar till musik, med andra, vid goda nyheter, i regnet eller när du säger ”dance” (dansa).\nFör den här världen. Se Hjälp > Dans.
 Creatures have quirks
 	Varelser har egenheter
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -9903,10 +10377,10 @@ Selected creature only
 	Bara den valda varelsen
 Thought bubbles
 	Tankebubblor
-Signs over hive minds
-	Tecken över svärmmedvetanden
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	En vaxkakscell över huvudet på varje varelse som delar ett svärmmedvetande, en färg för varje svärm.\nDen växer fram när de går med, och lyser upp när en lärdom går mellan dem.
+Signs over creatures
+	Tecken över varelser
+Small signs over creatures' heads. Unticked, none are shown.
+	Små tecken över varelsernas huvuden. Ej ikryssat: inga tecken visas.
 The eye's lids:
 	Ögonlocken:
 Blink, droop when sleepy, close in sleep
@@ -9975,6 +10449,10 @@ Words can be forgotten
 	Ord kan glömmas
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Ord som inte hörts på ett tag bleknar, om de inte hörs igen efter en paus eller sovs på;\nett befäst ord behålls hela livet, och ett glömt kommer snabbt tillbaka.\nKryssa ur så bleknar inget. Se Hjälp > Att lära sig tala.
+Creatures make up words of their own
+	Varelser hittar på egna ord
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Varelser som inte längre är barn och saknar ord för en sak kan hitta på ett, och andra tar efter.\nLär dem det rätta ordet för saken, så bleknar det påhittade.\nEj ikryssat: de hittar inte på några ord, och de påhittade som de redan har säger de inte.\nNamn som du själv har lärt dem finns alltid kvar.
 Names for new creatures
 	Namn på nya varelser
 Norn 0005 (as before)
@@ -10073,8 +10551,12 @@ Every frame
 	12 per sekund
 Weather frame rate
 	Bildfrekvens för väder
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Hur ofta regn, hagel, snö, damm och moln rör sig på skärmen: varje ritad bildruta,\neller i steg, stilla däremellan, närmare hur varelserna rör sig.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Hur ofta regn, hagel, snö, damm, moln och dallret i het luft rör sig på skärmen: varje ritad bildruta,\neller i steg, stilla däremellan, närmare hur varelserna rör sig.
+Water light frame rate
+	Bildfrekvens för vattenljus
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Hur ofta ljuset i vattnet rör sig på skärmen: varje ritad bildruta, eller i steg, stilla däremellan,\nnärmare hur varelserna rör sig. För alla världar.
 Screen
 	Skärm
 Smooth scrolling
@@ -10119,6 +10601,36 @@ Remember where kit windows were
 	Kom ihåg var kitfönstren var
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Kit som lämnats utanför spelfönstret öppnas där igen när Zeetures startar;\nej ikryssat öppnas de i spelfönstret.\nEtt kit på en bildskärm som inte längre är ansluten kommer alltid tillbaka in i spelfönstret.
+Picture effects
+	Bildeffekter
+Leaves turn in autumn
+	Löven skiftar färg på hösten
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Löven i Albia blir guldgula, orange och rödbruna under höstens första dagar, förblir bruna hela vintern\noch grönskar igen de första vårdagarna. Palmer förblir gröna. För alla världar.
+Light in the water
+	Ljus i vattnet
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	Solljuset spelar över havsbottnen och faller snett ner från ytan, starkt nära ytan och svagare ju djupare det når.\nDet följer dygnet: rosa från öster i gryningen, vitt mitt på dagen, bärnstensgult från väster i skymningen\noch svagt och silvrigt i månsken. Moln döljer strålarna, regn smattrar mot ytan och vind gör ljuset oroligt.\nFör alla världar.
+Glow round bright things
+	Sken kring ljusa saker
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	Lava, lågor och lampor sprider lite av sitt ljus omkring sig, allra mest i mörkret. För alla världar.
+Sharper when zoomed in
+	Skarpare vid inzoomning
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Vid 150%, 200% och 300% förstoras världen med skarpare kanter i stället för mjuk suddighet. För alla världar.
+Snow settles where it would
+	Snön lägger sig där den skulle ha gjort det
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	När det snöar samlas snön på avsatser, sluttningar och grenar, men inte under det som skjuter ut ovanför dem,\noch smälter igen efteråt. Utan kryss ligger den bara på marken. För alla Creatures 2-världar.
+Zeetures closed while starting these last time, so they have been left out.
+	Zeetures stängdes när de här effekterna startades förra gången, så de har utelämnats.
+Try Again Next Time
+	Försök igen nästa gång
+Turn On When Zeetures Next Starts
+	Slå på nästa gång Zeetures startar
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	De startar tillsammans med Zeetures, på grafikkort som kan rita dem (med Vulkan, Direct3D 12 eller Metal).
 Text labels under the buttons
 	Textetiketter under knapparna
 Tips
@@ -10233,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Lärde sig alla ord på en gång (Kunskapens sten).
 Became friends with {1}.
 	Blev vän med {1}.
+Became childhood friends with {1}.
+	Blev barndomsvän med {1}.
 Came to dislike {1}.
 	Började ogilla {1}.
 Came to fear {1}.
@@ -10357,10 +10871,10 @@ Record a Clip
 	Spela in ett klipp
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	Har något gått fel? Spela in några sekunders spel och skicka klippet till dem som gör Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	Fönstret går ur vägen medan det spelar in. Stoppa genom att {1}klicka på den röda pricken uppe till höger; inspelningen stannar av sig själv efter en minut.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	Fönstret går ur vägen medan det spelar in. Stoppa med {1} eller klicka på den röda pricken uppe till höger; inspelningen stannar av sig själv efter en minut.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	Fönstret går ur vägen medan det spelar in. Stoppa genom att {1}klicka på den röda pricken uppe till höger; inspelningen stannar av sig själv efter två minuter.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	Fönstret går ur vägen medan det spelar in. Stoppa med {1} eller klicka på den röda pricken uppe till höger; inspelningen stannar av sig själv efter två minuter.
 Stop
 	Stoppa
 {1#} seconds
@@ -10851,14 +11365,6 @@ a need (eased or raised)
 	ett behov (lindrat eller ökat)
 body chemistry
 	kroppens kemi
-Harmful plant
-	Skadlig växt
-Harmful bug
-	Skadlig insekt
-Harmful critter
-	Skadligt smådjur
-Dispenser
-	Automat
 Media box
 	Medielåda
 Something
@@ -10889,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Skulle hjälpa {1} av {2} varelser nu.
 {1} more
 	{1} till
+Object
+	Objekt
+Poisonous.
+	Giftig.
+Very filling.
+	Mycket mättande.
+Food.
+	Mat.
+A little food.
+	Lite mat.
+Medicine.
+	Medicin.
+Eases {1}.
+	Lindrar {1}.
+Eases {1} and {2}.
+	Lindrar {1} och {2}.
 Poisonous
 	Giftig
 Very filling
@@ -11357,18 +11879,26 @@ This creature has died.
 	Den här varelsen har dött.
 Overall health
 	Allmän hälsa
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	Hälsan hos det svagaste organet, det som mest troligt dödar varelsen om det sviktar.\nAlla {1} organ: {2}% i genomsnitt, {3} av dem under 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Frisk. Det svagaste organet, {1}, ligger på {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	Hålls tillbaka av sitt svagaste organ, {1}: åldersklockan, som slits med åren hos alla varelser. Inget att behandla.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	Genomsnittet av alla {1} organ ({2} av dem under 75%), minus det som plågar varelsen just nu:\nupp till 15% för varje sjukdom, mindre ju fler antikroppar den har, och 10% för varje behov på max.\nParningslust räknas inte.
+Organs: {1#}% on average.
+	Organ: {1}% i snitt.
+Illness takes off {1#}%.
+	Sjukdom drar av {1}%.
+Drive {1}
+	Behov {1}
+Needs at the full (taking off {1#}%): {2}.
+	På max (drar av {1}%): {2}.
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Det svagaste organet, {1}, sviktar och ligger på {2}%; om det ger upp helt dör varelsen. Håll varelsen mätt och lugn så att organet kan läka, till högst {3}% (Hjälp: Sjukdom och medicin, Organ).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Det svagaste organet, {1}, ligger på {2}%: åldersklockan, som slits med åren hos alla varelser. Inget att behandla.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Sliten av åren: det svagaste organet, {1}, ligger på {2}%. Alla organ slits med åldern; det är ingen sjukdom och inget att behandla.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	Hålls tillbaka av sitt svagaste organ, {1}, som håller på att svikta. Håll varelsen mätt och lugn så att organet kan läka (Hjälp: Sjukdom och medicin, Organ).
-Held back by their weakest organ, {1}.
-	Hålls tillbaka av sitt svagaste organ, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Det svagaste organet, {1}, ligger på {2}%, och skadan är bestående: det förlorade växer inte tillbaka. Varelsen kan leva med det, men om organet ger upp helt dör den, så håll varelsen mätt och frisk.
+Their weakest organ, {1}, is at {2#}%.
+	Det svagaste organet, {1}, ligger på {2}%.
 Inherited trouble
 	Ärftliga besvär
 Breeding and eggs
@@ -11419,8 +11949,6 @@ Weakest organs
 	Svagaste organ
 All {1#} organs in the Science Kit
 	Alla {1} organ i Vetenskapskitet
-Drive {1}
-	Behov {1}
 Dryness
 	Uttorkning
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -11807,6 +12335,8 @@ go to nurse {1}
 	gå och amma {1}
 go where a quirk leads them
 	gå dit en egenhet leder den
+go where a superstition leads them
+	gå dit vidskepelsen leder den
 go back to the water
 	gå tillbaka till vattnet
 go to something that eases pain
@@ -11821,6 +12351,10 @@ explore a room they have not been in
 	utforska ett rum den inte har varit i
 do as they were told
 	göra som den blev tillsagd
+away from
+	bort från
+shy of
+	skygg för
 the scent of a female norn
 	doften av en nornhona
 the scent of a male norn
@@ -11911,8 +12445,12 @@ standing up for the young
 	försvarar de unga
 standing up for {1}
 	försvarar {1}
+joining in with {1}
+	hakar på {1}
 to nurse
 	för att ammas
+a superstition of theirs
+	något den är vidskeplig med
 shade from the sun
 	skugga från solen
 a quirk of theirs: {1}
@@ -12007,6 +12545,8 @@ They did as they were told.
 	Varelsen gjorde som den blev tillsagd.
 You told them "{1=}" {2} ago. {3}
 	Du sa ”{1}” till varelsen för {2} sedan. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Varelsen tror att ”{1}” betyder ”{2}”. Säg det medan den tittar på rätt sak, så lär den sig.
 you told them to
 	du sa åt den att göra det
 following the scent of {1}
@@ -12045,6 +12585,12 @@ tried {1} times; little to gain
 	{1}; kittlad för det: {2}
 {1}; tickled for it {2} times
 	{1}; kittlad för det: {2}
+they are outnumbered, and were hit back
+	den är i underläge och fick stryk tillbaka
+they are outnumbered
+	den är i underläge
+they have friends by them
+	den har vänner hos sig
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Du daskade till den för {1} sedan, men den var mellan två saker, så den lärde sig inget av det.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12621,76 @@ Doing: {1}
 	Gör: {1}
 Doing: {1} (done; about to choose again)
 	Gör: {1} (klart; ska snart välja igen)
+Superstitions
+	Vidskepelse
+stop the rain
+	få regnet att sluta
+make it rain
+	få det att regna
+end a storm
+	få ett oväder att sluta
+bring a storm
+	få ett oväder att komma
+end a heatwave
+	få en värmebölja att sluta
+bring a heatwave
+	få en värmebölja att komma
+stop the snow
+	få snöandet att sluta
+make it snow
+	få det att snöa
+bring the morning
+	få morgonen att komma
+bring the night
+	få natten att komma
+make the hand go away
+	få handen att försvinna
+make the hand come
+	få handen att komma
+make food turn up
+	få mat att dyka upp
+bring a friend
+	få en vän att komma
+make an enemy leave
+	få en fiende att gå sin väg
+get well
+	bli frisk
+stop hurting
+	få det att sluta göra ont
+feel less afraid
+	känna sig mindre rädd
+feel less lonely
+	känna sig mindre ensam
+To {1}: {2}.
+	För att {1}: {2}.
+To {1}: {2} the {3}.
+	För att {1}: {2} {3}.
+They wonder if it works.
+	Den undrar om det fungerar.
+They think it works.
+	Den tror att det fungerar.
+They believe in it.
+	Den tror starkt på det.
+They are certain of it.
+	Den är helt säker på det.
+It has seemed to work once.
+	Det har verkat fungera en gång.
+It has seemed to work twice.
+	Det har verkat fungera två gånger.
+It has seemed to work {1} times.
+	Det har verkat fungera {1} gånger.
+It has not worked for them yet.
+	Det har inte fungerat för den än.
+They have only seen others do it.
+	Den har bara sett andra göra det.
+Nobody else thinks so.
+	Ingen annan tror det.
+{1} other thinks so too.
+	{1} annan tror det också.
+{1} others think so too.
+	{1} andra tror det också.
+This time they are leaving it out, to see.
+	Den här gången låter den bli, för att se vad som händer.
 They have not learned anything from experience yet.
 	Varelsen har inte lärt sig något av erfarenhet än.
 (by themselves)
@@ -12105,6 +12721,18 @@ raises {1} by {2#}%
 	ökar {1} med {2}%
 changes nothing they can tell
 	ändrar inget den kan märka
+When outnumbered
+	I underläge
+When even
+	När det är jämnt
+With friends near
+	Med vänner i närheten
+{1} (only seen in others):
+	{1} (bara sett hos andra):
+{1} ({2} time):
+	{1} ({2} gång):
+{1} ({2} times):
+	{1} ({2} gånger):
 Names in pink are creatures this creature knows one by one.
 	Namn i rosa är varelser som den här varelsen känner en och en.
 No map to show here.
@@ -12241,6 +12869,10 @@ Not enough time has passed to show their mood.
 	för {1} sedan: {2}% nöjd, mest av allt {3} ({4}%)\n(linjen: hur nöjd varelsen varit; färgen under: det starkaste behovet då)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	för {1} sedan: {2}% nöjd\n(linjen: hur nöjd varelsen varit; färgen under: det starkaste behovet då)
+Forget
+	Låt den glömma
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	Varelsen glömmer namnet direkt. Den kan lära sig det igen av andra som säger det,\nsåvida det inte är påhittat och varelsen kan spelets ord för saken.
 Learning to talk
 	Att lära sig tala
 "{1}" (takes it for {2})
@@ -12367,8 +12999,8 @@ Awake or asleep
 	Vaken eller sovande
 Awake, asleep, or unconscious
 	Vaken, sovande eller medvetslös
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	Hålls tillbaka av sitt svagaste organ: det som mest troligt dödar varelsen om det sviktar. Hälsokitet säger vilket organ det är.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	Genomsnittet av alla organ, minus det som plågar varelsen just nu: varje sjukdom och varje behov på max (inte parningslust). Hälsokitet visar uträkningen och det svagaste organet.
 Ailment
 	Åkomma
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12391,8 +13023,6 @@ Generation
 	Generation
 Generations back to the first creatures (0: no parents)
 	Generationer bakåt till de första varelserna (0: inga föräldrar)
-Parents
-	Föräldrar
 Their mother and father
 	Mor och far
 Children
@@ -12563,8 +13193,6 @@ Delete this photo for good?
 	Radera det här fotot för gott?
 Delete it
 	Radera det
-Keep it
-	Behåll det
 Egg laid
 	Ägg lagt
 Unconscious
@@ -12719,8 +13347,6 @@ Sister
 	Syster
 Brother
 	Bror
-Sibling
-	Syskon
 Half-sister
 	Halvsyster
 Half-brother
@@ -12943,6 +13569,8 @@ Life Story
 	Livshistoria
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	avlägsen släkt
 fears us
 	rädd för oss
 nothing yet
@@ -12979,16 +13607,24 @@ Reset view
 	Återställ vyn
 {1} and the hand (close kin)
 	{1} och handen (nära släkt)
+{1} and the hand (distant kin)
+	{1} och handen (avlägsen släkt)
 {1} and the hand
 	{1} och handen
 {1} and {2} (close kin)
 	{1} och {2} (nära släkt)
+{1} and {2} (distant kin)
+	{1} och {2} (avlägsen släkt)
 has not met it
 	har inte träffat den
 has not met them
 	har inte träffat den
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: nyligen {2}, bekant {3}%, rädsla {4}%
+friends since childhood
+	vänner sedan barndomen
+childhood friendship {1#}%
+	barndomsvänskap {1}%
 Imprinted on it as a baby: this never fades.
 	Präglad på den som bebis: det bleknar aldrig.
 The hand is you: how you feel about {1} is up to you.
@@ -13057,8 +13693,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} vid organ {2} vävnad {3} lokus {4}  (tröskel {5}, förstärkning {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} från organ {2} vävnad {3} lokus {4}  (tröskel {5}, takt {6}, förstärkning {7})
-body part {1#} breed {2}  (species {3})
-	kroppsdel {1} ras {2}  (art {3})
+body part {1#} breed {2}  ({3})
+	kroppsdel {1} ras {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	stimulus {1}  (betydelse {2}, intensitet {3})
 action {1#}, drive {2#}, level {3#}
@@ -13323,8 +13959,6 @@ Word
 	Ord
 What to do
 	Att göra
-Things
-	Saker
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14659,6 +15293,10 @@ Foot, your left
 	Fot, till vänster för dig
 Foot, your right
 	Fot, till höger för dig
+
+@ Bag of Holding
+Space
+	Rymd
 
 @ Breed Builder
 Company

@@ -104,8 +104,12 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Gulir halus** (File > Preferensi > Layar): tampilan meluncur ke tempat dan makhluk, bukan melompat.
 **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
 	**Frame rate makhluk** (File > Preferensi > Layar): seberapa sering makhluk bergerak di layar. 5 per detik sama dengan game aslinya: makhluk melompat dari pose ke pose. Di atas itu, makhluk bergerak halus di antara posenya, digambar 10, 15 (bawaan), 20, 30, atau 60 kali per detik; benda lain di dunia berubah sekitar 10 kali per detik, jadi angka yang lebih rendah lebih serasi dengannya. Setiap ras mendukungnya.
-**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
-	**Frame rate cuaca** (File > Preferensi > Layar): seberapa sering hujan, hujan es, salju, debu, dan awan bergerak di layar. Setiap frame (bawaan) sehalus yang mampu ditampilkan layar; 30, 20, 15, 12, atau 10 kali per detik menggerakkannya bertahap, diam di antaranya, lebih mirip cara makhluk bergerak. Setiap dunia menyimpan pilihannya sendiri.
+**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen. Every frame is as smooth as the screen allows; 30 (the default), 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+	**Frame rate cuaca** (File > Preferensi > Layar): seberapa sering hujan, hujan es, salju, debu, awan, dan getaran udara panas bergerak di layar. Setiap frame sehalus yang mampu ditampilkan layar; 30 (bawaan), 20, 15, 12, atau 10 kali per detik menggerakkannya bertahap, diam di antaranya, lebih mirip cara makhluk bergerak. Setiap dunia menyimpan pilihannya sendiri.
+**Water light frame rate** (File > Preferences > Display): the same choices for the light that plays in the water (see [[Time, seasons, and weather]]). One choice for every world.
+	**Frame rate cahaya air** (File > Preferensi > Layar): pilihan yang sama untuk cahaya yang bermain di dalam air (lihat [[Time, seasons, and weather]]). Satu pilihan untuk semua dunia.
+**Sharper when zoomed in** (File > Preferences > Display, under Picture effects): at 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur, on graphics cards that can do it.
+	**Lebih tajam saat diperbesar** (File > Preferensi > Layar, di bawah Efek gambar): pada 150%, 200%, dan 300%, dunia diperbesar dengan tepi yang lebih tegas, bukan kabur, pada kartu grafis yang mampu.
 **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 	**Keterangan objek** (File > Preferensi > Layar): menyebut nama apa pun yang ditunjuk tangan.
 
@@ -208,8 +212,8 @@ Recording a clip
 	Merekam klip
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 	Bantuan > Rekam klip merekam beberapa detik permainan dan menaruh klipnya di Desktop-mu, untuk menunjukkan kepada pembuat Zeetures apa yang salah (atau untuk menunjukkan apa saja kepada siapa saja). Klipnya berupa gambar bergerak (GIF), yang bisa diputar di browser apa pun, juga di dalam pesan di GitHub atau Discord.
-**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
-	**Rekam:** tekan **Mulai merekam**, atau F9. Jendelanya menyingkir, dan titik merah dengan hitungan detik muncul di ujung kanan bilah menu. Tekan F9 lagi, atau klik titik itu, untuk berhenti. Rekaman berhenti sendiri setelah satu menit.
+**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
+	**Rekam:** tekan **Mulai merekam**, atau F9. Jendelanya menyingkir, dan titik merah dengan hitungan detik muncul di ujung kanan bilah menu. Tekan F9 lagi, atau klik titik itu, untuk berhenti. Rekaman berhenti sendiri setelah dua menit.
 **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 	**Setelah kejadian:** centang **Selalu rekam 30 detik terakhir**, dan Zeetures akan terus mengingat apa yang baru saja kamu lihat. Saat ada kejadian aneh, tekan F10, atau **Simpan 30 detik terakhir**. Fitur ini nonaktif sampai kamu mencentangnya, dan memakai sebagian memori komputer (sampai 160 MB, saat tampilan banyak bergerak); tidak ada yang ditulis sampai kamu menyimpannya.
 **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
@@ -322,8 +326,8 @@ Favourites
 	**Kecepatan:** seberapa cepat dunia berjalan. Tanda panah mengubahnya 0,5 setiap kali, atau ketik angka dari 0,5 sampai 10. Dunia yang sibuk mungkin tidak mencapai kecepatan yang kamu minta, dan keterangannya menyebut kecepatan yang benar-benar dicapai.
 Special
 	Khusus
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	Medali [[Achievements Kit]], lalu tombol-tombol yang dibuka dunia selagi kamu bermain, masing-masing muncul setelah terbuka.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], medali [[Achievements Kit]], lalu tombol-tombol yang dibuka oleh dunia selagi kamu bermain, masing-masing tampil setelah terbuka.
 
 # The status bar and notices
 The status bar and notices
@@ -338,8 +342,8 @@ From left to right, along the foot of the window:
 	**Kit yang diciutkan,** sebagai tombol kecil yang memunculkannya kembali.
 **Notices,** newest on the right.
 	**Pemberitahuan,** yang terbaru di kanan.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Kesehatan makhluk terpilih:** bilah dari tengkorak sampai senyuman, menurut organnya yang paling lemah; bilah ini berkedip selagi makhluk itu pingsan atau ada organ yang mulai gagal. Di sampingnya, jantungnya berdetak, lebih cepat saat takut atau mengerahkan tenaga.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Kesehatan makhluk terpilih:** bilah dari tengkorak sampai senyuman, menurut kesehatan umumnya (lihat [[Health Kit]]); bilah ini berkedip selagi makhluk itu pingsan atau sakit parah, atau ada organ yang mulai gagal. Di sampingnya, jantungnya berdetak, lebih cepat saat takut atau mengerahkan tenaga.
 Notices
 	Pemberitahuan
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -378,12 +382,12 @@ Preferences
 	Preferensi
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 	File > Preferensi mengumpulkan pengaturan dalam satu jendela, dalam sembilan bagian. Setiap pengaturan langsung berlaku dan diingat bersama dunia yang sedang kamu mainkan: setiap dunia menyimpan miliknya sendiri. Dunia baru mulai dengan semuanya seperti aslinya, kecuali kamu menekan **Pakai untuk dunia baru** di bagian bawah jendela: setelah itu dunia baru mulai dengan preferensi dunia tempatmu berada (dan “Pakai bawaan” kembali ke bawaan game). Dunia yang dibuat dari dunia dasar membawa preferensi dunia dasar itu. Dengan cara mana pun, jendela Dunia baru bisa memulainya dengan yang lain. **Salin ke...**, di sampingnya, memberikan preferensi dunia tempatmu berada ke dunia lain, atau ke semua dunia lain. **Simpan ke file...** menyimpannya, termasuk tombol, sebagai file yang bisa kamu namai dan taruh di mana saja (drive cadangan, atau satu file untuk tiap orang yang bermain); **Muat dari file...** memberikannya ke dunia tempatmu berada, setelah bertanya, lalu dunia disimpan dan dibuka lagi dengan preferensi itu. Hanya dunia mana yang dibuka saat mulai, pembaruan, apakah kata berlaku di semua dunia, warna dan tanda untuk buta warna, dan tips hari ini saat mulai yang sama untuk semua dunia.
-**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-	**Layar:** huruf di dunia (lihat [[Words and languages]]), frame rate makhluk dan cuaca, gulir halus, cara tampilan mengikuti makhluk (hanya di dekat tepi, atau menjaganya di tengah), bilah gulir, warna dan tanda untuk buta warna (lihat [[Colour-blind colours and marks]]), keterangan objek, layar penuh, bilah alat beserta label teksnya, dan tips hari ini saat mulai.
+**Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+	**Layar:** huruf di dunia (lihat [[Words and languages]]), frame rate makhluk, cuaca, dan cahaya air, gulir halus, cara tampilan mengikuti makhluk (hanya di dekat tepi, atau menjaganya di tengah), bilah gulir, efek gambar (lihat [[Time, seasons, and weather]]), warna dan tanda untuk buta warna (lihat [[Colour-blind colours and marks]]), keterangan objek, layar penuh, bilah alat beserta label teksnya, dan tips hari ini saat mulai.
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**Suara:** musik latar, suara dunia (bunyi mesin, objek, dan makhluk), dan Bibble (ucapan makhluk): apakah masing-masing terdengar, dan seberapa keras.
-**Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
-	**Makhluk:** balon ucapan dan pikiran; tanda di atas makhluk yang berbagi pikiran kawanan; Pandangan Makhluk: kelopak matanya (berkedip; tanpa kedipan, hanya turun dan menutup saat tidur; atau selalu terbuka), apakah makhluk itu sendiri, balonnya, dan namanya di judul ditampilkan, serta ukurannya; apakah kepala mengikuti tangan, apakah bayi baru lahir berwarna lebih cerah (aktif kecuali kamu menghapus centangnya: bayi digambar dua kali lebih pekat sampai tumbuh menjadi anak-anak), apakah makhluk diwarnai oleh gen warnanya (aktif kecuali kamu menghapus centangnya; lihat [[Breeding and eggs]]), apakah bayi mengucapkan kata pertama, dan kata keluar agak keliru selagi dipelajari (lihat [[Talking to creatures]]); serta apakah kata bisa terlupakan (lihat [[Learning to talk]]).
+**Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+	**Makhluk:** balon ucapan dan pikiran; tanda kecil di atas kepala makhluk (tiap jenis tanda punya kotak centang sendiri); Pandangan Makhluk: kelopak matanya (berkedip; tanpa kedipan, hanya turun dan menutup saat tidur; atau selalu terbuka), apakah makhluk itu sendiri, balonnya, dan namanya di judul ditampilkan, serta ukurannya; apakah kepala mengikuti tangan, apakah bayi baru lahir berwarna lebih cerah (aktif kecuali kamu menghapus centangnya: bayi digambar dua kali lebih pekat sampai tumbuh menjadi anak-anak), apakah makhluk diwarnai oleh gen warnanya (aktif kecuali kamu menghapus centangnya; lihat [[Breeding and eggs]]), apakah bayi mengucapkan kata pertama, dan kata keluar agak keliru selagi dipelajari (lihat [[Talking to creatures]]); serta apakah kata bisa terlupakan (lihat [[Learning to talk]]).
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**Kata:** kata yang dipelajari makhluk dan yang ditampilkan komputer pengajar. Lihat [[Words and languages]].
 **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
@@ -608,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**“Stay”** meminta makhluk berdiri diam di tempatnya sekitar lima belas detik, sambil melihat apa yang tadi dilihatnya (kamu, jika ia sudah menoleh). Setiap makhluk yang menuruti kata kerja lain sama siapnya menuruti “stay”, dan gelitikan atau tamparan mengajarkannya seperti yang lain. Kebutuhan yang kuat (nyeri, takut, lapar) tetap menariknya pergi. Komputer kata kerja mengajarkannya, setelah kata-kata bawaan game.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**“Fly”** menerbangkan makhluk yang bisa terbang (lihat [[Flying]]): ke tempat bertengger yang tidak jauh, atau, dengan nama benda (“fly toy”), ke benda itu jika ia bisa melihatnya atau ingat letaknya. **“Swim”** menyuruh makhluk pergi ke air terdekat yang bisa dicapainya dengan berjalan, lalu masuk, untuk berenang-renang sebentar; yang sudah di air terus berenang. Pemula pun mau pergi, karena begitulah mereka belajar, tetapi tidak yang sudah takut pada air, atau yang terlalu lelah. Keduanya dituruti sama siapnya dengan “stay”, dan hanya selama centang yang sesuai aktif di File > Preferensi > Dunia: tanpa itu, komputer kata kerja tidak mengajarkan katanya, dan tidak ada yang memakainya. Makhluk juga mengucapkan sendiri kata-kata itu selagi terbang atau berenang.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**“Dance”** (menari) meminta makhluk menari (lihat [[Dancing]]). Tidak ada mesin yang mengajarkan kata ini. Ucapkan kepada makhluk saat ia sedang menari, dan ia paling cepat mempelajarinya.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Kata kerja adalah saran, bukan perintah. Apakah makhluk melakukannya bergantung pada:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -624,6 +630,8 @@ Answering them
 	Menjawab mereka
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Tanyakan perasaannya.** Ketik sebuah perasaan dengan tanda tanya (“sleepy?”, “Alice hungry?”), dan ia memberi tahu seberapa kuat ia merasakannya: “no”, “yes sleepy”, atau, dari yang paling ringan sampai paling kuat, “very”, “really”, “seriously”, “intensely”, atau “extremely sleepy”. Ia hanya bisa memakai kata yang diketahuinya, jadi makhluk yang tidak tahu satu pun kata yang lebih kuat mencoba memakai “very”. Yang tidak tahu kata untuk perasaan itu menjawab “?”.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Tanyakan kenapa ia merasa begitu.** Ketik “why” (kenapa) dan perasaannya, misalnya “why sad” (kenapa sedih) atau “Alice why hungry” (Alice, kenapa lapar), dan ia memberi tahu apa yang membuatnya merasa begitu: “grendel hit me” (grendel memukulku), “no food” (tidak ada makanan), “no norn” (tidak ada norn). Balon pikiran menampilkannya dalam gambar, jadi yang hanya tahu sedikit kata pun bisa menjawab. Jawabannya selalu sesuatu yang dialaminya dalam lima menit terakhir, atau yang sedang terjadi sekarang: apa yang memukul, menakuti, atau mengganggunya, tidak ada yang bisa dimakan, diminum, atau dimainkan di dekatnya, tidak ada teman, atau terlalu banyak. Yang tidak merasa begitu menjawab “no” (tidak), dan yang tidak tahu sebabnya hanya mengatakan perasaannya, dengan tanda tanya di atas kepalanya.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Saat makhluk mengatakan apa yang dibutuhkannya (“hungry”, “tired”), atau memberi tahu seberapa kuat ia merasakannya, atau memberi tahu untuk apa saat kamu bertanya “why”, jawab dalam sekitar lima belas detik dengan mengawalinya dengan **then** (kalau begitu): “then eat food”, “then rest”. Itu tetap saran, tetapi saran yang memang dimintanya.
 **They weigh it more** than the same words said without "then."
@@ -776,6 +784,10 @@ A colony's own words
 	Kata-kata milik koloni
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Kata buatan sendiri.** Makhluk remaja atau yang lebih tua, yang tidak punya kata untuk suatu benda, bisa mengarangnya dalam bahasanya sendiri, dari bunyi suaranya, misalnya “boba” untuk dispenser. Yang mendengarnya bisa mempelajarinya, seperti nama yang kamu ajarkan (lihat [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Kata yang benar menang.** Ajarkan kata dari game untuk benda itu, dan kata karangannya akan memudar: suaramu paling berpengaruh, mesin belajar juga berpengaruh, dan pengaruh ucapan makhluk lain kira-kira setengah dari pengaruh ucapanmu. Sekitar tiga pelajaran, dengan jeda di antaranya, membuat mereka berhenti mengucapkan kata karangan itu (kata yang sama yang langsung diulang hanya dihitung sepertiga), dan sekitar enam pelajaran membuat mereka melupakannya sama sekali.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Makhluk yang tahu kata yang benar,** atau hampir tahu, tidak mengarang kata untuk benda itu dan tidak meniru karangan makhluk lain.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Mereka sepakat pada satu nama.** Saat makhluk mendengar nama yang sudah ia pakai, keduanya membuang nama lain mereka untuk benda itu. Jadi sekumpulan makhluk yang sering mengobrol bersama segera menyebut suatu benda dengan satu nama.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -784,6 +796,8 @@ A colony's own words
 	**Yang muda berpegang pada kata yang paling umum.** Bayi, anak-anak, dan remaja membiarkan nama saingan memudar dua kali lebih cepat daripada yang sudah besar.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	Halaman Kata di Kit Pikiran memuat **nama benda buatan koloni sendiri,** beserta berapa banyak makhluk yang memakai masing-masing dan di mana sebagian besar dari mereka berada.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Untuk menghentikannya sama sekali,** hapus centang **Makhluk mengarang kata sendiri** di File > Preferensi > Makhluk. Mereka tidak lagi mengarang kata, dan kata karangan yang sudah ada tidak diucapkan sampai kamu mencentangnya lagi. Nama yang kamu ajarkan sendiri tidak terpengaruh oleh semua ini.
 Mistakes and growing up
 	Kekeliruan dan tumbuh besar
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -832,8 +846,10 @@ Other signs
 	**Raut muka:** makhluk menunjukkan marah, tertekan, tenang dan puas, serta perasaan lainnya saat merasakannya. Beberapa ras tambahan, dan ras yang dibuat untuk game pertama, punya raut muka lebih sedikit.
 **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
 	**Bersin dan batuk:** ia sakit. Lihat [[Illness and medicine]].
-**A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
-	**Sel sarang lebah di atas kepala:** ia bagian dari pikiran kawanan, dan setiap kawanan punya warnanya sendiri. Sel itu tumbuh saat makhluk bergabung, dan bersinar lebih terang saat suatu pelajaran berpindah di antara mereka. Hapus centang File > Preferensi > Makhluk > Tanda di atas pikiran kawanan untuk menyembunyikannya.
+**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+	**Sel sarang lebah di atas kepala:** ia bagian dari pikiran kawanan, dan setiap kawanan punya warnanya sendiri. Sel itu tumbuh saat makhluk bergabung, dan bersinar lebih terang saat suatu pelajaran berpindah di antara mereka. Hapus centang File > Preferensi > Makhluk > Pikiran kawanan untuk menyembunyikannya (kotaknya ada setelah ras dengan pikiran kawanan dipasang, atau jika ada makhluk di dunia yang memilikinya).
+**A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
+	**Hati di atas kepala:** mereka baru saja kawin. Hati itu pecah menjadi hati kecil-kecil, dan hilang setelah tiga detik. Hapus centang File > Preferensi > Makhluk > Hati saat kawin untuk menyembunyikannya, atau Tanda di atas makhluk untuk menyembunyikan semua tanda semacam ini.
 
 # What creatures need
 What creatures need
@@ -934,6 +950,22 @@ Learning
 	**Dengan naluri.** Gen memberi tebakan awal yang lemah, yang bisa dikalahkan pengalaman.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Dari buah.** Makhluk bisa belajar bahwa buah gunung berapi meredakan nyeri, dan buah busuk menyakitkan.
+Superstitions
+	Takhayul
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	Pada tahun 1948, psikolog B. F. Skinner memberi makan beberapa merpati menurut jam, apa pun yang sedang mereka lakukan. Kebanyakan merpati itu jadi terus mengulang apa yang sedang dilakukannya saat makanan datang: yang satu berputar-putar, yang lain mengayunkan kepala. Makhluk juga begitu. Saat hal baik terjadi, mereka mungkin mengira itu berkat apa pun yang dilakukannya tepat sebelumnya: ia mendorong mainan, lalu hujan berhenti. Makin sering tampak manjur, makin yakin ia, dan saat menginginkannya lagi, ia pergi melakukannya lagi. Biasanya, yang mereka lakukan tidak ada hubungannya.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Bisa tentang apa saja:** cuaca berubah, pagi tiba, makanan muncul, teman mampir, musuh pergi, tangan datang atau pergi, sembuh dari sakit, atau rasa nyeri, rasa takut, atau kesepian yang berlalu.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**Apa yang dilakukan untuk itu:** mendorong, menarik, atau menghentikan suatu jenis benda, mengatakan kebutuhannya, bergerak gelisah, atau berjalan ke satu arah.
+**Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+	**Keraguan:** setiap kali tidak manjur, kepercayaan mereka berkurang sedikit. Yang ingin tahu kadang sengaja tidak melakukannya, untuk melihat apa yang terjadi.
+**Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+	**Makhluk lain:** yang menonton mungkin mencobanya sendiri, dan makhluk yang melakukannya bersama jadi makin sayang satu sama lain. Jadi satu keluarga, atau seluruh koloni, bisa punya kebiasaan yang sama, atau tidak satu pun.
+**Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+	**Siapa yang mudah percaya:** terutama yang penakut dan yang percaya takhayul. Ini juga ada dalam gen, sebagai tingkah “Percaya pertanda”.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Apa yang akhirnya dipercayai berbeda di setiap dunia. Halaman Dipelajari di [[Mind Kit]] mendaftar apa yang dipercayai suatu makhluk, dan seberapa yakin ia.
 Remembering places
 	Mengingat tempat
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -1248,8 +1280,40 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Teman di dekatnya meredakan rasa takut dan stres (seperti mainan yang akrab selagi dimainkan: lihat [[What creatures need]]); pasangan yang sedang jauh dirindukan.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Dua makhluk yang saling tidak suka atau takut tidak akan membuahkan anak; pasangan yang disukai membuatnya lebih mungkin.
-Those raised together as children are less drawn to each other later.
-	Mereka yang dibesarkan bersama sejak anak-anak kelak kurang tertarik satu sama lain.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Kerabat dekat yang dibesarkan bersama kelak kurang tertarik satu sama lain. Teman masa kecil yang bukan kerabat, atau hanya kerabat jauh, tidak begitu.
+Childhood friends
+	Teman masa kecil
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Bayi dan anak-anak yang bersenang-senang bersama menjadi teman masa kecil. Mereka perlu kira-kira sepuluh kali bermain bersama dengan mainan yang sama, dan makan berdampingan, menari, serta perbuatan baik juga dihitung. Sekadar saling menemani pun dihitung, tetapi itu saja memerlukan hampir seluruh masa kecil.
+Childhood friends like each other more, and become friends more easily.
+	Teman masa kecil lebih saling menyukai, dan lebih mudah berteman.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Ini berlaku seumur hidup. Selama apa pun berpisah, mereka tetap saling menyayangi, dan senang saat bertemu lagi.
+A child does not make friends this way with someone they dislike or fear.
+	Anak-anak tidak berteman dengan cara ini dengan yang tidak disukai atau ditakutinya.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Norn, grendel, dan ettin bisa menjadi teman masa kecil satu sama lain. Hanya saja perlu waktu lebih lama.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Untuk melihat sudah sejauh mana persahabatan dua anak, arahkan penunjuk ke salah satunya di peta pada halaman Hubungan di [[Owner's Kit]].
+Family
+	Keluarga
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Kerabat menjadi saling menyayangi karena sering bersama, dan sebagian rasa itu tetap ada saat mereka berpisah. Waktu bersama semasa kecil juga lebih berarti bagi mereka. Yang terkuat adalah antara orang tua dan anaknya serta antara saudara kandung, kira-kira setengahnya untuk kakek-nenek, paman, bibi, dan saudara seayah atau seibu, seperempatnya untuk sepupu, dan lebih kecil lagi untuk yang lebih jauh. Untuk berteman, mereka tetap harus saling berbuat baik, dan menyayangi kerabat dekat tidak pernah membuat mereka lebih mungkin kawin.
+Company, good and bad
+	Kebersamaan, baik dan buruk
+**Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+	**Sesak:** teman membuat makhluk merasa sesak hanya setengah dari makhluk asing, sedangkan yang tidak disukai atau ditakutinya dua kali lipat. Kesepian sebaliknya: kehadiran teman paling meredakannya, dan kehadiran musuh hampir tidak sama sekali.
+**Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+	**Memukul atau pergi:** saat ada yang tidak disukainya di dekatnya, yang pemarah dan pemberani lebih cenderung memukul, sedangkan yang penakut dan penyabar lebih cenderung pergi.
+**Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+	**Memihak:** makhluk memperhatikan siapa yang punya teman di dekatnya. Mereka juga belajar darinya: apa yang berjalan baik saat ada teman, dan apa yang berakhir buruk saat kalah jumlah. Saat seorang teman memukul yang lain, mereka mungkin ikut membantu, kecuali mereka menyukai yang dipukul. Yang tidak ditemani siapa pun lebih mudah jadi sasaran.
+**Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+	**Berdamai:** rasa tidak suka perlahan memudar pada dua makhluk yang sering berdekatan tanpa saling menyakiti, kecuali salah satunya pendendam.
+Friends of another kind
+	Teman dari jenis lain
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+	Norn, grendel, dan ettin bisa saling berteman, tetapi butuh waktu lebih lama. Waktu bersama dengan damai mendekatkan mereka sampai batas tertentu, lebih cepat bagi yang supel, dan bagi yang tingkah “Terbuka pada jenis lain” dalam gennya lebih kuat. Untuk menjadi teman, mereka harus saling berbuat baik.
 Kindness
 	Kebaikan hati
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -1264,12 +1328,70 @@ They let go at the edge of danger, when they come apart, and once they have arri
 	Mereka melepaskan tangan di tepi bahaya, saat terpisah, dan setelah sampai.
 Babies are led, but lead nobody.
 	Bayi bisa digandeng, tetapi tidak menggandeng siapa pun.
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
+	Sepasang makhluk bergandengan tangan saat berciuman, dan tetap begitu sebentar sesudahnya, makin lama jika mereka makin saling sayang.
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 	Untuk menghentikannya, hapus centang “Makhluk bergandengan tangan” di File > Preferensi > Dunia.
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 	Mereka juga mengingat kamu. Gelitikan, “yes” (ya), atau makanan darimu menumbuhkan rasa suka pada tangan; tamparan atau “no” (tidak) menghilangkannya dan meninggalkan rasa takut. Mereka mengenal tangan karena tangan berada di dekat mereka (tidak saat tangan tak terlihat). Yang terikat pada tangan sejak menetas sebagai bayi tidak pernah membiarkan rasa itu memudar.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	Halaman Hubungan di [[Owner's Kit]] menampilkan semuanya sebagai peta dan daftar. Halaman Popularitas di [[Observation Kit]] mengurutkan semua makhluk menurut perasaan mereka terhadapmu.
+
+# Dancing
+Dancing
+	Tarian
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Makhluk menari. Semua tarian punya ketukan yang sama, jadi yang menari bersama selalu seirama, dan yang sedang belajar mudah dikenali: pemula sedikit tertinggal dari ketukan, dan bayi tertinggal setengah ketukan.
+What makes them dance
+	Apa yang membuat mereka menari
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Musik.** Drum, gitar, atau terompet yang dimainkan di dekat mereka, oleh makhluk lain atau olehmu. Mereka lebih mudah menari mengikuti permainanmu jika menyukaimu. Bagi ettin, mesin yang sedang bekerja juga musik.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Yang lain menari.** Tarian itu menular, terutama di antara teman. Yang muda meniru siapa pun di dekatnya.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Kabar baik.** Ada anak yang menetas, pasangan atau teman kembali setelah lama pergi, atau akhirnya ada makanan setelah sangat kelaparan.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Waktu luang.** Yang bosan dan penuh energi mungkin menari sendirian, sesekali.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Merayu.** Yang berada di samping makhluk yang menarik hatinya, terutama saat senja dan setelah gelap.
+**Rain,** if they are out in it.
+	**Hujan,** jika mereka sedang kehujanan.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Diminta.** Ucapkan “dance” (menari) kepada makhluk yang tahu kata itu. Mau atau tidaknya bergantung pada perasaannya, dan perasaannya terhadapmu; yang tidak mau menjawab “no” (tidak). “No dance” (jangan menari) menghentikannya, begitu juga menyuruhnya melakukan hal lain.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Nyeri, takut, lapar, lelah, marah, dan duka membuat makhluk tidak menari. Yang pemalu mungkin hanya mengetuk-ngetukkan kaki sampai yang lain ikut.
+The dances
+	Macam-macam tarian
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Bop, tendangan tinggi, dan tari putar** adalah tarian sehari-hari. Tiap norn lahir dengan kesukaan pada salah satunya.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Tari hentak** milik para grendel, dan **tari mesin jam** milik para ettin.
+**The jump for joy** is for good news.
+	**Lompat girang** untuk kabar baik.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Dansa lambat** untuk dua makhluk yang saling tertarik, sambil bergandengan tangan.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Konga** dimulai saat tiga makhluk atau lebih menari berdekatan. Yang lain boleh bergabung di ujung belakang, dan di dinding seluruh barisan berbalik arah.
+**The rain dance** is for the rain.
+	**Tari hujan** untuk saat hujan.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Yang muda mempelajari tarian yang paling sering dilihatnya, jadi lama-lama sebuah keluarga, atau sebuah tempat, punya tariannya sendiri. Anak norn yang dibesarkan di antara grendel mungkin tumbuh besar dengan tari hentak. Tarian yang paling disukai tiap makhluk ditampilkan di [[Health Kit]].
+What dancing does
+	Apa pengaruh menari
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Bagi penarinya:** ia tidak begitu bosan, tidak begitu stres, lebih hangat, dan tidak begitu kesepian jika ditemani. Ia juga menjadi lelah dan lapar, dan tidur lebih nyenyak setelahnya.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Bagi yang menari bersama:** mereka menjadi lebih dekat, dan pertengkaran bisa didamaikan.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Bagi yang menonton:** mereka sedikit terhibur, dan tertarik pada penari yang baik.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Tidak selalu disambut baik.** Entakan kaki membangunkan yang mudah terbangun di dekatnya. Yang pemarah terganggu olehnya saat lelah atau kesal. Makhluk yang melihat pasangannya berdansa lambat dengan yang lain akan cemburu. Dan tari hentak menakuti norn yang tidak tumbuh besar dengannya.
+How much they like to
+	Seberapa suka mereka menari
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Kesukaan menari ada di dalam gen, dan anak-anak mirip orang tuanya. Di [[Breed Builder]] kamu bisa mengaturnya untuk sebuah ras, dari “Tidak pernah” sampai “Sangat”.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Untuk menghentikan semua tarian, hapus centang “Makhluk menari” di File > Preferensi > Dunia.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1364,8 +1486,10 @@ Sleep and rest
 	Tidur dan istirahat
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Rasa kantuk tumbuh dalam gelap dan seiring waktu, dan hanya tidur yang menghilangkannya. Lelah berasal dari tenaga yang dikeluarkan, dan istirahat menghilangkannya. Makhluk tidak akan tetap tidur selagi terlalu lapar, atau di dalam air, kecuali ia bisa bernapas di sana, seperti Frog Norns dan MerNorn yang sudah besar.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	Sebagian besar tidur di malam hari, saat cahaya di luar menghilang. Yang sedang tidur tidak mendengar apa pun, jadi bicaralah kepadanya setelah ia bangun.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	Sebagian besar tidur di malam hari, saat cahaya di luar menghilang. Yang sedang tidur tidak mendengarmu bicara, jadi bicaralah kepadanya setelah ia bangun.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Mainan berisik membangunkan mereka.** Drum, gitar, terompet, atau gong, dimainkan olehmu atau oleh makhluk lain, membangunkan yang tidur di dekatnya, dan makin keras dan makin dekat, makin cepat. Yang mudah terbangun sudah bangun setelah satu dua nada; yang kehabisan tenaga tetap tidur meski ada beberapa nada. Dibangunkan membuatnya sedikit takut, terutama yang pemalu, dan membuatnya kesal, paling parah yang pemarah dan yang masih butuh tidur. Ia jadi agak kurang suka pada yang melakukannya, dan itu bisa saja kamu.
 Dreams
 	Mimpi
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -1764,14 +1888,18 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 	Dunia baru mulai di musim semi. Cahaya di luar mengikuti waktu siang dan malam, sedangkan ruangan berlampu, gua, dan bangunan punya cahayanya sendiri.
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 	Setelah gelap, beberapa benda memancarkan cahaya sendiri: kunang-kunang, anglo di kuil, lampu kelap-kelip di atas kolam lab, api gunung berapi saat menyembur, teleporter saat memindahkan seseorang, ubur-ubur, dan jamur dari cendawan gua. Makhluk yang jadi bercahaya karena petir menerangi kegelapan di sekitarnya saat berjalan. Agar tidak ada satu pun cahaya ini, hapus centang **Lampu di malam hari** di File > Preferensi > Dunia, di bawah Cuaca (tiap dunia menyimpan pilihannya sendiri).
+On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+	Pada kartu grafis yang bisa menggambarnya, cahaya matahari juga bermain di dasar laut: merah muda dan miring dari timur saat fajar, putih dan hampir tegak saat tengah hari, kuning ambar dari barat saat senja, serta redup dan keperakan di bawah sinar bulan. Cuaca juga memengaruhinya: awan menutupi berkasnya, hujan membuat riak melingkar di permukaan, badai petir atau badai angin membuatnya gelisah, kabut dan salju membuatnya redup dan lambat, es membuatnya nyaris diam, dan gelombang panas membuatnya terang dan malas. Lava, api, dan lampu menebarkan pendar lembut di sekitarnya. Semua ini, dan daun musim gugur, masing-masing punya kotak centang di File > Preferensi > Layar, di bawah **Efek gambar**.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+	Pada kartu yang sama, salju di dunia asli Creatures 2 menumpuk di tempat yang semestinya: di tepian, lereng, atap, dan dahan, serta di atas benda-benda di luar ruangan, tetapi tidak di bawah sesuatu yang menaunginya. Makin lama turun, makin tebal saljunya, lalu mencair lagi sesudahnya. Agar salju hanya ada di tanah, hapus centang **Salju menumpuk di tempat yang semestinya** di tempat yang sama.
 What the seasons do
 	Pengaruh musim
 **Spring** is the breeding season, and bushes blossom.
 	**Musim semi** adalah musim berbiak, dan semak berbunga.
 **Summer** is for play: creatures explore more, the young most of all.
 	**Musim panas** untuk bermain: makhluk lebih banyak menjelajah, terutama yang muda.
-**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
-	**Musim gugur** membawa panen terbaik. Makhluk merasa lebih lapar daripada sebenarnya, dan jadi gemuk.
+**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
+	**Musim gugur** membawa panen terbaik. Makhluk merasa lebih lapar daripada sebenarnya, dan jadi gemuk. Dedaunan berubah menjadi keemasan, jingga, dan cokelat kemerahan pada hari-hari pertamanya, dan tetap cokelat sampai musim semi.
 **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 	**Musim dingin** membuat mereka lebih mengantuk dan kesepian. Mereka lebih jarang berkembang biak, menghemat tenaga, dan menghangatkan diri bersama teman.
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.
@@ -1982,8 +2110,8 @@ A rule begins with who it is for:
 	**others:** makhluk apa pun yang bukan dari ras itu. Hanya di Perancang Ras.
 **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
 	**any, norn, grendel, ettin:** makhluk apa pun, atau yang berjenis itu. Satu jenis grendel ditulis grendel.bulbous (buncit), grendel.boney (ceking), atau grendel.grouchy (penggerutu).
-**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
-	**any.** diikuti sebuah tingkah, seperti any.egg-thief: makhluk yang membawa tingkah itu dalam gennya, apa pun jenisnya (lihat [[Grendel and ettin personalities]]). Aturannya sekuat tingkah itu pada masing-masing. Daftar tingkahnya: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, dan grendel-shy.
+**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
+	**any.** diikuti sebuah tingkah, seperti any.egg-thief: makhluk yang membawa tingkah itu dalam gennya, apa pun jenisnya (lihat [[Grendel and ettin personalities]]). Aturannya sekuat tingkah itu pada masing-masing. Daftar tingkahnya: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, dan open-kinds.
 **:female** or **:male** after it: that sex alone, as in breed:female.
 	**:female** atau **:male** sesudahnya: hanya kelamin itu (betina atau jantan), seperti pada breed:female.
 **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
@@ -2350,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Cuaca awalnya tercentang dan yang lain tidak, dan tiap dunia mengingat pilihan terakhirmu. Jika Objek tidak dicentang, beberapa titik menampilkan ruangan sebagaimana dilukis, di tempat yang biasanya tertutup sebuah objek di depannya.
 Click a small photo to see it, and Delete to remove it.
 	Klik foto kecil untuk melihatnya, dan Hapus untuk membuangnya.
-Family
-	Keluarga
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Pohon keluarga dengan foto, yang hidup dan yang sudah tiada: semua leluhur di atas makhluk ini sejauh catatan dunia, satu baris per generasi, dan semua keturunan di bawahnya. Di samping makhluk ini ada saudara-saudaranya dan pasangan-pasangannya. Tiap kartu menyebutkan hubungannya, dan yang sudah mati ditampilkan dengan usia saat meninggal. Makhluk yang berkerabat lewat lebih dari satu jalur (saat sepupu punya anak bersama) punya satu kartu, yang menyebut semua jalurnya; arahkan penunjuk ke atasnya untuk melihat semuanya.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2412,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Keadaan tubuh makhluk, dan apa yang bisa dilakukan.
 Fitness
 	Kebugaran
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Kesehatan umum:** kesehatan organ terlemahnya, yang paling mungkin membunuhnya jika gagal. Arahkan penunjuk ke situ untuk melihat jumlah organnya dan rata-rata organ; di bawahnya tertera organ yang menahan angkanya. Semua organ aus seiring usia, jadi angka makhluk tua lebih rendah semua, terutama kulit; itu bukan penyakit. Lihat [[Illness and medicine]], Organ.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Kesehatan umum:** rata-rata dari semua organnya, dikurangi keluhannya saat ini: hingga 15% untuk tiap penyakit (makin sedikit jika antibodinya makin banyak) dan 10% untuk tiap kebutuhan yang memuncak, seperti lapar atau nyeri. Dorongan kawin tidak dihitung. Di bawahnya tertera hitungannya dan organ terlemahnya: organ yang berhenti bekerja sama sekali membunuhnya, sebaik apa pun yang lain. Organ bisa pulih setelah rusak, tetapi hanya sejauh yang diizinkan oleh kerusakan yang menetap; yang hilang untuk selamanya tidak tumbuh kembali. Semua organ aus seiring usia, jadi angka makhluk tua lebih rendah semua, terutama kulit; itu bukan penyakit. Lihat [[Illness and medicine]], Organ.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Suhu tubuh, denyut nadi, dan tahap hidup.** Dua yang pertama menggambar garis dua menit terakhir selama halaman terbuka. Klik suhunya untuk berganti antara Celsius dan Fahrenheit.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2568,6 +2694,10 @@ Learned
 	Dipelajari
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 	Semua yang pernah dicobanya, jenis demi jenis: apa yang diharapkannya dari tiap tindakan, dibanding hasil yang biasa. Hijau berarti lebih baik dan merah lebih buruk; makin besar titiknya, makin sering dilakukan. Makanan, buah, dan minuman di urutan awal, lalu jenis yang paling banyak berurusan dengannya; gulir ke bawah untuk sisanya. Nama berwarna merah muda, di akhir, adalah makhluk yang dikenalnya satu per satu. Lingkaran di sekeliling titik adalah bagianmu sendiri: hijau jika kamu menggelitiknya karena itu, merah jika kamu menamparnya.
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+	Arahkan penunjuk ke sebuah titik untuk melihat lebih banyak: kebutuhan mana yang diredakan atau dinaikkannya, dan, jika sudah dipelajari, apa yang diharapkannya saat kalah jumlah, saat seimbang, dan saat ada teman di dekatnya.
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Di atas tabel, untuk makhluk yang memilikinya, ada **Takhayul**: apa yang dipercayainya mendatangkan sesuatu, seberapa yakin ia, dan berapa banyak makhluk lain yang berpikiran sama. Lihat [[How creatures learn and choose]].
 Genes
 	Gen
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2586,8 +2716,8 @@ Words
 	**Kata yang sedang dipelajari,** beserta sejauh mana kemajuannya.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Bagaimana ia belajar bicara (lihat [[Learning to talk]]): sepanjang apa frasanya bisa, kata yang tertukar atau masih ragu, kata yang dikenal bunyinya tetapi belum artinya, kata yang diingat seumur hidup, kata yang terlupa tetapi cepat diingat lagi, dan sebutan khas koloni untuk berbagai hal.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Nama buatan,** yang diajarkan olehmu atau oleh yang lain. Lihat [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Nama buatan,** yang diajarkan olehmu atau oleh yang lain. Lihat [[Names of your own]]. **Buat lupa** di samping sebuah nama membuat makhluk itu langsung melupakannya.
 
 # Observation Kit
 Observation Kit
@@ -2729,6 +2859,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Siapa yang butuh ini sekarang:** untuk apa pun yang meredakan suatu kebutuhan (misalnya makanan meredakan rasa lapar), makhluk mana yang paling membutuhkannya saat ini, disebut namanya, dan berapa jumlahnya. Jika objek yang sedang dianalisis dimakan atau diambil, halaman beralih ke objek lain yang sejenis, atau menyatakan tidak ada lagi yang tersisa.
 
+# Bag of Holding
+Bag of Holding
+	Tas Ajaib
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Tas yang lebih besar di dalam daripada di luar, untuk membawa objek dan telur ke mana saja. Ini tombol pertama di bilah alat Khusus. Tiap dunia punya tasnya sendiri.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Memasukkan sesuatu:** ambil dengan tangan, lalu klik di dalam jendela tas, atau klik kanan tas di bilah alat. Atau tekan tombol kanan mouse pada benda itu, tahan, dan seret ke dalam jendela.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Mengeluarkan sesuatu:** klik dua kali, atau seret melewati tepi jendela, dan benda itu ada di tanganmu.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Waktu berhenti di dalam tas.** Makanan tidak membusuk, dan telur tidak tumbuh.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Apa yang bisa masuk:** apa saja yang bisa dibawa tangan. Makhluk, lift, pintu, kendaraan, pemandangan, dan mesin yang terpasang tetap tidak bisa.
+**Duplicate** makes another just like it.
+	**Gandakan** membuat satu lagi yang persis sama.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Kembaran** menyalin telur. Dua makhluk yang menetas adalah kembar identik: gennya sama, tetapi masing-masing punya nama dan hidupnya sendiri.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Saudara** membuat satu telur lagi dari orang tua yang sama, dengan gen mereka yang dicampur ulang. Gen kedua orang tua harus masih ada di dunia ini.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Cara benda ditampilkan:** sebagai ubin, sebagai ubin kecil (hanya gambarnya, supaya muat lebih banyak), atau sebagai daftar dengan jenis dan fungsi tiap benda. Orang tua sebuah telur juga disebutkan di sana. Urutkan dengan urutanmu sendiri, menurut nama, dari yang terbaru, atau dari yang terbanyak kamu punya. Tas ini tetap memakai pilihanmu di semua dunia.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Angkasa** adalah ruang hitam dengan tempat untuk semuanya, dan tiap benda tetap berada di tempat kamu meninggalkannya. Seret benda ke sana kemari, seret angkasanya sendiri untuk melihat-lihat, dan zoom dengan roda mouse. **Tampilkan semua** menampilkan seluruh isinya.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Benang:** di Angkasa, klik sebuah benda untuk melihat apa yang serupa dengannya, dan kenapa. Benang kuning menghubungkan benda yang jenisnya sama, benang hijau yang fungsinya sama bagi makhluk, dan benang merah muda telur dari orang tua yang sama. **Kesamaan** membatasinya pada salah satu dari ini. **Kumpulkan ini** mengumpulkannya di sekeliling benda yang kamu klik, dan **Kembalikan** mengembalikannya.
+**Your own order:** drag a thing onto another to put it there.
+	**Urutanmu sendiri:** seret sebuah benda ke atas benda lain untuk menaruhnya di situ.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Kantong** adalah bagian tas dengan nama pilihanmu sendiri, seperti Kamar bayi atau Piknik. Pilih sebuah benda dan klik **Masukkan ke kantong...**, atau kelompokkan isi tas menurut kantong dan seret benda ke nama kantong. Jika tas dikelompokkan menurut kantong, yang dipegang tangan masuk ke kantong tempat kamu mengklik. Tombol **...** di samping nama kantong menuang keluar, mengirim, mengemas, mengganti nama, memindahkan, atau menyingkirkannya. Isi kantong yang kamu singkirkan tetap ada di tas.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Kelompokkan** menaruh benda di bawah judul: menurut kantong, jenis, atau pengaya asalnya. Klik sebuah judul untuk melipatnya.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Cari** menemukan benda menurut nama, jenis, kantong, pengaya, fungsinya, atau orang tua sebuah telur. Jika tidak ada yang dipilih, Tuang keluar, Kirim, dan Kemas hanya mengambil yang ditemukan.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Tuang keluar** mengosongkan tas, di tengah tampilan atau di salah satu tempat favoritmu. Pilih sesuatu dulu untuk menuang keluar itu saja.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Kirim ke dunia lain** memindahkan benda ke tas di duniamu yang lain. Semuanya ada di sana saat kamu membukanya lagi, di kantong dengan nama yang sama.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Set:** kemas isi tas sebagai set dengan sebuah nama, seperti piknik atau kamar bayi, dan halaman Set menaruh salinan semuanya di tas sesering yang kamu mau.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Objek dari sebuah pengaya membawa pengayanya. Jika sejak itu kamu menyingkirkan pengayanya, objek itu tidak bisa dikeluarkan sampai kamu menambahkannya lagi.
+
 # Achievements Kit
 Achievements Kit
 	Kit Pencapaian
@@ -2854,7 +3026,7 @@ Bonds and care:
 	**Penyembuh.** Si penyembuh mendatangi yang sakit, terluka, muda, dan tua, menghibur mereka, dan membawakan makanan, atau buah penyembuh setelah ia tahu khasiatnya. Sentuhannya meredakan nyeri, dan sesekali menyembuhkan penyakit. (Ini bukan anugerah petir Sentuhan penyembuh, yang menyembuhkan yang sakit di dekatnya.) Saat merawat yang sakit, sesekali ia tertular penyakit yang dirawatnya. Siapa yang dirawat: semua jenis, atau sejenisnya. Sentuhannya: menyembuhkan, atau hanya menghibur.
 **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
 	**Penjaga.** Siapa pun yang menyakiti bayi atau anak-anak membawa aroma selama setengah menit; si penjaga mengejar dan memukulnya, sebesar apa pun ia. Menjaga itu melelahkan: ia lebih cepat lelah dan lapar, dan perkelahian lebih menyakitinya. Anak siapa: anak dari sejenisnya, atau dari semua jenis. Di sela-selanya: si penjaga tetap di dekat anak-anak itu, atau pergi sesukanya.
-**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+**Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 	**Pikiran kawanan.** Ia memulai sebuah kawanan, dan makhluk dalam satu kawanan belajar dari pengalaman satu sama lain tanpa melihatnya: saat satu anggota menemukan bahwa suatu makanan meredakan laparnya, yang lain jadi mengharapkan hal yang sama, dan saat satu disakiti sesuatu, yang lain jadi waspada terhadapnya. Ciuman antara anggota kawanan dan makhluk tanpa kawanan memasukkan makhluk itu, dengan sisa waktu pikiran kawanan itu; jika diwariskan, satu keluarga menjadi satu kawanan. Dua kawanan tidak pernah bergabung. Daftar Sedang berlaku menyebutkan itu kawanan siapa, dan satu sel sarang lebah tampak di atas kepala tiap anggotanya, dengan warna khas kawanan itu. Rasa nyeri juga dibagi bersama: saat salah satu anggota kawanan terluka, yang di dekatnya ikut merasakannya sedikit. Jangkauan: sejauh aroma para anggotanya, atau seluruh dunia. Ciuman mengajak masuk: sejenisnya, atau jenis apa pun.
 Assimilation
 	Asimilasi
@@ -3182,8 +3354,8 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 	Zeetures bekerja dengan Borg Norns versi 8.3, dan tidak dengan versi lain. Versi yang lebih lama tidak mau terpasang: pemberitahuan menyatakannya, dengan tautan ke versi terbaru. Jika kamu sudah punya versi lama, versi itu dinonaktifkan, dengan pemberitahuan yang sama, dan tidak ada lagi yang menetas darinya, tetapi Borg milikmu yang masih hidup tetap seperti adanya. Pasang versi 8.3, dan mereka semua dinaikkan ke versi itu, di tiap dunia saat kamu membukanya, tanpa mengusik nama, kenangan, dan hidup mereka.
 The queen and her drones
 	Ratu dan para drone-nya
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
-	Hive-Mind Ettins (genom dan COB oleh Cuff Droppin, sprite jantan oleh Christian Herwitz, dikemas oleh Carolyn Horn; lobus otak tambahan dari Canny Norns karya Lis Morris dan Chris Double) juga tidak disertakan dalam Zeetures, tetapi jika kamu mengimpornya, mereka hidup sebagai kawanan. Tidak perlu COB: Zeetures membacanya dari gen mereka, dan siapa pun yang lahir dengan gen itu punya cara hidup tersebut.
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+	Hivemind Ettins (genom dan COB oleh Cuff Droppin, sprite jantan oleh Christian Herwitz, dikemas oleh Carolyn Horn; lobus otak tambahan dari Canny Norns karya Lis Morris dan Chris Double) juga tidak disertakan dalam Zeetures, tetapi jika kamu mengimpornya, mereka hidup sebagai kawanan. Tidak perlu COB: Zeetures membacanya dari gen mereka, dan siapa pun yang lahir dengan gen itu punya cara hidup tersebut.
 **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 	**Ratu:** betina menjadi ratu sejak remaja, dan memancarkan aroma ratu. Tiap ratu mengikat para drone yang terdekat dengannya, sehingga satu dunia bisa punya beberapa kawanan.
 **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.

@@ -774,9 +774,17 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// one or the near one; and where its hands would be then, in the world
 	// (withStep: shown with its next step, which is about to come)
 	void setArm(bool on, bool farOne = false, int angles = 0, bool withStep = false);
+	void tuckFarArm(bool on); // (HandSwing::tucked; with or without the near one held)
 	bool armHands(bool farOne, HandSwing::Hand hands[HandSwing::ARMS]) const; // (forward: x in the world)
 	// ... and in each step of one of its walks (its forward, as HandSwing has it)
 	bool handsInWalk(unsigned int gait, bool east, bool farOne, HandSwing::Walk& walk) const;
+	// Dancing (Dancing.h): held still but for these: a pose, drawn taking
+	// `over` ticks, the middle of its feet coming to `at` across; and a leap
+	void setDancing(bool on);
+	void danceTo(const std::string& pose, float over, float at);
+	void leap(float height, int ticks);
+	float feetMiddle();
+	void shutEyes(int ticks) { blinkticks = std::max(blinkticks, ticks); } // (as in a blink)
 	bool facesEast() const { return posedirection == 0; }
 	bool facesSide() const { return posedirection < 2; }
 	bool middleOfBody(float& mx, float& my) const { return bodyMiddle(mx, my); }
@@ -796,9 +804,16 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		bool leading = false;
 		float held = 1; // (leading: the share of its pace)
 	} led;
+	struct Dance {
+		bool on = false, stepping = false;
+		float leap = 0; // px at the top
+		unsigned int leapAt = 0;
+		int air = 0; // ticks
+	} dance;
 	struct Reach {
 		bool on = false, posed = false, farOne = false;
 		int angles = 0;
+		int tuck = -1; // the far arm's angles, out of the way (-1: as its pose has it)
 		unsigned int own[4] = {}, set[4] = {}; // the arms' poses (REACH_PARTS): its own, and as holding
 	} reach;
 	unsigned int stepsTaken = 0;

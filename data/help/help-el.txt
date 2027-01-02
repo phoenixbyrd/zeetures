@@ -104,8 +104,12 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Ομαλή κύλιση** (Αρχείο > Προτιμήσεις > Οθόνη): η προβολή γλιστράει προς μέρη και πλάσματα αντί να πηδάει.
 **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
 	**Ρυθμός καρέ πλασμάτων** (Αρχείο > Προτιμήσεις > Οθόνη): πόσο συχνά κινούνται τα πλάσματα στην οθόνη. Τα 5 ανά δευτερόλεπτο είναι το αρχικό παιχνίδι, με τα πλάσματα να πηδούν από πόζα σε πόζα. Πάνω από αυτό, τα πλάσματα κινούνται ομαλά ανάμεσα στις πόζες τους και σχεδιάζονται 10, 15 (προεπιλογή), 20, 30 ή 60 φορές το δευτερόλεπτο. Τα άλλα αντικείμενα του κόσμου αλλάζουν περίπου 10 φορές το δευτερόλεπτο, οπότε ένας χαμηλότερος ρυθμός ταιριάζει πιο πολύ μαζί τους. Όλες οι φυλές το υποστηρίζουν.
-**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
-	**Ρυθμός καρέ καιρού** (Αρχείο > Προτιμήσεις > Οθόνη): πόσο συχνά κινούνται στην οθόνη η βροχή, το χαλάζι, το χιόνι, η σκόνη και τα σύννεφα. Το «Κάθε καρέ» (προεπιλογή) είναι όσο πιο ομαλό επιτρέπει η οθόνη. Τα 30, 20, 15, 12 ή 10 ανά δευτερόλεπτο τα κινούν με βήματα, ακίνητα στο ενδιάμεσο, πιο κοντά στον τρόπο που κινούνται τα πλάσματα. Κάθε κόσμος κρατάει τη δική του επιλογή.
+**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen. Every frame is as smooth as the screen allows; 30 (the default), 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+	**Ρυθμός καρέ καιρού** (Αρχείο > Προτιμήσεις > Οθόνη): πόσο συχνά κινούνται στην οθόνη η βροχή, το χαλάζι, το χιόνι, η σκόνη, τα σύννεφα και το τρεμόπαιγμα του ζεστού αέρα. Το «Κάθε καρέ» είναι όσο πιο ομαλό επιτρέπει η οθόνη. Τα 30 (προεπιλογή), 20, 15, 12 ή 10 ανά δευτερόλεπτο τα κινούν με βήματα, ακίνητα στο ενδιάμεσο, πιο κοντά στον τρόπο που κινούνται τα πλάσματα. Κάθε κόσμος κρατάει τη δική του επιλογή.
+**Water light frame rate** (File > Preferences > Display): the same choices for the light that plays in the water (see [[Time, seasons, and weather]]). One choice for every world.
+	**Ρυθμός καρέ φωτός στο νερό** (Αρχείο > Προτιμήσεις > Οθόνη): οι ίδιες επιλογές για το φως που παίζει μέσα στο νερό (δες [[Time, seasons, and weather]]). Μία επιλογή για όλους τους κόσμους.
+**Sharper when zoomed in** (File > Preferences > Display, under Picture effects): at 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur, on graphics cards that can do it.
+	**Πιο ευκρινές στο ζουμ** (Αρχείο > Προτιμήσεις > Οθόνη, στα «Εφέ εικόνας»): στο 150%, 200% και 300%, ο κόσμος μεγεθύνεται με πιο καθαρές άκρες αντί για απαλό θόλωμα, σε κάρτες γραφικών που μπορούν να το κάνουν.
 **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 	**Επεξηγήσεις για αντικείμενα** (Αρχείο > Προτιμήσεις > Οθόνη): δίνει το όνομα σε ό,τι είναι κάτω από το χέρι.
 
@@ -208,8 +212,8 @@ Recording a clip
 	Εγγραφή κλιπ
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 	Το Βοήθεια > Εγγραφή κλιπ καταγράφει λίγα δευτερόλεπτα παιχνιδιού και βάζει το κλιπ στην επιφάνεια εργασίας σου, για να δείξεις σε όσους φτιάχνουν το Zeetures τι πήγε στραβά (ή για να δείξεις οτιδήποτε σε οποιονδήποτε). Είναι μια κινούμενη εικόνα (GIF), που παίζει σε κάθε πρόγραμμα περιήγησης και σε μηνύματα στο GitHub ή στο Discord.
-**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
-	**Εγγραφή:** πάτα **Έναρξη εγγραφής** ή F9. Το παράθυρο κάνει στην άκρη και μια κόκκινη κουκκίδα με τα δευτερόλεπτα εμφανίζεται στη δεξιά άκρη της γραμμής μενού. Πάτα ξανά F9 ή κάνε κλικ στην κουκκίδα για να σταματήσεις. Σταματάει μόνη της μετά από ένα λεπτό.
+**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
+	**Εγγραφή:** πάτα **Έναρξη εγγραφής** ή F9. Το παράθυρο κάνει στην άκρη και μια κόκκινη κουκκίδα με τα δευτερόλεπτα εμφανίζεται στη δεξιά άκρη της γραμμής μενού. Πάτα ξανά F9 ή κάνε κλικ στην κουκκίδα για να σταματήσεις. Σταματάει μόνη της μετά από δύο λεπτά.
 **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 	**Αφού έχει ήδη συμβεί:** επίλεξε **Πάντα έτοιμα τα τελευταία 30 δευτερόλεπτα** και το Zeetures θυμάται συνέχεια όσα μόλις είδες. Όταν γίνει κάτι περίεργο, πάτα F10 ή **Αποθήκευση τελευταίων 30 δευτερολέπτων**. Είναι ανενεργό ώσπου να το επιλέξεις και χρησιμοποιεί λίγη από τη μνήμη του υπολογιστή (έως 160 MB, όταν η προβολή κινείται πολύ). Τίποτα δεν γράφεται ώσπου να το αποθηκεύσεις.
 **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
@@ -322,8 +326,8 @@ Favourites
 	**Ταχύτητα:** πόσο γρήγορα τρέχει ο κόσμος. Τα βελάκια την αλλάζουν κατά 0,5 ή γράφεις έναν αριθμό από 0,5 έως 10. Ένας πολυάσχολος κόσμος μπορεί να μη φτάσει την ταχύτητα που ζητάς, και η επεξήγηση λέει ποια φτάνει.
 Special
 	Ειδικά
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	Το μετάλλιο του [[Achievements Kit]] και μετά κουμπιά που ξεκλειδώνει ο κόσμος όσο παίζεις, το καθένα ορατό μόλις ξεκλειδωθεί.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	Ο [[Bag of Holding]], το [[Breed Builder]], το μετάλλιο του [[Achievements Kit|Κιτ επιτευγμάτων]] και μετά κουμπιά που ξεκλειδώνει ο κόσμος όσο παίζεις, το καθένα ορατό μόλις ξεκλειδωθεί.
 
 # The status bar and notices
 The status bar and notices
@@ -338,8 +342,8 @@ From left to right, along the foot of the window:
 	**Ελαχιστοποιημένα κιτ,** ως μικρά κουμπιά που τα φέρνουν πίσω.
 **Notices,** newest on the right.
 	**Ειδοποιήσεις,** με τις νεότερες δεξιά.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Η υγεία του επιλεγμένου πλάσματος:** μια μπάρα από κρανίο ως χαμόγελο, για το πιο αδύναμο όργανό του. Αναβοσβήνει όσο το πλάσμα είναι αναίσθητο ή ένα όργανο χαλάει. Δίπλα της χτυπάει η καρδιά του, πιο γρήγορα από τρόμο ή προσπάθεια.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Η υγεία του επιλεγμένου πλάσματος:** μια μπάρα από κρανίο ως χαμόγελο, για τη γενική υγεία του (δες [[Health Kit]]). Αναβοσβήνει όσο το πλάσμα είναι αναίσθητο ή πολύ άρρωστο, ή όσο καταρρέει ένα όργανο. Δίπλα της χτυπάει η καρδιά του, πιο γρήγορα από τρόμο ή προσπάθεια.
 Notices
 	Ειδοποιήσεις
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -378,12 +382,12 @@ Preferences
 	Προτιμήσεις
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 	Το Αρχείο > Προτιμήσεις μαζεύει τις ρυθμίσεις σε ένα παράθυρο, σε εννέα ενότητες. Κάθε αλλαγή ισχύει αμέσως και αποθηκεύεται με τον κόσμο που παίζεις: κάθε κόσμος κρατάει τις δικές του. Ένας νέος κόσμος ξεκινάει με όλες στην αρχική τους τιμή, εκτός αν πατήσεις **Χρήση σε νέους κόσμους** στο κάτω μέρος του παραθύρου: τότε οι νέοι κόσμοι ξεκινούν με τις προτιμήσεις του κόσμου στον οποίο είσαι (και το «Χρήση προεπιλογών» γυρίζει στις προεπιλογές του παιχνιδιού). Ένας κόσμος φτιαγμένος από βασικό κόσμο φέρνει τις προτιμήσεις εκείνου. Σε κάθε περίπτωση, το παράθυρο «Νέος κόσμος» μπορεί να τον ξεκινήσει με άλλες. Το **Αντιγραφή σε...**, δίπλα του, δίνει τις προτιμήσεις του κόσμου στον οποίο είσαι σε άλλον κόσμο ή σε όλους τους άλλους. Το **Αποθήκευση σε αρχείο...** τις κρατάει, μαζί με τα πλήκτρα, σε ένα αρχείο που ονομάζεις και βάζεις όπου θέλεις (σε δίσκο αντιγράφων ασφαλείας ή ένα αρχείο για κάθε άτομο που παίζει). Το **Φόρτωση από αρχείο...** τις δίνει στον κόσμο στον οποίο είσαι, αφού σε ρωτήσει, και ο κόσμος αποθηκεύεται και ανοίγει ξανά με αυτές. Μόνο το ποιος κόσμος ανοίγει στην εκκίνηση, οι ενημερώσεις, το αν οι λέξεις ισχύουν για όλους τους κόσμους, τα χρώματα και σημάδια αχρωματοψίας και η συμβουλή της ημέρας στην εκκίνηση είναι ίδια για όλους τους κόσμους.
-**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-	**Οθόνη:** τα γράμματα στον κόσμο (δες [[Words and languages]]), ο ρυθμός καρέ των πλασμάτων και του καιρού, η ομαλή κύλιση, πώς η προβολή ακολουθεί ένα πλάσμα (μόνο κοντά στην άκρη ή κρατώντας το στο κέντρο), οι γραμμές κύλισης, τα χρώματα και σημάδια αχρωματοψίας (δες [[Colour-blind colours and marks]]), οι επεξηγήσεις για αντικείμενα, η πλήρης οθόνη, οι γραμμές εργαλείων και οι ετικέτες κειμένου τους και η συμβουλή της ημέρας στην εκκίνηση.
+**Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+	**Οθόνη:** τα γράμματα στον κόσμο (δες [[Words and languages]]), ο ρυθμός καρέ των πλασμάτων, του καιρού και του φωτός στο νερό, η ομαλή κύλιση, πώς η προβολή ακολουθεί ένα πλάσμα (μόνο κοντά στην άκρη ή κρατώντας το στο κέντρο), οι γραμμές κύλισης, τα εφέ εικόνας (δες [[Time, seasons, and weather]]), τα χρώματα και σημάδια αχρωματοψίας (δες [[Colour-blind colours and marks]]), οι επεξηγήσεις για αντικείμενα, η πλήρης οθόνη, οι γραμμές εργαλείων και οι ετικέτες κειμένου τους και η συμβουλή της ημέρας στην εκκίνηση.
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**Ήχος:** η μουσική περιβάλλοντος, οι ήχοι του κόσμου (μηχανές, αντικείμενα και θόρυβοι των πλασμάτων) και το Bibble (η ομιλία των πλασμάτων): αν ακούς το καθένα και πόσο δυνατά.
-**Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
-	**Πλάσματα:** συννεφάκια ομιλίας και σκέψης, τα σημάδια πάνω από όσα μοιράζονται νου κυψέλης, η Οπτική πλάσματος: τα βλέφαρα του ματιού της (ανοιγοκλείσιμο, χωρίς ανοιγοκλείσιμο, μόνο να βαραίνουν και να κλείνουν με τον ύπνο, ή πάντα ανοιχτά), αν δείχνει το ίδιο το πλάσμα, τα δικά του συννεφάκια και το όνομά του στον τίτλο, και το μέγεθός της. Ακόμα, αν τα κεφάλια ακολουθούν το χέρι, αν τα νεογέννητα έχουν πιο ζωηρά χρώματα (ενεργό εκτός αν το αποεπιλέξεις: τα μωρά σχεδιάζονται με διπλάσιο κορεσμό ώσπου να γίνουν παιδιά), αν χρωματίζονται από τα γονίδια χρώματός τους (ενεργό εκτός αν το αποεπιλέξεις, δες [[Breeding and eggs]]), αν τα μωρά λένε τις πρώτες τους λέξεις και αν οι λέξεις βγαίνουν λίγο λάθος όσο μαθαίνονται (δες [[Talking to creatures]]), και αν οι λέξεις μπορούν να ξεχαστούν (δες [[Learning to talk]]).
+**Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+	**Πλάσματα:** συννεφάκια ομιλίας και σκέψης, τα μικρά σημάδια πάνω από τα κεφάλια των πλασμάτων (κάθε είδος σημαδιού έχει δικό του πλαίσιο), η Οπτική πλάσματος: τα βλέφαρα του ματιού της (ανοιγοκλείσιμο, χωρίς ανοιγοκλείσιμο, μόνο να βαραίνουν και να κλείνουν με τον ύπνο, ή πάντα ανοιχτά), αν δείχνει το ίδιο το πλάσμα, τα δικά του συννεφάκια και το όνομά του στον τίτλο, και το μέγεθός της. Ακόμα, αν τα κεφάλια ακολουθούν το χέρι, αν τα νεογέννητα έχουν πιο ζωηρά χρώματα (ενεργό εκτός αν το αποεπιλέξεις: τα μωρά σχεδιάζονται με διπλάσιο κορεσμό ώσπου να γίνουν παιδιά), αν χρωματίζονται από τα γονίδια χρώματός τους (ενεργό εκτός αν το αποεπιλέξεις, δες [[Breeding and eggs]]), αν τα μωρά λένε τις πρώτες τους λέξεις και αν οι λέξεις βγαίνουν λίγο λάθος όσο μαθαίνονται (δες [[Talking to creatures]]), και αν οι λέξεις μπορούν να ξεχαστούν (δες [[Learning to talk]]).
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**Λέξεις:** οι λέξεις που μαθαίνουν τα πλάσματα και δείχνουν οι υπολογιστές διδασκαλίας. Δες [[Words and languages]].
 **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
@@ -608,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**«Stay»** ζητάει από ένα πλάσμα να σταθεί ακίνητο εκεί που είναι για περίπου δεκαπέντε δευτερόλεπτα, κοιτάζοντας ό,τι κοίταζε (εσένα, αν γύρισε να κοιτάξει). Κάθε πλάσμα που ακολουθεί τα άλλα ρήματα ακολουθεί το «stay» εξίσου πρόθυμα, και το γαργαλητό ή το χαστούκι του το μαθαίνει όπως τα υπόλοιπα. Μια δυνατή ανάγκη (πόνος, φόβος, πείνα) μπορεί πάλι να το τραβήξει αλλού. Το διδάσκει ο υπολογιστής ρημάτων, μετά τα ρήματα του ίδιου του παιχνιδιού.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**«Fly»** στέλνει στον αέρα ένα πλάσμα που μπορεί να πετάξει (δες [[Flying]]): σε μια κοντινή κούρνια ή, με το όνομα ενός πράγματος («fly toy»), σε εκείνο το πράγμα, αν το βλέπει ή θυμάται πού είναι. Το **«Swim»** στέλνει ένα πλάσμα στο πιο κοντινό νερό όπου μπορεί να πάει με τα πόδια, και μέσα σε αυτό, να κολυμπήσει για λίγο. Όποιο είναι ήδη στο νερό συνεχίζει να κολυμπάει. Πάει ακόμα και ένα αρχάριο, γιατί έτσι μαθαίνει, όχι όμως όποιο έφτασε να τρέμει το νερό ή είναι πολύ κουρασμένο. Ακολουθούν και τα δύο τόσο πρόθυμα όσο το «stay», και μόνο όσο είναι επιλεγμένη η αντίστοιχη ρύθμιση στο Αρχείο > Προτιμήσεις > Κόσμος: χωρίς αυτήν, ο υπολογιστής ρημάτων αφήνει τη λέξη έξω και κανένα πλάσμα δεν τη χρησιμοποιεί. Τα πλάσματα λένε τις λέξεις και από μόνα τους, όσο πετούν ή κολυμπούν.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**Το «dance»** (χόρεψε) ζητάει από ένα πλάσμα να χορέψει (δες [[Dancing]]). Καμία μηχανή δεν διδάσκει αυτή τη λέξη. Πες την όσο χορεύει, γιατί τότε τη μαθαίνει πιο γρήγορα.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Ένα ρήμα είναι πρόταση, όχι διαταγή. Το αν το πλάσμα θα το κάνει εξαρτάται από:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -624,6 +630,8 @@ Answering them
 	Πώς τους απαντάς
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Ρώτα πώς νιώθουν.** Γράψε ένα αίσθημα με ερωτηματικό («sleepy?» (νυστάζεις;), «Alice hungry?» (Alice, πεινάς;)) και σου λένε πόσο δυνατά το νιώθουν: «no» (όχι), «yes sleepy» (ναι, νυστάζω) ή, από το λιγότερο στο περισσότερο, «very», «really», «seriously», «intensely» ή «extremely sleepy» (πολύ, στ' αλήθεια, σοβαρά, έντονα, υπερβολικά). Μπορούν να χρησιμοποιούν μόνο τις λέξεις που ξέρουν, οπότε ένα πλάσμα χωρίς καμία από τις πιο δυνατές προσπαθεί να πει «very». Όποιο δεν ξέρει τη λέξη του αισθήματος απαντάει «?».
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Ρώτα γιατί το νιώθει.** Γράψε «why» (γιατί) και το αίσθημα, όπως «why sad» (γιατί λυπημένο) ή «Alice why hungry» (Alice, γιατί πεινάς), και σου λέει τι το έκανε να νιώθει έτσι: «grendel hit me» (με χτύπησε γκρέντελ), «no food» (δεν έχει φαγητό), «no norn» (δεν έχει νορν). Ένα συννεφάκι σκέψης το δείχνει με εικόνες, οπότε μπορεί να απαντήσει ακόμα κι ένα πλάσμα που ξέρει λίγες λέξεις. Είναι πάντα κάτι που του συνέβη τα τελευταία πέντε λεπτά ή που ισχύει τώρα: τι το χτύπησε, το τρόμαξε ή το ενόχλησε, ότι δεν βλέπει τίποτα να φάει, να πιει ή να παίξει, ότι δεν έχει παρέα ή ότι έχει υπερβολικά πολλή. Όποιο δεν το νιώθει λέει «no» (όχι), και όποιο δεν ξέρει το γιατί λέει μόνο πώς νιώθει, με ένα ερωτηματικό πάνω από το κεφάλι του.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Όταν ένα πλάσμα λέει τι χρειάζεται («hungry», «tired»), ή σου λέει πόσο δυνατά το νιώθει, ή σου λέει γιατί όταν ρωτάς «why» (γιατί), απάντησε μέσα σε περίπου δεκαπέντε δευτερόλεπτα ξεκινώντας με **then** (τότε): «then eat food» (τότε φάε φαγητό), «then rest» (τότε ξεκουράσου). Είναι πάλι πρόταση, αλλά μια πρόταση που ζήτησε.
 **They weigh it more** than the same words said without "then."
@@ -776,6 +784,10 @@ A colony's own words
 	Οι λέξεις της ίδιας της αποικίας
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Δικές τους λέξεις.** Ένα έφηβο ή μεγαλύτερο πλάσμα που δεν έχει λέξη για κάτι μπορεί να επινοήσει μία στη δική του γλώσσα, από τους ήχους της φωνής του, όπως «boba» για έναν διανομέα. Όσα την ακούσουν μπορούν να τη μάθουν, όπως ένα όνομα που διδάσκεις εσύ (δες [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Η σωστή λέξη κερδίζει.** Μάθε τους την κανονική λέξη του παιχνιδιού για το πράγμα, και η επινοημένη ξεθωριάζει: η δική σου φωνή μετράει περισσότερο, μετράει και μια μηχανή μάθησης, ενώ τα λόγια των άλλων πλασμάτων μετρούν περίπου το μισό από τα δικά σου. Με τρία περίπου μαθήματα σταματούν να τη λένε, αρκεί να υπάρχει μια παύση ανάμεσά τους (η ίδια λέξη, αν ξανακουστεί αμέσως, μετράει μόνο κατά το ένα τρίτο), και με έξι περίπου σβήνει εντελώς.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Ένα πλάσμα που ξέρει τη σωστή λέξη,** ή σχεδόν, δεν επινοεί καμία για αυτό το πράγμα ούτε υιοθετεί επινοημένη από άλλα.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Καταλήγουν σε μία.** Όταν ένα πλάσμα ακούσει ένα όνομα που χρησιμοποιεί ήδη, και τα δύο, αυτό που μιλάει και αυτό που ακούει, αφήνουν τα άλλα ονόματά τους για εκείνο το πράγμα. Έτσι μια παρέα που κουβεντιάζει σύντομα λέει ένα πράγμα με ένα όνομα.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -784,6 +796,8 @@ A colony's own words
 	**Τα μικρά μένουν στην πιο κοινή λέξη.** Στα μωρά, τα παιδιά και τα έφηβα τα αντίπαλα ονόματα ξεθωριάζουν δύο φορές πιο γρήγορα από ό,τι στα μεγάλα.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	Η σελίδα «Λέξεις» του Κιτ νου δείχνει **τα ονόματα που έχει δώσει η ίδια η αποικία στα πράγματα,** με το πόσα πλάσματα χρησιμοποιούν το καθένα και πού βρίσκονται τα περισσότερα.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Για να σταματήσει αυτό εντελώς,** αποεπίλεξε το **Τα πλάσματα επινοούν δικές τους λέξεις** στο Αρχείο > Προτιμήσεις > Πλάσματα. Δεν επινοούν πια καμία, και όσες έχουν ήδη δεν τις λένε ώσπου να το επιλέξεις ξανά. Τίποτα από αυτά δεν αγγίζει τα ονόματα που τους έμαθες εσύ.
 Mistakes and growing up
 	Λάθη και μεγάλωμα
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -832,8 +846,10 @@ Other signs
 	**Εκφράσεις:** τα πλάσματα δείχνουν θυμό, δυσφορία, ικανοποίηση και τα υπόλοιπα καθώς τα νιώθουν. Μερικές φυλές από πρόσθετα, και όσες φτιάχτηκαν για το πρώτο παιχνίδι, έχουν λιγότερες εκφράσεις.
 **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
 	**Φτέρνισμα και βήχας:** είναι άρρωστα. Δες [[Illness and medicine]].
-**A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
-	**Κελί κηρήθρας πάνω από το κεφάλι:** μοιράζονται έναν νου κυψέλης, και κάθε κυψέλη έχει δικό της χρώμα. Το κελί εμφανίζεται σιγά σιγά όταν ένα πλάσμα μπαίνει στην κυψέλη και φωτίζεται όταν περνάει ένα μάθημα από το ένα στο άλλο. Για να τα κρύψεις, αποεπίλεξε το Αρχείο > Προτιμήσεις > Πλάσματα > Σήματα πάνω από νόες κυψέλης.
+**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+	**Κελί κηρήθρας πάνω από το κεφάλι:** μοιράζονται έναν νου κυψέλης, και κάθε κυψέλη έχει δικό της χρώμα. Το κελί εμφανίζεται σιγά σιγά όταν ένα πλάσμα μπαίνει στην κυψέλη και φωτίζεται όταν περνάει ένα μάθημα από το ένα στο άλλο. Για να τα κρύψεις, αποεπίλεξε το Αρχείο > Προτιμήσεις > Πλάσματα > Νόες κυψέλης (το πλαίσιο υπάρχει μόλις εγκατασταθεί μια φυλή με νου κυψέλης ή όταν έχει έναν κάποιο πλάσμα στον κόσμο).
+**A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
+	**Καρδιά πάνω από το κεφάλι:** μόλις ζευγάρωσαν. Σκάει σε μικρές καρδούλες και χάνεται μετά από τρία δευτερόλεπτα. Για να τις κρύψεις, αποεπίλεξε το Αρχείο > Προτιμήσεις > Πλάσματα > Καρδιές ζευγαρώματος, ή το «Σημάδια πάνω από τα πλάσματα» για να κρύψεις όλα τα σημάδια αυτού του είδους.
 
 # What creatures need
 What creatures need
@@ -934,6 +950,22 @@ Learning
 	**Από ένστικτο.** Τα γονίδια δίνουν αδύναμες πρώτες εικασίες, που η εμπειρία τις ανατρέπει.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Από τα φρούτα.** Τα πλάσματα μπορούν να μάθουν ότι το ηφαιστειακό φρούτο απαλύνει τον πόνο και ότι τα σάπια φρούτα προκαλούν πόνο.
+Superstitions
+	Προλήψεις
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	Το 1948 ο ψυχολόγος B. F. Skinner τάιζε μερικά περιστέρια με το ρολόι, ό,τι κι αν έκαναν. Τα περισσότερα άρχισαν να επαναλαμβάνουν ξανά και ξανά αυτό που έκαναν όταν ήρθε το φαγητό: το ένα γύριζε γύρω γύρω, το άλλο κουνούσε το κεφάλι του πέρα δώθε. Έτσι είναι και τα πλάσματα. Όταν γίνει κάτι καλό, μπορεί να το αποδώσουν σε αυτό που έτυχε να κάνουν λίγο πριν: έσπρωξαν ένα παιχνίδι, και η βροχή σταμάτησε. Όσο πιο πολύ φαίνεται να πιάνει, τόσο πιο σίγουρα γίνονται, και την επόμενη φορά που το θέλουν πάνε και το ξανακάνουν. Κατά κανόνα, αυτό που κάνουν δεν έχει καμία σχέση.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Τι μπορεί να αφορά:** τον καιρό που αλλάζει, το πρωί που έρχεται, φαγητό που βρίσκεται, έναν φίλο που περνάει από κοντά, έναν εχθρό που φεύγει, το χέρι που έρχεται ή φεύγει, την ανάρρωση, ή έναν πόνο, μια τρομάρα ή μια στιγμή μοναξιάς που περνάει.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**Τι κάνουν γι' αυτό:** σπρώχνουν, τραβούν ή σταματούν ένα είδος πράγματος, λένε τι χρειάζονται, στριφογυρίζουν ή περπατούν προς μία κατεύθυνση.
+**Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+	**Αμφιβολία:** κάθε φορά που δεν πιάνει, το πιστεύουν λίγο λιγότερο. Τα περίεργα μερικές φορές το παραλείπουν, για να δουν τι θα γίνει.
+**Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+	**Οι άλλοι:** όσα πλάσματα βλέπουν μπορεί να το δοκιμάσουν κι αυτά, και όσα το κάνουν μαζί συμπαθούν πιο πολύ το ένα το άλλο. Έτσι μια οικογένεια, ή μια ολόκληρη αποικία, μπορεί να αποκτήσει την ίδια συνήθεια, ή μπορεί και να μην την αποκτήσει κανένα.
+**Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+	**Ποια το πιστεύουν πιο εύκολα:** πάνω απ' όλα τα φοβητσιάρικα και τα προληπτικά. Είναι και στα γονίδια, ως ο τρόπος «Βλέπει οιωνούς».
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Το τι καταλήγουν να πιστεύουν διαφέρει σε κάθε κόσμο. Η σελίδα «Όσα έμαθε» στο [[Mind Kit]] δείχνει τι πιστεύει ένα πλάσμα και πόσο σίγουρο είναι.
 Remembering places
 	Θυμούνται μέρη
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -1248,8 +1280,40 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Οι φίλοι κοντά μειώνουν τον φόβο και το άγχος (όπως και ένα οικείο παιχνίδι όσο παίζεις με αυτό: δες [[What creatures need]]). Ένα ταίρι που λείπει το πεθυμούν.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Δύο που αντιπαθούν ή φοβούνται το ένα το άλλο δεν κάνουν μικρά μαζί. Ένα αγαπητό ταίρι το κάνει πιο πιθανό.
-Those raised together as children are less drawn to each other later.
-	Όσα μεγάλωσαν μαζί ως παιδιά ελκύονται λιγότερο το ένα από το άλλο αργότερα.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Οι στενοί συγγενείς που μεγάλωσαν μαζί ελκύονται λιγότερο ο ένας από τον άλλο αργότερα. Αυτό δεν ισχύει για παιδικούς φίλους που δεν συγγενεύουν ή συγγενεύουν μόνο από μακριά.
+Childhood friends
+	Παιδικοί φίλοι
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Τα μωρά και τα παιδιά που περνούν καλά μαζί γίνονται παιδικοί φίλοι. Αρκεί να παίξουν μαζί περίπου δέκα φορές με το ίδιο παιχνίδι, ενώ μετράνε και τα γεύματα πλάι πλάι, οι χοροί και οι καλοσύνες. Μετράει και το να κάνουν απλώς παρέα, αλλά μόνο με αυτό χρειάζονται σχεδόν όλα τα παιδικά χρόνια.
+Childhood friends like each other more, and become friends more easily.
+	Οι παιδικοί φίλοι συμπαθούν περισσότερο ο ένας τον άλλο και πιάνουν φιλία πιο εύκολα.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Κρατάει για μια ζωή. Όσο καιρό κι αν μείνουν χωριστά, εξακολουθούν να αγαπιούνται και χαίρονται όταν ξανασυναντιούνται.
+A child does not make friends this way with someone they dislike or fear.
+	Ένα παιδί δεν πιάνει τέτοια φιλία με κάποιον που αντιπαθεί ή φοβάται.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Νορν, γκρέντελ και έτιν μπορούν να γίνουν παιδικοί φίλοι μεταξύ τους. Απλώς τους παίρνει περισσότερο χρόνο.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Για να δεις πόσο έχουν προχωρήσει δύο παιδιά, δείξε ένα από τα δύο στον χάρτη, στη σελίδα Σχέσεις του [[Owner's Kit|Κιτ ιδιοκτήτη]].
+Family
+	Οικογένεια
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Οι συγγενείς αγαπιούνται όλο και περισσότερο όσο είναι μαζί, και ένα μέρος αυτής της αγάπης μένει όταν χωρίζουν. Ο χρόνος που πέρασαν μαζί ως παιδιά μετράει κι αυτός περισσότερο. Ο δεσμός είναι πιο δυνατός ανάμεσα σε γονείς και παιδιά και ανάμεσα σε αδέλφια, περίπου ο μισός για παππούδες, γιαγιάδες, θείες, θείους και ετεροθαλή αδέλφια, το ένα τέταρτο για ξαδέλφια και ακόμα μικρότερος για πιο μακρινούς συγγενείς. Για να γίνουν φίλοι, πρέπει και πάλι να φέρονται καλά ο ένας στον άλλο, και η αγάπη για έναν στενό συγγενή δεν κάνει ποτέ πιο πιθανό το ζευγάρωμα.
+Company, good and bad
+	Καλή και κακή παρέα
+**Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+	**Στρίμωγμα:** οι φίλοι στριμώχνουν ένα πλάσμα κατά το ήμισυ σε σχέση με τους ξένους, ενώ όσα αντιπαθεί ή φοβάται το στριμώχνουν διπλά. Με τη μοναξιά γίνεται το αντίθετο: η παρέα ενός φίλου τη διώχνει πιο πολύ από κάθε άλλη, και ενός εχθρού σχεδόν καθόλου.
+**Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+	**Χτύπημα ή φευγιό:** όταν είναι κοντά κάποιο που αντιπαθούν, τα οξύθυμα και τολμηρά είναι πιο πιθανό να χτυπήσουν, και τα δειλά και ισορροπημένα να φύγουν.
+**Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+	**Παίρνουν θέση:** τα πλάσματα προσέχουν ποιο έχει φίλους κοντά. Μαθαίνουν κιόλας από αυτό: τι πάει καλά με φίλους τριγύρω και τι πάει στραβά όταν οι άλλοι είναι πιο πολλοί. Όταν ένας φίλος χτυπάει κάποιο, μπορεί να μπουν κι αυτά στον καβγά, εκτός αν συμπαθούν εκείνο που χτυπήθηκε. Όποιο δεν έχει φίλους τριγύρω είναι πιο εύκολο θύμα.
+**Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+	**Συμφιλίωση:** η αντιπάθεια σβήνει σιγά σιγά ανάμεσα σε δύο που περνούν χρόνο κοντά το ένα στο άλλο χωρίς να πληγωθούν, εκτός αν κάποιο από τα δύο κρατάει κακία.
+Friends of another kind
+	Φίλοι άλλου είδους
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+	Νορν, γκρέντελ και έτιν μπορούν να γίνουν φίλοι μεταξύ τους, αλλά θέλει περισσότερο χρόνο. Ο χρόνος που περνούν μαζί ειρηνικά τα φέρνει ως ένα σημείο, πιο γρήγορα τα κοινωνικά και όσα έχουν πιο έντονο στα γονίδιά τους τον τρόπο «Ανοιχτό σε άλλα είδη». Για να γίνουν φίλοι, πρέπει να φερθούν καλά το ένα στο άλλο.
 Kindness
 	Καλοσύνη
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -1264,12 +1328,70 @@ They let go at the edge of danger, when they come apart, and once they have arri
 	Αφήνουν το χέρι στην άκρη του κινδύνου, όταν ξεκόβουν και μόλις φτάσουν.
 Babies are led, but lead nobody.
 	Τα μωρά οδηγούνται, αλλά δεν οδηγούν κανένα.
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
+	Δύο ταίρια πιάνονται χέρι χέρι όταν φιλιούνται και μένουν έτσι για λίγο και μετά, τόσο περισσότερο όσο πιο πολύ συμπαθιούνται.
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 	Για να το σταματήσεις, αποεπίλεξε το «Τα πλάσματα πιάνονται χέρι χέρι» στο Αρχείο > Προτιμήσεις > Κόσμος.
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 	Θυμούνται και εσένα. Ένα γαργαλητό, ένα «yes» (ναι) ή φαγητό που τους έδωσες χτίζει συμπάθεια για το χέρι. Ένα χαστούκι ή ένα «no» (όχι) την γκρεμίζει και αφήνει φόβο. Γνωρίζουν το χέρι όταν βρίσκεται κοντά τους (όχι όσο είναι αόρατο). Όποιο αποτυπώθηκε πάνω του ως μωρό δεν το αφήνει ποτέ να ξεθωριάσει.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	Η σελίδα «Σχέσεις» του [[Owner's Kit|Κιτ ιδιοκτήτη]] τα δείχνει όλα σε χάρτη και λίστα. Η σελίδα «Δημοτικότητα» του [[Observation Kit|Κιτ παρατήρησης]] κατατάσσει όλα τα πλάσματα με βάση το τι νιώθουν για σένα.
+
+# Dancing
+Dancing
+	Χορός
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Τα πλάσματα χορεύουν. Όλοι οι χοροί έχουν τον ίδιο ρυθμό, έτσι όσα χορεύουν μαζί πάνε με το ίδιο βήμα, και φαίνεται αμέσως ποιο μαθαίνει ακόμα: ένας αρχάριος μένει λίγο πίσω από τον ρυθμό, και τα μωρά μισό χτύπο πίσω.
+What makes them dance
+	Τι τα κάνει να χορεύουν
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Μουσική.** Ένα τύμπανο, μια κιθάρα ή ένα κόρνο που παίζει κοντά τους ένα άλλο πλάσμα ή εσύ. Με τη δική σου μουσική χορεύουν πιο πρόθυμα αν σε συμπαθούν. Για τα έτιν, μουσική είναι και μια μηχανή που δουλεύει.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Άλλοι που χορεύουν.** Ο χορός είναι μεταδοτικός, προπάντων ανάμεσα σε φίλους. Τα μικρά μιμούνται όποιον είναι κοντά.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Καλά νέα.** Ένα παιδί βγαίνει από το αυγό, ένα ταίρι ή ένας φίλος επιστρέφει μετά από πολύ καιρό, ή βρίσκεται επιτέλους φαγητό μετά από μεγάλη πείνα.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Ώρες χωρίς τίποτα να κάνουν.** Ένα πλάσμα που βαριέται και είναι γεμάτο ενέργεια μπορεί πού και πού να χορέψει μόνο του.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Φλερτ.** Ένα πλάσμα δίπλα σε άλλο που το ελκύει, προπάντων το σούρουπο και μετά το σκοτάδι.
+**Rain,** if they are out in it.
+	**Βροχή,** αν είναι έξω και βρέχονται.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Όταν τους το ζητούν.** Πες «dance» (χόρεψε) σε ένα πλάσμα που ξέρει τη λέξη. Το αν θα χορέψει εξαρτάται από το πώς νιώθει και τι νιώθει για σένα. Όποιο δεν θέλει λέει «no» (όχι). Το «no dance» (μη χορεύεις) το σταματάει, όπως και το να του πεις να κάνει κάτι άλλο.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Ο πόνος, ο φόβος, η πείνα, η κούραση, ο θυμός και το πένθος κρατούν ένα πλάσμα μακριά από τον χορό. Τα ντροπαλά μπορεί να χτυπούν μόνο το πέλμα τους στον ρυθμό, ώσπου να μπουν κι άλλοι στον χορό.
+The dances
+	Οι χοροί
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Το μποπ, οι ψηλές κλοτσιές και η σβούρα** είναι για κάθε μέρα. Κάθε νορν γεννιέται με μια προτίμηση σε έναν από αυτούς.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Το ποδοβολητό** είναι ο χορός των γκρέντελ και **το κουρδιστό** των έτιν.
+**The jump for joy** is for good news.
+	**Το χοροπήδημα της χαράς** είναι για τα καλά νέα.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Ο αργός χορός** είναι για δύο που ελκύονται, χέρι χέρι.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Η κόνγκα** αρχίζει όταν τρία ή περισσότερα χορεύουν κοντά κοντά. Άλλα μπορούν να μπουν στο τέλος της, και όταν φτάνει σε τοίχο, όλη η γραμμή κάνει μεταβολή.
+**The rain dance** is for the rain.
+	**Ο χορός της βροχής** είναι για τη βροχή.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Τα μικρά μαθαίνουν τους χορούς που βλέπουν πιο συχνά, κι έτσι μια οικογένεια ή ένα μέρος αποκτά με τον καιρό τον δικό του. Ένα παιδί νορν που μεγάλωσε ανάμεσα σε γκρέντελ μπορεί να χορεύει ποδοβολητό όταν μεγαλώσει. Το τι αρέσει περισσότερο σε κάθε πλάσμα φαίνεται στο [[Health Kit]].
+What dancing does
+	Τι κάνει ο χορός
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Σε όποιον χορεύει:** έχει λιγότερη βαρεμάρα, λιγότερο άγχος και ζεσταίνεται, και με παρέα νιώθει λιγότερη μοναξιά. Επίσης κουράζεται και πεινάει, και μετά κοιμάται καλύτερα.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Σε όσους χορεύουν μαζί:** έρχονται πιο κοντά, και μπορεί να ξεχαστεί ένας καβγάς.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Σε όσους κοιτάζουν:** τους φτιάχνει λίγο η διάθεση και τους ελκύει ένας καλός χορευτής.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Δεν είναι πάντα ευπρόσδεκτος.** Τα πέλματα που χτυπούν στο πάτωμα ξυπνούν όσους κοιμούνται ελαφριά εκεί κοντά. Τα οξύθυμα ενοχλούνται όταν είναι κουρασμένα ή έχουν νεύρα. Ένα πλάσμα που βλέπει το ταίρι του να χορεύει αργό χορό με κάποιο άλλο ζηλεύει. Και το ποδοβολητό τρομάζει τα νορν που δεν μεγάλωσαν με αυτό.
+How much they like to
+	Πόσο τους αρέσει
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Η αγάπη για τον χορό είναι στα γονίδια, και τα παιδιά μοιάζουν στους γονείς τους. Στο [[Breed Builder]] μπορείς να την ορίσεις για μια φυλή, από «Ποτέ» ως «Έντονα».
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Για να σταματήσει κάθε χορός, αποεπίλεξε το «Τα πλάσματα χορεύουν» στο Αρχείο > Προτιμήσεις > Κόσμος.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1364,8 +1486,10 @@ Sleep and rest
 	Ύπνος και ξεκούραση
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Η νύστα μεγαλώνει στο σκοτάδι και με τον χρόνο, και μόνο ο ύπνος τη γιατρεύει. Η κούραση έρχεται από την προσπάθεια και τη γιατρεύει η ξεκούραση. Ένα πλάσμα δεν μένει κοιμισμένο όσο πεινάει υπερβολικά ή είναι μέσα στο νερό, εκτός αν αναπνέει εκεί, όπως τα frog norns και τα μεγάλα MerNorns.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	Τα περισσότερα κοιμούνται τη νύχτα, όταν σβήνει το φως έξω. Όσα κοιμούνται δεν ακούν τίποτα, οπότε μίλα τους αφού ξυπνήσουν.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	Τα περισσότερα κοιμούνται τη νύχτα, όταν χάνεται το φως έξω. Όσα κοιμούνται δεν σε ακούν όταν μιλάς, γι' αυτό μίλησέ τους όταν ξυπνήσουν.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Τα δυνατά παιχνίδια τα ξυπνούν.** Ένα τύμπανο, μια κιθάρα, ένα κόρνο ή ένα γκονγκ, που παίζεις εσύ ή ένα άλλο πλάσμα, ξυπνάει όσα κοιμούνται κοντά, και όσο πιο δυνατά και πιο κοντά ακούγεται, τόσο πιο γρήγορα. Όποιο κοιμάται ελαφριά ξυπνάει με μια δυο νότες, ενώ ένα εξαντλημένο συνεχίζει τον ύπνο του και μετά από αρκετές. Το ξύπνημα τα τρομάζει λίγο, προπάντων τα ντροπαλά, και τους φέρνει νεύρα, πιο πολύ από όλα στα οξύθυμα και σε όσα χρειάζονταν ακόμα ύπνο. Συμπαθούν λίγο λιγότερο όποιον το έκανε, κι αυτός μπορεί να είσαι εσύ.
 Dreams
 	Όνειρα
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -1764,14 +1888,18 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 	Ένας νέος κόσμος ξεκινάει την άνοιξη. Το φως έξω ακολουθεί τη μέρα, και οι χώροι με λάμπες, οι σπηλιές και τα κτίρια κρατούν το δικό τους.
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 	Όταν σκοτεινιάζει, μερικά πράγματα βγάζουν δικό τους φως: οι πυγολαμπίδες, τα μαγκάλια του ναού, οι λάμπες που τρεμοπαίζουν πάνω από την πισίνα του εργαστηρίου, η φλόγα του ηφαιστείου όταν ξεσπάει, οι τηλεμεταφορείς όταν μεταφέρουν κάποιο πλάσμα, οι μέδουσες και τα μανιτάρια του μύκητα των σπηλαίων. Ένα πλάσμα που έμεινε να λάμπει από κεραυνό φωτίζει το σκοτάδι γύρω του όπου πάει. Για να μην έχεις κανένα από αυτά τα φώτα, αποεπίλεξε τα **Φώτα τη νύχτα** στο Αρχείο > Προτιμήσεις > Κόσμος, στην ενότητα «Καιρός» (κάθε κόσμος κρατάει τη δική του επιλογή).
+On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+	Σε κάρτες γραφικών που μπορούν να το σχεδιάσουν, το φως του ήλιου παίζει και πάνω στον βυθό: ροδαλό και λοξό από την ανατολή την αυγή, λευκό και κατακόρυφο το μεσημέρι, κεχριμπαρένιο από τη δύση το σούρουπο, αχνό και ασημένιο στο φεγγαρόφωτο. Το επηρεάζει και ο καιρός: τα σύννεφα κρύβουν τις ακτίνες του, η βροχή κάνει κύκλους στην επιφάνεια, μια καταιγίδα ή μια ανεμοθύελλα το κάνει ανήσυχο, η ομίχλη και το χιόνι το κάνουν αχνό και αργό, ο πάγος σχεδόν το ακινητοποιεί, και ένας καύσωνας το κάνει έντονο και νωχελικό. Η λάβα, οι φλόγες και οι λάμπες σκορπίζουν γύρω τους μια απαλή λάμψη. Όλα αυτά, και τα φύλλα του φθινοπώρου, έχουν το καθένα το δικό του πλαίσιο στο Αρχείο > Προτιμήσεις > Οθόνη, στα **Εφέ εικόνας**.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+	Στις ίδιες κάρτες, το χιόνι στον κόσμο του ίδιου του Creatures 2 κάθεται όπου θα καθόταν: σε προεξοχές, πλαγιές, στέγες και κλαδιά, και πάνω σε ό,τι στέκεται στο ύπαιθρο, αλλά όχι κάτω από ό,τι προεξέχει από πάνω τους. Όσο περισσότερο χιονίζει τόσο βαθαίνει, και μετά λιώνει ξανά. Για χιόνι μόνο στο έδαφος, αποεπίλεξε εκεί το **Το χιόνι κάθεται όπου θα καθόταν**.
 What the seasons do
 	Τι κάνουν οι εποχές
 **Spring** is the breeding season, and bushes blossom.
 	**Η άνοιξη** είναι η εποχή της αναπαραγωγής, και οι θάμνοι ανθίζουν.
 **Summer** is for play: creatures explore more, the young most of all.
 	**Το καλοκαίρι** είναι για παιχνίδι: τα πλάσματα εξερευνούν περισσότερο, και πιο πολύ τα μικρά.
-**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
-	**Το φθινόπωρο** φέρνει την καλύτερη σοδειά. Τα πλάσματα νιώθουν πιο πεινασμένα από όσο είναι, και παχαίνουν.
+**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
+	**Το φθινόπωρο** φέρνει την καλύτερη σοδειά. Τα πλάσματα νιώθουν πιο πεινασμένα από όσο είναι, και παχαίνουν. Τα φύλλα γίνονται χρυσά, πορτοκαλί και κοκκινωπά τις πρώτες του μέρες και μένουν καφέ ως την άνοιξη.
 **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 	**Ο χειμώνας** τα κάνει πιο νυσταγμένα και πιο μόνα. Αναπαράγονται λιγότερο, κάνουν οικονομία δυνάμεων και ζεσταίνονται με παρέα.
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.
@@ -1982,8 +2110,8 @@ A rule begins with who it is for:
 	**others:** οποιοδήποτε πλάσμα που δεν ανήκει στη φυλή. Μόνο στο Εργαστήρι φυλών.
 **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
 	**any, norn, grendel, ettin:** οποιοδήποτε πλάσμα, ή ένα αυτού του είδους. Ένα συγκεκριμένο είδος γκρέντελ είναι grendel.bulbous, grendel.boney ή grendel.grouchy.
-**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
-	**any.** και ένας τρόπος συμπεριφοράς, όπως any.egg-thief: πλάσματα με αυτόν τον τρόπο στα γονίδιά τους, όποιο κι αν είναι το είδος τους (δες [[Grendel and ettin personalities]]). Ο κανόνας είναι τόσο ισχυρός όσο ο τρόπος αυτός στο καθένα. Οι τρόποι: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver και grendel-shy.
+**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
+	**any.** και ένας τρόπος συμπεριφοράς, όπως any.egg-thief: πλάσματα με αυτόν τον τρόπο στα γονίδιά τους, όποιο κι αν είναι το είδος τους (δες [[Grendel and ettin personalities]]). Ο κανόνας είναι τόσο ισχυρός όσο ο τρόπος αυτός στο καθένα. Οι τρόποι: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense και open-kinds.
 **:female** or **:male** after it: that sex alone, as in breed:female.
 	**:female** ή **:male** μετά από αυτό: μόνο εκείνο το φύλο, όπως στο breed:female.
 **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
@@ -2350,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Ο «Καιρός» είναι αρχικά επιλεγμένος και τα άλλα όχι, και κάθε κόσμος θυμάται πώς τα αφήνεις. Με τα «Αντικείμενα» ανενεργά, σε μερικά σημεία ο χώρος φαίνεται όπως είναι ζωγραφισμένος, εκεί όπου συνήθως στέκεται μπροστά ένα αντικείμενο.
 Click a small photo to see it, and Delete to remove it.
 	Κάνε κλικ σε μια μικρή φωτογραφία για να τη δεις, και στο «Διαγραφή» για να την αφαιρέσεις.
-Family
-	Οικογένεια
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Ένα οικογενειακό δέντρο με φωτογραφίες, ζωντανών και νεκρών: πάνω από το πλάσμα κάθε πρόγονος ως εκεί που φτάνουν τα αρχεία του κόσμου, μια σειρά για κάθε γενιά, και από κάτω κάθε απόγονος. Δίπλα στο πλάσμα βρίσκονται τα αδέλφια και τα ταίρια του. Κάθε κάρτα λέει πώς συγγενεύουν, και οι νεκροί εμφανίζονται με την ηλικία στην οποία πέθαναν. Ένα πλάσμα που συγγενεύει με παραπάνω από έναν τρόπους (όταν ξαδέλφια κάνουν μαζί μικρά) έχει μία κάρτα, που λέει όλους τους τρόπους. Πέρνα τον δείκτη πάνω της για να τους δεις όλους.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2412,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Πώς είναι το σώμα ενός πλάσματος και τι μπορείς να κάνεις γι' αυτό.
 Fitness
 	Φυσική κατάσταση
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Γενική υγεία:** η υγεία του πιο αδύναμου οργάνου του, εκείνου που είναι πιθανότερο να το σκοτώσει αν χαλάσει. Άφησε τον δείκτη πάνω της για να δεις πόσα όργανα έχει και τον μέσο όρο των οργάνων. Από κάτω φαίνεται το όργανο που το κρατάει πίσω. Κάθε όργανο φθείρεται με την ηλικία, έτσι σε ένα ηλικιωμένο πλάσμα όλα είναι χαμηλότερα, και το δέρμα πιο πολύ από όλα. Αυτό δεν είναι ασθένεια. Δες [[Illness and medicine]], Όργανα.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Γενική υγεία:** ο μέσος όρος όλων των οργάνων του, μείον ό,τι το ταλαιπωρεί τώρα: ως 15% για κάθε ασθένεια (τόσο λιγότερο όσο περισσότερα αντισώματα έχει) και 10% για κάθε ανάγκη στο μέγιστο, όπως η πείνα ή ο πόνος. Η ερωτική ορμή δεν μετράει. Από κάτω φαίνονται ο λογαριασμός και το πιο αδύναμο όργανό του: αν ένα όργανο σταματήσει εντελώς, το πλάσμα πεθαίνει, όσο καλά κι αν είναι τα υπόλοιπα. Ένα όργανο μπορεί να επανέλθει μετά από βλάβη, αλλά μόνο ως εκεί που αφήνει η μόνιμη βλάβη. Ό,τι χάθηκε οριστικά δεν ξαναγίνεται. Κάθε όργανο φθείρεται με την ηλικία, έτσι σε ένα ηλικιωμένο πλάσμα όλα είναι χαμηλότερα, και το δέρμα πιο πολύ από όλα. Αυτό δεν είναι ασθένεια. Δες [[Illness and medicine]], Όργανα.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Θερμοκρασία σώματος, σφυγμός και στάδιο ζωής.** Τα δύο πρώτα σχεδιάζουν τα τελευταία δύο λεπτά ως γραμμή όσο η σελίδα είναι ανοιχτή. Κάνε κλικ στη θερμοκρασία για να αλλάξεις ανάμεσα σε Κελσίου και Φαρενάιτ.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2568,6 +2694,10 @@ Learned
 	Όσα έμαθε
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 	Όλα όσα έχει δοκιμάσει, είδος προς είδος: τι περιμένει από κάθε ενέργεια, σε σύγκριση με το συνηθισμένο αποτέλεσμά της. Το πράσινο είναι καλύτερο και το κόκκινο χειρότερο. Όσο μεγαλύτερη η κουκκίδα, τόσο πιο συχνά το έχει κάνει. Πρώτα έρχονται το φαγητό, τα φρούτα και τα ποτά, μετά τα είδη με τα οποία έχει τα περισσότερα πάρε δώσε. Κάνε κύλιση προς τα κάτω για τα υπόλοιπα. Τα ονόματα με ροζ, στο τέλος, είναι πλάσματα που τα ξέρει ένα ένα. Ένας κύκλος γύρω από μια τελεία είναι το δικό σου μερίδιο: πράσινος αν το γαργάλησες γι' αυτό, κόκκινος αν το χαστούκισες.
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+	Άφησε τον δείκτη πάνω σε μια τελεία για περισσότερα: ποιες ανάγκες μειώνει ή αυξάνει και, αν το πλάσμα το έχει μάθει, τι περιμένει όταν οι άλλοι είναι πιο πολλοί, όταν είναι ίσοι και με φίλους κοντά.
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Πάνω από τον πίνακα, για ένα πλάσμα που έχει τέτοιες, βρίσκονται οι **Προλήψεις**: τι πιστεύει ότι φέρνει κάτι, πόσο σίγουρο είναι και πόσα άλλα πιστεύουν το ίδιο. Δες [[How creatures learn and choose]].
 Genes
 	Γονίδια
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2586,8 +2716,8 @@ Words
 	**Λέξεις που μαθαίνει,** μαζί με το πόσο έχει προχωρήσει.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Πώς μαθαίνει να μιλάει (δες [[Learning to talk]]): πόσο μεγάλες μπορούν να είναι οι φράσεις του, λέξεις που έχει μπερδέψει ή για τις οποίες δεν είναι σίγουρο, λέξεις που ξέρει τον ήχο τους αλλά όχι τη σημασία, λέξεις που θα θυμάται για πάντα, λέξεις που ξέχασε αλλά ξαναθυμάται γρήγορα και τα ονόματα που δίνει η αποικία στα πράγματα.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Ονόματα δικά του,** που του έμαθες εσύ ή κάποιος άλλος. Δες [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Ονόματα δικά του,** που του έμαθες εσύ ή κάποιος άλλος. Δες [[Names of your own]]. Το **Να το ξεχάσει** δίπλα σε ένα όνομα κάνει το πλάσμα να το ξεχάσει αμέσως.
 
 # Observation Kit
 Observation Kit
@@ -2729,6 +2859,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Ποιος το χρειάζεται τώρα:** για ό,τι καλύπτει κάποια ανάγκη (π.χ. το φαγητό κόβει την πείνα), ποια πλάσματα τη νιώθουν πιο έντονα αυτήν τη στιγμή, με το όνομά τους, και πόσα είναι. Αν αυτό που αναλύεις φαγωθεί ή απομακρυνθεί, η σελίδα περνάει σε άλλο του ίδιου είδους ή λέει ότι δεν απομένει κανένα.
 
+# Bag of Holding
+Bag of Holding
+	Απύθμενος σάκος
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Ένας σάκος μεγαλύτερος από μέσα παρά από έξω, για να έχεις αντικείμενα και αυγά παντού μαζί σου. Είναι το πρώτο κουμπί στη γραμμή εργαλείων «Ειδικά». Κάθε κόσμος έχει τον δικό του.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Για να βάλεις κάτι μέσα:** πιάσε το με το χέρι και μετά κάνε κλικ μέσα στο παράθυρο του σάκου ή δεξί κλικ στον σάκο στη γραμμή εργαλείων. Ή πάτα το δεξί κουμπί πάνω του, κράτα το πατημένο και σύρε το στο παράθυρο.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Για να βγάλεις κάτι έξω:** κάνε διπλό κλικ πάνω του ή σύρε το πέρα από την άκρη του παραθύρου, και θα βρεθεί στο χέρι σου.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Στον σάκο ο χρόνος σταματάει.** Το φαγητό δεν σαπίζει και τα αυγά δεν μεγαλώνουν.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Τι μπαίνει μέσα:** ό,τι μπορεί να σηκώσει το χέρι. Δεν μπαίνουν πλάσματα, ασανσέρ, πόρτες, οχήματα, σκηνικά και σταθερές μηχανές.
+**Duplicate** makes another just like it.
+	**Το Διπλότυπο** φτιάχνει άλλο ένα ακριβώς ίδιο.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Το Δίδυμο** αντιγράφει ένα αυγό. Τα δύο που θα βγουν είναι μονοζυγωτικά δίδυμα: ίδια γονίδια, αλλά το καθένα με δικό του όνομα και δική του ζωή.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Το Αδέλφι** φτιάχνει άλλο ένα αυγό των ίδιων γονέων, με τα γονίδιά τους ανακατεμένα από την αρχή. Ο κόσμος αυτός πρέπει να έχει ακόμα τα γονίδια και των δύο γονέων.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Πώς φαίνονται τα πράγματα:** ως πλακίδια, ως μικρά πλακίδια (μόνο οι εικόνες, για να χωρούν περισσότερα) ή ως λίστα με το είδος κάθε πράγματος και το τι κάνει. Εκεί γράφονται και οι γονείς ενός αυγού. Ταξινόμησέ τα με δική σου σειρά, κατά όνομα, με τα νεότερα πρώτα ή με εκείνα που έχεις τα περισσότερα. Ο σάκος κρατάει την επιλογή σου σε κάθε κόσμο.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Ο Χώρος** είναι ένα μαύρο κενό που τα χωράει όλα, όπου κάθε πράγμα μένει εκεί που το αφήνεις. Σύρε τα πράγματα μέσα του, σύρε τον ίδιο τον χώρο για να κοιτάξεις τριγύρω και κάνε ζουμ με τη ροδέλα του ποντικιού. Η **Εμφάνιση όλων** τα φέρνει όλα στην προβολή.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Κλωστές:** στον Χώρο, κάνε κλικ σε ένα πράγμα για να δεις ποια του μοιάζουν και γιατί. Μια κίτρινη κλωστή ενώνει πράγματα του ίδιου είδους, μια πράσινη όσα κάνουν το ίδιο στα πλάσματα και μια ροζ αυγά των ίδιων γονέων. Η **Ομοιότητα** τις περιορίζει σε ένα από αυτά. Το **Μάζεμα αυτών** τα φέρνει όλα γύρω από εκείνο όπου έκανες κλικ, και το **Πίσω στη θέση τους** τα ξαναπάει εκεί που ήταν.
+**Your own order:** drag a thing onto another to put it there.
+	**Η δική σου σειρά:** σύρε ένα πράγμα πάνω σε ένα άλλο για να το βάλεις εκεί.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Οι τσέπες** είναι μέρη του σάκου με δικά σου ονόματα, όπως Βρεφικό δωμάτιο ή Πικνίκ. Διάλεξε ένα πράγμα και κάνε κλικ στο **Σε τσέπη...**, ή ομαδοποίησε τον σάκο ανά τσέπη και σύρε πράγματα πάνω στο όνομα μιας τσέπης. Όταν ο σάκος είναι ομαδοποιημένος ανά τσέπη, ό,τι κρατάει το χέρι μπαίνει στην τσέπη όπου κάνεις κλικ. Το **...** δίπλα στο όνομα μιας τσέπης την αδειάζει, τη στέλνει, την πακετάρει, τη μετονομάζει, τη μετακινεί ή την αφαιρεί. Ό,τι είχε μέσα μια τσέπη που αφαιρείς μένει στον σάκο.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Η Ομαδοποίηση** βάζει τα πράγματα κάτω από επικεφαλίδες: ανά τσέπη, ανά είδος ή ανά πρόσθετο από το οποίο ήρθαν. Κάνε κλικ σε μια επικεφαλίδα για να τη διπλώσεις.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Η Αναζήτηση** βρίσκει πράγματα από το όνομα, το είδος, την τσέπη, το πρόσθετο, το τι κάνουν ή τους γονείς ενός αυγού. Αν δεν έχεις επιλέξει τίποτα, το άδειασμα, η αποστολή και το πακετάρισμα παίρνουν τότε μόνο όσα βρέθηκαν.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Το άδειασμα** βγάζει έξω ό,τι έχει ο σάκος, στη μέση της προβολής ή σε ένα από τα αγαπημένα σου μέρη. Διάλεξε πρώτα κάτι για να βγει μόνο αυτό.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Η Αποστολή σε κόσμο** μετακινεί πράγματα στον σάκο ενός άλλου κόσμου σου. Θα τα βρεις εκεί όταν τον ξανανοίξεις, σε τσέπες με τα ίδια ονόματα.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Σετ:** πακέταρε ό,τι έχει ο σάκος ως σετ με ένα όνομα, όπως ένα πικνίκ ή ένα βρεφικό δωμάτιο, και η σελίδα Σετ βάζει ένα αντίγραφο από όλα στον σάκο όσες φορές θέλεις.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Ένα αντικείμενο από πρόσθετο φέρνει μαζί του και το πρόσθετό του. Αν στο μεταξύ έχεις αφαιρέσει το πρόσθετο, το αντικείμενο δεν μπορεί να βγει ώσπου να το προσθέσεις ξανά.
+
 # Achievements Kit
 Achievements Kit
 	Κιτ επιτευγμάτων
@@ -2854,7 +3026,7 @@ Bonds and care:
 	**Θεραπευτής.** Ο θεραπευτής πηγαίνει στα άρρωστα, στα πληγωμένα, στα μικρά και στα ηλικιωμένα, τα παρηγορεί και τους φέρνει φαγητό, ή τον θεραπευτικό καρπό μόλις μάθει τι κάνει. Το άγγιγμά του απαλύνει τον πόνο και πότε πότε γιατρεύει μια ασθένεια. (Δεν είναι το χάρισμα του κεραυνού «Θεραπευτικό άγγιγμα», που θεραπεύει τα άρρωστα εκεί κοντά.) Καθώς φροντίζει άρρωστα πλάσματα, πότε πότε κολλάει ό,τι φροντίζει. Ποια φροντίζει: κάθε είδος ή το είδος του. Το άγγιγμά του: θεραπεύει ή μόνο παρηγορεί.
 **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
 	**Φύλακας.** Όποιο πλάσμα χτυπήσει ένα μωρό ή ένα παιδί φέρει μια μυρωδιά για μισό λεπτό. Ο φύλακας το κυνηγάει και το χτυπάει, όσο μεγάλο κι αν είναι. Το να φυλάει το εξαντλεί: κουράζεται και πεινάει πιο γρήγορα, και οι καβγάδες το πονούν περισσότερο. Ποιανού τα μικρά: του δικού του είδους ή κάθε είδους. Στο ενδιάμεσο: ο φύλακας μένει κοντά στα μικρά ή τραβάει τον δρόμο του.
-**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+**Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 	**Νους κυψέλης.** Το πλάσμα ξεκινάει μια κυψέλη, και τα πλάσματα της ίδιας κυψέλης μαθαίνουν το ένα από την εμπειρία του άλλου χωρίς να τη δουν: όταν ένα ανακαλύψει ότι κάποια τροφή κόβει την πείνα του, τα άλλα αρχίζουν να περιμένουν το ίδιο, και όταν κάτι πληγώσει ένα, τα άλλα γίνονται επιφυλακτικά μαζί του. Ένα φιλί ανάμεσα σε ένα της κυψέλης και ένα πλάσμα χωρίς κυψέλη φέρνει μέσα και αυτό το πλάσμα, με όσο χρόνο απομένει στον νου κυψέλης. Αν κληροδοτηθεί, μια οικογένεια γίνεται μία κυψέλη. Δύο κυψέλες δεν ενώνονται ποτέ. Η λίστα «Ισχύουν τώρα» λέει τίνος είναι η κυψέλη, και πάνω από το κεφάλι του καθενός τους εμφανίζεται ένα κελί κηρήθρας, στο χρώμα της κυψέλης. Μοιράζονται και τον πόνο: όταν πληγώνεται ένα από την κυψέλη, όσα βρίσκονται κοντά του νιώθουν λίγο από αυτόν. Εμβέλεια: όσο φτάνει η μυρωδιά των μελών ή όλος ο κόσμος. Με φιλί μπαίνει: το είδος του ή οποιοδήποτε είδος.
 Assimilation
 	Αφομοίωση
@@ -3182,8 +3354,8 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 	Το Zeetures λειτουργεί με την έκδοση 8.3 των Borg Norns και με καμία άλλη. Μια παλιότερη έκδοση δεν εγκαθίσταται: μια ειδοποίηση σου το λέει, με σύνδεσμο για την τελευταία. Αν είχες ήδη μία, απενεργοποιείται, με την ίδια ειδοποίηση, και δεν βγαίνουν άλλα από αυτήν, όμως τα Borg που ζουν ήδη μένουν όπως είναι. Εγκατάστησε την έκδοση 8.3 και όλα αναβαθμίζονται σε αυτήν, σε κάθε κόσμο καθώς τον ανοίγεις, χωρίς να πειραχτούν τα ονόματα, οι αναμνήσεις και η ζωή τους.
 The queen and her drones
 	Η βασίλισσα και οι κηφήνες της
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
-	Τα Hive-Mind Ettins (γονιδίωμα και COB από Cuff Droppin, αρσενικά sprite από Christian Herwitz, πακέτο από Carolyn Horn, επιπλέον λοβοί εγκεφάλου από τα Canny Norns των Lis Morris και Chris Double) ούτε αυτά περιλαμβάνονται στο Zeetures, αλλά αν τα εισαγάγεις, ζουν σαν κυψέλη. Δεν χρειάζεται COB: το Zeetures το διαβάζει από τα γονίδιά τους, και όποιο γεννηθεί με αυτά τα γονίδια έχει και αυτή τη ζωή.
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+	Τα Hivemind Ettins (γονιδίωμα και COB από Cuff Droppin, αρσενικά sprite από Christian Herwitz, πακέτο από Carolyn Horn, επιπλέον λοβοί εγκεφάλου από τα Canny Norns των Lis Morris και Chris Double) ούτε αυτά περιλαμβάνονται στο Zeetures, αλλά αν τα εισαγάγεις, ζουν σαν κυψέλη. Δεν χρειάζεται COB: το Zeetures το διαβάζει από τα γονίδιά τους, και όποιο γεννηθεί με αυτά τα γονίδια έχει και αυτή τη ζωή.
 **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 	**Βασίλισσες:** ένα θηλυκό είναι βασίλισσα από την εφηβεία και αναδίδει μυρωδιά βασίλισσας. Κάθε βασίλισσα κρατάει τους κηφήνες που είναι πιο κοντά της, έτσι ένας κόσμος μπορεί να έχει πολλές κυψέλες.
 **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.

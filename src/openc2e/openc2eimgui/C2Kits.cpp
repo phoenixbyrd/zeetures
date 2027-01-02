@@ -97,6 +97,8 @@ static const KitDef s_kits[] = {
 	{"cryolab", "Cryolab", "Cryolab", -1, DrawCryolabKit},
 	// (its own medal: -2)
 	{"achievements", "Achievements Kit", "Achievements", -2, DrawAchievementsKit, true, ImVec2(540, 400)},
+	// (its own sack: -3)
+	{"bag", "Bag of Holding", "Bag", -3, DrawBagKit, true, ImVec2(520, 500)},
 };
 
 struct KitState {
@@ -186,6 +188,26 @@ Texture AchievementsIcon() {
 	return t;
 }
 
+Texture BagIcon() {
+	static Texture t;
+	static bool tried = false;
+	if (!tried) {
+		tried = true;
+		auto bytes = EmbeddedFile("bag.png");
+		try {
+			if (!bytes.empty()) {
+				SpanReader r(bytes);
+				auto images = ReadPngFile(r);
+				if (!images.empty())
+					t = get_backend()->createTextureFromImage(images[0]);
+			}
+		} catch (std::exception& e) {
+			fmt::print("* Bag of Holding: its toolbar picture: {}\n", e.what());
+		}
+	}
+	return t;
+}
+
 // the highlight round the snowflake once the Cryolab unlocks: until it is
 // clicked, or for two minutes (real time)
 static uint32_t s_cryolabHighlightUntil = 0;
@@ -244,7 +266,7 @@ void OpenC2Kit(const char* id) {
 	st.open = true;
 	st.minimized = false;
 	s_focus_next = id;
-	if (std::strcmp(id, "achievements") != 0)
+	if (std::strcmp(id, "achievements") != 0 && std::strcmp(id, "bag") != 0)
 		Achievements::noteItem("every_kit", id);
 	ImGui::MarkIniSettingsDirty();
 }
@@ -940,6 +962,41 @@ float KitOrganHealth(c2Creature* c, int* damaged, float* average, int* weakest) 
 	if (weakest)
 		*weakest = worstAt;
 	return n ? worst : 1.0f;
+}
+
+static const float ILLNESS_TAKES = 0.15f, NEED_TAKES = 0.10f;
+
+float KitHealthSum(float organs, const std::vector<float>& illnesses, int needsAtFull) {
+	float h = organs - NEED_TAKES * needsAtFull;
+	for (float left : illnesses)
+		h -= ILLNESS_TAKES * std::clamp(left, 0.0f, 1.0f);
+	return std::clamp(h, 0.0f, 1.0f);
+}
+
+KitHealth KitHealthOf(c2Creature* c) {
+	KitHealth h;
+	h.worst = KitOrganHealth(c, &h.damaged, &h.organs, &h.weakest);
+	if (h.weakest >= 0) {
+		auto& o = c->getOrgans()[h.weakest];
+		h.mends = std::clamp(o->getLongTermLifeforce() / o->getInitialLifeforce(), 0.0f, 1.0f);
+	}
+	if (!c->isAlive()) {
+		h.overall = 0;
+		return h;
+	}
+	std::vector<float> ill;
+	if (world.history)
+		for (auto& i : Disease::illnessesOf(world.history->findMoniker(c->getGenome())))
+			if (const Disease::Strain* s = Disease::strain(i.strain)) {
+				ill.push_back(std::clamp(1 - c->getChemical((unsigned char)(240 + s->antigen)) / (float)Disease::antibodyToRecover(), 0.0f, 1.0f));
+				h.illness += ILLNESS_TAKES * ill.back();
+			}
+	const int SEX_DRIVE = 12;
+	for (int d = 0; d < 17; d++)
+		if (d != SEX_DRIVE && c->getDrive(d) >= 254) // (at the full, as the Observation Kit's ailments have it)
+			h.full.push_back(d);
+	h.overall = KitHealthSum(h.organs, ill, (int)h.full.size());
+	return h;
 }
 
 std::string KitWhere(Agent* a) {
@@ -1770,6 +1827,11 @@ static Texture appletIcons() {
 static void drawAppletIcon(int icon, ImVec2 p, float size) {
 	if (icon == -2) { // (the Achievements Kit's medal)
 		if (Texture s = AchievementsIcon())
+			ImGui::GetWindowDrawList()->AddImage(s.as<ImTextureID>(), p, p + ImVec2(size, size * 21 / 22));
+		return;
+	}
+	if (icon == -3) { // (the Bag of Holding's sack)
+		if (Texture s = BagIcon())
 			ImGui::GetWindowDrawList()->AddImage(s.as<ImTextureID>(), p, p + ImVec2(size, size * 21 / 22));
 		return;
 	}

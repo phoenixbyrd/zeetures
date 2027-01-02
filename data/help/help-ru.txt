@@ -104,8 +104,12 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Плавная прокрутка** («Файл > Настройки > Экран»): вид не прыгает к местам и существам, а плавно скользит.
 **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
 	**Частота кадров существ** («Файл > Настройки > Экран»): как часто существа движутся на экране. 5 кадров в секунду — это как в оригинальной игре: прыжками из позы в позу. При более высокой частоте существа плавно переходят из позы в позу и перерисовываются 10, 15 (по умолчанию), 20, 30 или 60 раз в секунду; остальные объекты мира меняются примерно 10 раз в секунду, так что низкая частота лучше с ними сочетается. Это работает для всех пород.
-**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
-	**Частота кадров погоды** («Файл > Настройки > Экран»): как часто на экране движутся дождь, град, снег, пыль и облака. «Каждый кадр» (по умолчанию) — так плавно, как позволяет экран; 30, 20, 15, 12 или 10 раз в секунду — движение шагами, с замиранием между ними, ближе к тому, как движутся существа. Каждый мир хранит свой выбор.
+**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen. Every frame is as smooth as the screen allows; 30 (the default), 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+	**Частота кадров погоды** («Файл > Настройки > Экран»): как часто на экране движутся дождь, град, снег, пыль, облака и марево горячего воздуха. «Каждый кадр» — так плавно, как позволяет экран; 30 (по умолчанию), 20, 15, 12 или 10 раз в секунду — движение шагами, с замиранием между ними, ближе к тому, как движутся существа. Каждый мир хранит свой выбор.
+**Water light frame rate** (File > Preferences > Display): the same choices for the light that plays in the water (see [[Time, seasons, and weather]]). One choice for every world.
+	**Частота кадров света в воде** («Файл > Настройки > Экран»): те же варианты для света, который играет в воде (см. [[Time, seasons, and weather]]). Один выбор на все миры.
+**Sharper when zoomed in** (File > Preferences > Display, under Picture effects): at 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur, on graphics cards that can do it.
+	**Чётче при увеличении** («Файл > Настройки > Экран», раздел «Эффекты изображения»): при 150%, 200% и 300% мир увеличивается с более чёткими краями, а не с мягким размытием, если видеокарта это умеет.
 **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 	**Подсказки к объектам** («Файл > Настройки > Экран»): называют то, на чём остановилась рука.
 
@@ -208,8 +212,8 @@ Recording a clip
 	Запись клипа
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 	«Справка > Запись клипа» снимает несколько секунд игры и кладёт клип на рабочий стол, чтобы показать создателям Zeetures, что пошло не так (или показать что угодно кому угодно). Это движущаяся картинка (GIF), которая открывается в любом браузере и в сообщении на GitHub или в Discord.
-**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
-	**Запись:** нажмите **Начать запись** или F9. Окно уходит с дороги, а у правого края строки меню появляется красная точка со счётчиком секунд. Чтобы остановить, нажмите F9 ещё раз или щёлкните по точке. Через минуту запись останавливается сама.
+**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
+	**Запись:** нажмите **Начать запись** или F9. Окно уходит с дороги, а у правого края строки меню появляется красная точка со счётчиком секунд. Чтобы остановить, нажмите F9 ещё раз или щёлкните по точке. Через две минуты запись останавливается сама.
 **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 	**Когда всё уже случилось:** включите **Всегда хранить последние 30 секунд**, и Zeetures будет всё время помнить то, что вы только что видели. Если произошло что-то странное, нажмите F10 или **Сохранить последние 30 секунд**. Пока флажок не установлен, это выключено; оно занимает часть памяти компьютера (до 160 МБ, если вид много движется); на диск ничего не пишется, пока вы не сохраните.
 **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
@@ -322,8 +326,8 @@ Favourites
 	**Скорость:** как быстро идёт мир. Стрелки меняют её на 0,5, или напечатайте число от 0,5 до 10. Многолюдный мир может не достичь заданной скорости, и подсказка сообщит, какая получается на деле.
 Special
 	Особые
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	Медаль [[Achievements Kit|Набора достижений]], а за ней кнопки, которые мир открывает по ходу игры: каждая появляется, когда открыта.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding]], [[Breed Builder]], медаль [[Achievements Kit|Набора достижений]], а за ними кнопки, которые мир открывает по ходу игры: каждая появляется, когда открыта.
 
 # The status bar and notices
 The status bar and notices
@@ -338,8 +342,8 @@ From left to right, along the foot of the window:
 	**Свёрнутые наборы:** маленькие кнопки, которые возвращают их на экран.
 **Notices,** newest on the right.
 	**Уведомления:** самые новые справа.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Здоровье выбранного существа:** шкала от черепа до улыбки по самому слабому органу; она мигает, пока существо без сознания или какой-то орган отказывает. Рядом бьётся его сердце — быстрее от испуга или усилия.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Здоровье выбранного существа:** шкала от черепа до улыбки, общее здоровье (см. [[Health Kit]]); она мигает, пока существо без сознания, совсем плохо себя чувствует или какой-то орган отказывает. Рядом бьётся его сердце — быстрее от испуга или усилия.
 Notices
 	Уведомления
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -378,12 +382,12 @@ Preferences
 	Настройки
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 	«Файл > Настройки» собирает все параметры в одном окне, в девяти разделах. Всё действует сразу и запоминается вместе с миром, в который вы играете: у каждого мира свои настройки. Новый мир начинается со всеми настройками по умолчанию, если только вы не нажмёте внизу окна **Применять к новым мирам**: тогда новые миры будут начинаться с настройками того мира, где вы сейчас (а «Вернуть исходные» возвращает настройки самой игры). Мир, созданный из базового, получает настройки этого базового мира. В любом случае в окне «Новый мир» можно начать с другими. Кнопка **Скопировать в...** рядом передаёт настройки нынешнего мира другому миру или всем остальным. **Сохранить в файл...** записывает их вместе с клавишами в файл, который можно как угодно назвать и положить куда угодно (на резервный диск или по файлу для каждого, кто играет); **Загрузить из файла...** после подтверждения передаёт их нынешнему миру, и тот сохраняется и открывается снова уже с ними. Для всех миров общие только выбор мира, открываемого при запуске, обновления, использование одних слов во всех мирах, цвета и метки для дальтоников и совет дня при запуске.
-**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-	**Экран:** буквы в мире (см. [[Words and languages]]), частота кадров существ и погоды, плавная прокрутка, то, как вид следует за существом (только у края или держа его в центре), полосы прокрутки, цвета и метки для дальтоников (см. [[Colour-blind colours and marks]]), подсказки к объектам, полный экран, панели инструментов и подписи к ним, совет дня при запуске.
+**Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+	**Экран:** буквы в мире (см. [[Words and languages]]), частота кадров существ, погоды и света в воде, плавная прокрутка, то, как вид следует за существом (только у края или держа его в центре), полосы прокрутки, эффекты изображения (см. [[Time, seasons, and weather]]), цвета и метки для дальтоников (см. [[Colour-blind colours and marks]]), подсказки к объектам, полный экран, панели инструментов и подписи к ним, совет дня при запуске.
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**Звук:** фоновая музыка, звуки мира (машины, объекты и голоса существ) и «Лепет» (речь существ): слышно ли каждое из них и насколько громко.
-**Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
-	**Существа:** облачка речи и мыслей; значки над теми, у кого общий коллективный разум; окно «Глазами существа»: веки глаза (моргают; не моргают, а только опускаются и смыкаются со сном; или всегда открыты), видно ли в нём само существо, его собственные облачка и имя в заголовке, а также размер окна; поворачиваются ли головы вслед за рукой, более яркие ли цвета у новорождённых (включено, пока не снимете флажок: малыши нарисованы вдвое насыщеннее, пока не станут детьми), окрашены ли существа своими генами цвета (включено, пока не снимете флажок; см. [[Breeding and eggs]]), говорят ли малыши первые слова и коверкаются ли слова, пока их учат (см. [[Talking to creatures]]); и могут ли слова забываться (см. [[Learning to talk]]).
+**Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+	**Существа:** облачка речи и мыслей; маленькие значки над головами существ (у каждого вида значков свой флажок); окно «Глазами существа»: веки глаза (моргают; не моргают, а только опускаются и смыкаются со сном; или всегда открыты), видно ли в нём само существо, его собственные облачка и имя в заголовке, а также размер окна; поворачиваются ли головы вслед за рукой, более яркие ли цвета у новорождённых (включено, пока не снимете флажок: малыши нарисованы вдвое насыщеннее, пока не станут детьми), окрашены ли существа своими генами цвета (включено, пока не снимете флажок; см. [[Breeding and eggs]]), говорят ли малыши первые слова и коверкаются ли слова, пока их учат (см. [[Talking to creatures]]); и могут ли слова забываться (см. [[Learning to talk]]).
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**Слова:** слова, которые учат существа и показывают обучающие компьютеры. См. [[Words and languages]].
 **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
@@ -608,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**«Stay»** (стой) просит существо примерно пятнадцать секунд постоять на месте, глядя на то, на что оно смотрело (на вас, если оно повернулось посмотреть). Всякое существо, которое слушается остальных глаголов, так же охотно слушается и «stay», а щекотка и шлепок учат этому, как и всему прочему. Сильная потребность (боль, страх, голод) всё равно уведёт его с места. Этому слову учит компьютер глаголов, после глаголов самой игры.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**«Fly»** (лети) поднимает в воздух существо, умеющее летать (см. [[Flying]]): на насест неподалёку или, если названа вещь («fly toy»), к этой вещи, когда существо её видит или помнит, где она. **«Swim»** (плыви) отправляет существо к ближайшей воде, до которой можно дойти пешком, а потом в воду — поплавать; тот, кто уже в воде, продолжает плыть. Идёт даже новичок, ведь так и учатся, но не тот, кто стал бояться воды, и не слишком усталый. Обе команды выполняют так же охотно, как «stay», и только пока в меню «Файл > Настройки > Мир» установлен соответствующий флажок: без него компьютер глаголов пропускает это слово и никто им не пользуется. Существа и сами произносят эти слова, пока летают или плавают.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**«Dance»** (танцуй) — просьба станцевать (см. [[Dancing]]). Этому слову не учит ни одна машина. Говорите его существу, пока оно танцует: так оно запомнит быстрее всего.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Глагол — это предложение, а не приказ. Послушается ли существо, зависит вот от чего:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -624,6 +630,8 @@ Answering them
 	Как им отвечать
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Спросите, что они чувствуют.** Напечатайте чувство с вопросительным знаком («sleepy?», «Alice hungry?»: хочешь спать? Алиса, ты хочешь есть?), и существо скажет, насколько сильно оно это чувствует: «no», «yes sleepy» (нет; да, хочу спать) или, по возрастанию, «very», «really», «seriously», «intensely» и «extremely sleepy» (очень и ещё сильнее). Говорить они могут только известными им словами, так что существо, не знающее слов посильнее, обходится «very». Тот, кто не знает слова для этого чувства, отвечает «?».
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Спросите, откуда это чувство.** Напечатайте «why» (почему) и чувство («why sad», почему грустно; «Alice why hungry», Alice, почему хочешь есть), и существо скажет, отчего ему так: «grendel hit me» (грендель меня ударил), «no food» (нет еды), «no norn» (нет норнов). Облачко мыслей показывает это в картинках, так что ответить может и тот, кто знает мало слов. Речь всегда только о том, что случилось с самим существом за последние пять минут или происходит сейчас: кто его ударил, напугал или рассердил, нечего есть, пить или не с чем играть, нет компании или её слишком много. Если существо этого не чувствует, оно говорит «no» (нет), а если не знает почему, говорит только, что чувствует, и над головой у него появляется знак вопроса.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Когда существо говорит, что ему нужно («hungry», «tired»), или сообщает, насколько сильно это чувствует, или объясняет, зачем что-то делает, в ответ на ваше «why», ответьте в течение примерно пятнадцати секунд, начав со слова **then** (тогда): «then eat food», «then rest» (тогда поешь еды; тогда отдохни). Это по-прежнему совет, но такой, о котором просили.
 **They weigh it more** than the same words said without "then."
@@ -776,6 +784,10 @@ A colony's own words
 	Собственные слова колонии
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Свои слова.** Подросток или существо постарше, у которого нет слова для какой-то вещи, может придумать его на своём языке из звуков своего голоса, например «boba» для автомата. Другие, услышав, могут выучить это слово, как название, которому учите вы (см. [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Настоящее слово побеждает.** Научите существ слову, которым вещь называется в игре, и придуманное начнёт забываться: больше всего значит ваш голос, обучающие машины тоже помогают, а разговоры других существ дают примерно вдвое меньше, чем ваши слова. Примерно после трёх уроков с паузами между ними существа перестают произносить придуманное слово (то же слово, повторённое сразу, засчитывается лишь на треть), а примерно после шести забывают совсем.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Существо, которое знает настоящее слово** или почти выучило его, не придумывает для этой вещи своего и не перенимает придуманных другими.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**Они сходятся на одном.** Когда существо слышит название, которое уже употребляет само, оба отбрасывают другие названия этой вещи. Поэтому компания, которая много разговаривает между собой, скоро называет вещь одним словом.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -784,6 +796,8 @@ A colony's own words
 	**Молодые держатся самого распространённого слова.** У малышей, детей и подростков соперничающие названия забываются вдвое быстрее, чем у взрослых.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	На странице «Слова» в Наборе психолога перечислены **собственные названия вещей, принятые в колонии,** с числом существ, которые их употребляют, и местом, где живёт большинство из них.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Чтобы прекратить это совсем,** снимите флажок **Существа придумывают свои слова** в меню «Файл > Настройки > Существа». Новых слов не появится, а уже придуманных существа не будут произносить, пока вы снова не установите флажок. Названий, которым научили вы, всё это не касается.
 Mistakes and growing up
 	Ошибки и взросление
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -832,8 +846,10 @@ Other signs
 	**Лица:** существа выражают злость, расстройство, довольство и прочее по мере того, как это чувствуют. У некоторых пород из аддонов и пород, сделанных для первой игры, выражений лица меньше.
 **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
 	**Чихание и кашель:** существо болеет. См. [[Illness and medicine]].
-**A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
-	**Ячейка сот над головой:** у этого существа коллективный разум с другими, и у каждого роя свой цвет. Ячейка вырастает, когда существо вступает в рой, и светлеет, когда по рою передаётся урок. Чтобы скрыть эти значки, снимите флажок «Файл > Настройки > Существа > Значки коллективного разума».
+**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+	**Ячейка сот над головой:** у этого существа коллективный разум с другими, и у каждого роя свой цвет. Ячейка вырастает, когда существо вступает в рой, и светлеет, когда по рою передаётся урок. Чтобы скрыть эти значки, снимите флажок «Файл > Настройки > Существа > Коллективный разум» (он появляется, когда установлена порода с коллективным разумом или такой разум есть у кого-то в мире).
+**A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
+	**Сердце над головой:** существа только что спарились. Сердце рассыпается на маленькие сердечки и через три секунды исчезает. Чтобы скрыть сердца, снимите флажок «Файл > Настройки > Существа > Сердечки после спаривания», а чтобы скрыть все подобные значки — флажок «Значки над существами».
 
 # What creatures need
 What creatures need
@@ -934,6 +950,22 @@ Learning
 	**По инстинкту.** Гены дают слабые первые догадки, а опыт берёт над ними верх.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Пробуя плоды.** Существа могут узнать, что плод с вулкана снимает боль, а от гнилого фрукта плохо.
+Superstitions
+	Суеверия
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	В 1948 году психолог Б. Ф. Скиннер кормил голубей по часам, что бы они ни делали. Большинство из них стало снова и снова повторять то, чем они были заняты, когда появлялась еда: один кружился на месте, другой мотал головой. Существа тоже такие. Когда случается что-то хорошее, они могут решить, что дело в том, что они делали прямо перед этим: толкнули игрушку — и дождь перестал. Чем чаще это будто бы срабатывает, тем крепче уверенность, и, когда им снова этого захочется, они идут и делают то же самое. Как правило, то, что они делают, тут совершенно ни при чём.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**С чем это бывает связано:** меняется погода, наступает утро, появляется еда, приходит друг, уходит враг, появляется или исчезает рука, проходит болезнь, боль, испуг или одиночество.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**Что ради этого делают:** толкают, тянут или останавливают вещи какого-то типа, говорят, что им нужно, вертятся или идут в одну сторону.
+**Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+	**Сомнения:** каждый раз, когда это не срабатывает, существо верит чуть меньше. Любопытные иногда нарочно этого не делают, чтобы посмотреть, что будет.
+**Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+	**Другие:** кто это видел, может попробовать и сам, а существа, которые делают это вместе, сильнее привязываются друг к другу. Так общая привычка может появиться у семьи или даже у всей колонии, а может не появиться ни у кого.
+**Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+	**Кто к этому склонен:** больше всего пугливые и те, кто верит в приметы. Это заложено и в генах: повадка «Видит знамения».
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	В каждом мире существа начинают верить в своё. На странице «Выучено» в [[Mind Kit|Наборе психолога]] перечислено, во что существо верит и насколько оно уверено.
 Remembering places
 	Память о местах
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -1248,8 +1280,40 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Друзья рядом ослабляют страх и стресс (как и знакомая игрушка, пока с ней играют: см. [[What creatures need]]); по партнёру, которого нет рядом, скучают.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Если двое не любят или боятся друг друга, зачатия не будет; с партнёром, который нравится, оно вероятнее.
-Those raised together as children are less drawn to each other later.
-	Тех, кто вырос вместе с детства, потом меньше тянет друг к другу.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Близких родственников, выросших вместе, потом меньше тянет друг к другу. К друзьям детства, которые не в родстве или в очень дальнем, это не относится.
+Childhood friends
+	Друзья детства
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Малыши и дети, которым хорошо вместе, становятся друзьями детства. Для этого нужно примерно десять раз вместе поиграть с одной и той же игрушкой; еда бок о бок, танцы и добрые поступки тоже идут в счёт. Как и просто время в компании друг друга, но на одно это уйдёт почти всё детство.
+Childhood friends like each other more, and become friends more easily.
+	Друзья детства больше нравятся друг другу и легче становятся друзьями.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Это на всю жизнь. Сколько бы они ни были в разлуке, они сохраняют тёплые чувства и рады новой встрече.
+A child does not make friends this way with someone they dislike or fear.
+	С теми, кого ребёнок не любит или боится, он так не подружится.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Норны, грендели и эттины могут быть друзьями детства и между собой. Просто им нужно больше времени.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Чтобы узнать, далеко ли зашла дружба двух детей, наведите указатель на одного из них на карте, на странице «Отношения» в [[Owner's Kit|Наборе владельца]].
+Family
+	Семья
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Родственники привязываются друг к другу, пока они вместе, и в разлуке часть этой привязанности остаётся. Время, проведённое вместе в детстве, для них тоже значит больше. Сильнее всего это между родителями и детьми и между братьями и сёстрами, примерно вдвое слабее с бабушками и дедушками, тётями и дядями, неполнородными братьями и сёстрами, вчетверо слабее с двоюродными и ещё слабее с более дальней роднёй. Чтобы стать друзьями, им всё равно нужно хорошо относиться друг к другу, а привязанность к близкой родне никогда не делает спаривание вероятнее.
+Company, good and bad
+	Хорошая и плохая компания
+**Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+	**Теснота:** от друзей существу вдвое менее тесно, чем от незнакомцев, а от тех, кого оно не любит или боится, — вдвое теснее. С одиночеством всё наоборот: лучше всего его облегчает общество друга, а общество врага почти не помогает.
+**Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+	**Ударить или уйти:** когда рядом тот, кто не нравится, вспыльчивые и смелые скорее ударят, а робкие и уравновешенные скорее уйдут.
+**Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+	**На чьей стороне:** существа замечают, у кого рядом друзья. И учатся на этом: что удаётся, когда друзья рядом, и что плохо кончается в меньшинстве. Когда друг кого-то бьёт, они могут вступить в драку, если только тот, кого ударили, им не нравится. А тот, рядом с кем нет друзей, — более лёгкая жертва.
+**Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+	**Примирение:** если двое проводят время рядом и не обижают друг друга, неприязнь понемногу проходит, разве что кто-то из них помнит обиды.
+Friends of another kind
+	Друзья другого вида
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+	Норны, грендели и эттины могут подружиться друг с другом, но на это нужно больше времени. Мирная жизнь бок о бок сближает их лишь отчасти, и быстрее — общительных и тех, у кого в генах сильнее повадка «Принимает другие виды». А чтобы стать друзьями, они должны делать друг другу добро.
 Kindness
 	Доброта
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -1264,12 +1328,70 @@ They let go at the edge of danger, when they come apart, and once they have arri
 	Руки отпускают на краю опасности, когда расходятся и когда пришли на место.
 Babies are led, but lead nobody.
 	Малышей водят, но сами они никого не водят.
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
+	Целуясь, двое партнёров берутся за руки и ещё немного стоят так после поцелуя — тем дольше, чем сильнее они привязаны друг к другу.
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 	Чтобы это прекратить, снимите флажок «Существа держатся за руки» в меню «Файл > Настройки > Мир».
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 	Вас существа тоже помнят. Щекотка, «yes» (да) или еда из ваших рук вызывают симпатию к руке; шлепок или «no» (нет) отнимают её и оставляют страх. Руку узнают, когда она рядом (но не когда она невидима). Тот, у кого в младенчестве произошло запечатление на руку, никогда не даст этому чувству угаснуть.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	Страница «Отношения» в [[Owner's Kit|Наборе владельца]] показывает всё это в виде карты и списка. Страница «Популярность» в [[Observation Kit|Наборе наблюдателя]] выстраивает всех по тому, как они относятся к вам.
+
+# Dancing
+Dancing
+	Танцы
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Существа танцуют. У всех танцев один и тот же ритм, поэтому те, кто танцует вместе, движутся в такт, а новичка видно сразу: он чуть отстаёт, а малыши отстают на полтакта.
+What makes them dance
+	Отчего они танцуют
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Музыка.** Барабан, гитара или рожок поблизости, в руках другого существа или в ваших. Под вашу музыку танцуют охотнее, если вы им нравитесь. Для эттинов и работающая машина — музыка.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Танцы вокруг.** Они заразительны, особенно среди друзей. А юные существа повторяют за всеми, кто рядом.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Хорошие новости.** Вылупился ребёнок, после долгой разлуки вернулся партнёр или друг, или после сильного голода наконец нашлась еда.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Свободное время.** Если существу скучно, а сил много, оно иногда танцует и в одиночку.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Ухаживание.** Танцуют рядом с тем, к кому тянет, чаще всего в сумерках и после наступления темноты.
+**Rain,** if they are out in it.
+	**Дождь,** если он застал их под открытым небом.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**Просьба.** Скажите «dance» (танцуй) тому, кто знает это слово. Станцует ли существо, зависит от его самочувствия и от того, как оно к вам относится; если не хочет, оно скажет «no» (нет). «No dance» (не танцуй) останавливает танец, как и просьба заняться чем-то другим.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Боль, страх, голод, усталость, злость и горе не дают танцевать. Застенчивые иногда лишь притопывают ногой, пока не начнут другие.
+The dances
+	Какие бывают танцы
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Боп, высокие махи и вертушка** — танцы на каждый день. Каждый норн от рождения больше любит один из них.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Топотуха** — танец гренделей, а **механический танец** — эттинов.
+**The jump for joy** is for good news.
+	**Прыжок от радости** — для хороших новостей.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Медленный танец** — для двоих, которых тянет друг к другу: рука в руке.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Конга** начинается, когда рядом танцуют трое или больше. Другие могут пристроиться в конец, а у стены вся цепочка разворачивается.
+**The rain dance** is for the rain.
+	**Танец дождя** — для дождя.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Юные существа учатся тем танцам, которые видят чаще всего, поэтому у семьи или у места со временем появляется свой танец. Ребёнок норнов, выросший среди гренделей, может вырасти и с топотухой. Что больше всего любит каждое существо, показывает [[Health Kit]].
+What dancing does
+	Что дают танцы
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**Тому, кто танцует:** меньше скуки и стресса, теплее, а в компании и не так одиноко. Но танцы утомляют и пробуждают голод, а сон после них крепче.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**Тем, кто танцует вместе:** они сближаются, и даже ссора может забыться.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**Тем, кто смотрит:** им становится чуть веселее, и их тянет к хорошему танцору.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Рады им не всегда.** Топот будит тех, кто рядом чутко спит. Вспыльчивых танцы раздражают, когда те устали или не в духе. Существо, которое видит своего партнёра в медленном танце с кем-то другим, ревнует. А топотуха пугает норнов, которые росли без неё.
+How much they like to
+	Насколько они это любят
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Любовь к танцам заложена в генах, и дети идут в родителей. В [[Breed Builder|Мастерской пород]] её можно задать для породы: от «никогда» до «сильно».
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Чтобы прекратить все танцы, снимите флажок «Существа танцуют» в меню «Файл > Настройки > Мир».
 
 # Growing up and growing old
 Growing up and growing old
@@ -1364,8 +1486,10 @@ Sleep and rest
 	Сон и отдых
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Сонливость растёт в темноте и со временем, и лечит её только сон. Усталость появляется от усилий, и лечит её отдых. Существо не будет долго спать, если слишком хочет есть или находится в воде — разве что оно дышит ею, как Frog Norns и взрослые MerNorns.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	Большинство спит ночью, когда гаснет свет снаружи. Спящие ничего не слышат, так что говорите с ними, когда они проснутся.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	Большинство спит ночью, когда гаснет свет снаружи. Спящие не слышат ваших слов, так что говорите с ними, когда они проснутся.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Громкие игрушки их будят.** Барабан, гитара, рожок или гонг, в ваших руках или у другого существа, будит тех, кто спит поблизости: чем громче и ближе, тем скорее. Кто спит чутко, проснётся от одной-двух нот; кто совсем выбился из сил, проспит и несколько. Разбуженные немного пугаются, больше всего застенчивые, и сердятся, больше всего вспыльчивые и те, кто совсем не выспался. О том, кто их разбудил, они думают чуть хуже, и это можете быть вы.
 Dreams
 	Сновидения
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -1764,14 +1888,18 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 	Новый мир начинается весной. Свет под открытым небом следует за временем дня, а в освещённых лампами комнатах, пещерах и зданиях он свой.
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 	После наступления темноты кое-что светится само: жуки-светляки, жаровни храма, мерцающие лампы над бассейном лаборатории, пламя вулкана, когда он извергается, телепорты, когда переносят кого-то, медузы и пещерные грибы. Существо, оставшееся светиться после молнии, освещает темноту вокруг себя на ходу. Чтобы убрать все эти огни, снимите флажок **Огни после заката** в меню «Файл > Настройки > Мир», в разделе «Погода» (у каждого мира свой выбор).
+On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+	Если видеокарта это умеет, на морском дне играет солнечный свет: на рассвете розовый и косой, с востока, в полдень белый и отвесный, в сумерках янтарный, с запада, а при луне слабый и серебристый. Погода тоже на него влияет: тучи скрывают лучи, от дождя по воде идут круги, в грозу и ураган свет становится беспокойным, в туман и снег — слабым и медленным, подо льдом почти замирает, а в зной делается ярким и ленивым. Лава, пламя и лампы окружены мягким сиянием. У каждого из этих эффектов, как и у осенних листьев, есть свой флажок в «Файл > Настройки > Экран», в разделе **Эффекты изображения**.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+	На тех же видеокартах в собственном мире Creatures 2 снег ложится там, где лёг бы на самом деле: на уступах, склонах, крышах и ветвях и на том, что стоит под открытым небом, но не под тем, что над ними нависает. Чем дольше он идёт, тем он глубже, а потом снова тает. Чтобы снег лежал только на земле, снимите там же флажок **Снег ложится там, где лёг бы на самом деле**.
 What the seasons do
 	Что делают сезоны
 **Spring** is the breeding season, and bushes blossom.
 	**Весна** — пора размножения, и кусты цветут.
 **Summer** is for play: creatures explore more, the young most of all.
 	**Лето** — для игр: существа больше исследуют мир, особенно молодые.
-**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
-	**Осень** приносит лучший урожай. Существам хочется есть сильнее, чем на самом деле нужно, и они жиреют.
+**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
+	**Осень** приносит лучший урожай. Существам хочется есть сильнее, чем на самом деле нужно, и они жиреют. В первые дни осени листья становятся золотыми, оранжевыми и рыжими, а потом остаются бурыми до весны.
 **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 	**Зимой** им сильнее хочется спать и чаще бывает одиноко. Они меньше размножаются, берегут силы и греются в компании.
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.
@@ -1982,8 +2110,8 @@ A rule begins with who it is for:
 	**others:** любое существо не из этой породы. Только в Мастерской пород.
 **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
 	**any, norn, grendel, ettin:** любое существо или существо этого вида. Один из видов гренделей записывается так: grendel.bulbous, grendel.boney или grendel.grouchy.
-**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
-	**any.** и повадка, например any.egg-thief: существа, у которых такая повадка заложена в генах, какого бы они ни были вида (см. [[Grendel and ettin personalities]]). Правило действует настолько сильно, насколько эта повадка выражена в каждом из них. Повадки: lair-by-day (днём в логове), night-prowler (ночной бродяга), ettin-bully (задирает эттинов), egg-thief (похититель яиц), lair-by-night (ночью в логове), pack (стая), hunter (охотник), crowd-wary (сторонится толпы), egg-guard (страж яиц), scavenger (падальщик), food-thief (воришка еды), loner (одиночка), ettin-company (тянется к эттинам), hoarder (копит сокровища), egg-keeper (бережёт яйца), feeder (кормилец), norn-company (тянется к норнам), crowd-leaver (уходит из толпы) и grendel-shy (боится гренделей).
+**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
+	**any.** и повадка, например any.egg-thief: существа, у которых такая повадка заложена в генах, какого бы они ни были вида (см. [[Grendel and ettin personalities]]). Правило действует настолько сильно, насколько эта повадка выражена в каждом из них. Повадки: lair-by-day (днём в логове), night-prowler (ночной бродяга), ettin-bully (задирает эттинов), egg-thief (похититель яиц), lair-by-night (ночью в логове), pack (стая), hunter (охотник), crowd-wary (сторонится толпы), egg-guard (страж яиц), scavenger (падальщик), food-thief (воришка еды), loner (одиночка), ettin-company (тянется к эттинам), hoarder (копит сокровища), egg-keeper (бережёт яйца), feeder (кормилец), norn-company (тянется к норнам), crowd-leaver (уходит из толпы), grendel-shy (боится гренделей), machine-minder (дружит с машинами), company-sense (чует, кто за кого), sign-sense (видит знамения) и open-kinds (принимает другие виды).
 **:female** or **:male** after it: that sex alone, as in breed:female.
 	**:female** (самка) или **:male** (самец) после этого: только этот пол, например breed:female.
 **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
@@ -2350,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Флажок «Погода» поначалу установлен, а остальные сняты, и каждый мир запоминает, как вы их оставили. Без «Объектов» кое-где видно, как нарисована сама комната там, где перед этим местом обычно стоит какой-нибудь объект.
 Click a small photo to see it, and Delete to remove it.
 	Щёлкните по маленькому фото, чтобы рассмотреть его, и нажмите «Удалить», чтобы убрать.
-Family
-	Семья
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Родословная с фотографиями, живые и умершие: все предки существа, до которых дотягиваются записи мира, по ряду на поколение, и все потомки ниже. Рядом с существом — его братья и сёстры и партнёры. На каждой карточке сказано, кем это существо приходится, а у умерших показан возраст смерти. У существа, связанного родством несколькими путями (когда потомство есть у двоюродных братьев и сестёр), карточка одна, и на ней перечислены все эти пути; наведите на неё указатель, чтобы увидеть все.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2412,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Как чувствует себя тело существа и что с этим делать.
 Fitness
 	Физическая форма
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Общее здоровье:** здоровье самого слабого органа, того, отказ которого вернее всего убьёт существо. Задержите на нём указатель, чтобы узнать, сколько у существа органов и каково их среднее здоровье; ниже назван орган, который всё тянет вниз. Все органы с возрастом изнашиваются, поэтому у старого существа показатели у всех ниже, а у кожи — больше всего; это не болезнь. См. [[Illness and medicine]], «Органы».
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Общее здоровье:** среднее по всем органам минус то, что беспокоит сейчас: до 15% за каждую болезнь (чем больше антител, тем меньше) и 10% за каждую потребность на пределе, например голод или боль. Половое влечение не считается. Ниже показан весь расчёт и самый слабый орган: если какой-нибудь орган откажет совсем, существо умрёт, как бы хороши ни были остальные. После вреда орган может восстановиться, но лишь настолько, насколько позволяет необратимый ущерб: что утрачено навсегда, не вернётся. Все органы с возрастом изнашиваются, поэтому у старого существа они все слабее, а больше всего сдаёт кожа; это не болезнь. См. [[Illness and medicine]], «Органы».
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Температура тела, пульс и стадия жизни.** Первые два показателя рисуют график за последние две минуты, пока страница открыта. Щёлкните по температуре, чтобы переключить Цельсий и Фаренгейт.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2568,6 +2694,10 @@ Learned
 	Выучено
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 	Всё, что существо пробовало, по типам вещей: чего оно ждёт от каждого действия в сравнении с обычным его результатом. Зелёный — лучше, красный — хуже; чем крупнее точка, тем чаще существо это делало. Сначала идут еда, плоды и питьё, затем то, с чем оно имело дело больше всего; остальное — ниже по списку. Розовые имена в конце — существа, которых оно знает по отдельности. Кольцо вокруг точки — ваша доля в этом: зелёное, если вы за это щекотали, красное, если шлёпали.
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+	Наведите указатель на точку, чтобы узнать больше: какие потребности это ослабляет или усиливает и, если существо этому научилось, чего оно ждёт в меньшинстве, когда силы равны и когда рядом друзья.
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Над таблицей, если они есть у существа, стоит список **Суеверия**: что, по его мнению, к чему приводит, насколько оно в этом уверено и сколько других думают так же. См. [[How creatures learn and choose]].
 Genes
 	Гены
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2586,8 +2716,8 @@ Words
 	**Изучаемые слова** и насколько они уже усвоены.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Как существо учится говорить (см. [[Learning to talk]]): насколько длинными могут быть его фразы, какие слова оно перепутало или в каких не уверено, какие знает на слух, но не понимает, какие запомнило на всю жизнь, какие забыло, но быстро вспомнит, и как вся колония по-своему называет вещи.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Собственные имена и названия,** которым существо научили вы или другие. См. [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Собственные имена и названия,** которым существо научили вы или другие. См. [[Names of your own]]. Нажмите **Пусть забудет** рядом с названием, и существо сразу его забудет.
 
 # Observation Kit
 Observation Kit
@@ -2729,6 +2859,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Кому это сейчас нужно:** для всего, что утоляет какую-то потребность (скажем, еда утоляет голод), показано, каким существам это сейчас нужнее всего, с именами, и сколько их. Если объект, анализ которого открыт, съели или унесли, страница переходит к другому такому же или сообщает, что их не осталось.
 
+# Bag of Holding
+Bag of Holding
+	Сумка хранения
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	Сумка, которая внутри больше, чем снаружи: в ней можно носить объекты и яйца куда угодно. Это первая кнопка на панели «Особые». У каждого мира сумка своя.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Положить:** возьмите предмет рукой и щёлкните внутри окна сумки или щёлкните правой кнопкой по сумке на панели инструментов. Или нажмите на предмете правую кнопку и, удерживая её, перетащите его в окно.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Достать:** дважды щёлкните по предмету или перетащите его за край окна, и он окажется у вас в руке.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Время в сумке стоит на месте.** Еда не портится, а яйца не растут.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Что туда помещается:** всё, что можно взять рукой. Существ, лифты, двери, транспорт, декорации и закреплённые машины положить нельзя.
+**Duplicate** makes another just like it.
+	**Создать копию** — и появится ещё один точно такой же предмет.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Близнец** копирует яйцо. Из двух яиц вылупятся однояйцевые близнецы: гены одни и те же, но у каждого своё имя и своя жизнь.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Брат или сестра** создаёт ещё одно яйцо тех же родителей, с заново перемешанными генами. Для этого в мире ещё должны быть гены обоих родителей.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Как показаны предметы:** плитками, мелкими плитками (одни картинки, зато помещается больше) или списком, где указано, какого вида каждый предмет и что он делает. У яиц там названы и родители. Порядок на выбор: свой, по названию, сначала новые или по количеству. Сумка помнит ваш выбор во всех мирах.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Простор** — чёрное пространство, где хватает места всему и каждый предмет лежит там, где вы его оставили. Перетаскивайте предметы, перетаскивайте сам простор, чтобы осмотреться, и меняйте масштаб колесом мыши. **Показать всё** — и всё содержимое окажется на виду.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Нити:** в режиме «Простор» щёлкните по предмету, чтобы увидеть, что на него похоже и чем. Жёлтая нить соединяет предметы одного вида, зелёная — те, что одинаково действуют на существ, а розовая — яйца одних и тех же родителей. **Сходство** оставляет что-то одно из этого. **Собрать похожие** собирает их вокруг выбранного предмета, а **Вернуть на места** возвращает обратно.
+**Your own order:** drag a thing onto another to put it there.
+	**Свой порядок:** перетащите один предмет на другой, чтобы поставить его на это место.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Карманы** — это части сумки с названиями, которые вы придумываете, например «Ясли» или «Пикник». Выберите предмет и нажмите **Положить в карман...** или сгруппируйте сумку по карманам и перетаскивайте предметы на название кармана. Когда сумка сгруппирована по карманам, то, что в руке, попадает в тот карман, в котором вы щёлкнете. Кнопка **...** рядом с названием кармана позволяет высыпать, отправить, упаковать, переименовать, передвинуть или убрать его. Содержимое убранного кармана остаётся в сумке.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Группы** раскладывают предметы под заголовками: по карманам, по виду или по аддону, из которого они взялись. Щёлкните по заголовку, чтобы свернуть группу.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Поиск** находит предметы по названию, виду, карману, аддону, по тому, что они делают, или по родителям яйца. Если ничего не выбрано, «Высыпать», «Отправить» и «Упаковать» касаются только найденного.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Высыпать** — значит опустошить сумку посередине экрана или в одном из избранных мест. Чтобы высыпать только часть, сначала выберите нужное.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Отправить в мир** — значит переместить предметы в сумку другого вашего мира. Они будут там, когда вы его откроете, в карманах с теми же названиями.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Комплекты:** упакуйте содержимое сумки в комплект с названием, например «Пикник» или «Ясли», и на странице «Комплекты» вы сможете класть в сумку его полную копию сколько угодно раз.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Объект из аддона приносит свой аддон с собой. Если вы с тех пор убрали этот аддон, объект не достать, пока вы не добавите аддон снова.
+
 # Achievements Kit
 Achievements Kit
 	Набор достижений
@@ -2854,7 +3026,7 @@ Bonds and care:
 	**Целитель.** Целитель спешит к больным, раненым, малым и старым, утешает их и приносит еду или целебный плод, когда уже знает, что тот делает. Прикосновение целителя унимает боль, а порой и излечивает болезнь. (Это не дар молнии «Целебное касание», который лечит больных поблизости.) Ухаживая за больными, существо порой само заражается. За кем ухаживает: все виды или свой вид. Прикосновение: лечит или только утешает.
 **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
 	**Страж.** Кто обидит малыша или ребёнка, полминуты несёт на себе запах; страж гонится за обидчиком и бьёт его, какого бы тот ни был роста. Охранять нелегко: существо быстрее устаёт и хочет есть, а драки для него больнее. Чьих малышей: своего вида или всех видов. В остальное время: страж держится возле малышей или живёт по-своему.
-**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+**Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 	**Коллективный разум.** Существо создаёт рой, и существа одного роя учатся на опыте друг друга, даже не видя его: когда одно узнаёт, что какая-то еда утоляет голод, остальные ждут того же, а когда одному от чего-то больно, остальные начинают этого остерегаться. Поцелуй между существом из роя и существом без роя принимает того в рой на время, оставшееся у коллективного разума; по наследству вся семья становится одним роем. Два роя никогда не сливаются. Список «Сейчас действует» называет, чей это рой, а над головой каждого его участника видна ячейка сот цвета этого роя. Боль у них тоже общая: когда одному из роя больно, те, кто рядом, чувствуют её отголосок. Охват: в пределах запаха участников или весь мир. Поцелуй принимает: свой вид или любой вид.
 Assimilation
 	Ассимиляция
@@ -3182,8 +3354,8 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 	Zeetures работает с версией 8.3 породы Borg Norns и ни с какой другой. Более ранняя версия не устанавливается: об этом сообщает уведомление со ссылкой на последнюю. Если такая у вас уже была, она отключается с тем же уведомлением, и новые норны из неё больше не вылупляются, но ваши живущие борги остаются как есть. Установите версию 8.3, и все они обновятся до неё — в каждом мире, когда вы его откроете, — а их имена, воспоминания и жизни не пострадают.
 The queen and her drones
 	Королева и её трутни
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
-	Эттины породы Hive-Mind Ettins (геном и COB — Cuff Droppin, спрайты самцов — Christian Herwitz, сборка пакета — Carolyn Horn; дополнительные доли мозга от Canny Norns — Lis Morris и Chris Double) тоже не входят в комплект Zeetures, но если их импортировать, они живут роем. COB не нужен: Zeetures считывает всё из генов, и у каждого, кто родился с этими генами, такая жизнь.
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+	Эттины породы Hivemind Ettins (геном и COB — Cuff Droppin, спрайты самцов — Christian Herwitz, сборка пакета — Carolyn Horn; дополнительные доли мозга от Canny Norns — Lis Morris и Chris Double) тоже не входят в комплект Zeetures, но если их импортировать, они живут роем. COB не нужен: Zeetures считывает всё из генов, и у каждого, кто родился с этими генами, такая жизнь.
 **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 	**Королевы:** самка становится королевой с подросткового возраста и источает королевский запах. Каждая королева держит при себе ближайших к ней трутней, так что в одном мире может быть несколько роёв.
 **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.

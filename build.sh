@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT=$PWD
-SDK=~/android-sdk
+SDK=${SDK:-~/android-sdk}
 NDK=$SDK/ndk/28.2.13676358
 BT=$SDK/build-tools/35.0.0
 ANDROID_JAR=$SDK/platforms/android-34/android.jar

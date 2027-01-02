@@ -415,11 +415,11 @@ Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in
 	El clima cambia el vuelo. Las tormentas cansan, las alas mojadas pesan y, con ola de calor, quienes tienen alas en el cuerpo suben en círculos con el aire caliente.
 The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it.
 	La máquina de verbos enseña “swim” (nadar), y “fly” (volar) si las criaturas pueden volar. Di una de ellas a una criatura y quizá vaya a hacerlo.
-Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
-	Importa los Hive-Mind Ettins y las hembras crecerán para ser reinas. Sus zánganos las alimentan, las protegen y comparten lo que aprenden. La raza no viene con Zeetures.
+Import the Hivemind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures.
+	Importa los Hivemind Ettins y las hembras crecerán para ser reinas. Sus zánganos las alimentan, las protegen y comparten lo que aprenden. La raza no viene con Zeetures.
 Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry.
 	Marca “Las criaturas pueden saltar” en Archivo > Preferencias > Mundo y elige quién salta y cómo: saltitos, saltos de rana, saltos de canguro, o saltitos al andar y brincos con prisa.
-A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
+A honeycomb cell over a creature's head means they share a hivemind. Each hive has its own colour, and the cells brighten as a lesson passes between them.
 	Una celda de panal sobre la cabeza de una criatura indica que comparte una mente colmena. Cada colmena tiene su color, y las celdas brillan cuando una lección pasa entre ellas.
 The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart.
 	El Taller de razas, el huevo con lápiz de la barra de herramientas, crea tu propia raza en siete pasos cortos, sin necesidad de dibujar. Los Emerald Test Norns están ahí para desmontarlos.
@@ -433,6 +433,36 @@ Seen something go wrong? Press F9 to record a clip of it, and F9 again to stop: 
 # src/openc2e/Additions.cpp
 Additions
 	Añadidos
+
+# src/openc2e/Bag.cpp
+Its genes couldn't be copied.
+	No se pudieron copiar sus genes.
+It needs the add-on "{1}", which isn't here any more.
+	Necesita el complemento “{1}”, que ya no está aquí.
+It couldn't be taken out.
+	No se pudo sacar.
+Give the pocket a name first.
+	Primero ponle un nombre al bolsillo.
+There is a pocket of that name already.
+	Ya hay un bolsillo con ese nombre.
+There is nothing in the hand to put in.
+	No hay nada en la mano para meter.
+Creatures can't go in the bag.
+	Las criaturas no pueden ir en la bolsa.
+Lifts, doors, and vehicles can't go in the bag.
+	Los ascensores, las puertas y los vehículos no pueden ir en la bolsa.
+Scenery and fixed machines can't go in the bag.
+	El decorado y las máquinas fijas no pueden ir en la bolsa.
+That can't go in the bag.
+	Eso no puede ir en la bolsa.
+The hand is already holding something.
+	La mano ya sostiene algo.
+Nobody knows who its parents are.
+	Nadie sabe quiénes son sus padres.
+There is nothing in the bag to pack.
+	No hay nada en la bolsa para empaquetar.
+It couldn't be sent there.
+	No se pudo enviar allí.
 
 # src/openc2e/BirthPortrait.cpp
 bold: chest out, tail high
@@ -1115,6 +1145,10 @@ Follow My Leader
 	Sigue al líder
 One creature takes another by the hand.
 	Una criatura lleva a otra de la mano.
+Stay a While
+	Quédate un rato
+Two mates stay hand in hand after their kiss.
+	Dos que son pareja siguen de la mano después de besarse.
 Weaned
 	Destete
 A baby who nursed at least three times grows into a child.
@@ -1367,6 +1401,58 @@ How Do You Feel?
 	¿Cómo te sientes?
 Ask a creature about a feeling ("sleepy?") and they tell you how strongly they feel it.
 	Pregunta a una criatura por una sensación (“sleepy?”, ¿tienes sueño?) y te dirá con qué fuerza la siente.
+Tell Me Why
+	Dime por qué
+Ask a creature why they feel as they do ("why sad?") and they know the reason.
+	Pregunta a una criatura por qué se siente así (“why sad?”, ¿por qué triste?) y descubre que sabe el motivo.
+Shall We Dance?
+	¿Bailamos?
+A creature dances.
+	Una criatura baila.
+By Request
+	A petición del público
+Say "dance" to a creature, and they do.
+	Di “dance” (baila) a una criatura, y lo hace.
+Strike Up the Band
+	¡Música, maestro!
+A creature dances to music you play.
+	Una criatura baila con la música que tocas.
+May I Have This Dance?
+	¿Me concedes este baile?
+Two creatures share a slow dance, hand in hand.
+	Dos criaturas comparten un baile lento, de la mano.
+Form an Orderly Queue
+	Todos a la fila
+Five creatures or more in one conga.
+	Cinco criaturas o más en una misma conga.
+Full Dance Floor
+	Pista llena
+Five creatures or more dance together.
+	Cinco criaturas o más bailan juntas.
+Not Afraid of Getting Wet
+	Que llueva, que llueva
+A creature does the rain dance.
+	Una criatura hace la danza de la lluvia.
+Dance It Off
+	Bailando se entiende la gente
+Two who had fallen out dance together until they no longer mind each other.
+	Dos criaturas peleadas bailan juntas hasta que dejan de caerse mal.
+Stomping Ground
+	Pisando fuerte
+A norn does the grendels' stomp.
+	Un norn baila el zapateo de los grendels.
+Family Footwork
+	De tal palo, tal baile
+A creature picks up the favourite dance of their mother or father.
+	Una criatura adopta el baile favorito de su madre o de su padre.
+Fleet of Foot
+	Pies ligeros
+A creature becomes a wonderful dancer, by dancing.
+	Una criatura llega a bailar de maravilla a fuerza de bailar.
+Wake-Up Call
+	Toque de diana
+Loud music wakes a creature who was fast asleep.
+	Una música fuerte despierta a una criatura profundamente dormida.
 Sound Advice
 	Buen consejo
 A creature takes your answer as advice, tries it, and it goes well.
@@ -1445,6 +1531,10 @@ Snowed In
 	Bajo la nieve
 Snow lies on the ground.
 	La nieve cubre el suelo.
+The Turn of the Leaf
+	Hojas de oro
+Autumn is at its height.
+	El otoño está en su apogeo.
 After the Rain
 	Después de la lluvia
 The desert blooms.
@@ -1497,6 +1587,26 @@ Every Kit
 	Todos los kits
 Open every kit at least once.
 	Abre cada kit al menos una vez.
+Bigger on the Inside
+	Más grande por dentro
+Have twenty things in the Bag of Holding at once.
+	Ten veinte cosas a la vez en la Bolsa de contención.
+A Place for Everything
+	Un lugar para cada cosa
+Have things in three pockets of the Bag of Holding.
+	Ten cosas en tres bolsillos de la Bolsa de contención.
+Common Threads
+	El hilo conductor
+In the Bag of Holding's Space view, click a thing with five others like it.
+	En la vista Espacio de la Bolsa de contención, haz clic en una cosa que tenga otras cinco parecidas.
+Seeing Double
+	Ver doble
+Copy an egg in the Bag of Holding.
+	Copia un huevo en la Bolsa de contención.
+Forwarding Address
+	Cambio de domicilio
+Send something to another world from the Bag of Holding.
+	Envía algo a otro mundo desde la Bolsa de contención.
 The Lab Wakes
 	El laboratorio despierta
 Unlock the Cryolab.
@@ -1627,8 +1737,8 @@ A creature swam when you told it to.
 	Una criatura nadó cuando se lo pediste.
 A Queen Rises
 	Surge una reina
-A female of the Hive-Mind Ettins comes of age.
-	Una hembra de los Hive-Mind Ettins llega a la edad adulta.
+A female of the Hivemind Ettins comes of age.
+	Una hembra de los Hivemind Ettins llega a la edad adulta.
 Some ettins answer to a queen.
 	Algunos ettins obedecen a una reina.
 Long Live the Queen
@@ -1639,15 +1749,15 @@ What she needs, they need.
 	Lo que ella necesita, lo necesitan ellos.
 One Mind
 	Una sola mente
-A creature joins a hive mind.
+A creature joins a hivemind.
 	Una criatura se une a una mente colmena.
 Hive of Activity
 	Colmena en plena actividad
-Ten creatures share one hive mind.
+Ten creatures share one hivemind.
 	Diez criaturas comparten una mente colmena.
 Rival Hives
 	Colmenas rivales
-Two hive minds live in the world at once.
+Two hiveminds live in the world at once.
 	Dos mentes colmena viven a la vez en el mundo.
 Something Stirs
 	Algo se agita
@@ -1677,10 +1787,34 @@ The Full Set
 	La colección completa
 All three kinds of grendel alive at once.
 	Las tres clases de grendel con vida a la vez.
+Thick as Thieves
+	Uña y carne
+Two children play, eat, or dance together so often that they become childhood friends.
+	Dos niños juegan, comen o bailan juntos tan a menudo que se hacen amigos de la infancia.
+We Go Way Back
+	Amigos de toda la vida
+Two childhood friends grow old, and are friends still.
+	Dos amigos de la infancia llegan a la vejez y siguen siendo amigos.
+Childhood Sweethearts
+	Novios de la infancia
+Two childhood friends have a baby together.
+	Dos amigos de la infancia tienen un bebé juntos.
 Unlikely Friends
 	Amistades improbables
 A grendel and a norn become friends.
 	Un grendel y un norn se hacen amigos.
+Odd Couple
+	La extraña pareja
+An ettin becomes friends with a norn or a grendel.
+	Un ettin se hace amigo de un norn o de un grendel.
+All for One
+	Todos para uno
+A creature joins in when a friend picks a fight.
+	Una criatura se suma cuando un amigo busca pelea.
+The Better Part of Valour
+	Una retirada a tiempo
+A creature walks away from someone they do not get on with.
+	Una criatura se aleja de alguien con quien no se lleva bien.
 Change of Heart
 	Cambio de parecer
 A Bulbous grendel won over by a norn stands up for them.
@@ -1753,6 +1887,24 @@ The temple bell's tune of ages names a line's oldest ancestor.
 	La melodía de las edades de la campana del templo nombra al antepasado más antiguo de un linaje.
 Listen to the temple at the turn of the year.
 	Escucha el templo cuando cambie el año.
+Weather Maker
+	Hacedora de lluvia
+A creature does something because they believe that it changes the weather.
+	Una criatura hace algo porque cree que eso cambia el clima.
+Some creatures think the sky is listening.
+	Algunas criaturas creen que el cielo las escucha.
+Common Knowledge
+	De dominio público
+Five creatures share the same superstition.
+	Cinco criaturas comparten la misma superstición.
+What one believes, others may come to believe.
+	Lo que una cree, otras pueden acabar creyéndolo.
+Pigeon Logic
+	Lógica de paloma
+A creature does something because they believe that it makes something good happen.
+	Una criatura hace algo porque cree que eso hace que pase algo bueno.
+It worked once. Surely it will work again.
+	Funcionó una vez. Seguro que vuelve a funcionar.
 A Moment's Peace
 	Un momento de paz
 A creature presses the memorial stone.
@@ -2219,6 +2371,10 @@ Sounds
 	Sonidos
 
 # src/openc2e/creatures/Breeding.cpp
+Its parents aren't known in this world.
+	En este mundo no se conoce a sus padres.
+The genes of one of its parents are gone.
+	Faltan los genes de uno de sus padres.
 only in Creatures 2
 	solo en Creatures 2
 they are not alive
@@ -2428,6 +2584,38 @@ nnngh!
 then hit {1}
 	luego golpear {1}
 
+# src/openc2e/creatures/Dancing.cpp
+no living creature
+	ninguna criatura viva
+hand in hand
+	de la mano
+danced when I was cross
+	bailó estando yo de mal humor
+danced with my mate
+	bailó con mi pareja
+danced with somebody else
+	bailó con otra criatura
+a fall
+	una caída
+the rain
+	la lluvia
+switched off
+	desactivado
+Favourite dance: the bop.
+	Baile favorito: el bop.
+Favourite dance: the high kicks.
+	Baile favorito: las patadas al aire.
+Favourite dance: the twirl.
+	Baile favorito: la pirueta.
+Favourite dance: the stomp.
+	Baile favorito: el zapateo.
+Favourite dance: the clockwork.
+	Baile favorito: el autómata.
+A wonderful dancer.
+	Baila de maravilla.
+Dances it well.
+	Lo baila bien.
+
 # src/openc2e/creatures/Disease.cpp
 they caught {1}, which they might have fought off.
 	se contagió de {1}, que tal vez podría haber resistido.
@@ -2457,8 +2645,6 @@ a thing
 	una cosa
 your hand
 	tu mano
-a fall
-	una caída
 a walk
 	un paseo
 a new place
@@ -2749,8 +2935,16 @@ would not come
 	no quiso venir
 danger ahead
 	peligro delante
-switched off
-	desactivado
+hurt or afraid
+	herida o asustada
+hands joined with its mate (after the kiss), out of reach
+	de la mano con su pareja (tras el beso), fuera de alcance
+hands joined with its mate (after the kiss)
+	de la mano con su pareja (tras el beso)
+hands joined with its mate (kissing), out of reach
+	de la mano con su pareja (besándose), fuera de alcance
+hands joined with its mate (kissing)
+	de la mano con su pareja (besándose)
 holds nobody's hand
 	no da la mano a nadie
 led by {1}, will {2#}, in step, {3} steps hand in hand
@@ -2765,6 +2959,20 @@ leads {1}, will {2#}, standing hand in hand, {3} steps hand in hand
 	guía a {1}, ganas {2}, en pie, de la mano, {3} pasos de la mano
 leads {1}, will {2#}, coming, {3} steps hand in hand
 	guía a {1}, ganas {2}, viniendo, {3} pasos de la mano
+
+# src/openc2e/creatures/HeadSigns.cpp
+Mating hearts
+	Corazones de apareamiento
+A heart over each of two creatures who have just mated. It bursts into little hearts, and is gone after three seconds.
+	Un corazón sobre cada una de las dos criaturas que acaban de aparearse. Estalla en corazoncitos y desaparece a los tres segundos.
+Hiveminds
+	Mentes colmena
+A honeycomb cell over the head of every creature who shares a hivemind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
+	Una celda de panal sobre la cabeza de cada criatura que comparte una mente colmena, un color por colmena.\nAparece al unirse y brilla cuando pasa una lección entre ellas.
+
+# src/openc2e/creatures/HeartSign.cpp
+heart sign
+	señal de corazón
 
 # src/openc2e/creatures/Heredity.cpp
 Albino
@@ -2905,15 +3113,15 @@ so the print is faint
 # src/openc2e/creatures/HiveQueen.cpp
 Hive queen
 	Reina de colmena
-A queen of the hive mind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
+A queen of the hivemind, by her own scent. When she is hungry, wants a mate, or is angry, the drones near her feel it, and see to it. What one of the hive learns, the others near them learn.
 	Una reina de la mente colmena, por su propio olor. Cuando tiene hambre, quiere pareja o siente ira, los zánganos cercanos lo notan y se encargan. Lo que aprende un miembro de la colmena, lo aprenden quienes estén cerca.
 Young queen of a hive
 	Joven reina de una colmena
-One of the hive mind: what one learns, the others near them learn. She becomes a queen as an adolescent.
+One of the hivemind: what one learns, the others near them learn. She becomes a queen as an adolescent.
 	Parte de la mente colmena: lo que aprende un miembro, lo aprenden quienes estén cerca. Llega a reina en la adolescencia.
 Hive drone
 	Zángano de colmena
-One of the hive mind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
+One of the hivemind: what one learns, the others near them learn. Drones keep near their queen, bring her food, and stand up for her. Her needs become theirs.
 	Parte de la mente colmena: lo que aprende un miembro, lo aprenden quienes estén cerca. Los zánganos se mantienen junto a su reina, le llevan comida y la defienden. Las necesidades de ella pasan a ser suyas.
 
 # src/openc2e/creatures/HomeostatMind.cpp
@@ -3501,8 +3709,6 @@ no longer has strange blood
 	ya no tiene sangre extraña
 happens once; nothing to undo
 	pasa una sola vez; nada que deshacer
-no living creature
-	ninguna criatura viva
 felt only the jolt
 	solo sintió la sacudida
 is alive
@@ -3683,6 +3889,22 @@ Minds machines
 	Se ocupa de máquinas
 Drawn to machines, and switches them on.
 	Le atraen las máquinas y las enciende.
+Reads the room
+	Capta el ambiente
+Learns what goes well with friends near, and what goes badly when outnumbered.
+	Aprende qué sale bien con amigos cerca y qué sale mal cuando la superan en número.
+Sees signs
+	Ve presagios
+Thinks that what they did just before something good happened is what did it.
+	Cree que lo que hizo justo antes de que pasara algo bueno fue lo que lo causó.
+Open to other kinds
+	Acepta a otras especies
+Slowly takes to creatures of other kinds that leave them in peace.
+	Poco a poco toma cariño a las criaturas de otras especies que la dejan en paz.
+Likes to dance
+	Le gusta bailar
+Likes to dance.
+	Le gusta bailar.
 
 # src/openc2e/creatures/PartMend.cpp
 views from its other side:{1}
@@ -4195,6 +4417,10 @@ Learned from life
 # src/openc2e/creatures/Relationships.cpp
 a need
 	una necesidad
+ate with me
+	comió conmigo
+played with me
+	jugó conmigo
 warmed up with me
 	entró en calor conmigo
 was shut in with me
@@ -4209,6 +4435,8 @@ patted me
 	me acarició
 slapped me
 	me dio un manotazo
+woke me with a noise
+	me despertó con un ruido
 said no
 	dijo que no
 said yes
@@ -4219,6 +4447,8 @@ brought me something that eased my
 	me trajo algo que alivió mi
 eased my
 	alivió mi
+childhood friend
+	amigo de la infancia
 
 # src/openc2e/creatures/RuleText.cpp
 mon: needs a moniker
@@ -4764,6 +4994,252 @@ Uninstall it
 Cancel
 	Cancelar
 
+# src/openc2e/openc2eimgui/BagKit.cpp
+Small tiles
+	Mosaico pequeño
+Space
+	Espacio
+My own order
+	Mi propio orden
+Name
+	Nombre
+Most of
+	Cantidad
+Nothing
+	Nada
+Pocket
+	Bolsillo
+Kind
+	Tipo
+Add-on
+	Complemento
+Anything
+	Cualquier cosa
+What it does
+	Qué hace
+Parents
+	Padres
+Its parents aren't known here.
+	Aquí no se conoce a sus padres.
+The only parent is {1}.
+	Solo tiene un progenitor: {1}.
+The parents are {1} and {2}.
+	Los padres son {1} y {2}.
+Same parents
+	Los mismos padres
+The same
+	Lo mismo
+Bug
+	Insecto
+Also a bug
+	También un insecto
+Critter
+	Animal
+Also a critter
+	También un animal
+Dispenser
+	Dispensador
+Also a dispenser
+	También un dispensador
+Drink
+	Bebida
+Also a drink
+	También una bebida
+Egg
+	Huevo
+Also an egg
+	También un huevo
+Also food
+	También comida
+Fruit
+	Fruta
+Also a fruit
+	También una fruta
+Harmful bug
+	Insecto dañino
+Also a harmful bug
+	También un insecto dañino
+Harmful critter
+	Animal dañino
+Also a harmful critter
+	También un animal dañino
+Harmful plant
+	Planta dañina
+Also a harmful plant
+	También una planta dañina
+Implement
+	Utensilio
+Also an implement
+	También un utensilio
+Machine
+	Máquina
+Also a machine
+	También una máquina
+Also medicine
+	También medicina
+Plant
+	Planta
+Also a plant
+	También una planta
+Seed
+	Semilla
+Also a seed
+	También una semilla
+Toy
+	Juguete
+Also a toy
+	También un juguete
+The same kind
+	El mismo tipo
+Also poisonous
+	También venenoso
+Also eases {1}
+	También alivia: {1}
+Alike by:
+	En común:
+Group by:
+	Agrupar por:
+Search the bag...
+	Buscar en la bolsa...
+One thing poured out.
+	Se volcó una cosa.
+{1} things poured out.
+	Se volcaron {1} cosas.
+Here, in the middle of the view
+	Aquí, en el centro de la vista
+At a place of yours
+	En un lugar tuyo
+Sent. It will be in the bag in {1} when you next open that world.
+	Enviado. Estará en la bolsa de {1} la próxima vez que abras ese mundo.
+You have no other world yet.
+	Aún no tienes ningún otro mundo.
+Take out
+	Sacar
+Pour it out
+	Volcar
+Send it to a world
+	Enviar a un mundo
+Pack it as a set
+	Empaquetar en un conjunto
+Packed: see the Sets page. What is in the bag stays there.
+	Empaquetado: mira la página Conjuntos. Lo que hay en la bolsa se queda ahí.
+Rename
+	Renombrar
+Rename it
+	Renombrar
+Move up
+	Subir
+Move down
+	Bajar
+Remove the pocket
+	Quitar el bolsillo
+What is in it stays, loose in the bag
+	Lo que contiene se queda, suelto en la bolsa
+Something came from another world.
+	Llegó una cosa de otro mundo.
+{1} things came from another world.
+	Llegaron {1} cosas de otro mundo.
+Click in the bag to put in what the hand holds.
+	Haz clic en la bolsa para meter lo que sostiene la mano.
+Nothing in the bag. Pick an object or an egg up with the hand, then click in here to put it in. Nothing rots or grows in the bag.
+	No hay nada en la bolsa. Recoge un objeto o un huevo con la mano y haz clic aquí dentro para meterlo. En la bolsa nada se pudre ni crece.
+Drag things to where you want them. Click one to see what is like it. Double-click it, or drag it out of the window, to take it out.
+	Arrastra las cosas adonde quieras. Haz clic en una para ver qué se le parece. Haz doble clic en ella, o arrástrala fuera de la ventana, para sacarla.
+Double-click a thing to take it out into the hand, or drag it to where you want it in the bag. Nothing rots or grows in here.
+	Haz doble clic en una cosa para tomarla con la mano, o arrástrala adonde quieras dentro de la bolsa. Aquí nada se pudre ni crece.
+Gather these
+	Reunir estas
+Put them back
+	Devolver a su sitio
+Bring the things like the chosen one round it
+	Reúne alrededor de la cosa elegida las que se le parecen
+Back to where they were
+	Vuelven adonde estaban
+Show everything
+	Mostrar todo
+Bring all of the bag into view. Drag the space to look about in it; the mouse wheel zooms.
+	Muestra la bolsa entera. Arrastra el espacio para recorrerlo; la rueda del ratón acerca y aleja.
+Loose in the bag
+	Suelto en la bolsa
+Creatures 2 and Zeetures
+	Creatures 2 y Zeetures
+Empty. Drag things onto its name.
+	Vacío. Arrastra cosas a su nombre.
+Nothing in the bag is like that.
+	En la bolsa no hay nada parecido.
+{1} is in the bag.
+	{1} está en la bolsa.
+Twin
+	Gemelo
+Duplicate
+	Duplicar
+A twin's egg: the same genes, but a creature of their own.
+	El huevo de un gemelo: los mismos genes, pero una criatura distinta.
+Another egg with the same genes: an identical twin, with their own name and life
+	Otro huevo con los mismos genes: un gemelo idéntico, con su propio nombre y su propia vida
+Another just like it
+	Otra cosa idéntica
+Sibling
+	Hermano
+A brother's or sister's egg, from the same parents.
+	El huevo de un hermano, de los mismos padres.
+Another egg of the same parents, with their genes mixed afresh
+	Otro huevo de los mismos padres, con una nueva mezcla de sus genes
+Put in a pocket...
+	Meter en un bolsillo...
+New pocket...
+	Nuevo bolsillo...
+Throw away
+	Desechar
+A new pocket
+	Un bolsillo nuevo
+What is the pocket called?
+	¿Cómo se llama el bolsillo?
+Make it
+	Crear
+Throw one of these away for good?
+	¿Desechar una de estas cosas para siempre?
+Throw it away for good?
+	¿Desechar esto para siempre?
+Throw it away
+	Desechar
+Keep it
+	Conservarla
+Pour out these...
+	Volcar estas cosas...
+Pour out all...
+	Volcar todo...
+Send these to a world...
+	Enviar estas cosas a un mundo...
+Send all to a world...
+	Enviar todo a un mundo...
+Pack these as a set...
+	Empaquetar estas en un conjunto...
+Pack all as a set...
+	Empaquetar todo en un conjunto...
+What is the set called?
+	¿Cómo se llama el conjunto?
+Pack
+	Empaquetar
+No sets yet. Pack some things as a set on the Things page (a picnic, a nursery, a music corner), and take the whole set out as often as you like.
+	Aún no hay conjuntos. Empaqueta unas cuantas cosas en un conjunto en la página Cosas (un picnic, una guardería, un rincón de música) y saca el conjunto entero cuantas veces quieras.
+Taking a set out puts a copy of each of its things in the bag; the set stays packed.
+	Al sacar un conjunto, aparece en la bolsa una copia de cada una de sus cosas; el conjunto sigue empaquetado.
+Put a copy in the bag
+	Poner una copia en la bolsa
+It's in the bag.
+	Está en la bolsa.
+Forget this set
+	Olvidar este conjunto
+Forget this set for good?
+	¿Olvidar este conjunto para siempre?
+Forget it
+	Olvidar
+Things
+	Cosas
+Sets
+	Conjuntos
+
 # src/openc2e/openc2eimgui/BreedBuilder.cpp
 Emerald Test Norns
 	=
@@ -4927,8 +5403,6 @@ New breed
 	Nueva raza
 their name (Sapphire Norns)
 	su nombre (Norns Zafiro)
-Make it
-	Crear
 Open
 	Abrir
 Projects are kept in {1=}
@@ -5235,8 +5709,6 @@ Rules
 	Reglas
 Colour
 	Color
-Egg
-	Huevo
 Voice
 	Voz
 Description
@@ -5927,8 +6399,6 @@ Close
 	Cerrar
 About the breed
 	Sobre la raza
-Name
-	Nombre
 Made by
 	Autor
 you, as you would like to be known
@@ -6653,6 +7123,8 @@ Boney grendels
 	Grendels huesudos
 Grouchy grendels
 	Grendels gruñones
+Usual in every kind
+	Habitual en todas las especies
 Usual in {1}
 	Habitual en {1}
 Never.
@@ -6833,8 +7305,6 @@ Chemical 4
 	Sustancia 4
 Amount 4
 	Cantidad 4
-Kind
-	Tipo
 Part
 	Parte
 Breed
@@ -6895,8 +7365,6 @@ Only those changed
 	{1} genes, {2} a la vista
 No.
 	No.
-What it does
-	Qué hace
 In
 	En
 Changed by
@@ -7673,7 +8141,7 @@ Goes after whoever hurts a baby or a child.
 	Persigue a quien haga daño a un bebé o a un niño.
 They tire and hunger sooner, and fights hurt more.
 	Se cansan y tienen hambre antes, y las peleas les duelen más.
-Hive mind
+Hivemind
 	Mente colmena
 What one of the hive learns, the others learn too.
 	Lo que aprende uno de la colmena, lo aprenden los demás.
@@ -7731,8 +8199,6 @@ Couldn't make a folder for the new breed.
 	No se pudo crear una carpeta para la raza nueva.
 Advanced
 	Avanzado
-Duplicate
-	Duplicar
 Delete...
 	Eliminar...
 {1}\n{2}\nLast changed: {3}\nClick to carry on where you left off; right-click for more.
@@ -9033,6 +9499,10 @@ Achievements Kit
 	Kit de logros
 Achievements
 	Logros
+Bag of Holding
+	Bolsa de contención
+Bag
+	Bolsa
 Which happenings show as notices on the status bar.\nThe life log records them all either way.
 	Qué sucesos salen como avisos en la barra de estado.\nEl registro de vida los registra todos igualmente.
 Births
@@ -9207,12 +9677,12 @@ Health:
 	Salud:
 Health: choose a creature to see how they are
 	Salud: elige una criatura para ver cómo está
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nUnconscious
-	Salud de {1}: su órgano más débil está al {2}% (media de los órganos: {3}%)\nInconsciente
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)\nAn organ is failing
-	Salud de {1}: su órgano más débil está al {2}% (media de los órganos: {3}%)\nLe falla un órgano
-{1}'s health: their weakest organ is at {2#}% (all organs {3#}% on average)
-	Salud de {1}: su órgano más débil está al {2}% (media de los órganos: {3}%)
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nUnconscious
+	Salud de {1}: {2}% (su órgano más débil está al {3}%)\nInconsciente
+{1}'s health: {2#}% (their weakest organ is at {3#}%)\nAn organ is failing
+	Salud de {1}: {2}% (su órgano más débil está al {3}%)\nLe falla un órgano
+{1}'s health: {2#}% (their weakest organ is at {3#}%)
+	Salud de {1}: {2}% (su órgano más débil está al {3}%)
 {1}'s heartbeat: faint, about {2#} a minute
 	Corazón de {1}: latido débil, unas {2} pulsaciones por minuto
 {1}'s heartbeat: racing, about {2#} a minute
@@ -9561,6 +10031,8 @@ Chronicles Kit: the world's history and statistics
 	Kit de crónicas: la historia y las estadísticas del mundo
 Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census
 	Kit de ecología: las salas del mundo (luz, calor, aire, suelo), vigilancia de salas y un censo
+Bag of Holding: carry objects and eggs anywhere, copy them, and send them to other worlds.\nRight-click it to put in what the hand holds.
+	Bolsa de contención: lleva objetos y huevos a cualquier parte, cópialos y envíalos a otros mundos.\nHaz clic derecho en ella para meter lo que sostiene la mano.
 Breed Builder: make a breed of your own (pictures, genome, egg)
 	Taller de razas: crea tu propia raza (imágenes, genoma, huevo)
 Achievements Kit: what this world, and you in every world, have achieved
@@ -9601,8 +10073,6 @@ Game speed: how fast the world runs (1x is normal, up to 10x).
 	Velocidad del juego: lo rápido que va el mundo (1x es la normal, hasta 10x).
 The world is busy and is running at about {1#}x.
 	El mundo está muy ocupado y va a unas {1}x.
-Space
-	Espacio
 Tab
 	=
 Insert
@@ -9835,6 +10305,10 @@ Creatures hold hands
 	Las criaturas se dan la mano
 Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.
 	Si está marcada, las criaturas que van a algún sitio pueden tomar a otra de la mano y llevarla: los padres a sus crías, y los amigos y las parejas entre sí.\nPara este mundo. Mira Ayuda > Relaciones.
+Creatures dance
+	Las criaturas bailan
+Ticked, creatures dance: to music, with others, at good news, in the rain, or when you say "dance".\nFor this world. See Help > Dancing.
+	Si está marcada, las criaturas bailan: con la música, con otras, por una buena noticia, bajo la lluvia o cuando dices “dance” (baila).\nPara este mundo. Consulta Ayuda > El baile.
 Creatures have quirks
 	Las criaturas tienen manías
 Ticked, creatures have small ways of their own: one is mad about balls, one hates getting wet, one tidies the toys away.\nSome are born to them, some have them by chance, and some learn them from what they live through.\nUnticked, nobody acts on theirs, but they stay in the genes and are passed on. For this world. See Help > Quirks.
@@ -9903,10 +10377,10 @@ Selected creature only
 	Solo la criatura seleccionada
 Thought bubbles
 	Globos de pensamiento
-Signs over hive minds
-	Señales sobre mentes colmena
-A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.
-	Una celda de panal sobre la cabeza de cada criatura que comparte una mente colmena, un color por colmena.\nAparece al unirse y brilla cuando pasa una lección entre ellas.
+Signs over creatures
+	Señales sobre las criaturas
+Small signs over creatures' heads. Unticked, none are shown.
+	Pequeñas señales sobre la cabeza de las criaturas. Si no está marcada, no se muestra ninguna.
 The eye's lids:
 	Párpados:
 Blink, droop when sleepy, close in sleep
@@ -9975,6 +10449,10 @@ Words can be forgotten
 	Las palabras se pueden olvidar
 Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.
 	Las palabras no oídas en un tiempo se desvanecen, salvo que se oigan tras una pausa o se consoliden al dormir;\nuna palabra asentada queda para siempre, y una olvidada vuelve rápido.\nDesmarca y nada se desvanece. Mira Ayuda > Aprender a hablar.
+Creatures make up words of their own
+	Las criaturas inventan sus propias palabras
+With no word for a thing, creatures past childhood may make one up, and others take it up.\nTeach them the thing's proper word, and the made-up one fades.\nUnticked, they make up none, and those they have go unsaid.\nNames you taught them yourself always stay.
+	Pasada la infancia, las criaturas sin palabra para una cosa pueden inventar una, y las demás la adoptan.\nEnséñales la palabra correcta para esa cosa y la inventada se desvanece.\nSi no está marcada, no inventan ninguna y no dicen las que ya tienen.\nLos nombres que les enseñaste tú se conservan siempre.
 Names for new creatures
 	Nombres de nuevas criaturas
 Norn 0005 (as before)
@@ -10073,8 +10551,12 @@ Every frame
 	12 por segundo
 Weather frame rate
 	Fotogramas del clima
-How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
-	Con qué frecuencia se mueven en pantalla la lluvia, el granizo, la nieve, el polvo y las nubes: en cada fotograma,\no a pasos, quietos entre uno y otro, más parecido a como se mueven las criaturas.
+How often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.
+	Con qué frecuencia se mueven en pantalla la lluvia, el granizo, la nieve, el polvo, las nubes y el temblor del aire caliente: en cada fotograma,\no a pasos, quietos entre uno y otro, más parecido a como se mueven las criaturas.
+Water light frame rate
+	Fotogramas de la luz en el agua
+How often the light in the water moves on screen: every frame drawn, or in steps, held still between them,\ncloser to how the creatures move. For every world.
+	Con qué frecuencia se mueve en pantalla la luz en el agua: en cada fotograma, o a pasos, quieta entre uno y otro,\nmás parecido a como se mueven las criaturas. Para todos los mundos.
 Screen
 	Pantalla
 Smooth scrolling
@@ -10119,6 +10601,36 @@ Remember where kit windows were
 	Recordar dónde estaban las ventanas de kits
 Kits left outside the game window open there again when Zeetures starts;\nunticked, they open in the game window.\nA kit on a monitor that is no longer connected always comes back into the game window.
 	Los kits que quedaron fuera de la ventana del juego vuelven a abrirse ahí al iniciar Zeetures;\nsi no está marcada, se abren dentro de ella.\nUn kit en un monitor desconectado siempre vuelve a la ventana del juego.
+Picture effects
+	Efectos de imagen
+Leaves turn in autumn
+	Las hojas cambian en otoño
+The leaves of Albia turn gold, orange, and russet in the first days of autumn, stay brown through the winter,\nand grow green again in the first days of spring. Palms stay green. For every world.
+	Las hojas de Albia se vuelven doradas, naranjas y rojizas en los primeros días del otoño, siguen marrones durante el invierno\ny reverdecen en los primeros días de la primavera. Las palmeras siguen verdes. Para todos los mundos.
+Light in the water
+	Luz en el agua
+Sunlight plays over the seabed and slants down from the surface, bright near the top and fainter with depth.\nIt follows the day: rosy from the east at dawn, white at midday, amber from the west at dusk,\nand faint and silver by moonlight. Clouds hide the rays, rain patters on the surface, and wind makes the light restless.\nFor every world.
+	La luz del sol juega sobre el fondo del mar y baja inclinada desde la superficie, intensa cerca de arriba y más tenue con la profundidad.\nSigue al día: rosada desde el este al amanecer, blanca al mediodía, ámbar desde el oeste al atardecer,\ny tenue y plateada a la luz de la luna. Las nubes ocultan los rayos, la lluvia repica en la superficie y el viento agita la luz.\nPara todos los mundos.
+Glow round bright things
+	Resplandor en torno a lo que brilla
+Lava, flames, and lamps spill a little of their light around them, most of all in the dark. For every world.
+	La lava, las llamas y las lámparas derraman un poco de su luz alrededor, sobre todo en la oscuridad. Para todos los mundos.
+Sharper when zoomed in
+	Más nitidez al acercar
+At 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur. For every world.
+	Al 150%, 200% y 300%, el mundo se amplía con bordes más nítidos en lugar de un suave desenfoque. Para todos los mundos.
+Snow settles where it would
+	La nieve cuaja donde lo haría
+As it snows, snow builds up on ledges, slopes, and boughs, and not under what overhangs them,\nand melts again afterwards. Unticked, it lies only along the ground. For every Creatures 2 world.
+	Cuando nieva, la nieve se acumula en cornisas, laderas y ramas, pero no bajo lo que sobresale por encima,\ny después se derrite. Sin marcar, solo cubre el suelo. Para todos los mundos de Creatures 2.
+Zeetures closed while starting these last time, so they have been left out.
+	La última vez, Zeetures se cerró mientras iniciaba estos efectos, así que se han dejado fuera.
+Try Again Next Time
+	Reintentar la próxima vez
+Turn On When Zeetures Next Starts
+	Activar cuando Zeetures vuelva a iniciarse
+They start with Zeetures, on graphics cards that can draw them (with Vulkan, Direct3D 12, or Metal).
+	Se inician con Zeetures, en las tarjetas gráficas que pueden dibujarlos (con Vulkan, Direct3D 12 o Metal).
 Text labels under the buttons
 	Texto bajo los botones
 Tips
@@ -10233,6 +10745,8 @@ Learned every word at once (the Stone of Knowledge).
 	Aprendió todas las palabras de golpe (la Piedra del Saber).
 Became friends with {1}.
 	Entabló amistad con {1}.
+Became childhood friends with {1}.
+	Entabló una amistad de la infancia con {1}.
 Came to dislike {1}.
 	Empezó a sentir antipatía por {1}.
 Came to fear {1}.
@@ -10357,10 +10871,10 @@ Record a Clip
 	Grabar un clip
 Seen something go wrong? Record a few seconds of play, and send the clip to the people who make Zeetures.
 	¿Viste algo raro? Graba unos segundos de juego y envía el clip a quienes crean Zeetures.
-This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after a minute.
-	Esta ventana se aparta mientras graba. Para parar, {1}haz clic en el punto rojo de arriba a la derecha; se detiene sola al cabo de un minuto.
-This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after a minute.
-	Esta ventana se aparta mientras graba. Para parar, pulsa {1} o haz clic en el punto rojo de arriba a la derecha; se detiene sola al cabo de un minuto.
+This window steps out of the way while it records. To stop, {1}click the red dot at the top right; it stops by itself after two minutes.
+	Esta ventana se aparta mientras graba. Para parar, {1}haz clic en el punto rojo de arriba a la derecha; se detiene sola al cabo de dos minutos.
+This window steps out of the way while it records. To stop, press {1} or click the red dot at the top right; it stops by itself after two minutes.
+	Esta ventana se aparta mientras graba. Para parar, pulsa {1} o haz clic en el punto rojo de arriba a la derecha; se detiene sola al cabo de dos minutos.
 Stop
 	Parar
 {1#} seconds
@@ -10851,14 +11365,6 @@ a need (eased or raised)
 	una necesidad (aliviada o aumentada)
 body chemistry
 	química corporal
-Harmful plant
-	Planta dañina
-Harmful bug
-	Insecto dañino
-Harmful critter
-	Animal dañino
-Dispenser
-	Dispensador
 Media box
 	Caja multimedia
 Something
@@ -10889,6 +11395,22 @@ It would help {1#} of the {2#} creatures now.
 	Ayudaría ahora a {1} de las {2} criaturas.
 {1} more
 	{1} más
+Object
+	Objeto
+Poisonous.
+	Venenoso.
+Very filling.
+	Llena mucho.
+Food.
+	Comida.
+A little food.
+	Un poco de comida.
+Medicine.
+	Medicina.
+Eases {1}.
+	Alivia: {1}.
+Eases {1} and {2}.
+	Alivia: {1}, {2}.
 Poisonous
 	Venenoso
 Very filling
@@ -11357,18 +11879,26 @@ This creature has died.
 	Esta criatura ha muerto.
 Overall health
 	Salud general
-The health of their weakest organ, the one most likely to kill them if it fails.\nAll {1#} organs: {2#}% on average, {3#} of them under 75%.
-	La salud de su órgano más débil, el que más probablemente la mataría si falla.\nLos {1} órganos: {2}% de media, {3} por debajo del 75%.
-Healthy. Their weakest organ, {1}, is at {2#}%.
-	Con buena salud. Su órgano más débil, {1}, está al {2}%.
-Held back by their weakest organ, {1}: the ageing clock, which wears down with age in every creature. Nothing to treat.
-	La frena su órgano más débil, {1}: el reloj del envejecimiento, que se desgasta con la edad en toda criatura. No hay nada que tratar.
+The average of all {1#} of their organs ({2#} of them under 75%), less what ails them now:\nup to 15% for each illness, the less the more antibodies they have, and 10% for each need at the full.\nSex drive does not count.
+	La media de sus {1} órganos ({2} de ellos por debajo del 75%), menos lo que la aqueja ahora:\nhasta un 15% por cada enfermedad (tanto menos cuantos más anticuerpos tenga) y un 10% por cada necesidad que esté al máximo.\nEl impulso sexual no cuenta.
+Organs: {1#}% on average.
+	Órganos: {1}% de media.
+Illness takes off {1#}%.
+	La enfermedad resta un {1}%.
+Drive {1}
+	Necesidad {1}
+Needs at the full (taking off {1#}%): {2}.
+	Necesidades al máximo: {2} (restan un {1}%).
+Their weakest organ, {1}, is failing, at {2#}%; if it gives out, they die. Keep them fed and calm so it can mend, to {3#}% at most (Help: Illness and medicine, Organs).
+	Su órgano más débil, {1}, está fallando, al {2}%; si deja de funcionar, la criatura muere. Que coma y esté tranquila para que se repare, hasta el {3}% como mucho (Ayuda: Enfermedades y medicinas, Órganos).
+Their weakest organ, {1}, is at {2#}%: the ageing clock, which wears down with age in every creature. Nothing to treat.
+	Su órgano más débil, {1}, está al {2}%: es el reloj del envejecimiento, que se desgasta con la edad en todas las criaturas. No hay nada que tratar.
 Worn with age: their weakest organ, {1}, is at {2#}%. Every organ wears with age; that is not an illness, and nothing to treat.
 	Desgaste por la edad: su órgano más débil, {1}, está al {2}%. Todo órgano se desgasta con la edad; no es una enfermedad ni hay que tratarlo.
-Held back by their weakest organ, {1}, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).
-	La frena su órgano más débil, {1}, que está fallando. Que coma y esté tranquila para que el órgano se repare (Ayuda: Enfermedades y medicinas, Órganos).
-Held back by their weakest organ, {1}.
-	La frena su órgano más débil, {1}.
+Their weakest organ, {1}, is at {2#}%, and the harm is lasting: what is lost will not grow back. They can live with it, but if it gives out, they die, so keep them fed and well.
+	Su órgano más débil, {1}, está al {2}%, y el daño es permanente: no se recuperará. Puede vivir con ello, pero si deja de funcionar, la criatura muere, así que mantenla sana y bien alimentada.
+Their weakest organ, {1}, is at {2#}%.
+	Su órgano más débil, {1}, está al {2}%.
 Inherited trouble
 	Males heredados
 Breeding and eggs
@@ -11419,8 +11949,6 @@ Weakest organs
 	Órganos más débiles
 All {1#} organs in the Science Kit
 	Los {1} órganos en el Kit de ciencia
-Drive {1}
-	Necesidad {1}
 Dryness
 	Sequedad
 They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.
@@ -11807,6 +12335,8 @@ go to nurse {1}
 	ir a amamantar a {1}
 go where a quirk leads them
 	ir donde la lleva una manía
+go where a superstition leads them
+	ir donde la lleva una superstición
 go back to the water
 	volver al agua
 go to something that eases pain
@@ -11821,6 +12351,10 @@ explore a room they have not been in
 	explorar una sala donde no ha estado
 do as they were told
 	hacer lo que le pediste
+away from
+	lejos de
+shy of
+	recelo de
 the scent of a female norn
 	el olor de un norn hembra
 the scent of a male norn
@@ -11911,8 +12445,12 @@ standing up for the young
 	defiende a las crías
 standing up for {1}
 	defiende a {1}
+joining in with {1}
+	se pone del lado de {1}
 to nurse
 	para mamar
+a superstition of theirs
+	una superstición suya
 shade from the sun
 	sombra para protegerse del sol
 a quirk of theirs: {1}
@@ -12007,6 +12545,8 @@ They did as they were told.
 	Hizo lo que le pediste.
 You told them "{1=}" {2} ago. {3}
 	Le dijiste “{1}” hace {2}. {3}
+They take "{1}" to mean "{2}". Say it while they look at the right thing, and they will learn.
+	Cree que “{1}” significa “{2}”. Dilo mientras mira lo correcto y aprenderá.
 you told them to
 	se lo pediste tú
 following the scent of {1}
@@ -12045,6 +12585,12 @@ tried {1} times; little to gain
 	{1}; cosquillas por ello: {2}
 {1}; tickled for it {2} times
 	{1}; cosquillas por ello: {2}
+they are outnumbered, and were hit back
+	la superan en número y le han devuelto los golpes
+they are outnumbered
+	la superan en número
+they have friends by them
+	tiene amigos a su lado
 You slapped them {1} ago, but they were between two things, so it taught them nothing.
 	Le diste un manotazo hace {1}, pero estaba entre dos cosas, así que no le enseñó nada.
 You tickled them {1} ago, but they were between two things, so it taught them nothing.
@@ -12075,6 +12621,76 @@ Doing: {1}
 	Haciendo: {1}
 Doing: {1} (done; about to choose again)
 	Haciendo: {1} (hecho; va a elegir otra vez)
+Superstitions
+	Supersticiones
+stop the rain
+	parar la lluvia
+make it rain
+	hacer que llueva
+end a storm
+	acabar con una tormenta
+bring a storm
+	traer una tormenta
+end a heatwave
+	acabar con una ola de calor
+bring a heatwave
+	traer una ola de calor
+stop the snow
+	parar la nieve
+make it snow
+	hacer que nieve
+bring the morning
+	traer la mañana
+bring the night
+	traer la noche
+make the hand go away
+	hacer que la mano se vaya
+make the hand come
+	hacer que la mano venga
+make food turn up
+	hacer que aparezca comida
+bring a friend
+	traer a un amigo
+make an enemy leave
+	hacer que un enemigo se vaya
+get well
+	curarse
+stop hurting
+	que deje de doler
+feel less afraid
+	sentir menos miedo
+feel less lonely
+	sentirse menos sola
+To {1}: {2}.
+	Para {1}: {2}.
+To {1}: {2} the {3}.
+	Para {1}: {2} “{3}”.
+They wonder if it works.
+	Se pregunta si funciona.
+They think it works.
+	Piensa que funciona.
+They believe in it.
+	Cree en ello.
+They are certain of it.
+	Está segura de ello.
+It has seemed to work once.
+	Ha parecido funcionar una vez.
+It has seemed to work twice.
+	Ha parecido funcionar dos veces.
+It has seemed to work {1} times.
+	Ha parecido funcionar {1} veces.
+It has not worked for them yet.
+	Aún no le ha funcionado.
+They have only seen others do it.
+	Solo ha visto a otros hacerlo.
+Nobody else thinks so.
+	Nadie más lo cree.
+{1} other thinks so too.
+	{1} más también lo cree.
+{1} others think so too.
+	{1} más también lo creen.
+This time they are leaving it out, to see.
+	Esta vez no lo hace, a ver qué pasa.
 They have not learned anything from experience yet.
 	Aún no ha aprendido nada por experiencia.
 (by themselves)
@@ -12105,6 +12721,18 @@ raises {1} by {2#}%
 	aumenta {1} un {2}%
 changes nothing they can tell
 	no cambia nada que note
+When outnumbered
+	Cuando la superan en número
+When even
+	En igualdad
+With friends near
+	Con amigos cerca
+{1} (only seen in others):
+	{1} (solo visto en otros):
+{1} ({2} time):
+	{1} ({2} vez):
+{1} ({2} times):
+	{1} ({2} veces):
 Names in pink are creatures this creature knows one by one.
 	Los nombres en rosa son criaturas que esta conoce una a una.
 No map to show here.
@@ -12241,6 +12869,10 @@ Not enough time has passed to show their mood.
 	Hace {1}: {2}% de contento, sobre todo {3} ({4}%)\n(la línea: lo contenta que ha estado; el color de abajo: su necesidad más fuerte entonces)
 {1} ago: {2#}% content\n(the line: how content they have been; the colour below: their strongest need at the time)
 	Hace {1}: {2}% de contento\n(la línea: lo contenta que ha estado; el color de abajo: su necesidad más fuerte entonces)
+Forget
+	Hacer olvidar
+They forget this name at once. They may learn it again from others who say it,\nunless it was made up and they know the game's word for the thing.
+	La criatura olvida este nombre al instante. Puede volver a aprenderlo de otras que lo digan,\nsalvo que sea inventado y ella sepa la palabra del juego para esa cosa.
 Learning to talk
 	Aprendiendo a hablar
 "{1}" (takes it for {2})
@@ -12367,8 +12999,8 @@ Awake or asleep
 	Despierta o dormida
 Awake, asleep, or unconscious
 	Despierta, dormida o inconsciente
-Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.
-	La frena su órgano más débil: el que más probablemente la mataría si falla. El Kit de salud dice cuál es.
+The average of all their organs, less what ails them now: each illness, and each need at the full (not sex drive). The Health Kit shows the sum, and their weakest organ.
+	La media de todos sus órganos, menos lo que la aqueja ahora: cada enfermedad y cada necesidad al máximo (el impulso sexual no). El Kit de salud muestra la cuenta y su órgano más débil.
 Ailment
 	Dolencia
 What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)
@@ -12391,8 +13023,6 @@ Generation
 	Generación
 Generations back to the first creatures (0: no parents)
 	Generaciones hasta las primeras criaturas (0: sin progenitores)
-Parents
-	Padres
 Their mother and father
 	Su madre y su padre
 Children
@@ -12563,8 +13193,6 @@ Delete this photo for good?
 	¿Eliminar esta foto para siempre?
 Delete it
 	Eliminarla
-Keep it
-	Conservarla
 Egg laid
 	Huevo puesto
 Unconscious
@@ -12718,8 +13346,6 @@ This creature
 Sister
 	Hermana
 Brother
-	Hermano
-Sibling
 	Hermano
 Half-sister
 	Media hermana
@@ -12943,6 +13569,8 @@ Life Story
 	Historia de vida
 
 # src/openc2e/openc2eimgui/RelationshipsPage.cpp
+distant kin
+	familia lejana
 fears us
 	nos teme
 nothing yet
@@ -12979,16 +13607,24 @@ Reset view
 	Restablecer vista
 {1} and the hand (close kin)
 	{1} y la mano (familia cercana)
+{1} and the hand (distant kin)
+	{1} y la mano (familia lejana)
 {1} and the hand
 	{1} y la mano
 {1} and {2} (close kin)
 	{1} y {2} (familia cercana)
+{1} and {2} (distant kin)
+	{1} y {2} (familia lejana)
 has not met it
 	aún no la conoce
 has not met them
 	aún no conoce a esa criatura
 {1}: recently {2#}, familiar {3#}%, fear {4#}%
 	{1}: reciente {2}, familiaridad {3}%, miedo {4}%
+friends since childhood
+	amigos desde la infancia
+childhood friendship {1#}%
+	amistad de la infancia: {1}%
 Imprinted on it as a baby: this never fades.
 	Impronta con la mano desde bebé: nunca se borra.
 The hand is you: how you feel about {1} is up to you.
@@ -13057,8 +13693,8 @@ The brain. It runs half as often as the other organs, and costs a quarter less a
 	{1} en órgano {2} tejido {3} locus {4}  (umbral {5}, ganancia {6})
 {1} from organ {2#} tissue {3#} locus {4#}  (threshold {5#}, rate {6#}, gain {7#})
 	{1} desde órgano {2} tejido {3} locus {4}  (umbral {5}, ritmo {6}, ganancia {7})
-body part {1#} breed {2}  (species {3})
-	parte del cuerpo {1} raza {2}  (especie {3})
+body part {1#} breed {2}  ({3})
+	parte del cuerpo {1} raza {2}  ({3})
 stimulus {1#}  (significance {2#}, intensity {3#})
 	estímulo {1}  (importancia {2}, intensidad {3})
 action {1#}, drive {2#}, level {3#}
@@ -13323,8 +13959,6 @@ Word
 	Palabra
 What to do
 	Qué hacer
-Things
-	Cosas
 
 # src/openc2e/openc2eimgui/WordPicker.cpp
 Verb computer: choose a word
@@ -14659,6 +15293,10 @@ Foot, your left
 	Pie, a tu izquierda
 Foot, your right
 	Pie, a tu derecha
+
+@ Bag of Holding
+Space
+	Espacio
 
 @ Breed Builder
 Company

@@ -1197,6 +1197,13 @@ static std::string analyseName(Agent* a) {
 	return kindName(a->family, a->genus, a->species, a->category);
 }
 
+std::string KitObjectName(Agent* a) {
+	// (an add-on's by the add-on's own name, if C2 and our list have none)
+	if (!a->injectedFrom.empty() && catalogue.getAgentName(a->family, a->genus, a->species).empty() && !objectNameOf(a->family, a->genus, a->species))
+		return a->injectedFrom;
+	return analyseName(a);
+}
+
 // the object's picture as it looks now
 static void analysePicture(Agent* a, float box) {
 	static std::map<std::pair<const creaturesImage*, unsigned int>, Texture> cache;
@@ -1449,6 +1456,67 @@ static AnalyseVerdict analyseVerdict(const std::vector<AnalyseLine>& lines) {
 				v.medicine += l.st.amount[k];
 		}
 	return v;
+}
+std::string KitKindWord(int category) {
+	return category < 0 ? "Object" : kindWord(category);
+}
+
+// the needs it eases most, two at most: "hunger" ("Hunger Decrease
+// (Saccharin)")
+static std::vector<std::string> easesMost(const std::vector<AnalyseLine>& lines) {
+	std::map<std::string, int> eases;
+	for (auto& l : lines)
+		for (int k = 0; k < l.st.n; k++) {
+			const std::string n = chemName(l.st.chem[k]);
+			if (const size_t at = n.find(" Decrease"); at != std::string::npos && l.st.amount[k] > 0) {
+				int& most = eases[to_ascii_lowercase(n.substr(0, at))];
+				most = std::max(most, l.st.amount[k]);
+			}
+		}
+	std::vector<std::pair<int, std::string>> order;
+	for (auto& [need, amount] : eases)
+		order.push_back({-amount, need});
+	std::sort(order.begin(), order.end());
+	std::vector<std::string> out;
+	for (size_t i = 0; i < order.size() && i < 2; i++)
+		out.push_back(order[i].second);
+	return out;
+}
+
+// The same in a few words, for a list (the Bag of Holding's): "Food. Eases
+// boredom and loneliness." ("" if it does nothing the page knows of)
+std::string KitObjectEffects(int f, int g, int s) {
+	const auto lines = analyseLines(f, g, s);
+	const AnalyseVerdict v = analyseVerdict(lines);
+	std::string out;
+	auto add = [&](const std::string& t) { out += (out.empty() ? "" : " ") + t; };
+	if (v.poison > 0)
+		add("Poisonous.");
+	if (v.food > 0)
+		add(v.food >= 120 ? "Very filling." : v.food >= 50 ? "Food." : "A little food.");
+	if (v.medicine > 0)
+		add("Medicine.");
+	const auto most = easesMost(lines);
+	if (most.size() == 1)
+		add(fmt::format("Eases {}.", most[0]));
+	else if (most.size() > 1)
+		add(fmt::format("Eases {} and {}.", most[0], most[1]));
+	return out;
+}
+
+// the same one by one, for comparing two: "poisonous", "medicine", "eases
+// boredom"
+std::vector<std::string> KitObjectTraits(int f, int g, int s) {
+	const auto lines = analyseLines(f, g, s);
+	const AnalyseVerdict v = analyseVerdict(lines);
+	std::vector<std::string> out;
+	if (v.poison > 0)
+		out.push_back("poisonous");
+	for (auto& need : easesMost(lines))
+		out.push_back("eases " + need);
+	if (v.medicine > 0)
+		out.push_back("medicine");
+	return out;
 }
 static void analyseChip(const char* text, ImU32 col) {
 	ImVec2 ts = ImGui::CalcTextSize(text);

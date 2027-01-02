@@ -17,6 +17,7 @@
  */
 
 #include "CreatureSpeech.h"
+#include "Dancing.h"
 #include "NewVerbs.h"
 #include "SkeletalCreature.h"
 #include "HandWave.h"
@@ -48,6 +49,8 @@
 #include "creatures/Breeding.h"
 #include "creatures/oldCreature.h"
 #include "creatures/Language.h"
+#include "creatures/Reasons.h"
+#include "creatures/Thoughts.h"
 #include "creatures/Dreams.h"
 #include "creatures/Temperament.h"
 #include "creatures/Experiments.h"
@@ -292,6 +295,8 @@ std::map<int, AgentRef> bubbles; // each speaker's bubble, by UNID
 // the machine's: until 2026-12-10 Preferences > World kept it in the world
 // open, where the launch never looked; a playtester ticked it in one world
 // and the world chooser's old choice kept opening)
+// (the effects the graphics card makes are the machine's: they choose the
+// renderer before the window opens, PictureEffects.h)
 // (the keys, Preferences > Keys, were the machine's from 2026-12-12, after a
 // playtester's new world lost hers, until 2026-12-13, when each world kept
 // its own again (owner, choosing among the designs for Caitlin's "save
@@ -307,7 +312,7 @@ static const char* const kKeysOwn = "keys-own";
 
 bool machineSetting(const std::string& key) {
 	return key == "language" || key == "colour-marks" || key == "default-world" || key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
-		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key == "cryolab-earned" || key == "cryolab-everywhere" || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
+		   key == "tips-seen" || key == "breed-builder-list" || key == "breed-tutorial" || key == "breed-tutorial-read" || key == "clip-keep" || key == "cryolab-earned" || key == "cryolab-everywhere" || key.rfind("effect", 0) == 0 || key.rfind("folder-", 0) == 0; // (the last folder used in each dialog: FileDialogs.h)
 }
 
 std::filesystem::path settingsFile() {
@@ -1015,7 +1020,7 @@ std::string ownNameFor(oldCreature* c, int category) {
 	int most = WORD_KNOWN - 1;
 	if (c)
 		for (auto& [word, for_] : c->ownNames)
-			if (auto it = for_.find(category); it != for_.end() && it->second > most && ownNameMeans(c, word) == category)
+			if (auto it = for_.find(category); it != for_.end() && it->second > most && ownNameMeans(c, word) == category && (category == 1 || Language::ownWords() || !Language::madeUp(word)))
 				most = it->second, best = word;
 	return best;
 }
@@ -1368,6 +1373,16 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 				q = W_VERY + i;
 		ways = {{q == W_NO ? std::vector<int>{W_NO} : std::vector<int>{q, W_DRIVE0 + a}, 0}};
 		end = much >= 4 ? "!" : "";
+	} else if (kind == "because") {
+		// why it feels something (Reasons.h): the words after the first, the
+		// first being the one to keep: "grendel hit me", "no food"
+		std::vector<int> w;
+		for (size_t i = 2; i < p.size(); i++)
+			w.push_back(atoi(p[i].c_str()));
+		const auto at = std::find(w.begin(), w.end(), a);
+		if (at == w.end())
+			return u;
+		ways.push_back({w, (int)(at - w.begin())});
 	} else if (kind == "ow") {
 		ways = {{{W_PAIN}, 0}, {{W_HURT}, 0}, {{W_ME, W_HURT}, 1}};
 		end = "!";
@@ -1408,7 +1423,10 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 			focus = creature->carrying.get(); // (dropping: what it holds)
 		int verb;
 		auto* body = dynamic_cast<SkeletalCreature*>(creature);
-		if (body && body->flying() && isWord(NewVerbs::FLY)) {
+		if (Dancing::isDancing(creature) && isWord(NewVerbs::DANCE)) {
+			verb = NewVerbs::DANCE;
+			focus = nullptr;
+		} else if (body && body->flying() && isWord(NewVerbs::FLY)) {
 			verb = NewVerbs::FLY;
 			focus = nullptr;
 		} else if (body && body->swimming() && isWord(NewVerbs::SWIM)) {
@@ -1852,9 +1870,9 @@ void answerHand(const std::string& text) {
 		// names of its own it knows
 		for (auto& w : tokens)
 			if (int own = ownNameMeans(l.c, w); own >= 0)
-				s.noun = own, nounSaid = true;
+				s.noun = own, s.nounWord = w, nounSaid = true;
 			else if (unsigned int type = Language::itemNameMeans(l.c, w); type && Language::kindOfType(type) >= 0)
-				s.noun = Language::kindOfType(type), nounSaid = true; // (a name for one type of thing: still a thing of its kind)
+				s.noun = Language::kindOfType(type), s.nounWord = w, nounSaid = true; // (a name for one type of thing: still a thing of its kind)
 		// "look" said, in a word it knows
 		bool lookHeard = false;
 		for (auto& [at, w] : said)
@@ -1898,6 +1916,7 @@ void answerHand(const std::string& text) {
 				named = 1; // looking at the hand: the hand's
 			// (else nothing it can tell is meant: until 2026-12-04, the hand's)
 			if (named >= 0) {
+				Language::noteTaught(naming); // (the player's word from now on, whoever made it up)
 				if (namedType)
 					Language::hearItemName(l.c, naming, namedType, HEAR_HAND);
 				else
@@ -1906,13 +1925,13 @@ void answerHand(const std::string& text) {
 				l.c->namingWord = naming;
 				l.c->namingCategory = named;
 				l.c->namingTick = std::max(1u, now);
-				s.noun = named;
+				s.noun = named, s.nounWord = naming;
 			}
 		}
 		int praise = 0; // "yes" or "no", the last said (a word it knows)
 		int question = 0; // "what" or "why", the last asked
 		std::vector<int> knownWords; // (those it understood)
-		bool look = false;
+		bool look = false, dance = false;
 		int understood = s.noun >= 0 ? 1 : 0; // words it took in (a name of its own, or one being taught, counts)
 		for (auto& [at, w] : said) {
 			// (understood before it can be said)
@@ -1922,6 +1941,8 @@ void answerHand(const std::string& text) {
 			knownWords.push_back(w);
 			if (w == W_LOOK)
 				look = true;
+			else if (w == NewVerbs::DANCE)
+				dance = true;
 			else if (w == W_WHAT || w == W_WHY)
 				question = w == W_WHAT ? 1 : 2; // (a question: "why" is among C2's verbs, but no order)
 			else if (w <= NewVerbs::LAST_VERB)
@@ -1932,7 +1953,7 @@ void answerHand(const std::string& text) {
 				// it for if only one)
 				int means = Language::meaningOf(l.c, w);
 				if (means >= 0 && !Language::tooNarrow(l.c, w, shown))
-					s.noun = means, nounSaid = true;
+					s.noun = means, s.nounWord = lower(trim(engine.wordlist[w])), s.nounListed = true, nounSaid = true;
 				else
 					understood--;
 			} else if (w == W_YES || w == W_NO)
@@ -1946,9 +1967,21 @@ void answerHand(const std::string& text) {
 		// (they turned to the hand, or to what was by it, before it answered)
 		if (question == 1 && look)
 			question = 6, look = false;
-		const int feeling = question ? -1 : feelingAsked(text, knownWords);
+		int feeling = question ? -1 : feelingAsked(text, knownWords);
 		if (feeling >= 0)
 			question = 5;
+		// "why sad": what made it feel so (Reasons.h); a feeling whose word
+		// it does not know puzzles it, rather than be taken for a plain "why"
+		if (question == 2)
+			for (auto& [at, w] : said)
+				if (w >= W_DRIVE0 && w <= W_DRIVE0 + 16) {
+					if (Language::understands(l.c, w))
+						feeling = w - W_DRIVE0;
+					else if (feeling < 0)
+						question = 4;
+				}
+		if (feeling >= 0 && question == 4)
+			question = 2;
 		// "yes" praises it and "no" blames it, as a pat or slap does, less
 		// strongly (C2's manual: "Reward a creature", "Punish a creature")
 		if (praise != 0) {
@@ -1965,6 +1998,15 @@ void answerHand(const std::string& text) {
 			if (watching())
 				fmt::print("* HEARS \"{}\": {} {} {}\n", praise > 0 ? "yes" : "no", (int)l.a->family, (int)l.a->genus, l.a->getUNID());
 		}
+		// asked to dance ("no dance": to stop); told to do something else, it stops
+		bool unwilling = false;
+		if (dance && question == 0) {
+			if (praise < 0)
+				Dancing::stop(l.a, "told not to");
+			else
+				unwilling = !Dancing::asked(l.a, l.c);
+		} else if (s.verb >= 0 && question == 0 && Dancing::isDancing(l.a))
+			Dancing::stop(l.a, "told to do something");
 		s.named = l.named || l.waved;
 		s.tick = world.tickcount;
 		// "then ..." soon after it spoke of a need: an answer to it, which
@@ -2077,7 +2119,7 @@ void answerHand(const std::string& text) {
 			// so a puzzled creature is told from an unwilling one)
 			if (understood <= 0 && !said.empty() && l.c->replyQuestion == 0 && naming.empty())
 				l.c->replyQuestion = 4;
-			l.c->replyWord = said.empty() ? -1 : said.back().second;
+			l.c->replyWord = unwilling ? (int)W_NO : said.empty() ? -1 : said.back().second;
 			// (a name it is being taught, or one of its own, over the rest)
 			l.c->replyName = naming;
 			if (naming.empty())
@@ -2133,8 +2175,28 @@ void tickReply(Agent* creature, oldCreature* c) {
 				Achievements::note("how_do_you_feel", world.history ? world.history->findMoniker(c->getGenome()) : "");
 			if (watching())
 				fmt::print("* FEELING asked of unid {}: need {} at {}: \"{}\"\n", creature->getUNID(), c->replyNeed, level, u.shown);
-		}
-		else if (q == 3) {
+		} else if (q == 2 && c->replyNeed >= 0) {
+			// "why sad?": what made it feel so, in its words and in pictures
+			const int need = c->replyNeed, level = (int)c->getDrive((unsigned int)need);
+			const Reasons::Answer r = Reasons::why(creature, c, need);
+			if (!r.feels)
+				u = phraseFor(fmt::format("asked:{}:{}", need, level), creature, c); // ("no")
+			else {
+				if (r.known) {
+					std::string because = fmt::format("because:{}", r.key);
+					for (int w : r.words)
+						because += fmt::format(":{}", w);
+					u = phraseFor(because, creature, c);
+				} else
+					u = phraseFor(fmt::format("need:{}:{}", need, level), creature, c);
+				Thoughts::think(creature, r.known ? r.thought : std::vector<std::string>{"question"}, fmt::format("why:{}:{}", need, world.tickcount));
+				c->noteNeedRemark(need); // (so "then ..." can answer it)
+				if (r.known && (stage > 0 || babyWords()))
+					Achievements::note("tell_me_why", world.history ? world.history->findMoniker(c->getGenome()) : "");
+			}
+			if (watching() || devenv("OPENC2E_WATCH_REASONS"))
+				fmt::print("* WHY asked of unid {}: need {} at {}: {} \"{}\"\n", creature->getUNID(), need, level, !r.feels ? "not felt" : r.known ? "because" : "does not know", u.shown);
+		} else if (q == 3) {
 			// (its noun: the very thing asked about, so it can give that
 			// thing's own name, before its eyes are on it)
 			AgentRef was = c->lookAt;
@@ -2313,6 +2375,9 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 				continue;
 			int amount = HEAR_CREATURE * (!from.empty() && closeKin(from, world.history->findMoniker(c->getGenome())) ? 2 : 1);
 			for (auto& [word, category] : u.own) {
+				// (a name made up, for a thing it has the game's word for: no)
+				if (Language::refuses(c, word, category))
+					continue;
 				// (a listener that already calls it so agrees, and both drop
 				// their other names for it: the naming game)
 				bool agrees = ownNameFor(c, category) == word;
@@ -2345,7 +2410,7 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 			const unsigned int sees = Language::typeOf(c->getAttentionFocus().get());
 			int amount = HEAR_CREATURE * (!from.empty() && closeKin(from, world.history->findMoniker(c->getGenome())) ? 2 : 1);
 			for (auto& [word, type] : u.items)
-				if (sees == type || Language::itemNameMeans(c, word) == type)
+				if ((sees == type || Language::itemNameMeans(c, word) == type) && !Language::refuses(c, word, Language::kindOfType(type)))
 					Language::hearItemName(c, word, type, amount);
 		}
 	}

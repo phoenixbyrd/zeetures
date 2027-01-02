@@ -20,6 +20,8 @@
 #include "Breeding.h"
 #include "Achievements.h"
 #include "CreatureSpeech.h"
+#include "HandHolding.h"
+#include "creatures/HeartSign.h"
 #include "Lightning.h"
 #include "common/PlainFileName.h"
 #include "common/devenv.h"
@@ -417,6 +419,88 @@ std::string storeGenome(genomeFile& g) {
 	return "";
 }
 
+std::string copyGenome(const std::string& from) {
+	const auto files = findGeneticsFiles(from + ".gen");
+	if (files.empty())
+		return "";
+	try {
+		genomeFile g;
+		FileReader f(files.front());
+		f >> g;
+		const std::string to = storeGenome(g);
+		std::error_code ec;
+		const fs::path dir = getUserDataDir() / "Genetics";
+		for (const char* ext : {".season", ".temperament", ".mind"})
+			if (!to.empty() && fs::exists(dir / (from + ext), ec))
+				fs::copy_file(dir / (from + ext), dir / (to + ext), fs::copy_options::overwrite_existing, ec);
+		return to;
+	} catch (std::exception& e) {
+		fmt::print("* Couldn't copy the genome {}: {}\n", from, e.what());
+		return "";
+	}
+}
+
+bool genomeParents(const std::string& from, std::string (&mon)[2]) {
+	try {
+		const auto files = findGeneticsFiles(from + ".gen");
+		if (files.empty())
+			return false;
+		genomeFile g;
+		FileReader f(files.front());
+		f >> g;
+		for (auto& gn : g.genes)
+			if (auto* gg = dynamic_cast<creatureGenusGene*>(gn.get())) {
+				mon[0] = gg->mum;
+				mon[1] = gg->dad;
+				break;
+			}
+	} catch (std::exception& e) {
+		fmt::print("* Couldn't read the genome {}: {}\n", from, e.what());
+		return false;
+	}
+	return !mon[0].empty() || !mon[1].empty();
+}
+
+std::string siblingGenome(const std::string& from, std::string& why) {
+	std::string mon[2];
+	if (!genomeParents(from, mon) && mon[0].empty()) {
+		why = "Its parents aren't known in this world.";
+		return "";
+	}
+	std::shared_ptr<genomeFile> genes[2];
+	for (int i = 0; i < 2; i++) {
+		if (mon[i].empty() || !world.history || !world.history->hasMoniker(mon[i])) {
+			why = "Its parents aren't known in this world.";
+			return "";
+		}
+		if (Agent* a = world.history->getMoniker(mon[i]).owner.get())
+			if (auto* ca = dynamic_cast<CreatureAgent*>(a); ca && ca->getCreature())
+				genes[i] = ca->getCreature()->getGenome();
+		if (!genes[i]) {
+			Temperament t;
+			bool traits = false;
+			float seasonal = 0;
+			loadDepartedGenes(mon[i], genes[i], t, traits, seasonal);
+		}
+		if (!genes[i]) {
+			why = "The genes of one of its parents are gone.";
+			return "";
+		}
+	}
+	CrossReport rep;
+	std::shared_ptr<genomeFile> child = crossGenomes(*genes[0], *genes[1], mon[0], mon[1], &rep);
+	const Flight::Gene flight = Flight::conceive(*child, mon[0], mon[1], false);
+	const Hopping::Gene hops = Hopping::conceive(mon[0], mon[1], false);
+	const std::string name = storeGenome(*child);
+	if (name.empty())
+		return "";
+	Experiments::conceived(name, mon[0], mon[1]);
+	Flight::conceived(name, flight);
+	Hopping::conceived(name, hops);
+	fmt::print("* SIBLING of {} from {} and {}: genome {} ({} genes, {} mutations)\n", from, mon[0], mon[1], name, rep.genes, rep.mutations);
+	return name;
+}
+
 // Fertility by life stage (owner, 2026-11-10): none as a baby or child, low
 // as an adolescent, moderate as a youth, highest as an adult, low again when
 // old (0.2), none when senile. Both partners' shares multiply the chance.
@@ -505,7 +589,71 @@ bool closeKinUncached(const std::string& a, const std::string& b) {
 	return shared(da.mother, db.mother) || shared(da.father, db.father) || shared(da.mother, db.father) || shared(da.father, db.mother);
 }
 
+// how many generations of known ancestors stand behind each: an ancestor has
+// always fewer than any who descend from it
+int generationsBehind(const std::string& m, const ParentsOf& parentsOf, std::unordered_map<std::string, int>& known) {
+	if (m.empty())
+		return -1;
+	if (auto it = known.find(m); it != known.end())
+		return it->second;
+	known[m] = 0; // (a record that loops back on itself ends here)
+	const auto [mother, father] = parentsOf(m);
+	const int g = 1 + std::max(generationsBehind(mother, parentsOf, known), generationsBehind(father, parentsOf, known));
+	return known[m] = g;
+}
+
+// the chance that a gene drawn from each is the same one handed down: of the
+// two, the one with the longer line cannot be the other's ancestor, so its
+// parents answer for it. `steps`: generations still to look through
+float handedDown(const std::string& a, const std::string& b, const ParentsOf& parentsOf, std::unordered_map<std::string, int>& known, int steps) {
+	if (a.empty() || b.empty())
+		return 0;
+	if (a == b)
+		return 0.5f;
+	if (steps <= 0)
+		return 0;
+	const bool first = generationsBehind(a, parentsOf, known) >= generationsBehind(b, parentsOf, known);
+	const std::string& other = first ? b : a;
+	const auto [mother, father] = parentsOf(first ? a : b);
+	return 0.5f * (handedDown(mother, other, parentsOf, known, steps - 1) + handedDown(father, other, parentsOf, known, steps - 1));
+}
+
 } // namespace
+
+float relatedness(const std::string& a, const std::string& b, const ParentsOf& parentsOf) {
+	if (a.empty() || b.empty() || a == b)
+		return 0;
+	std::unordered_map<std::string, int> known;
+	return std::min(1.0f, 2 * handedDown(a, b, parentsOf, known, 8));
+}
+
+float relatedness(const std::string& a, const std::string& b) {
+	if (a.empty() || b.empty() || a == b)
+		return 0;
+	// (kept until the lineage changes, as closeKin's answers; the
+	// generations behind each too)
+	static std::mutex guard;
+	static std::unordered_map<std::pair<std::string, std::string>, float, KinKeyHash> answers;
+	static std::unordered_map<std::string, int> known;
+	static unsigned int generation = (unsigned int)-1;
+	std::lock_guard<std::mutex> lock(guard);
+	if (generation != historyManager::lineageGeneration) {
+		answers.clear();
+		known.clear();
+		generation = historyManager::lineageGeneration;
+	}
+	auto key = a < b ? std::make_pair(a, b) : std::make_pair(b, a);
+	if (auto it = answers.find(key); it != answers.end())
+		return it->second;
+	const float r = std::min(1.0f, 2 * handedDown(
+											a, b, [](const std::string& m) {
+												if (!world.history->hasMoniker(m))
+													return std::pair<std::string, std::string>();
+												const monikerData& d = world.history->getMoniker(m);
+												return std::pair<std::string, std::string>(d.mother, d.father); }, known, 8));
+	answers.emplace(std::move(key), r);
+	return r;
+}
 
 namespace {
 
@@ -1069,6 +1217,11 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	}
 	std::string mumMon = world.history->findMoniker(mum->getGenome());
 	std::string dadMon = world.history->findMoniker(dad->getGenome());
+	// (with an egg or without: but not one it dislikes)
+	if (!why || Relationships::mateFactor(a, b) > 0.0f) {
+		HandHolding::mated(dynamic_cast<Agent*>(a), dynamic_cast<Agent*>(b));
+		HeartSign::mated(dynamic_cast<Agent*>(a), dynamic_cast<Agent*>(b));
+	}
 	if (why) {
 		fmt::print("* MATE {} and {}: no conception ({}; her fertile {} receptive {} stage {}, his fertile {} stage {})\n", mumMon, dadMon, why,
 			(int)mum->getFertile(), (int)mum->getReceptive(), (int)mum->getStage(), (int)dad->getFertile(), (int)dad->getStage());

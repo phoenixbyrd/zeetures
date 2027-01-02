@@ -115,6 +115,8 @@ void shimmer(RenderTarget* window, RenderTarget* world, float zoom, int camx, in
 // 2026-11-27: "build those weather effects on creatures") ----
 // how far in the spell is (0 to 1), and the world tick it ends
 float mixNow();
+// how hard the cold snap's frost is (0-1): ice gathers on the seas with it
+float frostNow();
 unsigned int spellEnds();
 // under the open sky there (rain, hail and snow reach it)
 bool openSky(float wx, float wy);
@@ -126,12 +128,20 @@ int stormOverRoomWind(int roomWind, float storm); // (the sum alone)
 float roomOpenness(Room* r);
 // each world tick: wetting and drying, cold, heat, hail, storms, huddling
 void tickCreatures();
+// how far in a storm is (a thunderstorm, torrential rain, or a wind storm):
+// 0-1, 0 in other weather; and whether a creature is where it would know:
+// under the open sky, in an open room, or near enough under it to hear
+float stormNow();
+float rainingNow(); // and how far in rain is, light or heavy, a storm's too
+bool knowsSky(Agent* creature);
 // how wet a creature is (0-1), and how it looks for it: 0 dry, 1 damp, 2
 // soaked (drawn darker: SkeletalCreature)
 float wetness(Agent* creature);
 int wetLook(Agent* creature);
 // the room's pull toward the weather's warmth or cold (World::tickClimate):
 // true and a target and a share of the gap a step, or false
+bool inBiodome(float x, float y);
+bool keepsItsClimate(Room* r); // (a biodome's: World::tickClimate)
 bool climatePull(Room* r, float& target, float& pull);
 // the weather's effect on a creature's walking pace (heat, and walking into
 // or with the wind), and on how far it sees (fog)

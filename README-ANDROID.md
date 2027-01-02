@@ -729,3 +729,61 @@ world intact; language picker (try Arabic: taps land where
 seen); pinch/swipe boundaries; protected world from Continue
 asks password; Back closes Tip; loading music respects
 settings; colour-blind marks; Choose a World copy/delete.
+
+## c2-android74: upstream v0.112.0-v0.113.0 merged; daily audit
+
+Daily upstream check 2027-01-02: 59 upstream commits
+(bf18d1ea..606b1a53, v0.112.0-v0.113.0) merged, no Android
+changes dropped. Highlights: the Bag of Holding (carry, copy,
+pack and send objects and eggs; Space view where things stay
+where left, with threads to like ones), creatures dance (nine
+dances), superstitions, childhood friends and relatives by
+relatedness, overall health, signs over creatures each with a
+Preferences box, picture effects (autumn leaves, light in the
+water, glow, snow settling by slope), Record a Clip up to two
+minutes, new texts/Help in 24 languages. Two merge conflicts,
+both kept both sides: Engine.cpp (upstream blitFinished finish
+pass plus Android hand-drawn-in-world-target) and
+.github/workflows/nightly.yml (kept out, token lacks workflow
+scope; fork creature-mind still cannot fast-forward and stays
+at 1276248f, android carries the merge).
+
+Audit fixes in this build: picture effects are opt-in on
+Android, not default-on -- they switch the whole renderer to
+SDL's GPU/Vulkan one, unproven on the phone, so the proven
+renderer stays default (Preferences > Display > Picture
+effects > Turn On When Zeetures Next Starts tries them;
+sharper-when-zoomed is hidden, Android zoom caps at 100%);
+the effects startup guard clears after 30 ticks anywhere, so
+Android killing the process at the world chooser does not mark
+them failed; the snow map is rechecked until found, so art
+extracting late no longer disables it for the session. The Bag
+of Holding is on the kit bar (upstream opened it only from the
+desktop menu/toolbar Android collapses); a still long-hold or
+scroll-cancel in its Space view no longer takes the thing into
+the Hand, and Space drags move things/pan instead of scrolling
+the kit. Right-to-left: scrollbar-strip test uses logical x,
+and the floating joystick pad draws under the thumb, not its
+mirror. Launcher: a protected world asks its password even on
+a Recents relaunch with a retained intent; new art extracts
+even when the game is relaunched directly after an update
+(cross-process lock, interrupted-swap recovery keeps the last
+good art); busy state survives recreation and Back stays put
+while installing/downloading; a downloaded update prompts
+Install/Later on a fresh open instead of auto-launching the
+installer, and Later clears it so a newer release can be
+offered. Deferred, named: world-switch relaunch still exits
+to Play, quit-save failure still silent, installer copy not
+staged/swapped, Eye View corner overlap, COB cache staleness,
+scroll re-decide latch. Note: rolling back to an older build
+after saving drops Bag contents from the save (older builds do
+not know the bag lines). Zero bugs is not claimed; the phone
+decides.
+
+Version 0.113.0-c2-android74, installs over c2-android73
+keeping worlds and data. Phone checks: install over with
+world intact; Bag on the kit bar (put in, Space view drag,
+long-hold does not take out); dances/superstitions/signs;
+picture effects still off by default, opt-in trial only if
+wanted (background/return, frame rate); protected world from
+Recents asks password; update prompt Later works.

@@ -104,8 +104,12 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 	**Jævn rulning** (Fil > Indstillinger > Skærm): visningen glider hen til steder og væsner i stedet for at springe.
 **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
 	**Billedhastighed for væsner** (Fil > Indstillinger > Skærm): hvor ofte væsnerne bevæger sig på skærmen. 5 i sekundet er det originale spil med spring fra stilling til stilling. Over det bevæger væsnerne sig jævnt mellem deres stillinger og tegnes 10, 15 (standard), 20, 30 eller 60 gange i sekundet. Verdenens andre objekter ændrer sig cirka 10 gange i sekundet, så en lavere hastighed passer bedre til dem. Alle racer har det.
-**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
-	**Billedhastighed for vejr** (Fil > Indstillinger > Skærm): hvor ofte regn, hagl, sne, støv og skyer bevæger sig på skærmen. Hvert billede (standard) er så jævnt, som skærmen tillader. 30, 20, 15, 12 eller 10 gange i sekundet flytter dem i trin, hvor de står stille imellem, tættere på den måde, væsnerne bevæger sig på. Hver verden har sit eget valg.
+**Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, clouds, and the shimmer of hot air move on screen. Every frame is as smooth as the screen allows; 30 (the default), 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
+	**Billedhastighed for vejr** (Fil > Indstillinger > Skærm): hvor ofte regn, hagl, sne, støv, skyer og den varme lufts flimren bevæger sig på skærmen. Hvert billede er så jævnt, som skærmen tillader. 30 (standard), 20, 15, 12 eller 10 gange i sekundet flytter dem i trin, hvor de står stille imellem, tættere på den måde, væsnerne bevæger sig på. Hver verden har sit eget valg.
+**Water light frame rate** (File > Preferences > Display): the same choices for the light that plays in the water (see [[Time, seasons, and weather]]). One choice for every world.
+	**Billedhastighed for lys i vandet** (Fil > Indstillinger > Skærm): de samme valg for lyset, der spiller i vandet (se [[Time, seasons, and weather]]). Ét valg for alle verdener.
+**Sharper when zoomed in** (File > Preferences > Display, under Picture effects): at 150%, 200%, and 300%, the world is enlarged with crisper edges instead of a soft blur, on graphics cards that can do it.
+	**Skarpere, når der er zoomet ind** (Fil > Indstillinger > Skærm, under Billedeffekter): ved 150%, 200% og 300% forstørres verdenen med skarpere kanter i stedet for en blød sløring, på grafikkort, der kan klare det.
 **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 	**Værktøjstip til objekter** (Fil > Indstillinger > Skærm): viser navnet på det, hånden hviler på.
 
@@ -208,8 +212,8 @@ Recording a clip
 	Optag et klip
 Help > Record a Clip films a few seconds of play and puts the clip on your Desktop, to show the people who make Zeetures what went wrong (or to show anybody anything). It is a moving picture (a GIF), which plays in any browser, and in a message on GitHub or Discord.
 	Hjælp > Optag et klip filmer nogle sekunders spil og lægger klippet på skrivebordet, så du kan vise folkene bag Zeetures, hvad der gik galt (eller vise hvem som helst hvad som helst). Det er et levende billede (en GIF), som kan afspilles i enhver browser og i en besked på GitHub eller Discord.
-**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after a minute.
-	**Optag:** tryk på **Start optagelse** eller F9. Vinduet går af vejen, og en rød prik med sekunderne vises yderst til højre på menulinjen. Tryk på F9 igen, eller klik på prikken, for at stoppe. Optagelsen stopper selv efter et minut.
+**Record:** press **Start recording**, or F9. The window steps out of the way, and a red dot with the seconds shows at the right end of the menu bar. Press F9 again, or click the dot, to stop. It stops by itself after two minutes.
+	**Optag:** tryk på **Start optagelse** eller F9. Vinduet går af vejen, og en rød prik med sekunderne vises yderst til højre på menulinjen. Tryk på F9 igen, eller klik på prikken, for at stoppe. Optagelsen stopper selv efter to minutter.
 **After it has happened:** tick **Always keep the last 30 seconds**, and Zeetures remembers what you have just seen, all the time. When something odd happens, press F10, or **Save the last 30 seconds**. It is off until you tick it, and uses some of the computer's memory (up to 160 MB, when the view moves a great deal); nothing is written until you save it.
 	**Når det er sket:** sæt flueben ved **Behold altid de sidste 30 sekunder**, så husker Zeetures hele tiden det, du lige har set. Når der sker noget mærkeligt, så tryk på F10 eller **Gem de sidste 30 sekunder**. Det er slået fra, indtil du sætter flueben, og bruger noget af computerens hukommelse (op til 160 MB, når visningen flytter sig meget). Der skrives intet, før du gemmer det.
 **Making the clip** takes a few seconds, while you play on. Long clips, and clips where the view moves all the time, are made smaller, so that they always fit in a report.
@@ -322,8 +326,8 @@ Favourites
 	**Hastighed:** hvor hurtigt verdenen går. Pilene ændrer den med 0,5, eller skriv et tal fra 0,5 til 10. En travl verden når måske ikke den hastighed, du beder om, og værktøjstippet siger, hvad den faktisk når.
 Special
 	Specielt
-The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
-	Medaljen fra [[Achievements Kit|Præstationskittet]] og derefter knapper, som verdenen låser op, mens du spiller. Hver vises, når den er låst op.
+The [[Bag of Holding]], the [[Breed Builder]], the [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
+	[[Bag of Holding|Den bundløse taske]], [[Breed Builder|Racebyggeren]], medaljen fra [[Achievements Kit|Præstationskittet]] og derefter knapper, som verdenen låser op, mens du spiller. Hver vises, når den er låst op.
 
 # The status bar and notices
 The status bar and notices
@@ -338,8 +342,8 @@ From left to right, along the foot of the window:
 	**Minimerede kits** som små knapper, der henter dem tilbage.
 **Notices,** newest on the right.
 	**Meddelelser,** nyeste til højre.
-**The selected creature's health:** a bar from skull to smile, for their weakest organ; it flashes while the creature is unconscious or an organ is failing. Beside it, their heart beats, faster with fright or effort.
-	**Det valgte væsens helbred:** en bjælke fra dødningehoved til smil for det svageste organ. Den blinker, mens væsnet er bevidstløst, eller et organ svigter. Ved siden af slår hjertet, hurtigere af skræk eller anstrengelse.
+**The selected creature's health:** a bar from skull to smile, for their overall health (see [[Health Kit]]); it flashes while the creature is unconscious or very poorly, or an organ is failing. Beside it, their heart beats, faster with fright or effort.
+	**Det valgte væsens helbred:** en bjælke fra dødningehoved til smil for det samlede helbred (se [[Health Kit]]). Den blinker, mens væsnet er bevidstløst eller har det meget dårligt, eller et organ svigter. Ved siden af slår hjertet, hurtigere af skræk eller anstrengelse.
 Notices
 	Meddelelser
 Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
@@ -378,12 +382,12 @@ Preferences
 	Indstillinger
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, the colour-blind colours and marks, and the tip of the day at launch are the same for every world.
 	Fil > Indstillinger samler indstillingerne i ét vindue i ni afsnit. Hver træder i kraft med det samme og huskes sammen med den verden, du spiller: hver verden har sine egne. En ny verden begynder med dem alle, som de er fra spillets side, medmindre du trykker på **Brug til nye verdener** nederst i vinduet: så begynder nye verdener med indstillingerne fra den verden, du er i (og »Brug standard« går tilbage til spillets egne). En verden lavet ud fra en basisverden får den verdens indstillinger. Uanset hvad kan vinduet Ny verden starte den med andre i stedet. **Kopiér til...** ved siden af giver indstillingerne fra den verden, du er i, til en anden verden eller til alle andre verdener. **Gem til en fil...** gemmer dem, inklusive taster, som en fil, du kan navngive og lægge hvor som helst (et drev til sikkerhedskopier eller en fil for hver person, der spiller). **Indlæs fra en fil...** giver dem til den verden, du er i, efter at have spurgt, og verdenen gemmes og åbnes igen med dem. Kun hvilken verden der åbnes ved start, opdateringerne, om ord følger med til alle verdener, farverne og tegnene til farveblinde og dagens tip ved start er ens for alle verdener.
-**Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-	**Skærm:** bogstaverne i verdenen (se [[Words and languages]]), billedhastigheden for væsner og vejr, jævn rulning, hvordan visningen følger et væsen (kun nær kanten eller med væsnet i midten), rullepaneler, farver og tegn til farveblinde (se [[Colour-blind colours and marks]]), værktøjstip til objekter, fuld skærm, værktøjslinjerne og deres tekst og dagens tip ved start.
+**Display:** the letters in the world (see [[Words and languages]]), the creature, weather, and water light frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, picture effects (see [[Time, seasons, and weather]]), colour-blind colours and marks (see [[Colour-blind colours and marks]]), tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
+	**Skærm:** bogstaverne i verdenen (se [[Words and languages]]), billedhastigheden for væsner, vejr og lys i vandet, jævn rulning, hvordan visningen følger et væsen (kun nær kanten eller med væsnet i midten), rullepaneler, billedeffekter (se [[Time, seasons, and weather]]), farver og tegn til farveblinde (se [[Colour-blind colours and marks]]), værktøjstip til objekter, fuld skærm, værktøjslinjerne og deres tekst og dagens tip ved start.
 **Sound:** ambient music, world sounds (machines, objects, and creatures' noises), and Bibble (creatures' speech): whether you hear each, and how loud.
 	**Lyd:** baggrundsmusik, verdenslyde (maskiner, objekter og væsnernes lyde) og Bibble (væsnernes tale): om du hører hver af dem, og hvor højt.
-**Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
-	**Væsner:** tale- og tankebobler; tegnene over dem, der deler en sværmbevidsthed; »Væsnets blik«: øjets låg (blinken; ingen blinken, kun hængende og lukkede ved søvn; eller altid åbne), om væsnet selv, dets egne bobler og dets navn i titlen vises, og størrelsen; om hovederne følger hånden, om nyfødte har mere levende farver (til, medmindre du fjerner fluebenet: babyer tegnes med dobbelt så mættede farver, indtil de bliver børn), om de tones af deres farvegener (til, medmindre du fjerner fluebenet; se [[Breeding and eggs]]), om babyer siger deres første ord, og om ord lyder lidt forkerte, mens de læres (se [[Talking to creatures]]); og om ord kan glemmes (se [[Learning to talk]]).
+**Creatures:** speech and thought bubbles; the small signs over creatures' heads (each kind has a box of its own); the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+	**Væsner:** tale- og tankebobler; de små tegn over væsnernes hoveder (hver slags har sit eget felt); »Væsnets blik«: øjets låg (blinken; ingen blinken, kun hængende og lukkede ved søvn; eller altid åbne), om væsnet selv, dets egne bobler og dets navn i titlen vises, og størrelsen; om hovederne følger hånden, om nyfødte har mere levende farver (til, medmindre du fjerner fluebenet: babyer tegnes med dobbelt så mættede farver, indtil de bliver børn), om de tones af deres farvegener (til, medmindre du fjerner fluebenet; se [[Breeding and eggs]]), om babyer siger deres første ord, og om ord lyder lidt forkerte, mens de læres (se [[Talking to creatures]]); og om ord kan glemmes (se [[Learning to talk]]).
 **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 	**Ord:** de ord, væsnerne lærer, og læremaskinerne viser. Se [[Words and languages]].
 **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), which species are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), whether creatures have quirks (see [[Quirks]]), whether coats have gifts and drawbacks (see [[Breeding and eggs]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
@@ -608,6 +612,8 @@ The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right,
 	**»Stay«** (bliv) beder et væsen om at stå stille, hvor det er, i cirka femten sekunder og se på det, det så på (dig, hvis det vendte sig for at se). Alle væsner, der følger de andre udsagnsord, følger lige så villigt »stay«, og en kildren eller et dask lærer dem det på samme måde. Et stærkt behov (smerte, frygt, sult) trækker dem stadig væk. Verbumcomputeren lærer dem det, efter spillets egne.
 **"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 	**»Fly«** (flyv) sender et væsen, der kan flyve, op (se [[Flying]]): til en siddeplads ikke langt væk eller, med navnet på en ting (»fly toy«), hen til den, hvis væsnet kan se den eller husker, hvor den er. **»Swim«** (svøm) sender et væsen til det nærmeste vand, det kan gå til, og ud i det for at svømme rundt et stykke tid; et, der allerede er i vandet, bliver ved med at svømme. Selv en begynder tager af sted, for sådan lærer den, men ikke et væsen, der er kommet til at frygte vandet, eller et, der er for træt. Væsnerne følger begge lige så villigt som »stay«, og kun mens det tilsvarende flueben er sat i Fil > Indstillinger > Verden: uden det udelader verbumcomputeren ordet, og ingen bruger det. Væsnerne siger også selv ordene, mens de flyver eller svømmer.
+**"Dance"** asks a creature to dance (see [[Dancing]]). No machine teaches this word. Say it to them while they are dancing, and they learn it soonest.
+	**»Dance«** (dans) beder et væsen om at danse (se [[Dancing]]). Ingen maskine underviser i dette ord. Sig det til et væsen, mens det danser, så lærer det ordet hurtigst.
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 	Et udsagnsord er et forslag, ikke en ordre. Om et væsen gør det, afhænger af:
 **Knowing the word,** and the instinct in their genes to follow it. Babies have the instinct for push, pull, come, get, rest, and eat; more follow as they grow. Grendels and ettins follow only the verbs their genomes have instincts for.
@@ -624,6 +630,8 @@ Answering them
 	Svar dem
 **Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
 	**Spørg, hvordan de har det.** Skriv en følelse med et spørgsmålstegn (»sleepy?« (søvnig), »Alice hungry?« (er Alice sulten)), og de fortæller, hvor stærkt de føler det: »no« (nej), »yes sleepy« (ja, søvnig) eller, fra mindst til mest, »very«, »really«, »seriously«, »intensely« eller »extremely sleepy« (meget, virkelig, alvorligt, intenst eller ekstremt søvnig). De kan kun bruge de ord, de kan, så et væsen uden de stærkere prøver med »very«. Et, der ikke kender ordet for følelsen, svarer »?«.
+**Ask why they feel it.** Type "why" and the feeling ("why sad", "Alice why hungry") and they tell you what made them feel so: "grendel hit me," "no food," "no norn." A thought bubble shows it in pictures, so even one with few words can answer. It is only ever something that happened to them in the last five minutes, or that is so now: what hit, frightened, or annoyed them, nothing to eat, drink, or play with in sight, no company, or too much of it. One who does not feel it says "no," and one who does not know why says only how they feel, with a question mark over their head.
+	**Spørg, hvorfor de har det sådan.** Skriv »why« (hvorfor) og følelsen, for eksempel »why sad« (hvorfor trist) eller »Alice why hungry« (Alice, hvorfor sulten), og de fortæller, hvad der fik dem til at føle sådan: »grendel hit me« (grendel slog mig), »no food« (ingen mad), »no norn« (ingen norn). En tankeboble viser det i billeder, så selv et væsen med få ord kan svare. Det er altid kun noget, der er sket for væsnet inden for de sidste fem minutter, eller som er sådan lige nu: hvad der slog, skræmte eller irriterede det, intet at spise, drikke eller lege med i syne, intet selskab eller for meget af det. Et væsen, der ikke har følelsen, siger »no« (nej), og et, der ikke ved hvorfor, siger kun, hvordan det har det, med et spørgsmålstegn over hovedet.
 When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 	Når et væsen siger, hvad det har brug for (»hungry« (sulten), »tired« (træt)), eller fortæller, hvor stærkt det føler det, eller fortæller grunden, når du spørger »why« (hvorfor), så svar inden for cirka femten sekunder ved at begynde med **then** (så): »then eat food« (så spis mad), »then rest« (så hvil). Det er stadig et forslag, men et, de har bedt om.
 **They weigh it more** than the same words said without "then."
@@ -776,6 +784,10 @@ A colony's own words
 	En kolonis egne ord
 **Words of their own.** An adolescent or older creature with no word for a thing may make one up in their own tongue, from their voice's sounds, such as "boba" for a dispenser. Others who hear it can learn it, like a name you teach (see [[Names of your own]]).
 	**Deres egne ord.** En teenager eller et ældre væsen, der ikke har et ord for en ting, kan finde på et på sit eget sprog, ud af lydene i sin stemme, for eksempel »boba« om en automat. Andre, der hører det, kan lære det, ligesom et navn, du lærer dem (se [[Names of your own]]).
+**The proper word wins.** Teach them the game's word for the thing, and the made-up one fades: your voice counts most, a teaching machine counts too, and other creatures' talk about half as much as yours. About three lessons stop them saying it, with a pause between them (the same word again at once counts a third), and about six wipe it out.
+	**Det rigtige ord vinder.** Lær dem spillets ord for tingen, så blegner det opfundne: din stemme tæller mest, en læremaskine tæller også, og andre væsners snak tæller omkring halvt så meget som din. Efter omkring tre lektioner med en pause imellem holder de op med at sige det opfundne ord (det samme ord igen lige efter tæller kun en tredjedel), og efter omkring seks er det helt glemt.
+**A creature that knows the proper word,** or nearly, makes up none for that thing, and takes up none from others.
+	**Et væsen, der kender det rigtige ord,** eller næsten gør, finder ikke på et for den ting og tager heller ikke et til sig fra andre.
 **They settle on one.** When a creature hears a name they already use, both drop their other names for that thing. So a crowd that talks together soon calls a thing by one name.
 	**De bliver enige om ét.** Når et væsen hører et navn, det allerede selv bruger, dropper begge deres andre navne for den ting. Så en flok, der snakker sammen, kalder snart en ting ved ét navn.
 **Places apart drift into dialects:** creatures that seldom meet keep different words for the same thing, until a lift or teleporter mixes them.
@@ -784,6 +796,8 @@ A colony's own words
 	**De unge holder sig til det mest brugte ord.** Babyer, børn og teenagere lader konkurrerende navne blegne dobbelt så hurtigt, som de voksne gør.
 The Mind Kit's Words page lists **the colony's own names for things,** with how many creatures use each and where most of them are.
 	Siden Ord i Sindskittet viser **koloniens egne navne for ting** med antallet af væsner, der bruger hvert navn, og hvor de fleste af dem er.
+**To stop it altogether,** untick **Creatures make up words of their own** in File > Preferences > Creatures. They make up none, and those they have go unsaid until you tick it again. Names you taught them yourself are not touched by any of this.
+	**Vil du slå det helt fra,** så fjern fluebenet ved **Væsner finder selv på ord** i Fil > Indstillinger > Væsner. Så finder de ikke på nogen, og dem, de har, siger de ikke, før du sætter fluebenet igen. Navne, du selv har lært dem, bliver ikke berørt af noget af dette.
 Mistakes and growing up
 	Fejl og opvækst
 **The young stretch words.** A child or adolescent with no word for a thing sometimes calls it by the word for a thing like it: "fruit" for food, "bug" for a critter.
@@ -832,8 +846,10 @@ Other signs
 	**Ansigter:** væsner viser vrede, kval, tilfredshed og resten, når de føler det. Nogle få racer fra udvidelser og dem, der er lavet til det første spil, har færre ansigtsudtryk.
 **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
 	**Nys og hoste:** de er syge. Se [[Illness and medicine]].
-**A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
-	**En bikagecelle over hovedet:** de deler en sværmbevidsthed, og hver sværm har sin egen farve. Cellen vokser frem, når et væsen slutter sig til, og lyser op, når en lærdom går videre mellem dem. Fjern fluebenet ved Fil > Indstillinger > Væsner > Tegn over sværmbevidstheder for at skjule dem.
+**A honeycomb cell over the head:** they share a hivemind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Hiveminds to hide them (the box is there once a breed with a hivemind is installed, or a creature in the world has one).
+	**En bikagecelle over hovedet:** de deler en sværmbevidsthed, og hver sværm har sin egen farve. Cellen vokser frem, når et væsen slutter sig til, og lyser op, når en lærdom går videre mellem dem. Fjern fluebenet ved Fil > Indstillinger > Væsner > Sværmbevidstheder for at skjule dem (feltet er der, når en race med sværmbevidsthed er installeret, eller et væsen i verdenen har en).
+**A heart over the head:** they have just mated. It bursts into little hearts, and is gone after three seconds. Untick File > Preferences > Creatures > Mating hearts to hide them, or Signs over creatures to hide every sign of this kind.
+	**Et hjerte over hovedet:** de har lige parret sig. Det brister i små hjerter og er væk efter tre sekunder. Fjern fluebenet ved Fil > Indstillinger > Væsner > Parringshjerter for at skjule dem, eller ved Tegn over væsner for at skjule alle tegn af den slags.
 
 # What creatures need
 What creatures need
@@ -934,6 +950,22 @@ Learning
 	**Af instinkt.** Generne giver svage første gæt, som erfaringen trumfer.
 **By fruit.** Creatures can learn that the volcano's fruit eases pain, and that rotten fruit hurts.
 	**Af frugt.** Væsner kan lære, at vulkanens frugt lindrer smerte, og at rådden frugt gør ondt.
+Superstitions
+	Overtro
+In 1948, the psychologist B. F. Skinner fed some pigeons by a clock, whatever they did. Most of them took to doing again and again what they had been at when the food came: one turned in circles, another swung its head. Creatures are like that, too. When something good happens, they may put it down to whatever they were doing just before: they pushed a toy, and the rain stopped. The more it seems to work, the surer they are, and the next time they want it, they go and do it again. As a rule, what they do has nothing to do with it.
+	I 1948 fodrede psykologen B. F. Skinner nogle duer efter et ur, uanset hvad de gjorde. De fleste af dem begyndte at gøre det, de havde været i gang med, da maden kom, igen og igen: en gik rundt i cirkler, en anden svingede med hovedet. Sådan er væsner også. Når der sker noget godt, giver de måske æren til det, de lavede lige før: de skubbede til et stykke legetøj, og regnen holdt op. Jo oftere det ser ud til at virke, jo sikrere bliver de, og næste gang de ønsker sig det, går de hen og gør det igen. Som regel har det, de gør, intet med sagen at gøre.
+**What it can be about:** the weather changing, morning coming, food turning up, a friend coming by, an enemy leaving, the hand coming or going, getting well, or a pain, a fright, or a lonely spell passing.
+	**Hvad det kan handle om:** at vejret slår om, at morgenen kommer, at mad dukker op, at en ven kommer forbi, at en fjende går, at hånden kommer eller går, at væsnet kommer sig, eller at en smerte, en forskrækkelse eller en ensom stund går over.
+**What they do for it:** push, pull, or stop a kind of thing, say what they need, fidget, or walk one way.
+	**Hvad de gør for det:** skubber, trækker eller stopper en bestemt slags ting, siger, hvad der mangler, piller ved noget eller går i en bestemt retning.
+**Doubt:** each time it does not work, they believe it a little less. The curious sometimes leave it out, to see what happens.
+	**Tvivl:** hver gang det ikke virker, tror de lidt mindre på det. De nysgerrige lader af og til være for at se, hvad der sker.
+**Others:** those who watch may try it for themselves, and creatures who do it together grow fonder of one another. So a family, or a whole colony, may come to share a habit, or none may.
+	**Andre:** de, der ser på, prøver det måske selv, og væsner, der gør det sammen, kommer til at holde mere af hinanden. Så en familie eller en hel koloni kan ende med at dele en vane, eller også gør ingen det.
+**Who takes to it:** the fearful and the superstitious most of all. It is in the genes, too, as the way "Sees signs".
+	**Hvem der er til den slags:** mest af alle de frygtsomme og de overtroiske. Det ligger også i generne som væremåden »Ser varsler«.
+What they come to believe is different in every world. The [[Mind Kit]]'s Learned page lists what a creature believes, and how sure they are.
+	Hvad de kommer til at tro på, er forskelligt fra verden til verden. Siden Lært i [[Mind Kit|Sindskittet]] viser, hvad et væsen tror på, og hvor sikkert det er i sin sag.
 Remembering places
 	At huske steder
 Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
@@ -1248,8 +1280,40 @@ Friends nearby ease fear and stress (as a familiar toy does while it is played w
 	Venner i nærheden dæmper frygt og stress (ligesom et velkendt stykke legetøj gør, mens der leges med det: se [[What creatures need]]). En mage, der er væk, bliver savnet.
 Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 	Mellem to, der ikke kan lide eller frygter hinanden, sker der ingen undfangelse. En afholdt partner gør den mere sandsynlig.
-Those raised together as children are less drawn to each other later.
-	De, der er vokset op sammen som børn, føler sig mindre tiltrukket af hinanden senere.
+Close family raised together are less drawn to each other later. Friends from childhood who are not related, or only distantly, are not.
+	Nær familie, der er vokset op sammen, føler sig mindre tiltrukket af hinanden senere. Det gælder ikke venner fra barndommen, der ikke er i familie eller kun er det fjernt.
+Childhood friends
+	Barndomsvenner
+Babies and children who have good times together become childhood friends. Playing with the same toy together about ten times does it, and meals eaten side by side, dances, and kindnesses count as well. So does simply keeping each other company, but that alone takes most of a childhood.
+	Babyer og børn, der har det godt sammen, bliver barndomsvenner. Det kræver, at de leger cirka ti gange sammen med det samme legetøj, og måltider side om side, danse og venlige handlinger tæller også med. Det gør det også bare at holde hinanden med selskab, men det alene tager det meste af en barndom.
+Childhood friends like each other more, and become friends more easily.
+	Barndomsvenner kan bedre lide hinanden og bliver lettere venner.
+It is for life. However long they are apart, they stay fond of each other, and they are glad to meet again.
+	Det er for livet. Uanset hvor længe de er fra hinanden, bliver de ved med at holde af hinanden, og de er glade for at mødes igen.
+A child does not make friends this way with someone they dislike or fear.
+	Et barn bliver ikke ven på denne måde med en, det ikke kan lide eller er bange for.
+Norns, grendels, and ettins can be childhood friends with one another. It takes them longer.
+	Norner, grendler og ettiner kan også blive barndomsvenner med hinanden. Det tager længere tid for dem.
+To see how far along two children are, point at one of them on the map in the [[Owner's Kit]]'s Relationships page.
+	Vil du se, hvor langt to børn er nået, så peg på et af dem på kortet på siden Relationer i [[Owner's Kit|Ejerkittet]].
+Family
+	Familie
+Relatives grow fond of each other by being together, and some of that stays when they are apart. Their time together as children counts for more, too. It is strongest between parents and their children and between brothers and sisters, about half as strong for grandparents, aunts, uncles, and half-siblings, a quarter for cousins, and less again for anyone more distant. To become friends, they still have to be good to each other, and being fond of close family never makes them likelier to mate.
+	Slægtninge kommer til at holde af hinanden ved at være sammen, og noget af det bliver, når de er fra hinanden. Også her tæller deres tid sammen som børn mere. Det er stærkest mellem forældre og deres børn og mellem søskende, cirka halvt så stærkt for bedsteforældre, tanter, onkler og halvsøskende, en fjerdedel for fætre og kusiner og endnu mindre for alle, der er fjernere i familie. For at blive venner skal de stadig være gode ved hinanden, og det at holde af nær familie gør dem aldrig mere tilbøjelige til at parre sig.
+Company, good and bad
+	Godt og dårligt selskab
+**Crowding:** friends crowd a creature half as much as strangers do, and those they dislike or fear twice as much. Loneliness is the other way about: a friend's company eases it most, and an enemy's hardly at all.
+	**Trængsel:** venner får et væsen til at føle sig halvt så trængt som fremmede gør, og dem, det ikke kan lide eller frygter, dobbelt så trængt. Med ensomhed er det omvendt: en vens selskab lindrer den mest og en fjendes næsten ikke.
+**Hit or walk away:** with someone they dislike close by, the hot-tempered and bold are likelier to hit, and the timid and even-tempered to leave.
+	**Slå eller gå:** når en, de ikke kan lide, er tæt på, er de hidsige og dristige mere tilbøjelige til at slå, og de frygtsomme og ligevægtige til at gå.
+**Taking sides:** creatures notice who has friends nearby. They learn from it, too: what goes well with friends about, and what goes badly when they are outnumbered. When a friend hits somebody, they may join in, unless they like the one who was hit. One with no friends about is an easier mark.
+	**At tage parti:** væsner lægger mærke til, hvem der har venner i nærheden. De lærer også af det: hvad der går godt, når der er venner omkring dem, og hvad der går galt, når de er i undertal. Når en ven slår nogen, blander de sig måske, medmindre de kan lide den, der blev slået. Den, der ingen venner har omkring sig, er et lettere offer.
+**Making peace:** a dislike slowly wears off in two who spend time near each other without harm, unless one of them holds grudges.
+	**At slutte fred:** en uvilje fortager sig langsomt hos to, der er i nærheden af hinanden uden at gøre hinanden fortræd, medmindre en af dem bærer nag.
+Friends of another kind
+	Venner af en anden slags
+Norns, grendels, and ettins can become friends with one another, but it takes longer. Time together in peace brings them some of the way, more quickly for the sociable, and for those with more of the way "Open to other kinds" in their genes. To become friends, they have to be good to each other.
+	Norner, grendler og ettiner kan blive venner med hinanden, men det tager længere tid. Fredelig tid sammen bringer dem et stykke af vejen, hurtigere for de selskabelige og for dem, der har mere af væremåden »Åben over for andre slags« i generne. For at blive venner må de være gode ved hinanden.
 Kindness
 	Venlighed
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
@@ -1264,12 +1328,70 @@ They let go at the edge of danger, when they come apart, and once they have arri
 	De giver slip ved kanten af en fare, når de kommer fra hinanden, og når de er nået frem.
 Babies are led, but lead nobody.
 	Babyer bliver ført, men fører ingen.
+Two mates join hands when they kiss, and stay so for a little while afterwards, longer the fonder they are.
+	To mager tager hinanden i hånden, når de kysser, og bliver stående sådan en lille stund bagefter, længere, jo mere de holder af hinanden.
 To stop it, untick "Creatures hold hands" in File > Preferences > World.
 	Vil du stoppe det, så fjern fluebenet ved »Væsner holder i hånd« i Fil > Indstillinger > Verden.
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
 	De husker også dig. En kildren, et »yes« (ja) eller mad, du har givet, får væsnet til at holde mere af hånden. Et dask eller et »no« (nej) trækker fra og efterlader frygt. De lærer hånden at kende, når den er nær dem (ikke mens den er usynlig). Et væsen, der blev præget på den som baby, lader aldrig det blegne.
 The [[Owner's Kit]]'s Relationships page shows it all as a map and a list. The [[Observation Kit]]'s Popularity page ranks everyone by how they feel about you.
 	Siden Relationer i [[Owner's Kit|Ejerkittet]] viser det hele som et kort og en liste. Siden Popularitet i [[Observation Kit|Observationskittet]] rangordner alle efter, hvad de føler for dig.
+
+# Dancing
+Dancing
+	Dans
+Creatures dance. Each dance keeps the same time as every other, so those who dance together are in step, and anyone can be seen learning: a beginner is a little behind the beat, and babies are half a beat behind.
+	Væsner danser. Alle danse har den samme takt, så de, der danser sammen, følges ad, og man kan se, hvem der stadig er ved at lære det: en begynder er lidt efter takten, og babyer er et halvt slag bagefter.
+What makes them dance
+	Hvad der får dem til at danse
+**Music.** A drum, guitar, or horn played near them, by another creature or by you. They dance more readily to your playing if they like you. For ettins, a machine at work is music too.
+	**Musik.** En tromme, en guitar eller et horn, der spilles på i nærheden, af et andet væsen eller af dig. De danser hellere til dit spil, hvis de kan lide dig. For ettiner er en maskine i gang også musik.
+**Others dancing.** It spreads, most of all among friends. The young copy whoever is near.
+	**Andre, der danser.** Det smitter, mest af alt blandt venner. Ungerne efterligner dem, der er i nærheden.
+**Good news.** A child hatches, a mate or friend comes back after a long time away, or there is food at last after great hunger.
+	**Gode nyheder.** Et barn klækkes, en mage eller ven kommer tilbage efter lang tid, eller der er endelig mad efter stor sult.
+**Time on their hands.** One who is bored and full of energy may dance alone, now and then.
+	**Tid til overs.** Et væsen, der keder sig og er fuldt af energi, kan finde på at danse alene en gang imellem.
+**Courting.** One beside a creature they are drawn to, most of all at dusk and after dark.
+	**Kurmageri.** Ved siden af et væsen, de er tiltrukket af, mest af alt i skumringen og efter mørkets frembrud.
+**Rain,** if they are out in it.
+	**Regn,** hvis de er ude i den.
+**Being asked.** Say "dance" to one who knows the word. Whether they do depends on how they feel, and how they feel about you; one who will not says "no." "No dance" stops them, and so does telling them to do something else.
+	**En opfordring.** Sig »dance« (dans) til et væsen, der kender ordet. Om det gør det, afhænger af, hvordan det har det, og hvad det synes om dig; et, der ikke vil, siger »no« (nej). »No dance« (ikke danse) får væsnet til at holde op, og det gør det også, hvis du beder det om at gøre noget andet.
+Pain, fear, hunger, tiredness, anger, and grief keep a creature from dancing. The shy may only tap a foot until others join in.
+	Smerte, frygt, sult, træthed, vrede og sorg afholder et væsen fra at danse. De generte vipper måske kun med foden, til andre er med.
+The dances
+	Dansene
+**The bop, the high kicks, and the twirl** are for every day. Each norn is born with a liking for one of them.
+	**Bop, de høje spark og piruetten** er til hverdag. Hver norn er født med en forkærlighed for en af dem.
+**The stomp** is the grendels' own, and **the clockwork** the ettins'.
+	**Trampedansen** er grendlernes egen, og **urværket** er ettinernes.
+**The jump for joy** is for good news.
+	**Glædesspringet** er til gode nyheder.
+**The slow dance** is for two who are drawn to each other, hand in hand.
+	**Den langsomme dans** er for to, der er tiltrukket af hinanden, hånd i hånd.
+**The conga** starts when three or more are dancing close together. Others may join at the end, and at a wall the whole line turns about.
+	**Congaen** begynder, når tre eller flere danser tæt sammen. Andre kan slutte sig til bagest, og ved en væg vender hele rækken om.
+**The rain dance** is for the rain.
+	**Regndansen** er til regnen.
+The young learn the dances they see most, so a family, or a place, comes to have its own. A norn child raised among grendels may grow up doing the stomp. What each creature likes best is shown in the [[Health Kit]].
+	Ungerne lærer de danse, de ser mest, så en familie eller et sted får med tiden sin egen. Et nornbarn, der vokser op blandt grendler, kan ende med at danse trampedansen. Hvad hvert væsen bedst kan lide at danse, kan ses i [[Health Kit|Sundhedskittet]].
+What dancing does
+	Hvad dans gør
+**For the dancer:** they are less bored, less stressed, and warmer, and less lonely in company. They also grow tired and hungry, and sleep better afterwards.
+	**For den, der danser:** væsnet keder sig mindre, er mindre stresset, får varmen og er mindre ensomt i selskab. Det bliver også træt og sultent og sover bedre bagefter.
+**For those who dance together:** they grow closer, and a quarrel may be mended.
+	**For dem, der danser sammen:** de kommer hinanden nærmere, og et skænderi kan blive glemt.
+**For those who watch:** they are cheered a little, and drawn to a good dancer.
+	**For dem, der ser på:** de bliver lidt gladere og føler sig tiltrukket af en god danser.
+**It is not always welcome.** Stamping feet wake light sleepers nearby. The bad-tempered are annoyed by it when they are tired or cross. A creature who sees their mate in a slow dance with somebody else is jealous. And the stomp frightens norns who did not grow up with it.
+	**Det er ikke altid velkomment.** Trampende fødder vækker dem i nærheden, der sover let. De hidsige bliver irriterede over det, når de er trætte eller i dårligt humør. Et væsen, der ser sin mage i en langsom dans med en anden, bliver jaloux. Og trampedansen skræmmer norner, der ikke er vokset op med den.
+How much they like to
+	Hvor godt de kan lide det
+Liking to dance is in the genes, and children take after their parents. In the [[Breed Builder]] you can set it for a breed, from never to strongly.
+	Lysten til at danse ligger i generne, og børn ligner deres forældre. I [[Breed Builder|Racebyggeren]] kan du indstille den for en race, fra »Aldrig« til »Stærkt«.
+To stop all dancing, untick "Creatures dance" in File > Preferences > World.
+	Vil du stoppe al dans, så fjern fluebenet ved »Væsner danser« i Fil > Indstillinger > Verden.
 
 # Growing up and growing old
 Growing up and growing old
@@ -1364,8 +1486,10 @@ Sleep and rest
 	Søvn og hvile
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 	Søvnigheden vokser i mørke og med tiden, og kun søvn kurerer den. Trætheden kommer af anstrengelse, og hvile kurerer den. Et væsen bliver ikke ved med at sove, hvis det er for sultent, eller i vand, medmindre det kan ånde i det, som Frog Norns og voksne MerNorns kan.
-Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
-	De fleste sover om natten, når dagslyset forsvinder udenfor. De, der sover, hører ingenting, så tal til dem, når de er vågne.
+Most sleep at night, when outdoor light goes. The sleeping do not hear you speak, so speak to them once they are awake.
+	De fleste sover om natten, når dagslyset forsvinder udenfor. De, der sover, hører ikke, at du taler, så tal til dem, når de er vågne.
+**Loud toys wake them.** A drum, guitar, horn, or gong, played by you or by another creature, wakes those asleep close by, and the louder and nearer, the sooner. A light sleeper wakes at a note or two; one who is worn out sleeps through several. Being woken frightens them a little, the shy most, and makes them cross, the hot-tempered and those who still needed their sleep most of all. They think a little less of whoever did it, and that may be you.
+	**Larmende legetøj vækker dem.** En tromme, en guitar, et horn eller en gong, som du eller et andet væsen spiller på, vækker dem, der sover tæt ved, og jo højere og nærmere, desto før. En, der sover let, vågner efter en tone eller to; en, der er udmattet, sover fra adskillige. At blive vækket skræmmer dem lidt, mest de generte, og giver dem dårligt humør, mest af alt de hidsige og dem, der stadig trængte til deres søvn. De synes lidt dårligere om den, der gjorde det, og det kan være dig.
 Dreams
 	Drømme
 A creature dreams of their own day, and of nothing they have not lived. They remember a dozen of the day's moments, the strongest kept: a word they learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
@@ -1764,14 +1888,18 @@ A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms,
 	En ny verden begynder om foråret. Lyset udendørs følger døgnet, og rum med lamper, huler og bygninger har deres eget.
 After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go. To have none of these lights, untick **Lights after dark** in File > Preferences > World, under Weather (each world keeps its own choice).
 	Efter mørkets frembrud giver nogle ting deres eget lys: glødebillerne, templets fyrfade, de blafrende lamper over laboratoriets bassin, vulkanens flamme, når den bryder ud, teleporterne, når de stråler nogen væk, vandmændene og hulesvampens hatte. Et væsen, som lynet har efterladt glødende, lyser mørket op omkring sig, hvor det går. Vil du ikke have nogen af disse lys, så fjern fluebenet ved **Lys i mørket** i Fil > Indstillinger > Verden, under Vejr (hver verden har sit eget valg).
+On graphics cards that can draw them, sunlight also plays over the seabed: rosy and slanting from the east at dawn, white and steep at midday, amber from the west at dusk, and faint and silver by moonlight. The weather reaches it too: clouds hide its rays, rain rings the surface, a thunderstorm or a windstorm makes it restless, fog and snow make it faint and slow, ice all but stills it, and a heatwave makes it bright and lazy. Lava, flames, and lamps spill a soft glow around them. These, and the leaves of autumn, each have a tick in File > Preferences > Display, under **Picture effects**.
+	På grafikkort, der kan tegne det, spiller sollyset også hen over havbunden: rosa og skråt fra øst ved daggry, hvidt og stejlt midt på dagen, ravgult fra vest i skumringen og svagt og sølvfarvet i måneskin. Vejret når også derned: skyer skjuler strålerne, regn slår ringe i overfladen, tordenvejr eller stormvejr gør lyset uroligt, tåge og sne gør det svagt og langsomt, is får det næsten til at stå stille, og en hedebølge gør det klart og dovent. Lava, flammer og lamper kaster et blødt skær omkring sig. Disse effekter og efterårets blade har hver sit flueben i Fil > Indstillinger > Skærm, under **Billedeffekter**.
+On the same cards, snow in Creatures 2's own world settles where it would: on ledges, slopes, roofs, and boughs, and on what stands outdoors, but not under what overhangs them. It deepens the longer it falls and melts again afterwards. For snow along the ground only, untick **Snow settles where it would** there.
+	På de samme kort lægger sneen i Creatures 2's egen verden sig, hvor den ville: på afsatser, skråninger, tage og grene og på det, der står udendørs, men ikke under det, der rager ud over dem. Den bliver dybere, jo længere det sner, og smelter igen bagefter. Vil du kun have sne på jorden, så fjern fluebenet ved **Sneen lægger sig, hvor den ville** samme sted.
 What the seasons do
 	Hvad årstiderne gør
 **Spring** is the breeding season, and bushes blossom.
 	**Forår** er parringstiden, og buskene blomstrer.
 **Summer** is for play: creatures explore more, the young most of all.
 	**Sommer** er til leg: væsnerne udforsker mere, mest af alle de unge.
-**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten.
-	**Efterår** giver den bedste høst. Væsnerne føler sig mere sultne, end de er, og feder sig op.
+**Autumn** brings the best crops. Creatures feel hungrier than they are, and fatten. The leaves turn gold, orange, and russet over its first days, and stay brown until spring.
+	**Efterår** giver den bedste høst. Væsnerne føler sig mere sultne, end de er, og feder sig op. Bladene bliver gyldne, orange og rødbrune i løbet af de første dage og forbliver brune til foråret.
 **Winter** makes them sleepier and lonelier. They breed less, save their strength, and keep warm in company.
 	**Vinter** gør dem mere søvnige og ensomme. De får færre unger, sparer på kræfterne og holder varmen i selskab.
 Each effect is stronger or weaker with the creature's own inherited rhythm and their age: breeding matters to the grown, company to the young and old, rest to the old, and play to the young.
@@ -1982,8 +2110,8 @@ A rule begins with who it is for:
 	**others:** et hvilket som helst væsen, der ikke er af racen. Kun i Racebyggeren.
 **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
 	**any, norn, grendel, ettin:** et hvilket som helst væsen eller et af den art. En enkelt slags grendel er grendel.bulbous, grendel.boney eller grendel.grouchy.
-**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
-	**any.** og en væremåde, for eksempel any.egg-thief: væsner med den væremåde i generne, uanset deres art (se [[Grendel and ettin personalities]]). Reglen er lige så stærk, som væremåden er i hvert af dem. Væremåderne: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver og grendel-shy.
+**any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense, and open-kinds.
+	**any.** og en væremåde, for eksempel any.egg-thief: væsner med den væremåde i generne, uanset deres art (se [[Grendel and ettin personalities]]). Reglen er lige så stærk, som væremåden er i hvert af dem. Væremåderne: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, grendel-shy, machine-minder, company-sense, sign-sense og open-kinds.
 **:female** or **:male** after it: that sex alone, as in breed:female.
 	**:female** eller **:male** efter det: kun det ene køn, som i breed:female.
 **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
@@ -2350,8 +2478,6 @@ Weather starts ticked and the others unticked, and each world remembers how you 
 	Vejr har flueben fra start og de andre ikke, og hver verden husker, hvordan du efterlader dem. Uden flueben ved Objekter viser nogle få steder rummet, som det er malet, hvor der normalt står et objekt foran.
 Click a small photo to see it, and Delete to remove it.
 	Klik på et lille foto for at se det, og på Slet for at fjerne det.
-Family
-	Familie
 A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 	Et stamtræ med fotos, levende og døde: alle aner over væsnet, som verdenens optegnelser rækker til, en række for hver generation, og alle efterkommere nedenunder. Ved siden af væsnet står dets brødre og søstre og dets mager. Hvert kort fortæller, hvordan de er i familie, og de døde vises med den alder, de døde i. Et væsen, der er i familie på mere end en måde (når fætre og kusiner får unger sammen), har ét kort, som nævner alle måder; hold musen over det for at se dem alle.
 **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
@@ -2412,8 +2538,8 @@ How a creature's body is, and what to do about it.
 	Hvordan et væsens krop har det, og hvad du kan gøre ved det.
 Fitness
 	Form
-**Overall health:** the health of their weakest organ, the one most likely to kill them if it fails. Rest the pointer on it for how many organs they have and the organs' average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
-	**Samlet helbred:** helbredet for det svageste organ, det, der mest sandsynligt slår væsnet ihjel, hvis det svigter. Lad markøren hvile på det for at se, hvor mange organer væsnet har, og organernes gennemsnit; nedenunder står det organ, der holder det tilbage. Alle organer slides med alderen, så de er alle lavere hos et gammelt væsen, mest huden; det er ikke en sygdom. Se [[Illness and medicine]], Organer.
+**Overall health:** the average of all their organs, less what ails them now: up to 15% for each illness (the less, the more antibodies they have) and 10% for each need at the full, such as hunger or pain. Sex drive does not count. Beneath it is the sum, and their weakest organ: one that gives out altogether kills them, however well the rest are. An organ can mend after harm, but only as far as the lasting harm allows; what is lost for good does not grow back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
+	**Samlet helbred:** gennemsnittet af alle organer minus det, der fejler væsnet lige nu: op til 15% for hver sygdom (mindre, jo flere antistoffer det har) og 10% for hvert behov, der er på maks., såsom sult eller smerte. Parringslyst tæller ikke med. Nedenunder står regnestykket og det svageste organ: giver et organ helt op, dør væsnet, uanset hvor godt de andre har det. Et organ kan komme sig efter en skade, men kun så langt, som den varige skade tillader; det, der er tabt for altid, vokser ikke ud igen. Alle organer slides med alderen, så de er alle lavere hos et gammelt væsen, mest huden; det er ikke en sygdom. Se [[Illness and medicine]], Organer.
 **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 	**Kropstemperatur, puls og livsfase.** De to første tegner de seneste to minutter som en streg, mens siden er åben. Klik på temperaturen for at skifte mellem Celsius og Fahrenheit.
 **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
@@ -2568,6 +2694,10 @@ Learned
 	Lært
 Everything they have tried, kind by kind: what they expect from each action, against its usual result. Green is better and red worse; the larger the dot, the more often they have done it. Food, fruit, and drink come first, then the kinds they have the most to do with; scroll down for the rest. Names in pink, at the end, are creatures they know one by one. A ring around a dot is your own part in it: green if you have tickled them for it, red if you have slapped them.
 	Alt, væsnet har prøvet, slags for slags: hvad det forventer af hver handling sammenlignet med handlingens sædvanlige udfald. Grøn er bedre og rød værre; jo større prikken er, jo oftere har det gjort det. Mad, frugt og drikke kommer først, så de slags, det har mest at gøre med; rul ned for resten. Navne i lyserødt til sidst er væsner, det kender enkeltvis. En ring om en prik er din egen del i det: grøn, hvis du har kildet det for det, rød, hvis du har givet det et dask.
+Rest the pointer on a dot for more: which needs it eases or raises, and, if they have learned it, what they expect when outnumbered, when even, and with friends near.
+	Hold markøren over en prik for at se mere: hvilke behov det dæmper eller øger, og, hvis væsnet har lært det, hvad det venter sig i undertal, når det står lige, og med venner i nærheden.
+Above the table, for a creature with any, is **Superstitions**: what they believe brings something about, how sure they are, and how many others think the same. See [[How creatures learn and choose]].
+	Har et væsen den slags forestillinger, står **Overtro** over tabellen: hvad det tror får noget til at ske, hvor sikkert det er i sin sag, og hvor mange andre der tror det samme. Se [[How creatures learn and choose]].
 Genes
 	Gener
 Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
@@ -2586,8 +2716,8 @@ Words
 	**Ord under indlæring,** med hvor langt væsnet er nået.
 How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 	Hvordan væsnet lærer at tale (se [[Learning to talk]]): hvor lange dets sætninger kan være, ord, det har forvekslet eller er usikkert på, ord, det kender lyden af, men ikke betydningen af, ord, det husker hele livet, ord, der er glemt, men hurtigt vender tilbage, og koloniens egne navne for ting.
-**Names of their own,** which you or others taught them. See [[Names of your own]].
-	**Egne navne,** som du eller andre har lært væsnet. Se [[Names of your own]].
+**Names of their own,** which you or others taught them. See [[Names of your own]]. **Forget** beside a name makes them forget it at once.
+	**Egne navne,** som du eller andre har lært væsnet. Se [[Names of your own]]. **Lad det glemme** ved siden af et navn får væsnet til at glemme det med det samme.
 
 # Observation Kit
 Observation Kit
@@ -2729,6 +2859,48 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 	**Hvem har brug for det nu:** for alt, der dækker et behov (mad stiller for eksempel sulten), ses det her, hvilke væsner der har mest brug for det lige nu, ved navn, og hvor mange de er. Bliver den ting, du analyserer, spist eller fjernet, skifter siden til en anden af samme slags, eller den siger, at der ikke er flere tilbage.
 
+# Bag of Holding
+Bag of Holding
+	Den bundløse taske
+A bag that is bigger inside than out, for carrying objects and eggs anywhere. It is the first button of the Special toolbar. Each world has its own.
+	En taske, der er større indeni end udenpå, så du kan tage objekter og æg med overalt. Det er den første knap på værktøjslinjen Specielt. Hver verden har sin egen.
+**Put something in:** pick it up with the hand, then click inside the bag's window, or right-click the bag on the toolbar. Or press the right button on it, hold, and drag it into the window.
+	**Læg noget i:** saml det op med hånden, og klik så inde i taskens vindue, eller højreklik på tasken på værktøjslinjen. Eller tryk på højre museknap på tingen, hold knappen nede, og træk tingen ind i vinduet.
+**Take something out:** double-click it, or drag it out past the window's edge, and it is in your hand.
+	**Tag noget ud:** dobbeltklik på det, eller træk det ud over vinduets kant, så er det i din hånd.
+**Time stands still in the bag.** Food does not rot, and eggs do not grow.
+	**Tiden står stille i tasken.** Mad rådner ikke, og æg vokser ikke.
+**What goes in:** anything the hand can carry. Creatures, lifts, doors, vehicles, scenery, and fixed machines do not.
+	**Hvad der kan komme i:** alt, hvad hånden kan bære. Væsner, elevatorer, døre, fartøjer, kulisser og faste maskiner kan ikke.
+**Duplicate** makes another just like it.
+	**Duplikér** laver en til, der er præcis magen til.
+**Twin** copies an egg. The two who hatch are identical twins: the same genes, but each with their own name and life.
+	**Tvilling** kopierer et æg. De to, der klækkes, er enæggede tvillinger: de samme gener, men hver med sit eget navn og liv.
+**Sibling** makes another egg of the same parents, with their genes mixed afresh. This world must still have both parents' genes.
+	**Søskende** laver endnu et æg fra de samme forældre, med deres gener blandet på ny. Denne verden skal stadig have begge forældres gener.
+**How things are shown:** as tiles, as small tiles (the pictures alone, to fit more in), or as a list with each thing's kind and what it does. An egg's parents are named there too. Sort them in your own order, by name, by the newest, or by what you have most of. The bag keeps to your choice in every world.
+	**Hvordan tingene vises:** som fliser, som små fliser (kun billederne, så der er plads til flere) eller som en liste med hver tings slags og virkning. Der står også, hvem et ægs forældre er. Sortér dem i din egen orden, efter navn, med de nyeste først eller efter det, du har flest af. Tasken holder sig til dit valg i alle verdener.
+**Space** is a black space with room for everything, where each thing stays where you leave it. Drag things about in it, drag the space itself to look around, and zoom with the mouse wheel. **Show everything** brings all of it into view.
+	**Rummet** er et sort rum med plads til alt, hvor hver ting bliver, hvor du lægger den. Træk tingene rundt i det, træk i selve rummet for at se dig omkring, og zoom med musehjulet. **Vis alt** får det hele med i visningen.
+**Threads:** in Space, click a thing to see what is like it, and why. A yellow thread joins things of the same kind, a green one those that do the same for creatures, and a pink one eggs of the same parents. **Alike by** keeps to one of these. **Gather these** brings them together round the one you clicked, and **Put them back** returns them.
+	**Tråde:** klik på en ting i Rummet for at se, hvad der ligner den, og hvorfor. En gul tråd forbinder ting af samme slags, en grøn forbinder dem, der gør det samme for væsner, og en lyserød forbinder æg fra de samme forældre. **Lighed** holder sig til en af disse. **Saml disse** samler dem rundt om den, du klikkede på, og **Læg dem tilbage** flytter dem tilbage igen.
+**Your own order:** drag a thing onto another to put it there.
+	**Din egen orden:** træk en ting hen på en anden for at lægge den dér.
+**Pockets** are parts of the bag with names of your own, such as Nursery or Picnic. Choose a thing and click **Put in a pocket...**, or group the bag by pocket and drag things onto a pocket's name. With the bag grouped by pocket, what the hand holds goes into the pocket you click in. The **...** beside a pocket's name pours out, sends, packs, renames, moves, or removes it. What was in a pocket you remove stays in the bag.
+	**Lommer** er dele af tasken med navne, du selv finder på, såsom Børnestue eller Skovtur. Vælg en ting, og klik på **Læg i en lomme...**, eller gruppér tasken efter lomme, og træk ting hen på en lommes navn. Når tasken er grupperet efter lomme, kommer det, hånden holder, i den lomme, du klikker i. Med **...** ved siden af en lommes navn kan du hælde lommen ud, sende, pakke, omdøbe, flytte eller fjerne den. Det, der var i en lomme, du fjerner, bliver i tasken.
+**Group by** puts things under headings: by pocket, by kind, or by the add-on they came from. Click a heading to fold it away.
+	**Gruppér efter** sætter tingene under overskrifter: efter lomme, efter slags eller efter den udvidelse, de kom fra. Klik på en overskrift for at folde den sammen.
+**Search** finds things by name, kind, pocket, add-on, what they do, or an egg's parents. With nothing chosen, Pour out, Send, and Pack then take only what was found.
+	**Søgning** finder ting efter navn, slags, lomme, udvidelse, hvad de gør, eller et ægs forældre. Når intet er valgt, tager Hæld ud, Send og Pak så kun det, der blev fundet.
+**Pour out** empties the bag, in the middle of the view or at one of your favourite places. Choose something first to pour out only that.
+	**Hæld ud** tømmer tasken, midt i visningen eller på et af dine favoritsteder. Vælg noget først for kun at hælde det ud.
+**Send to a world** moves things to the bag of another world of yours. They are there when you next open it, in pockets of the same names.
+	**Send til en verden** flytter ting til tasken i en anden af dine verdener. De er der, næste gang du åbner den, i lommer med de samme navne.
+**Sets:** pack what is in the bag as a set with a name, such as a picnic or a nursery, and the Sets page puts a copy of all of it in the bag as often as you like.
+	**Sæt:** pak det, der er i tasken, som et sæt med et navn, såsom en skovtur eller en børnestue, så lægger siden Sæt en kopi af det hele i tasken, så tit du vil.
+An object from an add-on brings its add-on with it. If you have since removed the add-on, it cannot come out until you add it again.
+	Et objekt fra en udvidelse tager sin udvidelse med. Har du fjernet udvidelsen siden, kan objektet ikke komme ud, før du tilføjer den igen.
+
 # Achievements Kit
 Achievements Kit
 	Præstationskit
@@ -2854,7 +3026,7 @@ Bonds and care:
 	**Helbreder.** Helbrederen opsøger de syge, de sårede, de unge og de gamle, trøster dem og bringer dem mad eller den helbredende frugt, når helbrederen ved, hvad den gør. Helbrederens berøring lindrer smerte og kurerer nu og da en sygdom. (Det er ikke lynets evne Helbredende berøring, som kurerer de syge tæt ved.) Når man plejer de syge, smittes man nu og da selv. Hvem det plejer: alle slags eller helbrederens egen slags. Berøringen: helbreder eller trøster kun.
 **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. Guarding wears them out: they tire and hunger sooner, and fights hurt them more. Whose young: their own kind's, or every kind's. Between times: the guardian keeps near the young, or goes their own way.
 	**Vogter.** Den, der gør en baby eller et barn fortræd, bærer en duft i et halvt minut, og vogteren går efter synderen og slår løs, uanset størrelsen. At holde vagt slider: væsnet bliver hurtigere træt og sulten, og slagsmål gør mere ondt. Hvis unger: vogterens egen slags eller alle slags. Ind imellem: vogteren holder sig nær de unge eller går sine egne veje.
-**Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
+**Hivemind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hivemind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. They share pain as well: when one of the hive is hurt, those near them feel a little of it. Reach: within their members' scent, or the whole world. A kiss brings in: their own kind, or any kind.
 	**Sværmbevidsthed.** Væsnet begynder en sværm, og væsnerne i en sværm lærer af hinandens oplevelser uden at se dem: når et finder ud af, at en slags mad stiller sulten, begynder de andre at forvente det samme, og når et bliver såret af noget, bliver de andre på vagt over for det. Et kys mellem et medlem og et væsen uden sværm henter det væsen ind med den tid, sværmbevidstheden har tilbage, og går den i arv, bliver en familie til én sværm. To sværme smelter aldrig sammen. Listen »Gælder nu« nævner, hvis sværm det er, og en bikagecelle vises over hovedet på hver af dem i sværmens egen farve. Smerten deles også: når en i sværmen bliver såret, mærker dem i nærheden lidt af det. Rækkevidde: så langt medlemmernes duft når, eller hele verdenen. Et kys optager: væsnets egen slags eller alle slags.
 Assimilation
 	Assimilering
@@ -3182,8 +3354,8 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 	Zeetures virker med version 8.3 af Borg Norns og ingen anden. En ældre version bliver ikke installeret: en meddelelse fortæller det, med et link til den nyeste. Havde du allerede en, slås den fra, med samme meddelelse, og der klækkes ikke flere fra den, men dine levende Borg Norns forbliver, som de er. Installér version 8.3, så bliver de alle bragt op til den, i hver verden efterhånden som du åbner den, uden at deres navne, minder og liv bliver rørt.
 The queen and her drones
 	Dronningen og hendes droner
-The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
-	Hive-Mind Ettins (genom og COB-fil af Cuff Droppin, hannernes sprites af Christian Herwitz, pakket af Carolyn Horn; ekstra hjernelapper fra Canny Norns af Lis Morris og Chris Double) følger heller ikke med Zeetures, men hvis du importerer dem, lever de som en sværm. Det kræver ingen COB-fil: Zeetures aflæser det af deres gener, og alle, der fødes med generne, lever livet.
+The Hivemind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+	Hivemind Ettins (genom og COB-fil af Cuff Droppin, hannernes sprites af Christian Herwitz, pakket af Carolyn Horn; ekstra hjernelapper fra Canny Norns af Lis Morris og Chris Double) følger heller ikke med Zeetures, men hvis du importerer dem, lever de som en sværm. Det kræver ingen COB-fil: Zeetures aflæser det af deres gener, og alle, der fødes med generne, lever livet.
 **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
 	**Dronninger:** en hun er dronning, fra hun bliver teenager, og udsender en dronningeduft. Hver dronning holder på de droner, der er nærmest hende, så en verden kan have flere sværme.
 **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.

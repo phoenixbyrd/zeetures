@@ -98,3 +98,20 @@ token lacks workflow scope; android carries the merge,
 creature-mind stays at 1276248f until the token gains workflow
 scope. Daily audit fixes are listed in README-ANDROID.md
 (c2-android72).
+
+Update 2027-01-02: upstream 606b1a53ddf7526974bd42cec20fa4c1ccb61d6a
+(v0.113.0, 59 commits past bf18d1ea, covering v0.112.0-v0.113.0)
+merged into fork android branch and incorporated in
+c2-android74 (0.113.0-c2-android74). Upstream changes include
+the Bag of Holding, creature dances, superstitions, childhood
+friends/relatives, overall health, signs over creatures with
+Preferences boxes, GPU picture effects (leaves/water/glow/snow
+by slope), Record a Clip up to two minutes, and new texts/Help
+in 24 languages. Two merge conflicts resolved by keeping both
+sides (Engine.cpp blitFinished plus Android hand handling;
+workflow file kept out). Fork creature-mind still could not be
+fast-forwarded: upstream changed .github/workflows/nightly.yml
+and the token lacks workflow scope; android carries the merge,
+creature-mind stays at 1276248f until the token gains workflow
+scope. Daily audit fixes are listed in README-ANDROID.md
+(c2-android74); picture effects are opt-in on Android.

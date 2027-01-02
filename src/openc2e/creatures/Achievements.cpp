@@ -62,6 +62,7 @@ const std::vector<Def>& table() {
 		{"wet_nurse", CARE, "Wet Nurse", "A father nurses a baby whose mother is not around.", "", false, NO, 1, 2},
 		// (HandHolding.cpp)
 		{"follow_my_leader", CARE, "Follow My Leader", "One creature takes another by the hand.", "", false, NO, 1, 1},
+		{"stay_a_while", CARE, "Stay a While", "Two mates stay hand in hand after their kiss.", "", false, NO, 1, 1},
 		{"weaned", CARE, "Weaned", "A baby who nursed at least three times grows into a child.", "", false, NO, 1, 2},
 		// breeding and genetics
 		{"birds_and_bees", BREEDING, "The Birds and the Bees", "Two creatures conceive.", "", false, NO, 1, 1},
@@ -138,6 +139,19 @@ const std::vector<Def>& table() {
 		{"whats_my_name", WORDS, "What's My Name?", "A creature learns a name of your own.", "", false, NO, 1, 2},
 		{"do_as_told", WORDS, "Do as You're Told", "A creature does what you told them to, in words.", "", false, NO, 1, 1},
 		{"how_do_you_feel", WORDS, "How Do You Feel?", "Ask a creature about a feeling (\"sleepy?\") and they tell you how strongly they feel it.", "", false, NO, 1, 1},
+		{"tell_me_why", WORDS, "Tell Me Why", "Ask a creature why they feel as they do (\"why sad?\") and they know the reason.", "", false, NO, 1, 1},
+		{"shall_we_dance", LIFE, "Shall We Dance?", "A creature dances.", "", false, NO, 1, 1},
+		{"by_request", WORDS, "By Request", "Say \"dance\" to a creature, and they do.", "", false, NO, 1, 1},
+		{"strike_up_the_band", LIFE, "Strike Up the Band", "A creature dances to music you play.", "", false, NO, 1, 1},
+		{"may_i_have_this_dance", LIFE, "May I Have This Dance?", "Two creatures share a slow dance, hand in hand.", "", false, NO, 1, 2},
+		{"conga_line", LIFE, "Form an Orderly Queue", "Five creatures or more in one conga.", "", false, NO, 1, 2},
+		{"full_floor", LIFE, "Full Dance Floor", "Five creatures or more dance together.", "", false, NO, 1, 2},
+		{"singing_in_the_rain", LIFE, "Not Afraid of Getting Wet", "A creature does the rain dance.", "", false, NO, 1, 2},
+		{"kiss_and_make_up", LIFE, "Dance It Off", "Two who had fallen out dance together until they no longer mind each other.", "", false, NO, 1, 2},
+		{"monster_mash", LIFE, "Stomping Ground", "A norn does the grendels' stomp.", "", false, NO, 1, 2},
+		{"family_tradition", LIFE, "Family Footwork", "A creature picks up the favourite dance of their mother or father.", "", false, NO, 1, 2},
+		{"fleet_of_foot", LIFE, "Fleet of Foot", "A creature becomes a wonderful dancer, by dancing.", "", false, NO, 1, 2},
+		{"wake_up_call", LIFE, "Wake-Up Call", "Loud music wakes a creature who was fast asleep.", "", false, NO, 1, 1},
 		{"sound_advice", WORDS, "Sound Advice", "A creature takes your answer as advice, tries it, and it goes well.", "", false, NO, 1, 2},
 		{"word_of_their_own", WORDS, "A Word of Their Own", "Your creatures settle on a word of their own making for something.", "", false, NO, 1, 3},
 		{"help_yourself", WORDS, "Help Yourself", "A creature works out that a machine makes food, and goes back to it for more.", "", false, NO, 1, 2},
@@ -160,6 +174,8 @@ const std::vector<Def>& table() {
 		{"year_goes_by", ECOLOGY, "A Year Goes By", "See all four seasons in one world.", "", false, NO, 4, 3},
 		{"every_sky", ECOLOGY, "Every Sky", "See all eight kinds of weather in one world.", "", false, ZW, 8, 3},
 		{"snowed_in", ECOLOGY, "Snowed In", "Snow lies on the ground.", "", false, ZW, 1, 2},
+		// (PictureEffects.cpp: by the calendar, whether or not this computer can draw it)
+		{"leaf_fall", ECOLOGY, "The Turn of the Leaf", "Autumn is at its height.", "", false, NO, 1, 2},
 		{"after_the_rain", ECOLOGY, "After the Rain", "The desert blooms.", "", false, NO, 1, 2},
 		{"prickly_treat", ECOLOGY, "Prickly Treat", "A creature eats a barrel cactus's sweet fruit.", "", false, NO, 1, 3},
 		{"bad_apple", ECOLOGY, "Bad Apple", "A creature eats rotten fruit.", "", false, NO, 1, 1},
@@ -174,6 +190,12 @@ const std::vector<Def>& table() {
 		{"sharp_scratch", KITS, "Sharp Scratch", "Inject a chemical with the Science Kit's syringe.", "", false, NO, 1, 1},
 		{"mirror_image", KITS, "Mirror Image", "A creature changed by the Metamorph Device hatches.", "", false, NO, 1, 2},
 		{"every_kit", KITS, "Every Kit", "Open every kit at least once.", "", false, NO, 10, 2},
+		// the Bag of Holding (Bag.h; late's idea, 2027-01-01)
+		{"bigger_on_the_inside", KITS, "Bigger on the Inside", "Have twenty things in the Bag of Holding at once.", "", false, NO, 1, 2},
+		{"a_place_for_everything", KITS, "A Place for Everything", "Have things in three pockets of the Bag of Holding.", "", false, NO, 1, 1},
+		{"common_threads", KITS, "Common Threads", "In the Bag of Holding's Space view, click a thing with five others like it.", "", false, NO, 1, 1},
+		{"seeing_double", KITS, "Seeing Double", "Copy an egg in the Bag of Holding.", "", false, NO, 1, 1},
+		{"forwarding_address", KITS, "Forwarding Address", "Send something to another world from the Bag of Holding.", "", false, NO, 1, 2},
 		{"lab_wakes", KITS, "The Lab Wakes", "Unlock the Cryolab.", "", false, NO, 1, 4},
 		{"cold_feet", KITS, "Cold Feet", "Freeze a creature in the cryo cabinet and thaw them.", "", false, NO, 1, 3},
 		{"hand_me_down", KITS, "Hand-Me-Down", "A Cryolab change passes down to a creature's young.", "", false, NO, 1, 4},
@@ -213,13 +235,13 @@ const std::vector<Def>& table() {
 		// "fly" and "swim" as words (NewVerbs.h)
 		{"cleared_for_take_off", KITS, "Cleared for Take-Off", "A creature flew when you told it to.", "", false, NO, 1, 2},
 		{"everybody_in", KITS, "Everybody In!", "A creature swam when you told it to.", "", false, NO, 1, 2},
-		// Hive-Mind Ettins, for players who bring them (HiveQueen.h)
-		{"a_queen_rises", KITS, "A Queen Rises", "A female of the Hive-Mind Ettins comes of age.", "Some ettins answer to a queen.", true, NO, 1, 2},
+		// Hivemind Ettins, for players who bring them (HiveQueen.h)
+		{"a_queen_rises", KITS, "A Queen Rises", "A female of the Hivemind Ettins comes of age.", "Some ettins answer to a queen.", true, NO, 1, 2},
 		{"long_live_the_queen", KITS, "Long Live the Queen", "A hive's drones are there when their queen's need is met.", "What she needs, they need.", true, NO, 1, 3},
-		{"one_mind", KITS, "One Mind", "A creature joins a hive mind.", "", false, NO, 1, 4},
+		{"one_mind", KITS, "One Mind", "A creature joins a hivemind.", "", false, NO, 1, 4},
 		// (HiveSign.cpp)
-		{"hive_of_activity", KITS, "Hive of Activity", "Ten creatures share one hive mind.", "", false, NO, 1, 4},
-		{"rival_hives", KITS, "Rival Hives", "Two hive minds live in the world at once.", "", false, NO, 1, 4},
+		{"hive_of_activity", KITS, "Hive of Activity", "Ten creatures share one hivemind.", "", false, NO, 1, 4},
+		{"rival_hives", KITS, "Rival Hives", "Two hiveminds live in the world at once.", "", false, NO, 1, 4},
 		// grendels and ettins
 		{"something_stirs", GRENDELS, "Something Stirs", "A grendel hatches.", "", false, NO, 1, 1},
 		{"the_gadgeteer", GRENDELS, "The Gadgeteer", "An ettin hatches.", "", false, NO, 1, 2},
@@ -228,7 +250,14 @@ const std::vector<Def>& table() {
 		{"resting_grouch_face", GRENDELS, "Resting Grouch Face", "See Grouchy grendels you have selected look happy, sad, angry, and surprised.", "", false, NO, 4, 3},
 		{"grumpy_old_grendel", GRENDELS, "Grumpy Old Grendel", "A Grouchy grendel goes grey.", "", false, NO, 1, 3},
 		{"the_full_set", GRENDELS, "The Full Set", "All three kinds of grendel alive at once.", "", false, NO, 1, 3},
+		{"thick_as_thieves", LIFE, "Thick as Thieves", "Two children play, eat, or dance together so often that they become childhood friends.", "", false, NO, 1, 1},
+		{"old_friends", LIFE, "We Go Way Back", "Two childhood friends grow old, and are friends still.", "", false, NO, 1, 3},
+		{"childhood_sweethearts", BREEDING, "Childhood Sweethearts", "Two childhood friends have a baby together.", "", false, NO, 1, 2},
 		{"unlikely_friends", GRENDELS, "Unlikely Friends", "A grendel and a norn become friends.", "", false, NO, 1, 3},
+		{"odd_couple", GRENDELS, "Odd Couple", "An ettin becomes friends with a norn or a grendel.", "", false, NO, 1, 3},
+		// (groups: HomeostatMind::addJoin, addLeave)
+		{"all_for_one", LIFE, "All for One", "A creature joins in when a friend picks a fight.", "", false, NO, 1, 2},
+		{"better_part_of_valour", LIFE, "The Better Part of Valour", "A creature walks away from someone they do not get on with.", "", false, NO, 1, 1},
 		{"change_of_heart", GRENDELS, "Change of Heart", "A Bulbous grendel won over by a norn stands up for them.", "A grendel, a norn, and a long kindness.", true, PE, 1, 4},
 		{"the_hoard", GRENDELS, "The Hoard", "An ettin's hoard holds ten gadgets and toys.", "", false, PE, 1, 3},
 		{"special_delivery", GRENDELS, "Special Delivery", "An ettin carries a stray egg to the incubator.", "", false, PE, 1, 2},
@@ -246,6 +275,10 @@ const std::vector<Def>& table() {
 		{"born_different", RARE, "Born Different", "An egg struck by lightning hatches a changed baby.", "Something an egg went through.", true, SL, 1, 4},
 		{"sdrawkcab", RARE, "Sdrawkcab", "A backwards talker's words are picked up by a listener.", "Something said the wrong way round.", true, SL, 1, 3},
 		{"bell_remembers", RARE, "The Bell Remembers", "The temple bell's tune of ages names a line's oldest ancestor.", "Listen to the temple at the turn of the year.", true, NO, 1, 2},
+		// (what they believe brings something about: HomeostatMind, "Superstitions")
+		{"weather_maker", RARE, "Weather Maker", "A creature does something because they believe that it changes the weather.", "Some creatures think the sky is listening.", true, ZW, 1, 2},
+		{"common_knowledge", RARE, "Common Knowledge", "Five creatures share the same superstition.", "What one believes, others may come to believe.", true, NO, 1, 4},
+		{"pigeon_logic", RARE, "Pigeon Logic", "A creature does something because they believe that it makes something good happen.", "It worked once. Surely it will work again.", true, NO, 1, 2},
 		{"moments_peace", RARE, "A Moment's Peace", "A creature presses the memorial stone.", "", false, NO, 1, 2},
 		// long-haul and community
 		{"hundred_hatchings", LONG_HAUL, "A Hundred Hatchings", "A hundred creatures hatched in this world.", "", false, NO, 100, 3},
@@ -638,8 +671,11 @@ void lookAtStory(const std::string& mon, const storyEntry& e) {
 			int a = world.history->getMoniker(mon).genus, b = world.history->getMoniker(e.other).genus;
 			if ((a == 2 && b == 1) || (a == 1 && b == 2))
 				award("unlikely_friends", a == 2 ? mon : e.other, "");
+			else if (a != b && (a == 3 || b == 3) && a > 0 && b > 0)
+				award("odd_couple", a == 3 ? mon : e.other, "");
 			break;
 		}
+		case storyEntry::childhoodFriends: award("thick_as_thieves", mon, ""); break;
 		case storyEntry::photo: award("say_cheese", mon, ""); break;
 		case storyEntry::fed:
 		case storyEntry::rehydrated: award("square_meal", mon, ""); break;

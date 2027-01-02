@@ -1,6 +1,7 @@
 package com.james.creatures2;
 
 import android.app.Activity;
+import android.content.Context;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -43,6 +44,8 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.RandomAccessFile;
+import java.nio.channels.FileLock;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.text.SimpleDateFormat;
@@ -91,7 +94,9 @@ public class SetupActivity extends Activity {
     private ProgressBar progress;
     private LinearLayout buttons;
     private LinearLayout playButtons; // Play (or Install) alone, under the banner (c2-android52)
-    private boolean busy = false;
+    // static: recreation must not lose busy state and offer
+    // Play/install while work is still running (c2-android74)
+    private static boolean busy = false;
     private boolean launching = false;
     // Daily update check (c2-android30): once per qualifying
     // open of this screen, keyed by the baseline that made it
@@ -103,10 +108,10 @@ public class SetupActivity extends Activity {
     // persisted (path + tag) so recreation/process death while
     // in Settings does not lose the downloaded update.
     private long updateCheckStartedForBaseline = 0;
-    private boolean updateFetchRunning = false;
+    private static boolean updateFetchRunning = false;
     private File pendingInstallApk = null;
     private String pendingInstallTag = null;
-    private String installerLaunchedTag = null; // installer opened for this tag this session
+    private static String installerLaunchedTag = null; // installer opened for this tag this session
     private String pendingPromptShownTag = null;
 
     @Override
@@ -115,6 +120,18 @@ public class SetupActivity extends Activity {
         prepareEnvironment();
         buildUi();
         refresh();
+    }
+
+    @Override
+    public void onBackPressed() {
+        // c2-android74: leaving mid-install/download and coming
+        // back offered Play over half-copied data; stay put
+        if (busy) {
+            status.setVisibility(View.VISIBLE);
+            status.setText("Working\u2026 please wait for this to finish.");
+            return;
+        }
+        super.onBackPressed();
     }
 
     @Override
@@ -201,7 +218,12 @@ public class SetupActivity extends Activity {
             if (String.valueOf(pendingInstallTag).equals(installerLaunchedTag))
                 return; // installer already opened this session; user backed out
             if (canInstallPackages()) {
-                launchInstaller(pendingInstallApk, pendingInstallTag);
+                // c2-android74: prompt, never auto-launch on a
+                // fresh open -- Later clears the pending update
+                // so a newer release can be offered instead
+                if (!String.valueOf(pendingInstallTag)
+                        .equals(pendingPromptShownTag))
+                    showPendingInstallDialog(pendingInstallApk, pendingInstallTag);
             } else if (!String.valueOf(pendingInstallTag)
                     .equals(pendingPromptShownTag)) {
                 showInstallPermissionDialog(pendingInstallApk, pendingInstallTag);
@@ -410,6 +432,22 @@ public class SetupActivity extends Activity {
                     + "release tag " + expectedTag);
     }
 
+    private void showPendingInstallDialog(File apk, String tag) {
+        if (isFinishing() || isDestroyed())
+            return;
+        pendingPromptShownTag = String.valueOf(tag);
+        new AlertDialog.Builder(this)
+                .setTitle("Update downloaded")
+                .setMessage("Zeetures " + tag + " is downloaded and "
+                        + "ready to install.")
+                .setPositiveButton("Install", (d, w) -> launchInstaller(apk, tag))
+                .setNegativeButton("Later", (d, w) -> {
+                    clearPendingInstall();
+                    refresh();
+                })
+                .show();
+    }
+
     private void showInstallPermissionDialog(File apk, String tag) {
         if (isFinishing() || isDestroyed())
             return;
@@ -589,7 +627,7 @@ public class SetupActivity extends Activity {
 
     // ---- environment the native side expects ----
 
-    private Thread artThread;
+    private static Thread artThread;
 
     /** HOME and working directory for the engine; also called by Creatures2Activity. */
     static void prepareNativeEnvironment() {
@@ -601,11 +639,17 @@ public class SetupActivity extends Activity {
     }
 
     private File artMarker() {
+        return artMarker(this);
+    }
+
+    private static File artMarker(Context context) {
         // keyed to the APK version: an update with new art must
         // re-extract, not serve the old art forever (android72)
         long vc = 0;
         try {
-            vc = getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+            vc = context.getPackageManager()
+                    .getPackageInfo(context.getPackageName(), 0)
+                    .getLongVersionCode();
         } catch (Exception ignored) {
         }
         return new File(BASE, "zeetures-art/.android-extracted-v" + vc);
@@ -613,18 +657,34 @@ public class SetupActivity extends Activity {
 
     private void prepareEnvironment() {
         prepareNativeEnvironment();
+        startArtExtraction(this);
+    }
+
+    /**
+     * Start art extraction if needed. Also called by
+     * Creatures2Activity: after an update, relaunching the game
+     * from Recents bypasses this screen, and the new art must
+     * still arrive (c2-android74).
+     */
+    static synchronized void startArtExtraction(Context context) {
         // (re)try until the marker is there: the first attempt may have
         // run before all-files access was granted
-        if ((artThread == null || !artThread.isAlive()) && !artMarker().exists()) {
-            artThread = new Thread(this::extractArtIfNeeded, "creatures2-art");
+        if ((artThread == null || !artThread.isAlive())
+                && !artMarker(context).exists()) {
+            final Context app = context.getApplicationContext();
+            artThread = new Thread(() -> extractArtIfNeeded(app),
+                    "creatures2-art");
             artThread.start();
         }
     }
 
     /** Zeetures's own sprites, from APK assets to beside the game data. */
-    private void extractArtIfNeeded() {
-        try {
-            File marker = artMarker();
+    private static void extractArtIfNeeded(Context context) {
+        // Setup and the :game process can both ask; one at a time
+        try (RandomAccessFile lockFile = new RandomAccessFile(
+                new File(BASE, ".zeetures-art.lock"), "rw");
+             FileLock lock = lockFile.getChannel().lock()) {
+            File marker = artMarker(context);
             if (marker.exists())
                 return;
             // stage beside, then swap: an interrupted extraction
@@ -632,9 +692,16 @@ public class SetupActivity extends Activity {
             File dest = new File(BASE, "zeetures-art");
             File staged = new File(BASE, "zeetures-art.staged");
             File old = new File(BASE, "zeetures-art.old");
+            // an interrupted swap may have left the last good art
+            // in .old with no dest: put it back before anything
+            // is deleted (c2-android74)
+            if (!dest.exists() && old.exists())
+                old.renameTo(dest);
+            if (marker.exists())
+                return;
             deleteTree(staged);
             deleteTree(old);
-            extractAssetTree(getAssets(), "zeetures-art", staged);
+            extractAssetTree(context.getAssets(), "zeetures-art", staged);
             try (OutputStream os = new FileOutputStream(
                     new File(staged, marker.getName()))) {
                 os.write(1);
@@ -643,7 +710,7 @@ public class SetupActivity extends Activity {
                 deleteTree(dest);
             if (!staged.renameTo(dest)) {
                 // swap refused (cross-device etc): fall back in place
-                extractAssetTree(getAssets(), "zeetures-art", dest);
+                extractAssetTree(context.getAssets(), "zeetures-art", dest);
                 try (OutputStream os = new FileOutputStream(marker)) {
                     os.write(1);
                 }
@@ -655,7 +722,7 @@ public class SetupActivity extends Activity {
         }
     }
 
-    private void extractAssetTree(AssetManager am, String assetPath, File dest) throws Exception {
+    private static void extractAssetTree(AssetManager am, String assetPath, File dest) throws Exception {
         String[] kids = am.list(assetPath);
         if (kids == null || kids.length == 0) {
             dest.getParentFile().mkdirs();
@@ -1309,7 +1376,7 @@ public class SetupActivity extends Activity {
         return LOG_FILE;
     }
 
-    private void deleteTree(File f) {
+    private static void deleteTree(File f) {
         File[] kids = f.listFiles();
         if (kids != null)
             for (File k : kids)
@@ -1478,7 +1545,7 @@ public class SetupActivity extends Activity {
         }
     }
 
-    private boolean isProtectedWorld(File[] dataDirs, String worldName) {
+    static boolean isProtectedWorld(File[] dataDirs, String worldName) {
         for (File dir : dataDirs) {
             File worlds = GogInstaller.childIgnoreCase(dir, "Worlds");
             if (worlds != null
@@ -1488,7 +1555,16 @@ public class SetupActivity extends Activity {
         return false;
     }
 
+    static boolean isProtectedWorld(String[] dataPaths, String worldName) {
+        File[] dirs = new File[dataPaths.length];
+        for (int i = 0; i < dataPaths.length; i++)
+            dirs[i] = new File(dataPaths[i]);
+        return isProtectedWorld(dirs, worldName);
+    }
+
     private void startGame(Intent intent) {
+        if (isFinishing() || isDestroyed())
+            return; // backed out while art extracted: do not launch
         try {
             startActivity(intent);
         } catch (Exception e) {

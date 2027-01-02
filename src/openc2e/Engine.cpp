@@ -34,6 +34,7 @@
 #include <chrono>
 #include "Engine.h"
 #include "sdlbackend/ZLog.h"
+#include "sdlbackend/TouchControls.h" // zoomAnchoredCamera (c2-android75)
 #include "sdlbackend/LoadingEgg.h"
 #include "creatures/GenomeTraits.h"
 #include <ctime>
@@ -704,20 +705,32 @@ static const float zoom_levels[] = {0.25f, 0.5f, 0.75f, 1.0f};
 static const float zoom_levels[] = {0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f};
 #endif
 
-void Engine::setZoom(float z, int anchorx, int anchory) {
+void Engine::setZoom(float z, int anchorx, int anchory, bool anchorAtHand) {
 #ifdef __ANDROID__
 	z = std::max(0.25f, std::min(1.0f, z)); // 25-100% only
 #endif
 	if (version > 2 || z == zoom)
 		return;
 	RenderTarget* main = get_backend()->getMainRenderTarget();
+	PointerAgent* hand = world.hand();
+	// c2-android75 (James: "Change zoom + and - buttons to zoom
+	// directly where the hand is at"): the +/- buttons anchor on
+	// the Hand's screen place (the short way round a wrapping
+	// world, handViewX), not the view centre or the followed
+	// creature. Only those buttons pass anchorAtHand; pinch
+	// (midpoint) and every other caller are unchanged.
+	const bool handAnchor = anchorAtHand && hand;
+	if (handAnchor) {
+		anchorx = (int)std::lround(handViewX(camera.get(), hand) * zoom);
+		anchory = (int)std::lround((hand->pointerY() - (float)camera->getY()) * zoom);
+	}
 	// keep the world point under the anchor (window pixels; default the
 	// view's centre) where it is
-	if (anchorx < 0 || anchory < 0) {
+	if (!handAnchor && (anchorx < 0 || anchory < 0)) {
+		// (a Hand anchor may legitimately sit just off an edge)
 		anchorx = main->getWidth() / 2;
 		anchory = main->getHeight() / 2;
 	}
-	float wx = camera->getX() + anchorx / zoom, wy = camera->getY() + anchory / zoom;
 	const float oldzoom = zoom;
 	// The hand keeps its place in the window at the new zoom, in
 	// every branch: capture its screen offset before anything
@@ -726,7 +739,6 @@ void Engine::setZoom(float z, int anchorx, int anchory) {
 	// anchor branch used to park the hand on the anchor point
 	// itself, and edge-follow then moved the camera again with
 	// no second restore, so the hand jumped on zoom.)
-	PointerAgent* hand = world.hand();
 	const float handScreenX = hand ? handViewX(camera.get(), hand) * oldzoom : 0;
 	const float handScreenY = hand ? (hand->pointerY() - (float)camera->getY()) * oldzoom : 0;
 	auto restoreHand = [&] {
@@ -735,19 +747,27 @@ void Engine::setZoom(float z, int anchorx, int anchory) {
 				(int)std::lround(camera->getY() + handScreenY / zoom) - (hand->pointerY() - (int)hand->y));
 	};
 	zoom = z;
-	if (camera->trackedAgent() && Camera::followStyle() == followcenter) {
+	if (!handAnchor && camera->trackedAgent() && Camera::followStyle() == followcenter) {
 		// following a creature: it stays followed, and the view centres on it
-		// at the new zoom (owner, 2026-11-27: zooming stopped the tracking)
+		// at the new zoom (owner, 2026-11-27: zooming stopped the tracking).
+		// A Hand-anchored button zoom skips this: it zooms where the
+		// Hand is, and tracking carries on from there on later ticks.
 		camera->updateTracking();
 		restoreHand();
 		refreshdisplay = true;
 		return;
 	}
-	camera->moveTo((int)std::lround(wx - anchorx / zoom), (int)std::lround(wy - anchory / zoom), jump);
+	// moveTo/checkBounds wraps x at a looping world's seam and
+	// clamps y (and x in a non-wrapping room) to legal bounds;
+	// if clamped, restoreHand still keeps the Hand's screen
+	// place, so it is never teleported across the window.
+	camera->moveTo((int)std::lround(zoomAnchoredCamera((float)camera->getX(), (float)anchorx, oldzoom, zoom)),
+		(int)std::lround(zoomAnchoredCamera((float)camera->getY(), (float)anchory, oldzoom, zoom)), jump);
 	// following a creature by the view's edge: the zoom goes about the
 	// pointer as usual, then the view moves if the creature is now too near
-	// an edge or out of view
-	if (camera->trackedAgent())
+	// an edge or out of view (not for a Hand-anchored button zoom:
+	// the anchor wins, tracking resumes on later ticks)
+	if (!handAnchor && camera->trackedAgent())
 		camera->updateTracking();
 	restoreHand();
 	refreshdisplay = true;

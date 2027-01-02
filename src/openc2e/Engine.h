@@ -91,7 +91,11 @@ class Engine {
 	// C1/C2 world view zoom (owner, 2026-11-09): the world is drawn at this
 	// scale; camera sizes are in world pixels. See setZoom.
 	float zoom = 1.0f;
-	void setZoom(float z, int anchorx = -1, int anchory = -1);
+	// anchorAtHand (c2-android75, the +/- overlay buttons):
+	// zoom about the Hand's current screen place instead of
+	// the view centre / followed creature; tracking itself
+	// is left untouched.
+	void setZoom(float z, int anchorx = -1, int anchory = -1, bool anchorAtHand = false);
 	void zoomStep(int steps, int anchorx = -1, int anchory = -1);
 	std::shared_ptr<class RenderTarget> zoomtarget;
 

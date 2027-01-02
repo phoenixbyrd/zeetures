@@ -1604,6 +1604,22 @@ int main() {
 		check(zoomStepLevel(0.6f, 1) == 0.75f, "zoom + from pinch 60 to 75");
 		check(zoomStepLevel(0.6f, -1) == 0.5f, "zoom - from pinch 60 to 50");
 		check(clampZoomLevel(3.0f) == 1.0f && clampZoomLevel(0.1f) == 0.25f, "saved zoom clamps 25-100");
+		// +/- buttons zoom at the Hand (c2-android75): the world
+		// point under the Hand's screen place stays under it.
+		// Hand 600px across, camera 1000, 50% -> 100%: world
+		// under hand 1000+1200=2200, new camera 2200-600=1600.
+		check(zoomAnchoredCamera(1000, 600, 0.5f, 1.0f) == 1600, "zoom + anchored at hand keeps world point under hand");
+		// Hand 100px across, camera 500, 100% -> 25%: world
+		// under hand 600, new camera 600-400=200.
+		check(zoomAnchoredCamera(500, 100, 1.0f, 0.25f) == 200, "zoom - anchored at hand keeps world point under hand");
+		// Hand at the left/top edge: camera does not move.
+		check(zoomAnchoredCamera(700, 0, 0.25f, 1.0f) == 700, "zoom anchored at edge hand leaves camera");
+		// Hand at the right edge (832), 25% -> 50%: world under
+		// hand 3328, new camera 3328-1664=1664 (bounds/wrap in
+		// Camera::moveTo then apply to this result).
+		check(zoomAnchoredCamera(0, 832, 0.25f, 0.5f) == 1664, "zoom anchored at right-edge hand");
+		// Round trip returns the camera exactly.
+		check(zoomAnchoredCamera(zoomAnchoredCamera(1234, 456, 0.75f, 0.25f), 456, 0.25f, 0.75f) == 1234, "hand-anchored zoom round trip");
 		TouchRect zp = zoomPlusRect(832), zm = zoomMinusRect(832);
 		TouchRect pw = powerOverlayRect(832);
 		check(pw.x == 784 && pw.y == 4 && zp.x == pw.x && zp.y == 52 && zm.y == 100 && pw.w == 44 && pw.h == 44 && zp.w == 44 && zp.h == 44 && zm.w == 44 && zm.h == 44, "power top-right, zoom +/- stacked under power, 44x44 squares");

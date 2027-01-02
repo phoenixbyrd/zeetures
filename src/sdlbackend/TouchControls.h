@@ -296,6 +296,17 @@ inline float clampZoomLevel(float z) {
     if (z > 1.0f) return 1.0f;
     return z;
 }
+// Zoom +/- buttons anchor on the Hand (c2-android75, James:
+// "Change zoom + and - buttons to zoom directly where the
+// hand is at"): the new camera coordinate (one axis) that
+// keeps the world point under the anchor's screen place
+// under that same screen place at the new zoom. Camera
+// bounds (wrap at Albia's seam, clamp top/bottom) still
+// apply to the result in Camera::moveTo/checkBounds.
+inline float zoomAnchoredCamera(float cam, float anchorScreen,
+                                float oldZoom, float newZoom) {
+    return cam + anchorScreen / oldZoom - anchorScreen / newZoom;
+}
 // Settings gear top-left (c2-android49, James: "Top left add a
 // setting icon that opens preferences"; the hamburger menu
 // button next to power is gone -- kits live on the kit bar).

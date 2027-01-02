@@ -2560,8 +2560,11 @@ void DrawC2MenuOverlay() {
 	// and then a - button for zoomin and get rid of pinch to zoom,
 	// zoom increments of 25% to 100% only"): stacked under the menu
 	// button, always out like it, translucent, finger-sized; dimmed
-	// at the 25% / 100% limits. setZoom anchors on the view centre
-	// (or the followed creature) and the camera clamp holds.
+	// at the 25% / 100% limits. c2-android75 (James: "Change
+	// zoom + and - buttons to zoom directly where the hand is
+	// at"): setZoom anchors on the Hand's screen place, not
+	// the view centre or the followed creature; the camera
+	// clamp/wrap still holds and the Hand keeps its place.
 	{
 		TouchRect zp = zoomPlusRect(io.DisplaySize.x);
 		TouchRect zm = zoomMinusRect(io.DisplaySize.x);
@@ -2590,8 +2593,8 @@ void DrawC2MenuOverlay() {
 				ImVec2 pos = ImGui::GetCursorScreenPos();
 				ImGui::BeginDisabled(atLimit);
 				if (ImGui::Button(id, ImVec2(zp.w - 8, zp.h - 8))) {
-					engine.setZoom(zoomStepLevel(engine.zoom, dir));
-					zlog::logf("zoom overlay: %s to %.0f%%", plus ? "+" : "-", engine.zoom * 100);
+					engine.setZoom(zoomStepLevel(engine.zoom, dir), -1, -1, true);
+					zlog::logf("zoom overlay: %s to %.0f%% at the hand", plus ? "+" : "-", engine.zoom * 100);
 				}
 				ImGui::EndDisabled();
 				ImDrawList* dl = ImGui::GetWindowDrawList();

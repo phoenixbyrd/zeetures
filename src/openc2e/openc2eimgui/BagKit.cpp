@@ -387,8 +387,11 @@ std::string tidy(const std::string& t) {
 
 // a name typed for a pocket or a set; true once it is given
 bool nameBox(const char* id, char* name, size_t size, const char* button) {
-	if (ImGui::IsWindowAppearing())
+	if (ImGui::IsWindowAppearing()) {
+		#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
 		ImGui::SetKeyboardFocusHere();
+		#endif
+	}
 	const bool entered = ImGui::InputText(id, name, size, ImGuiInputTextFlags_EnterReturnsTrue);
 	const bool empty = std::string(name).find_first_not_of(' ') == std::string::npos;
 	ImGui::BeginDisabled(empty);

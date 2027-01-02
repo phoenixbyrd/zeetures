@@ -180,6 +180,13 @@ struct TouchTranslator {
 	// caller-provided: is the interface under this point? feed ImGui a
 	// synthetic mouse event (0 motion, 1 button down, 2 button up)
 	std::function<bool(float, float)> overInterface;
+	// caller-provided (c2-android77, James: "No automatic keyboard
+	// popping up, tap to type, tap outside keyboard to make it
+	// vanish"): a touch-down that is only dismissing the on-screen
+	// keyboard -- return true and the whole touch is inert (no world
+	// click, select, drop, or control activation on down, drag, or
+	// lift; a second finger stays inert too). Unset means never.
+	std::function<bool(float, float)> consumeTouchDown;
 	// caller-provided: is the Hand already carrying something? A grab
 	// must not start then (its right press would drop the carried
 	// thing), and a grab that picked up nothing must not end with a
@@ -348,6 +355,17 @@ struct TouchTranslator {
 				// below, after this clear.)
 				pendingDropUntil = 0;
 				if (mode == Mode::idle) {
+					if (consumeTouchDown && consumeTouchDown(x, y)) {
+						// keyboard-dismiss tap: inert till lift
+						finger = id;
+						startx = lastx = x;
+						starty = lasty = y;
+						starttime = now;
+						lastTapValid = false;
+						clearFloating();
+						mode = Mode::ignore;
+						break;
+					}
 					finger = id;
 					startx = lastx = x;
 					starty = lasty = y;

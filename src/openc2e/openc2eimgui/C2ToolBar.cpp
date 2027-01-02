@@ -1177,7 +1177,9 @@ static void DrawC2MenuBar() {
 		static std::string s_error;
 		ImGui::Text("Name for the new world:");
 		if (ImGui::IsWindowAppearing()) {
+			#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
 			ImGui::SetKeyboardFocusHere();
+			#endif
 			s_error.clear();
 		}
 		bool enter = ImGui::InputText("##saveasname", s_name, sizeof(s_name), ImGuiInputTextFlags_EnterReturnsTrue);
@@ -1214,7 +1216,9 @@ static void DrawC2MenuBar() {
 		static std::string s_error, s_done;
 		static std::string s_replacing; // a base world of the name given, asked about
 		if (ImGui::IsWindowAppearing()) {
+			#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
 			ImGui::SetKeyboardFocusHere();
+			#endif
 			s_error.clear();
 			s_done.clear();
 			s_replacing.clear();
@@ -1320,8 +1324,11 @@ static void DrawC2MenuBar() {
 	if (ImGui::BeginPopupModal("Add Favourite Place", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
 		static char s_name[64] = "";
 		ImGui::Text("Name for this place:");
-		if (ImGui::IsWindowAppearing())
+		if (ImGui::IsWindowAppearing()) {
+			#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
 			ImGui::SetKeyboardFocusHere();
+			#endif
+		}
 		bool enter = ImGui::InputText("##placename", s_name, sizeof(s_name), ImGuiInputTextFlags_EnterReturnsTrue);
 		// the place of that name, if any (case aside, spaces at the ends aside)
 		auto trimmed = [](std::string t) {
@@ -2306,8 +2313,11 @@ static void DrawSayEntry() {
 		const bool firstFrame = !s_sayEntryShown;
 		s_sayEntryShown = true;
 		ImGui::TextUnformatted("Type a word or command for the Hand to say:");
-		if (firstFrame)
-			ImGui::SetKeyboardFocusHere(); // Android keyboard rises
+		if (firstFrame) {
+			#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
+			ImGui::SetKeyboardFocusHere(); // ready to type (desktop)
+			#endif
+		}
 		ImGui::SetNextItemWidth(-1);
 		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12, 14));
 		bool enter = ImGui::InputTextWithHint("##sayentrytext",
@@ -4377,8 +4387,11 @@ static void DrawKeysPreferences() {
 			ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y), ImGuiCond_Appearing);
 			if (choosing == i && ImGui::BeginPopup("Choose an action")) {
 				ImGui::SetNextItemWidth(300);
-				if (ImGui::IsWindowAppearing())
+				if (ImGui::IsWindowAppearing()) {
+					#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
 					ImGui::SetKeyboardFocusHere();
+					#endif
+				}
 				ImGui::InputTextWithHint("##search", "Search the actions...", search, sizeof(search));
 				const std::string q = UiLanguage::forSearch(search);
 				if (ImGui::BeginChild("actions", ImVec2(300, ImGui::GetTextLineHeightWithSpacing() * 8.5f))) {

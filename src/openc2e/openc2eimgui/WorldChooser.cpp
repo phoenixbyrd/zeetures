@@ -603,8 +603,11 @@ std::string DrawNewWorldForm(bool reset) {
 
 	ImGui::Text("World name:");
 	ImGui::SetNextItemWidth(260);
-	if (ImGui::IsWindowAppearing() || s_focus)
+	if (ImGui::IsWindowAppearing() || s_focus) {
+		#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
 		ImGui::SetKeyboardFocusHere(); // (ready to type the name)
+		#endif
+	}
 	s_focus = false;
 	bool enter = ImGui::InputText("##worldname", s_name, sizeof(s_name), ImGuiInputTextFlags_EnterReturnsTrue);
 	ImGui::Text("Start from:");
@@ -863,7 +866,9 @@ struct WorldActions {
 			// the button)
 			auto box = [&](const char* label, char* text, size_t size, bool last, ImGuiInputTextFlags flags) {
 				if (focus) {
+					#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
 					ImGui::SetKeyboardFocusHere();
+					#endif
 					focus = false;
 				}
 				ImGui::SetNextItemWidth(220);

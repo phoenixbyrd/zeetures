@@ -3198,6 +3198,12 @@ struct ImGuiTableSettings
 
 namespace ImGui
 {
+    // [ZEETURES] every text box drawn, and where (Frame = the frame it was
+    // last drawn): Android's tap-outside-to-dismiss-the-keyboard test --
+    // a tap in a text box types there, a tap anywhere else only dismisses
+    struct TextInputRect { ImGuiID ID; ImVec2 Min, Max; int Frame; };
+    extern IMGUI_API ImVector<TextInputRect> g_TextInputRects;
+
     // Windows
     // We should always have a CurrentWindow in the stack (there is an implicit "Debug" window)
     // If this ever crashes because g.CurrentWindow is NULL, it means that either:

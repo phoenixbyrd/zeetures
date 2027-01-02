@@ -895,6 +895,34 @@ void touchInit() {
 	done = true;
 	g_touch.overInterface = touchOverInterface;
 	g_touch.toImGui = touchToImGui;
+	// Tap to type, tap outside to dismiss (c2-android77, James:
+	// "No automatic keyboard popping up, tap to type, tap outside
+	// keyboard to make it vanish"). The keyboard is up exactly
+	// while a text box has the typing (WantTextInput drives the
+	// SDL hint below). A touch-down inside any text box drawn last
+	// frame routes normally -- same box places the cursor, another
+	// box takes the typing with the keyboard staying up. A
+	// touch-down anywhere else only dismisses: clear the text
+	// focus (the hint sync hides the keyboard next frame) and
+	// consume the whole touch, so it cannot click the world,
+	// select, drop, or press the control under the finger.
+	g_touch.consumeTouchDown = [](float x, float y) {
+		ImGuiContext* g = ImGui::GetCurrentContext();
+		if (!g || !ImGui::GetIO().WantTextInput)
+			return false;
+		const float ux = touchUiX(x);
+		// drop boxes not drawn for a couple of frames (kit closed,
+		// scrolled away): they are not there to tap
+		for (int i = ImGui::g_TextInputRects.Size - 1; i >= 0; i--)
+			if (ImGui::g_TextInputRects[i].Frame < g->FrameCount - 1)
+				ImGui::g_TextInputRects.erase(ImGui::g_TextInputRects.Data + i);
+		for (const ImGui::TextInputRect& r : ImGui::g_TextInputRects)
+			if (ux >= r.Min.x && ux < r.Max.x && y >= r.Min.y && y < r.Max.y)
+				return false; // a text box: tap to type there
+		ImGui::ClearActiveID();
+		zlog::logf("tap outside text box at %.0f,%.0f: keyboard dismissed, touch consumed", x, y);
+		return true;
+	};
 	// kit pinch (c2-android22): Brain Viewer / relationship map
 	g_touch.onUiPinch = [](float ratio, float dx, float dy, float cx, float cy) {
 		// Only the Brain Viewer / Owner's Kit Relationships

@@ -4714,6 +4714,13 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
                 return false;
     }
 
+    { // [ZEETURES] where this text box is, for tap-outside keyboard dismissal
+        bool recorded = false;
+        for (TextInputRect& r : g_TextInputRects)
+            if (r.ID == id) { r.Min = frame_bb.Min; r.Max = frame_bb.Max; r.Frame = g.FrameCount; recorded = true; break; }
+        if (!recorded)
+            g_TextInputRects.push_back(TextInputRect{id, frame_bb.Min, frame_bb.Max, g.FrameCount});
+    }
     // Ensure mouse cursor is set even after switching to keyboard/gamepad mode. May generalize further? (#6417)
     bool hovered = ItemHoverable(frame_bb, id, g.LastItemData.ItemFlags | ImGuiItemFlags_NoNavDisableMouseHover);
     if (hovered)

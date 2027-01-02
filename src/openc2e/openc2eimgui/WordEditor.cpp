@@ -157,7 +157,9 @@ void DrawWordEditor() {
 		static char name[64] = "";
 		if (ImGui::IsWindowAppearing()) {
 			name[0] = 0;
+			#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
 			ImGui::SetKeyboardFocusHere();
+			#endif
 		}
 		ImGui::SetNextItemWidth(200);
 		bool enter = ImGui::InputTextWithHint("##name", "Name", name, sizeof(name), ImGuiInputTextFlags_EnterReturnsTrue);

@@ -2281,6 +2281,52 @@ int main() {
 		r.t.handle(Finger::up, 3, 500, 400, 400);
 		check(r.t.mode == TouchTranslator::Mode::idle, "idle once every finger lifted");
 	}
+	// android77: tap outside a text box only dismisses the keyboard --
+	// the whole touch is inert (no world click/drop, no interface
+	// press), a second finger cannot turn it into a gesture, and the
+	// next tap works normally. A tap the caller does not consume
+	// (inside a text box) routes as before.
+	{
+		Rig r;
+		bool keyboardUp = true;
+		r.t.handCarrying = [] { return true; };
+		// consume = keyboard up and tap outside the fake text box
+		// (x 100..300, y 100..140)
+		r.t.consumeTouchDown = [&](float x, float y) {
+			return keyboardUp && !(x >= 100 && x < 300 && y >= 100 && y < 140);
+		};
+		// outside tap while carrying: no drop, no click, no imgui press
+		r.t.handle(Finger::down, 1, 500, 300, 0);
+		keyboardUp = false; // caller dismissed it
+		r.t.handle(Finger::motion, 1, 560, 320, 50);
+		r.t.handle(Finger::down, 2, 600, 300, 60); // second finger inert
+		r.t.handle(Finger::up, 1, 560, 320, 100);
+		r.t.handle(Finger::up, 2, 600, 300, 120);
+		auto ev = r.drain();
+		check(!anyButton(ev, buttonleft) && !anyButton(ev, buttonright),
+			"keyboard-dismiss tap: no click, no drop");
+		bool imguiPress = false;
+		for (auto& e : r.imgui) if (e == "down" || e == "rdown") imguiPress = true;
+		check(!imguiPress, "keyboard-dismiss tap: no interface press");
+		check(r.t.mode == TouchTranslator::Mode::idle,
+			"keyboard-dismiss tap: idle after lift");
+		// next tap (keyboard down) works normally: carrying tap drops
+		r.t.handle(Finger::down, 1, 500, 300, 300);
+		r.drain();
+		r.t.handle(Finger::up, 1, 500, 300, 400);
+		check(anyButton(r.drain(), buttonright),
+			"tap after dismissal works normally");
+		// tap inside the text box is not consumed: interface routing
+		keyboardUp = true;
+		r.t.overInterface = [](float x, float y) {
+			return x >= 100 && x < 300 && y >= 100 && y < 140;
+		};
+		r.imgui.clear();
+		r.t.handle(Finger::down, 1, 200, 120, 600);
+		r.t.handle(Finger::up, 1, 200, 120, 700);
+		check(r.imgui.size() >= 2 && r.imgui[1] == "down",
+			"tap in text box routes to the interface (tap to type)");
+	}
 	std::printf("%d/%d checks pass\n", checks - failures, checks);
 	return failures ? 1 : 0;
 }

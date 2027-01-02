@@ -3623,6 +3623,7 @@ const char* ImGui::GetStyleColorName(ImGuiCol idx)
 //-----------------------------------------------------------------------------
 
 ImGui::TextShownFn ImGui::g_TextShown = NULL; // [ZEETURES]
+ImVector<ImGui::TextInputRect> ImGui::g_TextInputRects; // [ZEETURES]
 int ImGui::g_TextAsIs = 0;
 ImGui::TextCutFn ImGui::g_TextCut = NULL;
 ImGui::TextCutFn ImGui::g_TextNarrow = NULL;

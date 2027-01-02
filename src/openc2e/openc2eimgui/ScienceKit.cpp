@@ -874,8 +874,11 @@ static void SyringePage() {
 		// the search box, as wide as the list, and its clear button
 		const float clearWidth = ImGui::CalcTextSize("x").x + ImGui::GetStyle().FramePadding.x * 2;
 		ImGui::SetNextItemWidth(width - clearWidth - ImGui::GetStyle().ItemSpacing.x);
-		if (inPopup && ImGui::IsWindowAppearing())
+		if (inPopup && ImGui::IsWindowAppearing()) {
+			#ifndef __ANDROID__ // tap to type: no automatic keyboard (c2-android77)
 			ImGui::SetKeyboardFocusHere(); // (once, as the list opens)
+			#endif
+		}
 		const bool entered = ImGui::InputTextWithHint(fmt::format("##search{}", id).c_str(), "Search chemicals", search.data(), search.size(), ImGuiInputTextFlags_EnterReturnsTrue);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Type part of a chemical's name or its number to list the chemicals that match, from every group.\nEnter picks the first one.");
